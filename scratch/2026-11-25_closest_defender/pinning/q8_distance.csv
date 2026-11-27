@@ -1,0 +1,8 @@
+method,r2_distance
+play-by-play model alone,0.31767559535726775
+A per game,0.4367212839826021
+A per quarter,0.5268188308402247
+"A per quarter, noise-corrected",0.5338992108622462
+B per game,0.4859621993430372
+B per quarter,0.5728196885926811
+the true band (ceiling),0.7429230314897677

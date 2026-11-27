@@ -31,6 +31,30 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
+## Read 2026-11-26, nothing built: a proxy for the closest defender and his distance on every shot
+
+- **The owner's question** (2026-11-25): without tracking, who the closest defender was on each shot and how far away
+  he stood, for a shot-quality model with a shooter adjustment and a defender adjustment.  Six agents read it;
+  DECISIONS.md, "A proxy for the closest defender and his distance on every shot", holds every number.
+- **Distance: one route works.**  stats.nba.com still serves a shooter's attempts by defender-distance range (0-2, 2-4,
+  4-6, 6+ ft) per game and per quarter, 2013-14 on.  Placing each quarter's shots so the counts come out right names
+  the range on 68% of 2014-15 shots against 46% from the play-by-play, and earns a make model 59% of what the true
+  distance earns; per game 57% and 37%.  Attempts only: using the makes by range feeds the result back.
+- **The defender: uncertain by every route.**  43% from heights and positions, 59% from the per-quarter
+  closest-defender counts, 66 to 69% for the blocker, 76 to 79% for the fouler, 68% for the guarding defender even
+  with tracking.  The true defender adds 0.00033 a shot to a make model that has the true distance.
+- **The served closest-defender tables are the matchup table's charge in 2017-18 to 2023-24**: no defender-side counts
+  for those seven seasons.  The shooter's ranges are exact in every season; from 2024-25 about 1% of shots have none.
+- **On disk again**: `data/tracking/shotlog_openml/` (2014-15 log), `data/tracking/movement_7z/` (2015-16 movement
+  files, 3.6 GB), `data/tracking/pinning_counts/` (per-date and per-quarter answers).  Still gone since 2026-11-16:
+  the per-date dashboards of October, `data/shotframe`, `data/shotq`, the per-game matchup files of 2018 to 2026.  The
+  October shot-quality code is at tag `archive/research-2026-10`, `src/eracoef/`.
+- **Rerun, no requests**: `.venv/Scripts/python scratch/2026-11-25_closest_defender/pinning/q8_quarters.py` (the
+  per-quarter result), `.../lead_probe/quarter_spot_check.py` (the lead's check of it), `.../shared/shotlog_join.py`.
+- **Waits on the owner**: downloading the complete 2013-14 and 2014-15 shot logs from GitHub (no license); pulling the
+  per-quarter counts (32 requests a game date; 68,032 and 38 hours for every regular season since 2013-14); which
+  player a blocked shot's defender is, the closest at the release or the blocker.
+
 ## PUBLISHED 2026-11-26, main 473c6b0: the ratings' standard errors (the owner: "publish")
 
 - The Ratings page has a column headed SE beside Total, and beside OpenRAPM in Detail; the hover line, the owner's
@@ -362,6 +386,8 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
 10. **Sheet "OpenRAPM experiments", row 66**: a stray copy of the early-season padding row; one click.
 11. **The Bias page, 2026-11-24**: what its game-results columns should measure (Part 1 above); a Changelog row for
     the three-system consensus and the new columns; the hover lines of the two game-results headers, which are mine.
+12. **The closest-defender read, 2026-11-26** (the section near the top): the complete shot logs on GitHub, the
+    per-quarter pull, and the defender on a blocked shot.
 
 ## What ships
 

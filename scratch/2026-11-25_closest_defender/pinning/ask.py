@@ -23,7 +23,7 @@ ROOT = HERE.parents[2]
 RAW = ROOT / "data" / "tracking" / "pinning_counts"
 LOG = HERE / "requests.csv"
 STAMP = HERE / "last_request.txt"
-CAP = 500
+CAP = 937          # 500 for the first task, 450 more for the follow-up (2026-11-26)
 SPACING = 2.5
 
 sys.path.insert(0, str(ROOT / "src"))

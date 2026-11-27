@@ -107,6 +107,8 @@ def served(season: int):
             t = table(load(name))
             if t is None or t.empty:
                 continue
+            if fam == "inside":                       # the bands of shots under 10 ft (tracking's distance)
+                fam, kind = "shot", "in_" + kind
             if fam == "shot":
                 t = t.rename(columns={"PLAYER_ID": "player"})
                 t = t[["player", "FG2A", "FG2M", "FG3A", "FG3M", "FGA", "FGM"]].assign(date=date, kind=kind)

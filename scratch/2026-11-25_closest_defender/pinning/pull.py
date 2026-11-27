@@ -33,12 +33,13 @@ def season_str(season: int) -> str:
     return f"{season - 1}-{str(season)[-2:]}"
 
 
-def shot_params(season, date, band="", period=""):
+def shot_params(season, date, band="", period="", general=""):
     from nba_api.stats.endpoints import leaguedashplayerptshot as m
     d = pd.to_datetime(date).strftime("%m/%d/%Y")
     ep = m.LeagueDashPlayerPtShot(get_request=False, season=season_str(season), per_mode_simple="Totals",
                                   season_type_all_star="Regular Season", date_from_nullable=d, date_to_nullable=d,
-                                  close_def_dist_range_nullable=band, period_nullable=period)
+                                  close_def_dist_range_nullable=band, period_nullable=period,
+                                  general_range_nullable=general)
     return {k: ("" if v is None else v) for k, v in ep.parameters.items()}
 
 
@@ -62,6 +63,14 @@ def chosen_dates() -> list[str]:
     by_date = per.groupby("GAME_DATE").n.sum().sort_index()
     runs = np.array_split(np.arange(len(by_date)), N_DATES)
     return [by_date.iloc[r].idxmax() for r in runs]
+
+
+def QUARTER_DATES():
+    return chosen_dates()[::4]
+
+
+def INSIDE_DATES():
+    return QUARTER_DATES()[::3][:4]
 
 
 def pull_date(season, date, period=""):
@@ -100,6 +109,23 @@ def main():
                 get(f"2015/{date}/shot__{k}_q{q}", "leaguedashplayerptshot", shot_params(2015, date, BANDS[k], q))
             for k in ["lt6", "lt10", "gt15"]:
                 get(f"2015/{date}/defend__{k}_q{q}", "leaguedashptdefend", defend_params(2015, date, CATS[k], q))
+    elif what == "quarters10":
+        # follow-up: per-quarter counts on 10 of the 38 dates (every fourth), all four bands and five defender
+        # categories (2 Pointers is Overall less 3 Pointers); then on 4 of them the bands of shots under 10 ft
+        for date in QUARTER_DATES():
+            for q in ["1", "2", "3", "4"]:
+                for k in ["b0_2", "b2_4", "b4_6", "b6p"]:
+                    get(f"2015/{date}/shot__{k}_q{q}", "leaguedashplayerptshot",
+                        shot_params(2015, date, BANDS[k], q))
+                for k in ["overall", "three", "lt6", "lt10", "gt15"]:
+                    get(f"2015/{date}/defend__{k}_q{q}", "leaguedashptdefend", defend_params(2015, date, CATS[k], q))
+            print(f"{date} quarters done, {count()} requests so far", flush=True)
+        for date in INSIDE_DATES():
+            for q in ["1", "2", "3", "4"]:
+                for k in ["b0_2", "b2_4", "b4_6", "b6p"]:
+                    get(f"2015/{date}/inside__{k}_q{q}", "leaguedashplayerptshot",
+                        shot_params(2015, date, BANDS[k], q, "Less Than 10 ft"))
+            print(f"{date} inside-10-ft done, {count()} requests so far", flush=True)
     elif what == "2027":
         for date in DATES_2027:
             pull_date(2027, date)

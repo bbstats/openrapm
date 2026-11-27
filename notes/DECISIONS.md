@@ -14391,3 +14391,123 @@ sideways; the new column sits where WOSA began.
 hover line the owner's approved wording: "Standard error: sampling noise from this season's games. Does not cover
 model bias."  Corrected on the way: the number does include the noise in a player's box score stats, the larger half
 of it; what it leaves out is bias, the model wrong the same way in every one of the 30 ratings.
+
+## A proxy for the closest defender and his distance on every shot: a read, nothing built (the owner, 2026-11-25: "is there any way to get a PROXY for closest defender, and then closest defender distance. just on shots (incl FTA I guess)! ultimate goal here is EXTREMELY GOOD shot quality model", then 2026-11-26: "make sure 1 & 2 etc deal w/ defender distance! ok, go!"; six agents, `scratch/2026-11-25_closest_defender/`)
+
+**The question.**  For every field-goal attempt and every shooting-foul trip, without tracking: who the closest
+defender was, and how far from the shooter he stood.  The owner's starting list: a blocked shot, the blocker; a fouled
+shot, the fouler; otherwise a percentage from matchup data.  The use is a shot-quality model with a shooter adjustment
+and a defender adjustment.  Nothing here touches the ratings.
+
+**Truth and data.**  The tracking files lost on 2026-11-16 were downloaded again.
+- The 2014-15 shot log (OpenML 42806, `data/tracking/shotlog_openml/`), matched to the play-by-play by shot order:
+  127,522 of 128,069 attempts, October's count (`shared/shotlog_join.py` writes `shared/shotlog_2015_joined.parquet`).
+  It holds 281 chosen shooters, to 2015-03-04.
+- The 2015-16 player movement files (`data/tracking/movement_7z/`, 636 archives, 631 games): 102,249 of 106,245
+  attempts labeled at the release (`movement/`; October labeled 102,444).  The release finder changed: the release
+  must fall while the clock runs, which moved "the fouler is the closest defender" on made shots from 62% to 78%.
+- `shared/floor_log.py` writes the ten players on the floor at every play-by-play row, from the stint parser.
+- stats.nba.com answered about 1,250 requests; every answer is saved under `data/tracking/` or the agent's folder.
+
+**The answer: partly.**  Distance has one route with real information, the counts stats.nba.com serves of a shooter's
+attempts by defender-distance range (0-2, 2-4, 4-6 and 6+ ft), per game and per quarter, 2013-14 on.  The closest
+defender's identity stays uncertain by every route: nothing known before the shot's result names him on more than 6
+shots in 10, and with tracking the player guarding the shooter over the possession is the closest defender at the
+release on 68%.  In a make model the true distance is worth about 20 times what the true defender adds on top of it.
+
+**Who the closest defender was.**  "Right" is the share of shots on which the proxy's most likely defender is the true
+one; blind chance among the five on the floor is 20%.
+
+| proxy | exists for | uses the result | right | measured on |
+|---|---|---|---|---|
+| same height rank as the shooter | every season | no | 37% | 2014-15 |
+| a model on heights, weights, positions, shot location and box-score season rates | every season | no | 43% | 2014-15 |
+| matchup time on the shooter that game, with heights and positions | 2017-18 on | no | 47% | 2015-16, matchups rebuilt from tracking |
+| served closest-defender counts per game | 2013-14 to 2016-17, 2024-25 on | no | 49% | 2014-15, 38 dates |
+| the same counts per quarter | the same | no | 59% | 2014-15, 10 dates |
+| the blocker, on a blocked shot | every season | yes | 69%, 66% | 2014-15, 2015-16 |
+| the fouler, on a made shot with a shooting foul | every season | yes | 79%, 78% | 2014-15, 2015-16 |
+| the fouler, on a shooting-foul trip with no field-goal attempt | every season | yes | 76% | 2015-16 |
+| the player guarding the shooter over the possession | tracking only | no | 68% | 2015-16 |
+
+The guarding defender is the closest at the release on 60% of rim shots, 65% in the paint, 70% from midrange, 74% on
+long twos, 77% on corner threes and 75% above the break; 85% in transition and 55% on putbacks.  When it is someone
+else he is the passer's defender 25% of the time and a teammate at least 2 inches taller 36%.  The blocker is the
+closest defender on 66% of blocked rim shots and 95% of blocked threes; when he is not, he is the taller player 65% of
+the time, and the same third of blocks goes to someone other than the shooter's matchup defender in the matchup tables
+of 2017-18 to 2023-24 and in this season's per-game matchup files (32.5% of 1,948 blocks).  The owner published the
+31% in 2015 ("Reinterpreting Defenders with SportVU", Nylon Calculus).
+
+**How far away he was** (2014-15, scored against the shot log; "range right" is the most likely of the four ranges).
+
+| what is known | range right | share of distance's variance | make-model gain a shot | share of the true distance's gain |
+|---|---|---|---|---|
+| play-by-play only | 46% | 0.32 | 0 | 0 |
+| served counts per game, attempts only | 57% | 0.44 | 0.00130 | 0.37 |
+| served counts per quarter, attempts only | 68% | 0.53 | 0.00208 | 0.59 |
+| the true range | 100% | 0.74 | 0.00228 | 0.64 |
+| the true distance | | 1.00 | 0.00354 | 1.00 |
+
+These five rows are the 10 dates pulled per quarter (118 games, 16,640 logged attempts); the standard error of each
+gain is about 0.0005, and of per quarter over per game 0.0004.  On all 38 dates per game: range right 58%, gain
+0.00130 against the true range's 0.00316 and the true distance's 0.00412.  Each game is solved by placing every shot
+in a range so that every served count comes out right, starting from a play-by-play model of the range; with the
+counts shuffled across games or moved to another quarter the gain is zero.  Given the log's own per-quarter counts the
+same solve is right 78% of the time: the served counts and the 2015 log are two processings of the same tracking and
+put at least 12% of shots in different ranges.  Checked by the lead from the saved answers
+(`lead_probe/quarter_spot_check.py`): a shooter's served attempts in a quarter equal the play-by-play's in 99.99% of
+shooter-quarters, and where he took one two or one three in a quarter, 21% of logged shots, the served range is the
+log's range 83% of the time.
+
+Without the counts nothing known before the result adds much.  The play-by-play explains 33 to 35% of the variance in
+distance in both seasons; a defender's own habit of playing close repeats between halves at 0.55 on twos and a
+shooter's at 0.70, but as inputs to the make model the defender's habit gained 21% of the true distance's gain on
+2014-15 and nothing on 2015-16, and the 2014-15 number is mostly his team: unresolved.  After the result: blocked
+shots have a median distance of 2.1 ft; makes are 0.8 ft more open than misses at the rim and 0.2 to 0.4 ft elsewhere.
+
+**What the true values are worth to a make model**, held out by game: the true distance 0.0069 a shot on 2014-15 and
+0.0077 on 2015-16; the true closest defender on top of it 0.00033 with a standard error of 0.00007.
+
+**A defender adjustment.**  With the true closest defender, defenders' make percentage allowed on twos, after location
+and distance, has a spread of 2.4 points in both seasons and repeats between halves at 0.18 to 0.24; on threes it does
+not repeat (0.03, 0.09).  With proxy chances in place of the true defender the spread is 0.9 to 1.3 points and its
+correlation with the truth 0.56 to 0.69.  A block names the defender only on a miss: proxy chances alone put the
+leading shot-blockers 1.9 to 2.7 points worse than the truth, and setting the blocker to certain on blocked shots
+overcorrects to 0.6 better.  The defender's identity has to be estimated together with the result.
+
+**What stats.nba.com answers.**  No route gives the defender or the distance shot by shot: the shot log endpoint is
+gone, the video lists and the shot chart ignore the distance filter, and the play-by-play names only the blocker and
+the fouler.  The tracking, matchup, hustle and defensive box scores ignore a time window (`lead_probe/range_probe.py`).
+
+| seasons | a shooter's attempts by range, per game and per quarter | the shots on which a player was the closest defender |
+|---|---|---|
+| 2013-14 to 2016-17 | exact; 19% within 2 ft | exact: a team's defenders add up to the opponent's attempts |
+| 2017-18 to 2023-24 | exact; 12 to 13% within 2 ft | the matchup table's charge, 8 to 13% over the opponent's attempts; equal to the matchup table for 99.3 to 99.8% of defenders in 2018 to 2020 |
+| 2024-25 on | 1 to 1.6% of attempts have no range | about one defender a shot, 96 to 99% of attempts |
+
+The ranges cross in one request with the quarter, the shot clock, dribbles, touch time and catch-and-shoot, and every
+crossing added up.  Splitting a shooter's quarter at 10 ft did not help.  The counts that mattered are 32 requests a
+game date: 68,032 for the 2,126 regular-season dates of 2013-14 to 2026-27, 38 hours at 2 seconds apart; 40 a date with
+the game's own counts for overtime, 85,040 and 47 hours; the playoffs' 581 dates 18,592 to 23,240 more.
+
+**Today's seasons** (the `matchups` agent, 259 games of 2026-27).  A pair's shot counts in the per-game matchup file
+are the defender matched on the shooter, not the defender who made the play: 32.5% of blocked shots are charged to
+someone other than the blocker.  Matchup time alone puts 0.53 on its most likely defender and 0.27 to 0.29 on the
+player who blocked or fouled; a pair's makes and misses, which use the result, raise those to 0.76 and 0.46 to 0.54.
+Who guards a shooter says little about how open his shots are once position is known: year to year 0.10 for guards,
+0.17 for forwards, 0.01 for centers.
+
+**Outside sources** (the `hunt` agent; `hunt/sources.csv`).  Complete shot logs for 2013-14 (202,689 attempts) and
+2014-15 (203,590, every shooter, through April) are in public GitHub repositories with no license
+(hwchase17/sportvu; tdy/NBAstat holds a second 2014-15 scrape).  Not downloaded: the owner's call.  Nothing per shot
+exists after January 2016, and no public work estimates the closest defender without tracking.  The league's tracking
+has had three providers: STATS SportVU to 2016-17, Second Spectrum to 2022-23, Hawk-Eye from 2023-24.
+
+**Not settled.**  The defender's distance habit as a make-model input, above.  The `hunt` agent read 2024-25 on as "the
+matchup table names the defender on the shot" from the season totals; the `matchups` agent's per-game test says the
+attempt is still charged to the matchup defender.  The per-quarter result is the STATS era only: no season after
+2015-16 has a per-shot truth, though a make-model gain can be measured in any season.
+
+**Waits on the owner.**  Whether to download the complete 2013-14 and 2014-15 logs; whether to pull the per-quarter
+counts, and for how many seasons; and which player a blocked shot's defender is, the closest at the release or the
+blocker.
