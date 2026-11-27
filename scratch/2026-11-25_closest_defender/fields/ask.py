@@ -23,7 +23,7 @@ ROOT = HERE.parents[2]
 RAW = ROOT / "data" / "tracking" / "fields_counts"
 LOG = HERE / "requests.csv"
 STAMP = HERE / "last_request.txt"
-CAP = 100
+CAP = 225          # 100 for the first task, 140 more for the follow-up (2026-11-27)
 SPACING = 4.5
 
 sys.path.insert(0, str(ROOT / "src"))

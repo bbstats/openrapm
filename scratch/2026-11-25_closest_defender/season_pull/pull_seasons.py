@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import csv
 import datetime
+import functools
 import json
 import sys
 import time
@@ -47,7 +48,10 @@ sys.path.insert(0, str(HERE.parent / "pinning"))
 
 from pull import BANDS, CATS, defend_params, shot_params  # noqa: E402  (the pinning agent's request parameters)
 
+FIELD_RAW = ROOT / "data" / "tracking" / "fields_counts"
 SEASONS = (2015, 2026)
+DRIBBLES = {"d0": "0 Dribbles", "d1": "1 Dribble", "d2": "2 Dribbles", "d3_6": "3-6 Dribbles", "d7p": "7+ Dribbles"}
+TOUCHES = {"t_lt2": "Touch < 2 Seconds", "t2_6": "Touch 2-6 Seconds", "t6p": "Touch 6+ Seconds"}
 QUARTERS = ("1", "2", "3", "4")
 BAND_KEYS = ("b0_2", "b2_4", "b4_6", "b6p")
 CATEGORY_KEYS = ("overall", "three", "lt6", "lt10", "gt15")
@@ -56,6 +60,7 @@ PER_PROCESS = 400
 QUIET = (datetime.time(5, 55), datetime.time(6, 25))    # the morning job runs 6:00 to about 6:20 AM (outputs/daily)
 
 
+@functools.lru_cache(maxsize=None)
 def season_dates(season: int) -> tuple[list[str], set[str]]:
     """The season's regular-season game dates, and those with an overtime game."""
     from openrapm.data.config import load_config
@@ -68,8 +73,30 @@ def season_dates(season: int) -> tuple[list[str], set[str]]:
     return sorted(games.GAME_DATE.unique()), overtime_dates
 
 
+def field_params(season: int, date: str, **field) -> dict:
+    """leaguedashplayerptshot for one date, whole game, one dribble range or one touch-time range."""
+    from nba_api.stats.endpoints import leaguedashplayerptshot as endpoint
+    day = pd.to_datetime(date).strftime("%m/%d/%Y")
+    call = endpoint.LeagueDashPlayerPtShot(get_request=False, season=f"{season - 1}-{str(season)[-2:]}",
+                                           per_mode_simple="Totals", season_type_all_star="Regular Season",
+                                           date_from_nullable=day, date_to_nullable=day, **field)
+    return {key: ("" if value is None else value) for key, value in call.parameters.items()}
+
+
+def path_of(name: str) -> Path:
+    """Where an answer is saved: the range and defender counts beside the pinning agent's, the dribble and
+    touch-time counts (names that start "fields:") beside the fields agent's."""
+    if name.startswith("fields:"):
+        return FIELD_RAW / f"{name[len('fields:'):]}.json"
+    return RAW / f"{name}.json"
+
+
 def planned() -> list[tuple[str, str, dict]]:
-    """Every (name, endpoint, parameters) of the pull, in order: 2014-15 first, date by date."""
+    """Every (name, endpoint, parameters) of the pull, in order.
+
+    First the per-quarter range and defender counts, 2014-15 then 2025-26, date by date.  Then, added 2026-11-27
+    after the `fields` agent's read, the per-GAME counts of dribbles and touch time for the same two seasons, 8
+    requests a date: per game is the tier with the most make-model gain per request."""
     requests = []
     for season in SEASONS:
         dates, overtime_dates = season_dates(season)
@@ -83,6 +110,15 @@ def planned() -> list[tuple[str, str, dict]]:
                 for key in CATEGORY_KEYS:
                     requests.append((f"{season}/{date}/defend__{key}{tag}", "leaguedashptdefend",
                                      defend_params(season, date, CATS[key], quarter)))
+    for season in SEASONS:
+        dates, _ = season_dates(season)
+        for date in dates:
+            for key, value in DRIBBLES.items():
+                requests.append((f"fields:{season}/{date}/dribble__{key}", "leaguedashplayerptshot",
+                                 field_params(season, date, dribble_range_nullable=value)))
+            for key, value in TOUCHES.items():
+                requests.append((f"fields:{season}/{date}/touch__{key}", "leaguedashplayerptshot",
+                                 field_params(season, date, touch_time_range_nullable=value)))
     return requests
 
 
@@ -112,15 +148,16 @@ def ask(endpoint: str, parameters: dict):
 
 def main() -> None:
     from openrapm.data.dashboards import answer_within
-    todo = [(name, endpoint, parameters) for name, endpoint, parameters in planned()
-            if not (RAW / f"{name}.json").exists()]
+    todo = [(name, endpoint, parameters) for name, endpoint, parameters in planned() if not path_of(name).exists()]
     total = len(planned())
     print(f"planned {total} answers, {total - len(todo)} on disk, {len(todo)} to ask", flush=True)
     if len(sys.argv) > 1 and sys.argv[1] == "plan":
         for season in SEASONS:
             dates, overtime_dates = season_dates(season)
             left = sum(1 for name, _, _ in todo if name.startswith(f"{season}/"))
-            print(f"  {season}: {len(dates)} dates, {len(overtime_dates)} with overtime, {left} answers to ask")
+            fields_left = sum(1 for name, _, _ in todo if name.startswith(f"fields:{season}/"))
+            print(f"  {season}: {len(dates)} dates, {len(overtime_dates)} with overtime, {left} range and defender "
+                  f"answers to ask, {fields_left} dribble and touch answers to ask")
         return
     asked, errors_in_a_row, last_start = 0, 0, 0.0
     for name, endpoint, parameters in todo:
@@ -155,7 +192,7 @@ def main() -> None:
                 raise SystemExit(4)
             continue
         errors_in_a_row = 0
-        path = RAW / f"{name}.json"
+        path = path_of(name)
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", encoding="utf-8") as handle:
             json.dump({"name": name, "endpoint": endpoint, "params": parameters, "url": url, "status": status,
@@ -163,7 +200,7 @@ def main() -> None:
         log_row(name, status, len(text or ""), seconds)
         if asked % 36 == 0:
             print(f"{time.strftime('%I:%M %p')}  {asked} asked in this process, last {name}", flush=True)
-    remaining = [name for name, _, _ in planned() if not (RAW / f"{name}.json").exists()]
+    remaining = [name for name, _, _ in planned() if not path_of(name).exists()]
     if remaining:
         print(f"{len(remaining)} answers still missing after this pass (errors above): another pass is needed",
               flush=True)

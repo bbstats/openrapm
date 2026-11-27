@@ -59,7 +59,10 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   (200,660 attempts, 98.3% of the play-by-play's) and `shared/shotlog_2015_full_joined.parquet` (202,681, 98.6%).
   The 2014-15 file agrees with the OpenML copy and with the second scrape on every shared attempt.
 - **A PULL MAY BE RUNNING**, started 2026-11-26 11:33 PM by `nohup bash .../season_pull/run_pull.sh`: 12,123
-  requests, 2 seconds apart, quiet from 5:55 to 6:25 AM for the morning job, about 7.5 hours.  It survives the session
+  requests for the per-quarter range and defender counts, then 2,608 for the per-game dribble and touch-time counts of
+  the same two seasons (added 2026-11-27 on the owner's "Do whatever you personally want/what you would recommend",
+  after the `fields` agent's read), 2 seconds apart, quiet from 5:55 to 6:25 AM for the morning job, about 9 hours in
+  all.  It survives the session
   that started it.  Progress: `season_pull/pull.log` and `requests.csv`; it writes `DONE` or `FAILED` there.  To stop
   it: create the file `season_pull/STOP`.  To resume: run the same command; nothing is asked twice.
   `season_pull/pull_seasons.py plan` counts what is left.
