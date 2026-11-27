@@ -127,8 +127,8 @@ def season_columns(cfg: dict, rows: pd.DataFrame, settings, kept: dict,
     pace = wins.pace_effects(stints, seconds, choices.pace_penalty, choices.pace_min_seconds)
     rated = rating_rows(cfg, season, rows, regular)[RATING_COLUMNS]
     bar = wins.starter_bar(rated, wins.starts_and_minutes(stints, seconds), pace, choices.starters)
-    weight = wins.leverage_inside_games(stints, seconds, model)
-    computed = wins.season_wins(stints, seconds, rated, weight, pace, bar, choices.points_per_win)
+    weight = wins.leverage_by_team(stints, seconds, model)
+    computed =wins.season_wins(stints, seconds, rated, weight, pace, bar, choices.points_per_win)
     return wins.wins_columns(rows, computed), season_summary(cfg, stints, seconds, rated, model, bar, season)
 
 

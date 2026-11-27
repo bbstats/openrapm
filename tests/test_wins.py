@@ -420,6 +420,28 @@ def test_the_parts_add_up_and_the_long_way_round_gives_the_same_wins():
     assert long_way.reindex(got.index).to_numpy() == pytest.approx(got.wosa.to_numpy(), abs=1e-10)
 
 
+def test_every_team_carries_the_same_leverage_times_possessions():
+    """The owner, 2026-11-27: "sum of (leverage x possessions played) should be the exact same for every team"."""
+    stints, seconds, _, _ = _league()
+    fast = stints.home_team_id.to_numpy() == stints.home_team_id.iloc[0]
+    stints = stints.assign(poss_h=np.where(fast, stints.poss_h * 1.2, stints.poss_h))     # one team plays faster
+    home, away = wins.leverage_by_team(stints, seconds, wins.fit_win_model(stints, seconds, 2001))
+    possessions = (stints.poss_h + stints.poss_a).to_numpy(dtype=float)
+    totals = pd.Series(np.concatenate([home * possessions, away * possessions])).groupby(
+        np.concatenate([stints.home_team_id, stints.away_team_id])).sum()
+    assert totals.to_numpy() == pytest.approx(totals.mean())
+    assert totals.mean() == pytest.approx(2.0 * possessions.sum() / totals.size)        # the season's mean weight is 1
+
+
+def test_the_long_way_round_matches_with_a_weight_per_team():
+    stints, seconds, ratings, pace = _league()
+    pair = wins.leverage_by_team(stints, seconds, wins.fit_win_model(stints, seconds, 2001))
+    bar = wins.starter_bar(ratings, wins.starts_and_minutes(stints, seconds), pace, 20)
+    got = wins.season_wins(stints, seconds, ratings, pair, pace, bar, 27.0).set_index("player_id")
+    long_way = wins.counterfactual_wins(stints, seconds, ratings, pair, pace, bar, 27.0)
+    assert long_way.reindex(got.index).to_numpy() == pytest.approx(got.wosa.to_numpy(), abs=1e-10)
+
+
 def test_each_side_is_his_rating_over_the_bar_times_his_possessions_times_his_leverage():
     stints, seconds, ratings, pace = _league()
     relative = wins.relative_leverage(stints, seconds, wins.fit_win_model(stints, seconds, 2001))

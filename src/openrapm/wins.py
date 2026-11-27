@@ -28,7 +28,9 @@ Words used below
                      as a buzzer-beater does, so a lopsided game counts as much as a close one: its weight goes to the
                      possessions that built the lead, and its decided end stays near 0.  Read against the season's mean
                      instead (`relative_leverage`, shipped first), San Antonio's 2026 games read 0.89 with Wembanyama
-                     and 1.06 without: a player was marked down for the blowouts he caused
+                     and 1.06 without: a player was marked down for the blowouts he caused.  Then each team's side is
+                     scaled so every team's sum of weight x possessions played is the league's mean
+                     (`leverage_by_team`): no team gains for playing fast or for more games played so far
     points per win   how many rating points, weighted by the weight, a team needs for one more win: one number, 30,
                      read from the standings over 30 seasons (check 157; 28.7, 28.9 and 30.4 by era, each season's
                      correlation 0.92 to 0.98).  The win model's own 1 over its mean leverage reads 41 to 45 and is not
@@ -79,7 +81,7 @@ from .swap_test import AWAY, HOME, PERIOD_END_SECONDS
 
 __all__ = ["STINT_COLUMNS", "WINS_COLUMNS", "SPREAD_BIN_EDGES", "share_left", "game_results", "strength_gap",
            "WinModel", "fit_win_model", "spread_at", "lead_kept", "win_probability", "leverage", "relative_leverage",
-           "leverage_inside_games", "mean_leverage", "net_points_per_win", "rating_points_per_win", "PACE_CONTEXT",
+           "leverage_inside_games", "leverage_by_team", "mean_leverage", "net_points_per_win", "rating_points_per_win", "PACE_CONTEXT",
            "PaceRows", "PaceFit",
            "pace_rows", "solve_pace", "pace_error", "pace_effects", "player_index", "starts_and_minutes",
            "expected_margins", "Bar", "starter_bar", "season_wins", "counterfactual_wins", "wins_columns"]
@@ -271,6 +273,30 @@ def leverage_inside_games(stints: pd.DataFrame, seconds: np.ndarray, model: WinM
     return np.divide(lever, mean, out=np.ones(len(frame)), where=mean > 0.0)
 
 
+def leverage_by_team(stints: pd.DataFrame, seconds: np.ndarray, model: WinModel) -> tuple[np.ndarray, np.ndarray]:
+    """(each stint's weight for the home team, for the away team): `leverage_inside_games`, then each team's side
+    scaled so every team's sum of weight x possessions played, both ends, is the league's mean (the owner, 2026-11-27:
+    "sum of (leverage x possessions played) should be the exact same for every team").  No team gains for playing fast
+    or for having played more games so far.
+
+    Example: a team at 100 possessions a game in a league at 98 reads 0.98 on its side of every stint."""
+    weight = leverage_inside_games(stints, seconds, model)
+    levered = weight * (stints.poss_h + stints.poss_a).to_numpy(dtype=float)
+    home_team, away_team = stints.home_team_id.to_numpy(), stints.away_team_id.to_numpy()
+    totals = pd.Series(np.concatenate([levered, levered])).groupby(np.concatenate([home_team, away_team])).sum()
+    scale = totals.mean() / totals.where(totals > 0.0)
+    return (weight * scale.reindex(home_team).fillna(1.0).to_numpy(),
+            weight * scale.reindex(away_team).fillna(1.0).to_numpy())
+
+
+def _sides(weight) -> tuple[np.ndarray, np.ndarray]:
+    """(home weight, away weight) from a `leverage_by_team` pair or one weight both teams share."""
+    if isinstance(weight, tuple):
+        return np.asarray(weight[0], dtype=float), np.asarray(weight[1], dtype=float)
+    weight = np.asarray(weight, dtype=float)
+    return weight, weight
+
+
 def _team_season(results: pd.DataFrame, home_values: pd.Series) -> pd.DataFrame:
     """Per team: wins above half its games, and `home_values` (the home team's view, per game) from its own view."""
     margin = results.margin.to_numpy(dtype=float)
@@ -446,8 +472,9 @@ def starter_bar(ratings: pd.DataFrame, starts: pd.DataFrame, pace: pd.DataFrame,
 def season_wins(stints: pd.DataFrame, seconds: np.ndarray, ratings: pd.DataFrame, weight: np.ndarray,
                 pace: pd.DataFrame, bar: Bar, points_per_win: float) -> pd.DataFrame:
     """One row per player in the stints: player_id and the columns WINS_COLUMNS, from the equation at the top of this
-    module; `weight` is each stint's `leverage_inside_games`."""
-    lever = weight / float(points_per_win)
+    module; `weight` is the `leverage_by_team` pair, or one weight per stint both teams share."""
+    weight_h, weight_a = _sides(weight)
+    lever_h, lever_a = weight_h / float(points_per_win), weight_a / float(points_per_win)
     margin = expected_margins(stints, ratings)[0]
     player_ids, home, away = player_index(stints)
     poss_h, poss_a = stints.poss_h.to_numpy(dtype=float), stints.poss_a.to_numpy(dtype=float)
@@ -457,17 +484,18 @@ def season_wins(stints: pd.DataFrame, seconds: np.ndarray, ratings: pd.DataFrame
     effect = pace.set_index("player_id").pace_effect.reindex(player_ids).fillna(0.0).to_numpy(dtype=float)
     above_pace = effect - bar.pace
 
-    own_end = np.asarray(home.T @ (lever * poss_h) + away.T @ (lever * poss_a))
-    other_end = np.asarray(home.T @ (lever * poss_a) + away.T @ (lever * poss_h))
-    per_share = lever * seconds / REGULATION_SECONDS
-    margin_part = np.asarray(home.T @ (per_share * margin) - away.T @ (per_share * margin))
-    time_part = np.asarray(home.T @ per_share + away.T @ per_share)
+    own_end = np.asarray(home.T @ (lever_h * poss_h) + away.T @ (lever_a * poss_a))
+    other_end = np.asarray(home.T @ (lever_h * poss_a) + away.T @ (lever_a * poss_h))
+    share_h, share_a = lever_h * seconds / REGULATION_SECONDS, lever_a * seconds / REGULATION_SECONDS
+    margin_part = np.asarray(home.T @ (share_h * margin) - away.T @ (share_a * margin))
+    time_part = np.asarray(home.T @ share_h + away.T @ share_a)
     wosa_off, wosa_def = above_off * own_end / 100.0, above_def * other_end / 100.0
     wosa_pace = above_pace * (margin_part - above_total * time_part) / 100.0
 
     own_side = np.asarray(home.T @ poss_h + away.T @ poss_a)
     other_side = np.asarray(home.T @ poss_a + away.T @ poss_h)
-    mean_lever = float(np.average(lever, weights=poss_h + poss_a))
+    mean_lever = float(np.average(np.concatenate([lever_h, lever_a]),
+                                  weights=np.concatenate([poss_h + poss_a, poss_h + poss_a])))
 
     def mean_weight(levered: np.ndarray, possessions: np.ndarray) -> np.ndarray:
         """His mean weight over these possessions, against the season's; 0 with none."""
@@ -488,7 +516,8 @@ def counterfactual_wins(stints: pd.DataFrame, seconds: np.ndarray, ratings: pd.D
     """Each player's wins computed the long way, one stint and player at a time: his team's expected points for and
     against with him, minus the same with an average starter in his place on the possessions that would then be played.
     `season_wins` must equal it to rounding: `tests/test_wins.py` holds it there, and the check over every season."""
-    lever = weight / float(points_per_win)
+    weight_h, weight_a = _sides(weight)
+    lever_h, lever_a = weight_h / float(points_per_win), weight_a / float(points_per_win)
     edge = expected_margins(stints, ratings)[1]
     player_ids, home, away = player_index(stints)
     offense = _ratings_for(player_ids, ratings, "rating_off")
@@ -499,12 +528,12 @@ def counterfactual_wins(stints: pd.DataFrame, seconds: np.ndarray, ratings: pd.D
     half_edge = edge * at_home / 2.0
     # per side: the possessions at his team's end, at the other end, and the two levels that add up to its margin
     sides = ((HOME, stints.poss_h.to_numpy(dtype=float), stints.poss_a.to_numpy(dtype=float),
-              home_off - away_def + half_edge, home_def - away_off + half_edge),
+              home_off - away_def + half_edge, home_def - away_off + half_edge, lever_h),
              (AWAY, stints.poss_a.to_numpy(dtype=float), stints.poss_h.to_numpy(dtype=float),
-              away_off - home_def - half_edge, away_def - home_off - half_edge))
+              away_off - home_def - half_edge, away_def - home_off - half_edge, lever_a))
     effects = pace.set_index("player_id").pace_effect
     totals = pd.Series(0.0, index=player_ids)
-    for slots, own, other, scored, stopped in sides:
+    for slots, own, other, scored, stopped, lever in sides:
         for slot in slots:
             player = stints[slot].to_numpy(dtype=np.int64)
             above_off = pd.Series(offense, index=player_ids).reindex(player).to_numpy() - bar.off
