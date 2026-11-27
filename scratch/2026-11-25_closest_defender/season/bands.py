@@ -40,17 +40,18 @@ def _fit_soft(X: pd.DataFrame, Q: np.ndarray, rounds: int, floor: float = 1e-3):
     import lightgbm as lgb
     rows, labs = np.nonzero(Q > floor)
     d = lgb.Dataset(X.iloc[rows], labs, weight=Q[rows, labs], categorical_feature=["spot_i", "ctx_i"])
-    return lgb.train(lgb_params(), d, num_boost_round=rounds)
+    return lgb.train(lgb_params(num_class=Q.shape[1]), d, num_boost_round=rounds)
 
 
 def league_mix(s: pd.DataFrame, g: Groups) -> np.ndarray:
     """Every shot's prior = the served mix of its shot value over the whole set."""
-    tot = {2: np.zeros(K), 3: np.zeros(K)}
+    k = getattr(g, "k", K)
+    tot = {2: np.zeros(k), 3: np.zeros(k)}
     val = s.value.to_numpy()
     for idx, c, exact in g.items:
         if c is not None:
             tot[int(val[idx[0]])] += c
-    P = np.zeros((len(s), K))
+    P = np.zeros((len(s), k))
     for v in (2, 3):
         P[val == v] = (tot[v] + 1) / (tot[v] + 1).sum()
     return P
@@ -69,11 +70,11 @@ def em_model(s: pd.DataFrame, g: Groups, iters: int = 8, folds: int = 2, rounds:
         P = league_mix(s, g)
     else:
         f = g.forced()
-        lab = np.zeros((len(s), K))
+        lab = np.zeros((len(s), g.k))
         for idx, c, exact in g.items:
             if exact and (c > 0).sum() == 1:
                 lab[idx, int(np.argmax(c))] = 1.0
-        P = np.zeros((len(s), K))
+        P = np.zeros((len(s), g.k))
         for k in range(folds):
             tr = (fold != k) & f
             m = _fit_soft(X[tr], lab[tr], rounds)

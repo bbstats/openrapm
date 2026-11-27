@@ -1,0 +1,49 @@
+inputs,shots,log_loss,gain,gain_se_by_game,spot
+play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter),70817,0.6567601110641199,0.0,0.0,twos
+"+ recovered range chances, truth-free prior",70817,0.6520026910074576,0.004757420056662231,0.0003669708621999941,twos
+"PLACEBO + truth-free, counts moved to another quarter",70817,0.656821674384767,-6.156332064717328e-05,5.059538068963933e-05,twos
+"PLACEBO + truth-free, counts from another date's shooter with the same attempts",70817,0.6567997865767298,-3.9675512609908265e-05,3.9668277624734786e-05,twos
+"+ recovered range chances, truth-free prior, with the no-range chance",70817,0.6508661192604828,0.0058939918036370826,0.00041712072836939414,twos
+"PLACEBO, same attempts, with the no-range chance",70817,0.6568408774277348,-8.076636361491679e-05,4.371514939529845e-05,twos
+play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter),50166,0.6468992860976156,0.0,0.0,threes
+"+ recovered range chances, truth-free prior",50166,0.6466129503377204,0.0002863357598951961,0.00012441605044777017,threes
+"PLACEBO + truth-free, counts moved to another quarter",50166,0.646978125701611,-7.88396039954084e-05,3.719854961685365e-05,threes
+"PLACEBO + truth-free, counts from another date's shooter with the same attempts",50166,0.6469548972784932,-5.561118087764075e-05,3.476076008137245e-05,threes
+"+ recovered range chances, truth-free prior, with the no-range chance",50166,0.6466224897952563,0.0002767963023592575,0.00012850947194116913,threes
+"PLACEBO, same attempts, with the no-range chance",50166,0.6469595901369247,-6.030403930916118e-05,4.895932718025891e-05,threes
+play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter),34032,0.6292096497726614,0.0,0.0,rim
+"+ recovered range chances, truth-free prior",34032,0.6216010985600796,0.007608551212581677,0.000653755828277332,rim
+"PLACEBO + truth-free, counts moved to another quarter",34032,0.6293087569006809,-9.910712801964607e-05,4.083654214062123e-05,rim
+"PLACEBO + truth-free, counts from another date's shooter with the same attempts",34032,0.6292948948677377,-8.524509507635681e-05,5.935763762011188e-05,rim
+"+ recovered range chances, truth-free prior, with the no-range chance",34032,0.6197409337423068,0.009468716030354622,0.0007655408707728721,rim
+"PLACEBO, same attempts, with the no-range chance",34032,0.6293384254838937,-0.00012877571123254828,6.47090822750507e-05,rim
+play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter),19149,0.6835052074973176,0.0,0.0,paint
+"+ recovered range chances, truth-free prior",19149,0.680509424576083,0.0029957829212345077,0.0005627000772862145,paint
+"PLACEBO + truth-free, counts moved to another quarter",19149,0.6836864461929884,-0.00018123869567080245,0.00014820123621550632,paint
+"PLACEBO + truth-free, counts from another date's shooter with the same attempts",19149,0.6837558459481254,-0.00025063845080795295,5.443111092639552e-05,paint
+"+ recovered range chances, truth-free prior, with the no-range chance",19149,0.6797924045941803,0.0037128029031371834,0.0006301902469151258,paint
+"PLACEBO, same attempts, with the no-range chance",19149,0.6837912259591788,-0.00028601846186132444,7.437437789197134e-05,paint
+play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter),11547,0.6859307905086427,0.0,0.0,mid
+"+ recovered range chances, truth-free prior",11547,0.6850196143715351,0.0009111761371075755,0.0004886257704282643,mid
+"PLACEBO + truth-free, counts moved to another quarter",11547,0.6862326884000597,-0.00030189789141693357,0.00014507454705090176,mid
+"PLACEBO + truth-free, counts from another date's shooter with the same attempts",11547,0.6862142744298583,-0.0002834839212156673,0.00013330074978107348,mid
+"+ recovered range chances, truth-free prior, with the no-range chance",11547,0.6845806778412539,0.0013501126673887908,0.0005722538014774361,mid
+"PLACEBO, same attempts, with the no-range chance",11547,0.6861469635741511,-0.00021617306550834986,0.00020460472030281625,mid
+play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter),6089,0.6723754008281799,0.0,0.0,long_two
+"+ recovered range chances, truth-free prior",6089,0.6713480902089162,0.001027310619263743,0.0007032752495692327,long_two
+"PLACEBO + truth-free, counts moved to another quarter",6089,0.6724934412167007,-0.00011804038852085,0.000356188426509613,long_two
+"PLACEBO + truth-free, counts from another date's shooter with the same attempts",6089,0.672607127374288,-0.00023172654610809375,0.00045639569384701046,long_two
+"+ recovered range chances, truth-free prior, with the no-range chance",6089,0.6714703526964853,0.000905048131694618,0.0007078724384162059,long_two
+"PLACEBO, same attempts, with the no-range chance",6089,0.6723272489823039,4.815184587597056e-05,0.0005942638039724919,long_two
+play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter),13130,0.6597662869190672,0.0,0.0,corner_three
+"+ recovered range chances, truth-free prior",13130,0.6594641232049142,0.00030216371415293345,0.00029836893078147124,corner_three
+"PLACEBO + truth-free, counts moved to another quarter",13130,0.6597222973846447,4.3989534422596687e-05,0.0002017594260475814,corner_three
+"PLACEBO + truth-free, counts from another date's shooter with the same attempts",13130,0.6601605343676296,-0.00039424744856234273,0.00012382524291123026,corner_three
+"+ recovered range chances, truth-free prior, with the no-range chance",13130,0.6595459146553433,0.0002203722637239225,0.0003238313988838049,corner_three
+"PLACEBO, same attempts, with the no-range chance",13130,0.6603680351838169,-0.0006017482647496602,0.00014175507394887475,corner_three
+play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter),37036,0.6423101425499798,0.0,0.0,above_break_three
+"+ recovered range chances, truth-free prior",37036,0.6420395034720164,0.0002706390779634406,0.00015083663723600165,above_break_three
+"PLACEBO + truth-free, counts moved to another quarter",37036,0.6424229550994234,-0.00011281254944346906,6.0598346962626325e-05,above_break_three
+"PLACEBO + truth-free, counts from another date's shooter with the same attempts",37036,0.6423411830069448,-3.1040456964928565e-05,3.785414011928107e-05,above_break_three
+"+ recovered range chances, truth-free prior, with the no-range chance",37036,0.6420582556800302,0.00025188686994961153,0.00015312259295459797,above_break_three
+"PLACEBO, same attempts, with the no-range chance",37036,0.6423454197319447,-3.5277181964917575e-05,6.389487764806644e-05,above_break_three

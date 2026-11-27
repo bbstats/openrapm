@@ -1,0 +1,9 @@
+check,method,shots,most_likely_is_him,se,chance_given_to_him
+blocked shots: the blocker,prior alone,11726,0.4309227358007846,0.00495231922594108,0.2887245753434867
+made shots with a shooting foul: the fouler,prior alone,4829,0.3539034996893767,0.006885737606589203,0.2626876044841432
+blocked shots: the blocker,fitted to the counts,11726,0.4954801296264711,0.004709679737710304,0.42706560210221256
+made shots with a shooting foul: the fouler,fitted to the counts,4829,0.48229447090494926,0.007431078340827108,0.4278757136269815
+blocked shots: the blocker,PLACEBO counts moved to another quarter,11726,0.28944226505202114,0.004738482407927901,0.273086171941814
+made shots with a shooting foul: the fouler,PLACEBO counts moved to another quarter,4829,0.25243321598674673,0.006170398206773757,0.23745184739541964
+blocked shots: the blocker,the log's true closest defender,11207,0.685285981975551,,
+made shots with a shooting foul: the fouler,the log's true closest defender,4764,0.7858942065491183,,

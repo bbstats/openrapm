@@ -37,7 +37,7 @@ from make import base_logit, chances_inputs, distance_inputs, inter, layer  # no
 
 OUT = HERE / "out"
 OUT.mkdir(exist_ok=True)
-STEPS = ["counts", "ranges", "defender", "make", "score"]
+STEPS = ["counts", "ranges", "defender", "make", "checks", "score"]
 
 
 def say(msg):
@@ -108,10 +108,15 @@ def step_ranges(season):
         say(f"resuming from repeat {first}")
     done = CACHE / f"{tag}_em_Q.parquet"
     if not done.exists():
+        prev = {"P": start}
+
         def on_iter(it, P, Q, ll, secs):
             k = first + it
             save_mat(CACHE / f"{tag}_em_P_iter{k}.parquet", P, "p")
-            say(f"  repeat {k}: count log likelihood {ll:.1f} [{secs:.0f}s placing]")
+            ch = np.abs(P - prev["P"]).sum(1).mean() / 2 if prev["P"] is not None else float("nan")
+            prev["P"] = P
+            say(f"  repeat {k}: count log likelihood {ll:.1f}; mean change of a shot's prior {ch:.4f} "
+                f"[{secs:.0f}s placing]")
         h = em_model(day, G, iters=max(10 - first, 0), init="forced", on_iter=on_iter, start=start)
         P, Q, _ = h[-1]
         save_mat(CACHE / f"{tag}_em_P.parquet", P, "p")
@@ -121,6 +126,10 @@ def step_ranges(season):
     if not pl.exists():
         save_mat(pl, Groups(day, shift_quarters(sv)).place(P)[0], "q")
         say("placebo placed")
+    pl2 = CACHE / f"{tag}_em_Q_placebo_dates.parquet"
+    if not pl2.exists():
+        save_mat(pl2, Groups(day, shuffle_across_dates(day, sv, np.random.default_rng(23))).place(P)[0], "q")
+        say("placebo from another date's shooter with the same attempts placed")
     if season == 2015:
         for name, make_prior in [("log2014", lambda: fit_truth(shots(2014))(day)), ("ownlog", lambda: own_log(day))]:
             path = CACHE / f"{tag}_{name}_Q.parquet"
@@ -130,6 +139,31 @@ def step_ranges(season):
             save_mat(CACHE / f"{tag}_{name}_P.parquet", Pt, "p")
             save_mat(path, G.place(Pt)[0], "q")
             say(f"{name} prior placed")
+
+
+def shuffle_across_dates(day, sv, rng):
+    """Placebo: each shooter-quarter's counts given to a shooter-quarter of another date with the same numbers of
+    twos and threes (the counts stay feasible, describe someone else, and carry no shot volume)."""
+    g = day.groupby(["qkey", "shooter"]).value.agg(n2=lambda v: (v == 2).sum(), n3=lambda v: (v == 3).sum())
+    g = g.reset_index()
+    g["date"] = g.qkey.str.split("|").str[0]
+    src = {}
+    for _, grp in g.groupby(["n2", "n3"]):
+        keys = list(zip(grp.qkey, grp.shooter))
+        dts = grp.date.to_numpy()
+        perm = rng.permutation(len(keys))
+        for _ in range(3):
+            same = np.where(dts == dts[perm])[0]
+            if len(same) < 2:
+                break
+            perm[same] = perm[rng.permutation(same)]
+        for a, b in zip(keys, [keys[p] for p in perm]):
+            src[b] = a
+    m = pd.DataFrame([(bq, bp, aq, ap) for (bq, bp), (aq, ap) in src.items()],
+                     columns=["qkey", "player", "to_qkey", "to_player"])
+    out = sv.merge(m, on=["qkey", "player"], how="inner")
+    out["qkey"], out["player"] = out.to_qkey, out.to_player
+    return out.drop(columns=["to_qkey", "to_player"]).reset_index(drop=True)
 
 
 def own_log(day):
@@ -146,16 +180,17 @@ def step_defender(season):
     tag = f"{season}_{len(dates)}d"
     ddir = CACHE / f"{tag}_defender"
     ddir.mkdir(exist_ok=True)
-    s14 = shots(2014)
-    model_path = CACHE / "defender_prior_2014.txt"
+    # the prior's training logs: 2013-14 only for 2014-15 (its own log is the score); both logs for any later season
+    logs = [2014] if season == 2015 else [2014, 2015]
+    model_path = CACHE / f"defender_prior_{'_'.join(map(str, logs))}.txt"
     import lightgbm as lgb
     if model_path.exists():
         bst = lgb.Booster(model_file=str(model_path))
         bst.best_iteration = 0
     else:
-        bst = dfn.fit_prior(s14, 2014)
+        bst = dfn.fit_prior([(shots(y), y) for y in logs])
         bst.save_model(str(model_path), num_iteration=bst.best_iteration)
-    mem_models = dfn.fit_membership(s14)
+    mem_models = dfn.fit_membership(pd.concat([shots(y) for y in logs], ignore_index=True))
     des = shift_quarters(de)
     t0 = time.time()
     for i, d in enumerate(dates):
@@ -187,29 +222,43 @@ def step_make(season):
     off = base_logit(None, day)
     say(f"base make model cross-fitted [{time.time() - t0:.0f}s]")
     P = load_mat(CACHE / f"{tag}_em_P.parquet")
-    # four ranges only, "no range" dropped: a shortfall of counts against attempts follows the makes (placebo2.py)
-    Pc = chances_inputs(P, day, no_range=False)
+    # four ranges only, "no range" dropped: a shortfall of counts against attempts follows the makes (placebo2.py).
+    # Every set also holds the shooter's attempts of this shot value in this quarter, on the play-by-play side: a
+    # quarter's counts are sharper when he took few, and his volume follows his makes.
+    n_q = day.groupby(["qkey", "shooter", "value"]).action_number.transform("size").to_numpy(float)
+    vol = inter(np.column_stack([np.log1p(n_q), (n_q == 1).astype(float)]), day)
+    Pc = np.column_stack([chances_inputs(P, day, no_range=False), vol])
     Qf = load_mat(CACHE / f"{tag}_em_Q.parquet")
-    sets = {"play-by-play only (with the truth-free prior's range chances)": Pc,
+    sets = {"play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter)":
+            Pc,
             "+ recovered range chances, truth-free prior": np.column_stack(
                 [Pc, chances_inputs(Qf, day, no_range=False)]),
             "PLACEBO + truth-free, counts moved to another quarter": np.column_stack(
-                [Pc, chances_inputs(load_mat(CACHE / f"{tag}_em_Q_placebo.parquet"), day, no_range=False)])}
-    if Qf[:, 4].mean() > 0.002:          # 2024-25 on: the served "no range" as a sixth input, reported apart
+                [Pc, chances_inputs(load_mat(CACHE / f"{tag}_em_Q_placebo.parquet"), day, no_range=False)]),
+            "PLACEBO + truth-free, counts from another date's shooter with the same attempts": np.column_stack(
+                [Pc, chances_inputs(load_mat(CACHE / f"{tag}_em_Q_placebo_dates.parquet"), day, no_range=False)])}
+    if Qf[:, 4].mean() > 0.002:          # 2024-25 on: the served "no range" as a further input, reported apart
         sets["+ recovered range chances, truth-free prior, with the no-range chance"] = np.column_stack(
             [Pc, chances_inputs(Qf, day, no_range=True)])
+        Qp2 = load_mat(CACHE / f"{tag}_em_Q_placebo_dates.parquet")
+        sets["PLACEBO, same attempts, with the no-range chance"] = np.column_stack(
+            [Pc, chances_inputs(Qp2, day, no_range=True)])
     mk, _ = layer(day, off, sets)
     mk.to_csv(OUT / f"{tag}_make_all.csv", index=False)
     say("every attempt:\n" + mk.round(5).to_string(index=False))
     by = []
-    for sp in ["rim", "paint", "mid", "long_two", "corner_three", "above_break_three"]:
-        m = (day.spot == sp).to_numpy()
+    subs = [("twos", (day.value == 2).to_numpy()), ("threes", (day.value == 3).to_numpy())] + \
+        [(sp, (day.spot == sp).to_numpy()) for sp in ["rim", "paint", "mid", "long_two", "corner_three",
+                                                     "above_break_three"]]
+    for sp, m in subs:
         t, _ = layer(day[m].reset_index(drop=True), off[m], {k: v[m] for k, v in sets.items()})
         by.append(t.assign(spot=sp))
     by = pd.concat(by, ignore_index=True)
     by.to_csv(OUT / f"{tag}_make_by_spot.csv", index=False)
-    say("by location:\n" + by.pivot_table(index="spot", columns="inputs", values="gain", sort=False).round(5)
-        .to_string())
+    say("by shot value and location, gain:\n" + by.pivot_table(index="spot", columns="inputs", values="gain",
+                                                              sort=False).round(5).to_string())
+    say("standard errors:\n" + by.pivot_table(index="spot", columns="inputs", values="gain_se_by_game",
+                                             sort=False).round(5).to_string())
     if season == 2015:
         lg = day.in_log.to_numpy()
         truth = day.band.to_numpy()
@@ -342,6 +391,116 @@ def step_score(season):
             per[f"{nm}_{b}"] = Q[:, j]
     for j in range(5):
         per[f"def_p{j + 1}"] = X[f"fit{j}"].to_numpy() / X[[f"fit{k}" for k in range(5)]].sum(1).to_numpy()
+    per["def_p_none"] = X["fit5"].to_numpy()
+    per["forced"] = forced
+    per["has_counts"] = has_counts
+    path = OUT / f"{tag}_per_shot.parquet"
+    per.to_parquet(path, index=False)
+    say(f"per-shot file {path}: {len(per)} rows")
+
+
+def step_checks(season):
+    """What can be checked without per-shot truth, in any season, and the per-shot file."""
+    from base import foulers
+    day, sv, de, dates, _ = season_set(season)
+    tag = f"{season}_{len(dates)}d"
+    G = Groups(day, sv)
+    rows = []
+    # 1. the counts against the play-by-play
+    n = day.groupby(["qkey", "shooter", "value"]).size().rename("n")
+    c = sv.set_index(["qkey", "player", "value"])[BANDS].sum(1).rename("served")
+    c.index.names = ["qkey", "shooter", "value"]
+    j = pd.concat([n, c], axis=1).fillna(0)
+    j = j[j.n > 0]
+    rows += [dict(check="shooter-quarter-values whose four ranges equal his attempts", value=(j.served == j.n).mean()),
+             dict(check="... fall short of his attempts", value=(j.served < j.n).mean()),
+             dict(check="... exceed his attempts", value=(j.served > j.n).mean()),
+             dict(check="share of attempts with no range (attempts less the four ranges, at least 0)",
+                  value=(j.n - j.served).clip(lower=0).sum() / j.n.sum()),
+             dict(check="share of attempts in shooter-quarters with no counts at all",
+                  value=j.n[j.served == 0].sum() / j.n.sum())]
+    side = pd.DataFrame({"qkey": np.repeat(day.qkey.to_numpy(), 5), "player": day[dfn.D].to_numpy().ravel(),
+                         "side": np.repeat((day.game_id + "|" + day.team.astype(str)).to_numpy(), 5)})
+    side = side.drop_duplicates(["qkey", "player"])
+    dd = de.merge(side, on=["qkey", "player"], how="inner")
+    sides = dd.groupby(["qkey", "side"]).overall.sum()
+    att = day.groupby(["qkey", day.game_id + "|" + day.team.astype(str)]).size()
+    att.index.names = ["qkey", "side"]
+    ratio = (sides.reindex(att.index).fillna(0) / att)
+    rows += [dict(check="team-quarters: the defenders' Overall over the opponent's attempts, mean", value=ratio.mean()),
+             dict(check="... median", value=ratio.median()),
+             dict(check="... share exactly 1", value=(ratio == 1).mean()),
+             dict(check="... share below 0.95", value=(ratio < 0.95).mean()),
+             dict(check="attempts on which no served defender is counted, season", value=1 - sides.sum() / att.sum())]
+    # 2. the truth-free solve
+    forced = G.forced()
+    P = load_mat(CACHE / f"{tag}_em_P.parquet")
+    Q = load_mat(CACHE / f"{tag}_em_Q.parquet")
+    rows.append(dict(check="share of attempts whose range is forced outright", value=forced.mean()))
+    mix = []
+    for v in (2, 3):
+        m = (day.value == v).to_numpy()
+        served = np.zeros(5)
+        for idx, cc, exact in G.items:
+            if cc is not None and day.value.to_numpy()[idx[0]] == v:
+                served += cc
+        mix.append(dict(what=f"served counts, {v}s", **dict(zip(BANDS + ["none"], served / served.sum()))))
+        mix.append(dict(what=f"settled model's mean prior, {v}s", **dict(zip(BANDS + ["none"], P[m].mean(0)))))
+    for sp in ["rim", "paint", "mid", "long_two", "corner_three", "above_break_three"]:
+        m = (day.spot == sp).to_numpy()
+        mix.append(dict(what=f"placed mix, {sp}", **dict(zip(BANDS + ["none"], Q[m].mean(0)))))
+    mix = pd.DataFrame(mix)
+    mix.to_csv(OUT / f"{tag}_range_mix.csv", index=False)
+    say("range mix:\n" + mix.round(4).to_string(index=False))
+    # 4. the defender: blocker and fouler checks (known after the result; never an input)
+    X = pd.concat([pd.read_parquet(CACHE / f"{tag}_defender" / f"{d}.parquet") for d in dates], ignore_index=True)
+    X = day[["game_id", "action_number"]].merge(X, on=["game_id", "action_number"], how="left")
+    cand = day[dfn.D].to_numpy()
+    fo = foulers(season)
+    fid = day[["game_id", "action_number"]].merge(fo, on=["game_id", "action_number"], how="left").fouler_id \
+        .fillna(0).astype("int64").to_numpy()
+    has_counts = np.ones(len(day), bool)
+    for idx, cc, exact in G.items:
+        if cc is None:
+            has_counts[idx] = False
+    chk = []
+    for name, cols in [("prior alone", [f"prior{j}" for j in range(5)]), ("fitted to the counts",
+                                                                        [f"fit{j}" for j in range(5)]),
+                       ("PLACEBO counts moved to another quarter", [f"placebo{j}" for j in range(5)])]:
+        V = X[cols].to_numpy()
+        V = V / V.sum(1, keepdims=True)
+        top = cand[np.arange(len(day)), V.argmax(1)]
+        for who, ids in [("blocked shots: the blocker", day.blocker_id.to_numpy()), ("made shots with a shooting "
+                                                                                     "foul: the fouler", fid)]:
+            m = (ids > 0) & (cand == ids[:, None]).any(1) & day.valid.to_numpy() & has_counts
+            hit = (top[m] == ids[m]).astype(float)
+            chk.append(dict(check=who, method=name, shots=int(m.sum()), most_likely_is_him=hit.mean(),
+                            se=clustered_se(hit - hit.mean(), day.game_id.to_numpy()[m]),
+                            chance_given_to_him=V[m][cand[m] == ids[m][:, None]].mean()))
+    if day.in_log.any():
+        for who, ids in [("blocked shots: the blocker", day.blocker_id.to_numpy()),
+                         ("made shots with a shooting foul: the fouler", fid)]:
+            m = (ids > 0) & (cand == ids[:, None]).any(1) & day.valid.to_numpy() & has_counts & day.in_log.to_numpy()
+            chk.append(dict(check=who, method="the log's true closest defender", shots=int(m.sum()),
+                            most_likely_is_him=(day.def_id.to_numpy()[m] == ids[m]).mean()))
+    chk = pd.DataFrame(chk)
+    chk.to_csv(OUT / f"{tag}_blocker_fouler.csv", index=False)
+    say("blocker and fouler check:\n" + chk.round(4).to_string(index=False))
+    ct = pd.DataFrame(rows)
+    ct.to_csv(OUT / f"{tag}_checks.csv", index=False)
+    say("checks:\n" + ct.round(4).to_string(index=False))
+    # 6. the per-shot file
+    per = day[["game_id", "action_number", "date", "shooter", "value", "made", "spot"] + dfn.D].copy()
+    for j, b in enumerate(BANDS + ["none"]):
+        per[f"free_{b}"] = Q[:, j]
+        per[f"free_prior_{b}"] = P[:, j]
+    if season == 2015:
+        Qown = load_mat(CACHE / f"{tag}_ownlog_Q.parquet")
+        for j, b in enumerate(BANDS + ["none"]):
+            per[f"log_{b}"] = Qown[:, j]
+    F5 = X[[f"fit{j}" for j in range(5)]].to_numpy()
+    for j in range(5):
+        per[f"def_p{j + 1}"] = F5[:, j] / F5.sum(1)
     per["def_p_none"] = X["fit5"].to_numpy()
     per["forced"] = forced
     per["has_counts"] = has_counts

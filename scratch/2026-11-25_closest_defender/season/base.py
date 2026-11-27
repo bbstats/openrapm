@@ -122,6 +122,34 @@ def shots(season: int) -> pd.DataFrame:
     return att
 
 
+def foulers(season: int) -> pd.DataFrame:
+    """game_id, action_number, fouler_id for made shots with a shooting foul by the defense at the same clock within
+    the next 12 rows, before the next shot or turnover (the shared join's rule).  Known after the result: a check,
+    never an input."""
+    path = CACHE / f"foulers_{season}.parquet"
+    if path.exists():
+        return pd.read_parquet(path)
+    fl = pd.read_parquet(SHARED / f"floor_{season}_RS.parquet")
+    action, sub = fl.action_type.to_numpy(), fl.sub_type.astype(str).to_numpy()
+    team, person = fl.team_id.to_numpy(), fl.person_id.to_numpy()
+    clock, period, game = fl.clock_s.to_numpy(), fl.period.to_numpy(), fl.game_id.to_numpy()
+    rows = np.where(action == "Made Shot")[0]
+    out = np.zeros(len(rows), dtype="int64")
+    for k, row in enumerate(rows):
+        for later in range(row + 1, min(row + 13, len(fl))):
+            if game[later] != game[row] or period[later] != period[row] or clock[later] != clock[row]:
+                break
+            if action[later] in ("Made Shot", "Missed Shot", "Turnover"):
+                break
+            if action[later] == "Foul" and "Shooting" in sub[later] and team[later] != team[row]:
+                out[k] = person[later]
+                break
+    f = pd.DataFrame({"game_id": game[rows], "action_number": fl.action_number.to_numpy()[rows], "fouler_id": out})
+    f = f[f.fouler_id > 0].drop_duplicates(["game_id", "action_number"])
+    f.to_parquet(path, index=False)
+    return f
+
+
 def features(s: pd.DataFrame) -> pd.DataFrame:
     s = s.copy()
     s["spot_i"] = s.spot.map({k: i for i, k in enumerate(SPOTS)}).fillna(-1).astype(int)
@@ -298,12 +326,16 @@ class Groups:
     """The placement problem of a set of shots: one group per (quarter key, shooter, shot value), with its counts
     over the five outcomes (four ranges, and "no range" = the play-by-play's attempts less the four ranges)."""
 
-    def __init__(self, s: pd.DataFrame, served: pd.DataFrame):
-        sv = served.set_index(["qkey", "player", "value"])[BANDS]
-        self.items = []          # (row indices, counts over 5, exact?)
+    def __init__(self, s: pd.DataFrame, served: pd.DataFrame, key: str = "qkey", cols=BANDS):
+        """key: the shot column whose value matches served.qkey (a quarter key, or a date for per-game counts);
+        cols: the served columns, one per range; one more outcome, "no range", takes the shortfall."""
+        cols = list(cols)
+        self.k = len(cols) + 1
+        sv = served.set_index(["qkey", "player", "value"])[cols]
+        self.items = []          # (row indices, counts over k, exact?)
         self.n_exact = self.n_soft = self.n_none = 0
         self.extra_served = 0
-        for key, idx in s.groupby(["qkey", "shooter", "value"]).indices.items():
+        for key, idx in s.groupby([key, "shooter", "value"]).indices.items():
             if key not in sv.index:
                 self.items.append((idx, None, False))
                 self.n_none += len(idx)

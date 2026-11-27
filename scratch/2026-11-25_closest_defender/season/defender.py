@@ -143,14 +143,20 @@ def trainable(s: pd.DataFrame) -> np.ndarray:
     return (s.in_log & s.valid & (s[D].to_numpy() == s.def_id.to_numpy()[:, None]).any(1)).to_numpy()
 
 
-def fit_prior(s: pd.DataFrame, season: int, seed: int = 0):
+def fit_prior(s, season=None, seed: int = 0):
+    """s, season: one season's shots; or s = a list of (shots, season) pairs fitted together."""
     import lightgbm as lgb
-    s = s[trainable(s)].reset_index(drop=True)
-    X = long_frame(s, season)
-    y = (s[D].to_numpy() == s.def_id.to_numpy()[:, None]).ravel().astype(float)
-    games = s.game_id.unique()
+    pairs = s if isinstance(s, list) else [(s, season)]
+    Xs, ys, gs = [], [], []
+    for t, sea in pairs:
+        t = t[trainable(t)].reset_index(drop=True)
+        Xs.append(long_frame(t, sea))
+        ys.append((t[D].to_numpy() == t.def_id.to_numpy()[:, None]).ravel().astype(float))
+        gs.append(np.repeat(t.game_id.to_numpy(), 5))
+    X, y, g5 = np.vstack(Xs), np.concatenate(ys), np.concatenate(gs)
+    games = np.unique(g5)
     rng = np.random.default_rng(seed)
-    val = np.isin(np.repeat(s.game_id.to_numpy(), 5), rng.choice(games, size=len(games) // 8, replace=False))
+    val = np.isin(g5, rng.choice(games, size=len(games) // 8, replace=False))
     params = dict(objective=_obj, learning_rate=0.1, num_leaves=31, min_data_in_leaf=200, feature_fraction=0.8,
                   bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, num_threads=3, verbose=-1, seed=seed)
     dfit = lgb.Dataset(X[~val], y[~val], init_score=np.zeros((~val).sum()), free_raw_data=False)

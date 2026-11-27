@@ -1,0 +1,12 @@
+check,value
+shooter-quarter-values whose four ranges equal his attempts,0.9831523050929278
+... fall short of his attempts,0.01684769490707217
+... exceed his attempts,0.0
+"share of attempts with no range (attempts less the four ranges, at least 0)",0.009108717753733996
+share of attempts in shooter-quarters with no counts at all,0.002578874717935578
+"team-quarters: the defenders' Overall over the opponent's attempts, mean",0.9904571927433283
+... median,1.0
+... share exactly 1,0.8016393442622951
+... share below 0.95,0.05081967213114754
+"attempts on which no served defender is counted, season",0.00960465519949083
+share of attempts whose range is forced outright,0.41326467354917634

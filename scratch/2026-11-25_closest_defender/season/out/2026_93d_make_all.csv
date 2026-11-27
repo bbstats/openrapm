@@ -1,0 +1,7 @@
+inputs,shots,log_loss,gain,gain_se_by_game
+play-by-play only (with the truth-free prior's range chances and the shooter's attempts that quarter),120983,0.6527673734866031,0.0,0.0
+"+ recovered range chances, truth-free prior",120983,0.6498621949723599,0.0029051785142431494,0.00022233944308749066
+"PLACEBO + truth-free, counts moved to another quarter",120983,0.6528296926509545,-6.23191643514278e-05,3.478248931393024e-05
+"PLACEBO + truth-free, counts from another date's shooter with the same attempts",120983,0.6528146808801732,-4.730739357016104e-05,2.7343407518813717e-05
+"+ recovered range chances, truth-free prior, with the no-range chance",120983,0.6492002061083828,0.0035671673782202685,0.00025088612568415614
+"PLACEBO, same attempts, with the no-range chance",120983,0.6528403655892059,-7.299210260279958e-05,3.2846158483722196e-05
