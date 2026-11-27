@@ -20,7 +20,8 @@ House rules kept here:
         whose connection has gone dead stalls for good and a fresh one works;
     at most PER_PROCESS requests a process (exit code 2: more to do), for the same reason;
     five answers in a row that are not a 200 stop the process with code 4 (the site may be refusing);
-    no request between 5:40 AM and 7:20 AM local time, when the morning job pulls and publishes;
+    no request between 5:55 AM and 6:25 AM local time, when the morning job pulls and publishes (its logs in
+        outputs/daily show 6:00:02 to about 6:16 AM);
     a file named STOP in this folder ends the pull before the next request (exit code 5).
 Exit code 0 means every planned answer is on disk.  `plan` prints the counts and asks nothing.
 """
@@ -52,7 +53,7 @@ BAND_KEYS = ("b0_2", "b2_4", "b4_6", "b6p")
 CATEGORY_KEYS = ("overall", "three", "lt6", "lt10", "gt15")
 SPACING = 2.0
 PER_PROCESS = 400
-QUIET = (datetime.time(5, 40), datetime.time(7, 20))
+QUIET = (datetime.time(5, 55), datetime.time(6, 25))    # the morning job runs 6:00 to about 6:20 AM (outputs/daily)
 
 
 def season_dates(season: int) -> tuple[list[str], set[str]]:
