@@ -14522,12 +14522,12 @@ scrape (tdy/NBAstat) on all 202,681, the closest defender and his distance both.
 the closest defender on 68.5% of 11,207 blocked shots in 2014-15 and 65.4% of 11,402 in 2013-14; the fouler on 78.6%
 and 75.1% of made shots with a shooting foul.
 
-**The pull** (`season_pull/pull_seasons.py`, `run_pull.sh`; 2026-11-26 11:33 PM to 2026-11-27 about 8:30 AM).  Every
+**The pull** (`season_pull/pull_seasons.py`, `run_pull.sh`; 2026-11-26 11:33 PM to 2026-11-27 8:29 AM).  Every
 game date of 2014-15 and 2025-26, per quarter: a shooter's attempts in each of the four ranges and the shots on which
 each player was the closest defender (Overall, 3 Pointers, under 6 ft, under 10 ft, over 15 ft), the game's own
 counts on dates with an overtime game; then, per game, the five dribble ranges and three touch-time ranges.  15,298
-answers, 2 seconds apart, no request from 5:55 to 6:25 AM; four requests failed and were asked again.  The morning job
-ran 6:00 to 6:17 AM and published.
+answers on disk, 14,734 requests that night, 2 seconds apart, none from 5:55 to 6:25 AM; three requests failed and
+were asked again.  The morning job ran 6:00 to 6:17 AM and published.
 
 **The solve with no per-shot truth** (`season/season_run.py`; the only kind possible after 2015-16).  The shots whose
 range the counts force outright, 35% of them, are the first labels, and a model of the range on what the play-by-play

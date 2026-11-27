@@ -31,45 +31,49 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## Read 2026-11-26, nothing built: a proxy for the closest defender and his distance on every shot
+## Read 2026-11-26 and 27, nothing built: a proxy for the closest defender and his distance on every shot
 
 - **The owner's question** (2026-11-25): without tracking, who the closest defender was on each shot and how far away
-  he stood, for a shot-quality model with a shooter adjustment and a defender adjustment.  Six agents read it;
-  DECISIONS.md, "A proxy for the closest defender and his distance on every shot", holds every number.
-- **Distance: one route works.**  stats.nba.com still serves a shooter's attempts by defender-distance range (0-2, 2-4,
-  4-6, 6+ ft) per game and per quarter, 2013-14 on.  Placing each quarter's shots so the counts come out right names
-  the range on 68% of 2014-15 shots against 46% from the play-by-play, and earns a make model 59% of what the true
-  distance earns; per game 57% and 37%.  Attempts only: using the makes by range feeds the result back.
+  he stood, for a shot-quality model with a shooter adjustment and a defender adjustment.  DECISIONS.md holds every
+  number in two entries: "A proxy for the closest defender and his distance on every shot" (six agents, the proxies
+  against truth) and "The closest-defender read over two whole seasons" (the night of 2026-11-26).
+- **Distance: one route works, in both eras, with no per-shot truth.**  stats.nba.com serves every shooter's attempts
+  by defender-distance range (0-2, 2-4, 4-6, 6+ ft) per game date and per quarter, 2013-14 on.  Placing each quarter's
+  shots so the counts come out right, starting from the shots the counts force outright, names the range on 68.3% of
+  2014-15's 202,681 logged attempts (46% from the play-by-play alone) and gains a make model 0.0036 a shot, 47% of the
+  true distance's gain; in 2025-26 the gain is 0.0029 (twos 0.0047 in both).  Attempts only: makes by range feed the
+  result back.  Nearly all the gain is on twos, most of it at the rim.
+- **Dribbles and touch time** are served the same way.  Real per-game counts add 0.0017 a shot in 2014-15 on top of the
+  ranges, half of it the shooter's habit; by simulation from the log, per-quarter counts of all three fields are worth
+  0.0061 against 0.0030 per game.  The 2025-26 number is in DECISIONS.md once the `season` agent's last run is recorded.
 - **The defender: uncertain by every route.**  43% from heights and positions, 59% from the per-quarter
   closest-defender counts, 66 to 69% for the blocker, 76 to 79% for the fouler, 68% for the guarding defender even
-  with tracking.  The true defender adds 0.00033 a shot to a make model that has the true distance.
+  with tracking.  From the counts, a defender's make percentage allowed on twos correlates 0.73 with the truth, and
+  the leading shot-blockers come out 1.8 points worse, because a block happens only on a miss.
 - **The served closest-defender tables are the matchup table's charge in 2017-18 to 2023-24**: no defender-side counts
-  for those seven seasons.  The shooter's ranges are exact in every season; from 2024-25 about 1% of shots have none.
-- **On disk again**: `data/tracking/shotlog_openml/` (2014-15 log), `data/tracking/movement_7z/` (2015-16 movement
-  files, 3.6 GB), `data/tracking/pinning_counts/` (per-date and per-quarter answers).  Still gone since 2026-11-16:
-  the per-date dashboards of October, `data/shotframe`, `data/shotq`, the per-game matchup files of 2018 to 2026.  The
-  October shot-quality code is at tag `archive/research-2026-10`, `src/eracoef/`.
-- **Rerun, no requests**: `.venv/Scripts/python scratch/2026-11-25_closest_defender/pinning/q8_quarters.py` (the
-  per-quarter result), `.../lead_probe/quarter_spot_check.py` (the lead's check of it), `.../shared/shotlog_join.py`.
-- **The owner's answers, 2026-11-26, through the question tool**: "Two seasons first" (pull 2014-15 and 2025-26 in
-  full, then report whether the make-model gain holds over a whole season and in today's tracking, before anything
-  bigger) and "Yes, download both" (the complete 2013-14 and 2014-15 shot logs).
-- **The complete logs are in** (`data/tracking/shotlog_github_hwchase17/`, `shotlog_github_tdy/`; kept on this
-  machine, never published): `shared/shotlog_join_full.py <season>` writes `shared/shotlog_2014_full_joined.parquet`
-  (200,660 attempts, 98.3% of the play-by-play's) and `shared/shotlog_2015_full_joined.parquet` (202,681, 98.6%).
-  The 2014-15 file agrees with the OpenML copy and with the second scrape on every shared attempt.
-- **A PULL MAY BE RUNNING**, started 2026-11-26 11:33 PM by `nohup bash .../season_pull/run_pull.sh`: 12,123
-  requests for the per-quarter range and defender counts, then 2,608 for the per-game dribble and touch-time counts of
-  the same two seasons (added 2026-11-27 on the owner's "Do whatever you personally want/what you would recommend",
-  after the `fields` agent's read), 2 seconds apart, quiet from 5:55 to 6:25 AM for the morning job, about 9 hours in
-  all.  It survives the session
-  that started it.  Progress: `season_pull/pull.log` and `requests.csv`; it writes `DONE` or `FAILED` there.  To stop
-  it: create the file `season_pull/STOP`.  To resume: run the same command; nothing is asked twice.
-  `season_pull/pull_seasons.py plan` counts what is left.
-- **Next, when the pull is done**: the per-quarter solve over the whole of 2014-15 scored on the complete log, the
-  same solve with no per-shot truth at all (the only kind possible after 2015-16), and the make-model gain in 2025-26.
-- **Still waits on the owner**: which player a blocked shot's defender is, the closest at the release or the blocker;
-  the other 12 seasons' pull.
+  for those seven seasons.  The shooter's ranges are served in every season; from 2024-25 about 0.65% of shots have
+  none, mostly blocked shots, never an input.
+- **On disk** (`data/tracking/`, none of it in git): `shotlog_openml/` and `shotlog_github_hwchase17/`,
+  `shotlog_github_tdy/` (the 2013-14 and 2014-15 shot logs; the GitHub copies carry no license and stay on this
+  machine), `movement_7z/` (2015-16 movement files, 3.6 GB), `pinning_counts/<season>/<date>/` (range and defender
+  counts per quarter: all of 2014-15 under `2015`, all of 2025-26 under `2026`), `fields_counts/` (dribble and
+  touch-time counts per game for the same two seasons).  Still gone since 2026-11-16: October's per-date dashboards,
+  `data/shotframe`, `data/shotq`, the per-game matchup files of 2018 to 2026.  October's shot-quality code is at tag
+  `archive/research-2026-10`, `src/eracoef/`.
+- **Per-shot results** (`scratch/2026-11-25_closest_defender/`, large files not in git):
+  `season/out/2015_162d_per_shot.parquet` and `2026_164d_per_shot.parquet` hold each shot's range chances and
+  defender chances; `shared/shotlog_2014_full_joined.parquet` and `shotlog_2015_full_joined.parquet` the truth;
+  `shared/floor_<season>_RS.parquet` the ten on the floor at every play-by-play row (`shared/floor_log.py`, 40 s).
+- **Rerun, no requests**: `.venv/Scripts/python scratch/2026-11-25_closest_defender/season/season_run.py 2015` (or
+  `2026`), about 10 minutes; the lead's checks, `lead_probe/season_check.py` and `season_check_2026.py`.
+- **The pull is finished** (2026-11-27 8:29 AM, 15,298 answers on disk, 3 failed requests asked again).  To pull more
+  seasons: add them to `SEASONS` in `season_pull/pull_seasons.py` and run
+  `nohup bash scratch/2026-11-25_closest_defender/season_pull/run_pull.sh > /dev/null 2>&1 &`; it asks 2 seconds
+  apart, keeps quiet from 5:55 to 6:25 AM for the morning job, resumes where it stopped, survives the session, and
+  stops on a file named `STOP` in that folder.  36 requests a date for the ranges and the defender's categories per
+  quarter, 8 more for dribbles and touch per game.
+- **Waits on the owner**: which counts to pull for the other 12 seasons, and the playoffs; which player a blocked
+  shot's defender is, the closest at the release or the blocker; then the shot-quality model itself.
 
 ## PUBLISHED 2026-11-26, main 473c6b0: the ratings' standard errors (the owner: "publish")
 
@@ -402,8 +406,8 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
 10. **Sheet "OpenRAPM experiments", row 66**: a stray copy of the early-season padding row; one click.
 11. **The Bias page, 2026-11-24**: what its game-results columns should measure (Part 1 above); a Changelog row for
     the three-system consensus and the new columns; the hover lines of the two game-results headers, which are mine.
-12. **The closest-defender read, 2026-11-26** (the section near the top): the complete shot logs on GitHub, the
-    per-quarter pull, and the defender on a blocked shot.
+12. **The closest-defender read, 2026-11-26 and 27** (the section near the top): which counts to pull for the other 12
+    seasons, the playoffs, and the defender on a blocked shot.
 
 ## What ships
 
