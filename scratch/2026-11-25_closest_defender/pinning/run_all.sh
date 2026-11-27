@@ -17,3 +17,4 @@ echo "=== quarters"; $PY $P/q7_quarters.py
 echo "=== 2027"; $PY $P/check_2027.py
 echo "=== q6"; $PY $P/q6_scale.py
 $PY $P/se_check.py
+echo "=== follow-up: per quarter on 10 dates"; $PY $P/q8_quarters.py
