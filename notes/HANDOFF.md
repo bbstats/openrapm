@@ -43,9 +43,10 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   2014-15's 202,681 logged attempts (46% from the play-by-play alone) and gains a make model 0.0036 a shot, 47% of the
   true distance's gain; in 2025-26 the gain is 0.0029 (twos 0.0047 in both).  Attempts only: makes by range feed the
   result back.  Nearly all the gain is on twos, most of it at the rim.
-- **Dribbles and touch time** are served the same way.  Real per-game counts add 0.0017 a shot in 2014-15 on top of the
-  ranges, half of it the shooter's habit; by simulation from the log, per-quarter counts of all three fields are worth
-  0.0061 against 0.0030 per game.  The 2025-26 number is in DECISIONS.md once the `season` agent's last run is recorded.
+- **Dribbles and touch time** are served the same way.  Real per-game counts add 0.0017 a shot in 2014-15 and 0.0016
+  in 2025-26 on top of the ranges, all on twos, about half of it the shooter's habit; by simulation from the log,
+  per-quarter counts of all three fields are worth 0.0061 against 0.0030 per game, and the real per-game counts came
+  in at half to two thirds of their simulated value.
 - **The defender: uncertain by every route.**  43% from heights and positions, 59% from the per-quarter
   closest-defender counts, 66 to 69% for the blocker, 76 to 79% for the fouler, 68% for the guarding defender even
   with tracking.  From the counts, a defender's make percentage allowed on twos correlates 0.73 with the truth, and

@@ -14584,6 +14584,10 @@ happens only on a miss and attempt-only chances cannot see it.
   log's on 63.7% of shots against 50.1% from the prior, touch 73.1% against 60.9%; on top of the range chances the two
   add 0.00167 a shot, all on twos, of which 0.00080 comes with the shooter's own next game's counts in their place,
   his habit, and 0.00084 is this game's own.  The true ranges add 0.00390.
+- The same in 2025-26, with no truth: the two add 0.00158 a shot with a standard error of 0.00012, twos 0.00270,
+  threes nothing; 0.00051 is his habit and 0.00105 this game's own; a shot given another date's counts with the same
+  attempts gains 0.00000.  A shooter-game's dribble ranges add up to his attempts in 99.6% of shooter-games in both
+  seasons.  So real per-game counts deliver about half to two thirds of what the simulation gave, in both eras.
 - In 2018-19 and 2025-26 the dribble and touch counts add up to the play-by-play in 99.8% or more of shooter-quarters.
 
 **Traps met here.**

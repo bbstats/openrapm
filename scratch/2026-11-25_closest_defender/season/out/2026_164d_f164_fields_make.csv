@@ -1,0 +1,25 @@
+inputs,shots,log_loss,gain,gain_se_by_game,subset
+"play-by-play + range chances (and both fields' prior chances, the attempts that quarter and game)",219159,0.6480989292940634,0.0,0.0,all
++ dribble chances,219159,0.64657704904136,0.0015218802527032856,0.00012020525910026126,all
++ touch chances,219159,0.6467686498830189,0.0013302794110446328,0.00011158138481692175,all
++ dribble and touch chances,219159,0.6465156231293498,0.0015833061647135657,0.00012334994850904697,all
+"PLACEBO both, another date's shooter-game with the same attempts",219159,0.6480940029030092,4.926391054259283e-06,3.634227191124163e-05,all
+"PLACEBO both, his own next game's counts",219159,0.6475910832718701,0.0005078460221932845,7.56875484054092e-05,all
+"+ dribble and touch chances, on top of his own next game's",219159,0.646539520670802,0.0015594086232613997,0.0001256734817137446,all
+= this game's dribble and touch counts beyond his own next game's,219159,,0.0010515626010681148,0.00010183068236430305,all
+"play-by-play + range chances (and both fields' prior chances, the attempts that quarter and game)",128189,0.6496946259118336,0.0,0.0,twos
++ dribble chances,128189,0.6470858826965078,0.0026087432153257344,0.0002047895197365565,twos
++ touch chances,128189,0.6474237839205491,0.0022708419912843957,0.00019017473089034728,twos
++ dribble and touch chances,128189,0.6469931111020014,0.0027015148098321604,0.00020905771476523483,twos
+"PLACEBO both, another date's shooter-game with the same attempts",128189,0.6496782192886726,1.6406623160798827e-05,5.07935209543527e-05,twos
+"PLACEBO both, his own next game's counts",128189,0.6488173338240786,0.000877292087754921,0.00012732808235409334,twos
+"+ dribble and touch chances, on top of his own next game's",128189,0.6470038771493328,0.0026907487625006847,0.0002121750875631422,twos
+= this game's dribble and touch counts beyond his own next game's,128189,,0.001813456674745764,0.0001711345027864648,twos
+"play-by-play + range chances (and both fields' prior chances, the attempts that quarter and game)",90970,0.6456433438940475,0.0,0.0,threes
++ dribble chances,90970,0.6456758100493256,-3.2466155278121663e-05,3.0379945033738932e-05,threes
++ touch chances,90970,0.6456634907476018,-2.0146853554261508e-05,1.8225906227059705e-05,threes
++ dribble and touch chances,90970,0.64564877710523,-5.433211182511123e-06,5.244598492720486e-05,threes
+"PLACEBO both, another date's shooter-game with the same attempts",90970,0.6456631348397879,-1.9790945740327586e-05,4.3896845855289485e-05,threes
+"PLACEBO both, his own next game's counts",90970,0.6456389571631581,4.386730889413869e-06,3.706587587737154e-05,threes
+"+ dribble and touch chances, on top of his own next game's",90970,0.6456620827593769,-1.873886532930867e-05,6.27480322325187e-05,threes
+= this game's dribble and touch counts beyond his own next game's,90970,,-2.3125596218722552e-05,4.717653796902211e-05,threes
