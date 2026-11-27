@@ -187,12 +187,17 @@ def step_make(season):
     off = base_logit(None, day)
     say(f"base make model cross-fitted [{time.time() - t0:.0f}s]")
     P = load_mat(CACHE / f"{tag}_em_P.parquet")
-    Pc = chances_inputs(P, day)
+    # four ranges only, "no range" dropped: a shortfall of counts against attempts follows the makes (placebo2.py)
+    Pc = chances_inputs(P, day, no_range=False)
+    Qf = load_mat(CACHE / f"{tag}_em_Q.parquet")
     sets = {"play-by-play only (with the truth-free prior's range chances)": Pc,
             "+ recovered range chances, truth-free prior": np.column_stack(
-                [Pc, chances_inputs(load_mat(CACHE / f"{tag}_em_Q.parquet"), day)]),
+                [Pc, chances_inputs(Qf, day, no_range=False)]),
             "PLACEBO + truth-free, counts moved to another quarter": np.column_stack(
-                [Pc, chances_inputs(load_mat(CACHE / f"{tag}_em_Q_placebo.parquet"), day)])}
+                [Pc, chances_inputs(load_mat(CACHE / f"{tag}_em_Q_placebo.parquet"), day, no_range=False)])}
+    if Qf[:, 4].mean() > 0.002:          # 2024-25 on: the served "no range" as a sixth input, reported apart
+        sets["+ recovered range chances, truth-free prior, with the no-range chance"] = np.column_stack(
+            [Pc, chances_inputs(Qf, day, no_range=True)])
     mk, _ = layer(day, off, sets)
     mk.to_csv(OUT / f"{tag}_make_all.csv", index=False)
     say("every attempt:\n" + mk.round(5).to_string(index=False))
@@ -214,12 +219,31 @@ def step_make(season):
         for name, lab in [("log2014", "prior trained on the 2013-14 log"), ("ownlog", "prior trained on the 2014-15 "
                                                                                      "log, other games")]:
             sets2[f"+ recovered range chances, {lab}"] = np.column_stack(
-                [Pc, chances_inputs(load_mat(CACHE / f"{tag}_{name}_Q.parquet"), day)])
+                [Pc, chances_inputs(load_mat(CACHE / f"{tag}_{name}_Q.parquet"), day, no_range=False)])
         sets2["true range"] = np.column_stack([Pc, inter(oh[:, :3], day)])
         sets2["true distance"] = np.column_stack([Pc, distance_inputs(day.def_dist.fillna(0), day)])
-        mk2, _ = layer(day[lg].reset_index(drop=True), off[lg], {k: v[lg] for k, v in sets2.items()})
+        dl = day[lg].reset_index(drop=True)
+        mk2, per = layer(dl, off[lg], {k: v[lg] for k, v in sets2.items()})
         mk2.to_csv(OUT / f"{tag}_make_logged.csv", index=False)
         say("logged attempts:\n" + mk2.round(5).to_string(index=False))
+        preds = dl[["game_id", "action_number", "shooter", "value", "made", "spot", "date"]].copy()
+        preds["base_logit"] = off[lg]
+        for k, v in per.items():
+            if k.startswith("pred::"):
+                preds[k[6:]] = v
+        preds.to_parquet(CACHE / f"{tag}_make_preds_logged.parquet", index=False)
+        parts = []
+        for nm, m in period_masks(dl).items():
+            t, _ = layer(dl[m].reset_index(drop=True), off[lg][m], {k: v[lg][m] for k, v in sets2.items()})
+            parts.append(t.assign(subset=nm))
+        for sp in ["rim", "paint", "mid", "long_two", "corner_three", "above_break_three"]:
+            m = (dl.spot == sp).to_numpy()
+            t, _ = layer(dl[m].reset_index(drop=True), off[lg][m], {k: v[lg][m] for k, v in sets2.items()})
+            parts.append(t.assign(subset=sp))
+        parts = pd.concat(parts, ignore_index=True)
+        parts.to_csv(OUT / f"{tag}_make_logged_subsets.csv", index=False)
+        say("logged attempts, gain by subset:\n" + parts.pivot_table(index="subset", columns="inputs", values="gain",
+                                                                    sort=False).round(5).to_string())
 
 
 def step_score(season):
@@ -233,6 +257,12 @@ def step_score(season):
     games = day.game_id.to_numpy()
     G = Groups(day, sv)
     forced = G.forced()
+    has_counts = np.ones(len(day), bool)
+    for idx, c, exact in G.items:
+        if c is None:
+            has_counts[idx] = False
+    say(f"score: {(~has_counts).sum()} attempts in quarters with no served counts are left out of every score")
+    lg = lg & has_counts
     Qown = load_mat(CACHE / f"{tag}_ownlog_Q.parquet")
     sb = Qown.argmax(1)
     month = day.date.str[:7].to_numpy()
@@ -257,9 +287,15 @@ def step_score(season):
             "prior from the 2014-15 log, other games, placed per quarter": Qown,
             "PLACEBO truth-free, counts moved to another quarter": load_mat(CACHE / f"{tag}_em_Q_placebo.parquet")}
     rows = []
+    say(f"forced outright: {forced[lg].mean():.4f} of logged attempts; served range = log range on them "
+        f"{(sb[forced & lg] == truth[forced & lg]).mean():.4f}")
     subsets = {"all": lg}
     for sp in ["rim", "paint", "mid", "long_two", "corner_three", "above_break_three"]:
         subsets[sp] = lg & (day.spot == sp).to_numpy()
+    for nm, m in period_masks(day).items():
+        subsets[nm] = lg & m
+    subsets["forced outright"] = lg & forced
+    subsets["not forced"] = lg & ~forced
     for mo in np.unique(month):
         subsets[f"month {mo}"] = lg & (month == mo)
     for name, Q in sols.items():
@@ -278,7 +314,7 @@ def step_score(season):
     ddir = CACHE / f"{tag}_defender"
     X = pd.concat([pd.read_parquet(ddir / f"{d}.parquet") for d in dates], ignore_index=True)
     X = day[["game_id", "action_number"]].merge(X, on=["game_id", "action_number"], how="left")
-    on = dfn.trainable(day)
+    on = dfn.trainable(day) & has_counts
     slot = np.argmax(day[dfn.D].to_numpy() == day.def_id.to_numpy()[:, None], axis=1)
     rows = []
     for name, cols in [("prior from 2013-14 alone", [f"prior{j}" for j in range(5)]),
@@ -287,7 +323,8 @@ def step_score(season):
         V = X[cols].to_numpy()
         V = V / V.sum(1, keepdims=True)
         for sname, m in [("all", on)] + [(sp, on & (day.spot == sp).to_numpy()) for sp in
-                                         ["rim", "paint", "mid", "long_two", "corner_three", "above_break_three"]]:
+                                         ["rim", "paint", "mid", "long_two", "corner_three", "above_break_three"]] + \
+                [(nm, on & mm) for nm, mm in period_masks(day).items()]:
             pt = np.clip(V[m, slot[m]], 1e-6, 1)
             top = (V[m].argmax(1) == slot[m]).astype(float)
             rows.append(dict(method=name, subset=sname, shots=int(m.sum()), top1=top.mean(),
@@ -297,6 +334,29 @@ def step_score(season):
     dt.to_csv(OUT / f"{tag}_defender_scores.csv", index=False)
     say("defender right:\n" + dt.pivot_table(index="subset", columns="method", values="top1", sort=False).round(3)
         .to_string())
+    # one row per shot for the lead
+    per = day[["game_id", "action_number", "date", "shooter", "value", "made", "spot"] + dfn.D].copy()
+    for nm, Q in [("free", sols["truth-free, placed per quarter"]), ("log", Qown),
+                  ("free_prior", sols["truth-free prior alone"])]:
+        for j, b in enumerate(BANDS + ["none"]):
+            per[f"{nm}_{b}"] = Q[:, j]
+    for j in range(5):
+        per[f"def_p{j + 1}"] = X[f"fit{j}"].to_numpy() / X[[f"fit{k}" for k in range(5)]].sum(1).to_numpy()
+    per["def_p_none"] = X["fit5"].to_numpy()
+    per["forced"] = forced
+    per["has_counts"] = has_counts
+    path = OUT / f"{tag}_per_shot.parquet"
+    per.to_parquet(path, index=False)
+    say(f"per-shot file {path}: {len(per)} rows")
+
+
+def period_masks(day):
+    month = pd.to_datetime(day.date)
+    ot_games = set(day.loc[day.period > 4, "game_id"])
+    ot = day.game_id.isin(ot_games).to_numpy()
+    return {"October to December": (month.dt.month >= 10).to_numpy(),
+            "January to April": (month.dt.month <= 4).to_numpy(),
+            "games with overtime": ot, "games without overtime": ~ot}
 
 
 def main():

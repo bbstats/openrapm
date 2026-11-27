@@ -217,6 +217,10 @@ def fit_counts(s: pd.DataFrame, X0: np.ndarray, mem: dict, served: pd.DataFrame,
         side_served = side_players.groupby("k").v.sum().reindex(range(len(un))).fillna(0).to_numpy()
         t[len(up):] = np.clip(side_exp - side_served, 0, None)
         T[c] = t
+        if c == "overall":
+            uncounted = side_served[inn] == 0      # a game-quarter side with no served counts at all
+    for c in CATS:                                 # those sides are left on the prior below; no target for them
+        T[c][len(up):][np.bincount(inn[uncounted], minlength=len(un)) > 0] = 0.0
     X = np.column_stack([X0 * (1 - none_prior), np.full(n, none_prior)])
     for _ in range(iters):
         for c in CATS:
@@ -228,6 +232,7 @@ def fit_counts(s: pd.DataFrame, X0: np.ndarray, mem: dict, served: pd.DataFrame,
             X = X * f[KI] ** m[:, None]
             X = np.maximum(X, 1e-12)
             X /= X.sum(1, keepdims=True)
+    X[uncounted] = np.column_stack([X0[uncounted], np.zeros(uncounted.sum())])
     return X
 
 

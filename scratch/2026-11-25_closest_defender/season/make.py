@@ -45,9 +45,13 @@ def inter(X, s):
     return np.column_stack([X, X * three, X * rim])
 
 
-def chances_inputs(Q, s):
-    """Range chances as inputs: drop the 6+ ft column (the chances add to 1)."""
+def chances_inputs(Q, s, no_range=True):
+    """Range chances as inputs: drop the 6+ ft column (the chances add to 1).  no_range=False drops "no range" too
+    and scales the four ranges back to 1: where a group's counts fall short of its attempts, "no range" carries the
+    shortfall, and a shooter's attempts in the quarter follow his makes (a leak; see placebo2.py)."""
     Q = np.asarray(Q, float)
+    if not no_range and Q.shape[1] == 5:
+        Q = Q[:, :4] / np.clip(Q[:, :4].sum(1, keepdims=True), 1e-12, None)
     keep = [0, 1, 2] + ([4] if Q.shape[1] == 5 and Q[:, 4].max() > 0.01 else [])
     return inter(Q[:, keep], s)
 
@@ -75,6 +79,7 @@ def layer(s: pd.DataFrame, off: np.ndarray, sets: dict, folds: int = 5) -> pd.Da
             pred[te] = m.predict_proba(Z[te])[:, 1]
         pred = np.clip(pred, 1e-6, 1 - 1e-6)
         per[name] = -(y * np.log(pred) + (1 - y) * np.log(1 - pred))
+        per["pred::" + name] = pred
         d = per[base_name] - per[name]
         rows.append(dict(inputs=name, shots=len(s), log_loss=per[name].mean(), gain=d.mean(),
                          gain_se_by_game=clustered_se(d, games) if name != base_name else 0.0))
