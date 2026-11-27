@@ -1,0 +1,14 @@
+field,rule,grain,dates,units,shots,vector_exact,cell_exact,shots_misplaced,served_total_minus_log,note
+dribbles,as logged,shooter-quarter,3,2186,6038,0.752516010978957,0.9458828911253431,0.10185491884730043,0.0,
+touch,under 2 / 2 to under 6 / 6+,shooter-quarter,3,2186,6038,0.8860933211344922,0.9611161939615737,0.04339185160649221,0.0,
+touch,2 or under / over 2 to 6 / over 6,shooter-quarter,3,2186,6038,0.863220494053065,0.952958218969198,0.05332891685988738,0.0,
+touch,"rounded to whole seconds, under 2 / 2-5 / 6+",shooter-quarter,3,2186,6038,0.7429094236047575,0.9097285757853004,0.105498509440212,0.0,
+general,"10 ft+, 0 dribbles, touch 2 s or under / 10 ft+, 1+ dribbles",shooter-game,3,741,6017,0.7854251012145749,0.9230769230769231,0.030081435931527338,0.0,"cells: catch and shoot, pull-ups; under 10 ft and the rest not asked"
+general,over 10 ft / over 10 ft,shooter-game,3,741,6017,0.7827260458839406,0.921727395411606,0.03058002326740901,0.0,"cells: catch and shoot, pull-ups; under 10 ft and the rest not asked"
+general,"10 ft+, touch under 2 s / 10 ft+, 1+ dribbles",shooter-game,3,741,6017,0.7894736842105263,0.9242015294646874,0.029915240152900115,0.0,"cells: catch and shoot, pull-ups; under 10 ft and the rest not asked"
+general,"10 ft+, 0 dribbles any touch / 10 ft+, 1+ dribbles",shooter-game,3,741,6017,0.7422402159244265,0.9064327485380117,0.03888981219877015,0.0,"cells: catch and shoot, pull-ups; under 10 ft and the rest not asked"
+clock,24-22 = 22 or more ... 4-0 = under 4; missing = off,shooter-game,1,250,1942,0.672,0.9414285714285714,0.054840370751802266,-1.0,
+clock,24-22 = over 22 ... 4-0 = 4 or under; missing = off,shooter-game,1,250,1942,0.572,0.9202857142857143,0.07440782698249228,-1.0,
+range,"[0,2) [2,4) [4,6) [6,inf), pinning's served answers",shooter-quarter,10,6906,19233,0.650159281783956,0.9036888213147988,0.14625903395206155,0.0,
+dribbles,one-shot shooter-quarters: served range = logged range,shot,3,609,609,0.896551724137931,,,,
+touch,one-shot shooter-quarters: served range = logged range,shot,3,609,609,0.9688013136288999,,,,

@@ -1,0 +1,22 @@
+method,field,top1,chance_of_truth,note
+prior alone (the joint prior's margin),range,0.4681839935662445,0.37159911707911425,
+separate,range,0.7785485565987932,0.7215945835995617,
+prior alone (the joint prior's margin),dribbles,0.5129933244852749,0.3935246092758241,
+separate,dribbles,0.7964584741539661,0.7419168715385681,
+prior alone (the joint prior's margin),touch,0.6172260843394299,0.5164173979547824,
+separate,touch,0.8434485718937641,0.795096501054613,
+prior with recovered dribbles and touch as inputs,range,0.47939372708838024,0.3806966941467497,
+"fed: recovered dribbles and touch in the prior, then solved",range,0.7804382255860194,0.724309914266249,
+"fed: recovered range in the prior, then solved",dribbles,0.7974600480558118,0.74484493545921,
+"fed: recovered range in the prior, then solved",touch,0.8439912966681633,0.7972406031682453,
+joint range + dribbles,range,0.7793774453451483,0.7231964972489633,fallback to separate on 0.0001 of shots
+joint range + dribbles,dribbles,0.7977856829204514,0.7436625802270347,fallback to separate on 0.0001 of shots
+joint range + touch,range,0.779594535254908,0.7226030329275913,fallback to separate on 0.0000 of shots
+joint range + touch,touch,0.8438136776510872,0.7965436019132213,fallback to separate on 0.0000 of shots
+joint range + dribbles + touch,range,0.7798017574414967,0.7234721039058513,fallback to separate on 0.0167 of shots
+joint range + dribbles + touch,dribbles,0.799680285769263,0.7469560627810375,fallback to separate on 0.0167 of shots
+joint range + dribbles + touch,touch,0.8495961634292312,0.8034400943081319,fallback to separate on 0.0167 of shots
+crossed counts range x dribbles (20 cells),range,0.7977560797509387,0.7421791019351072,
+crossed counts range x dribbles (20 cells),dribbles,0.8192479808171461,0.7675988784346939,
+crossed counts range x touch (12 cells),range,0.7944306570423474,0.7379558056980083,
+crossed counts range x touch (12 cells),touch,0.8600164790976954,0.8157386926865461,

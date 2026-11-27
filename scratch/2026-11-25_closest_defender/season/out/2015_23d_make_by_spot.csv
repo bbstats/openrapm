@@ -1,0 +1,19 @@
+inputs,shots,log_loss,gain,gain_se_by_game,spot
+play-by-play only (with the truth-free prior's range chances),11036,0.6688127397865765,0.0,0.0,rim
+"+ recovered range chances, truth-free prior",11036,0.6603345227946997,0.008478216991876864,0.0012907369701102016,rim
+"PLACEBO + truth-free, counts moved to another quarter",11036,0.669159296311929,-0.00034655652535245715,0.00020904759770058907,rim
+play-by-play only (with the truth-free prior's range chances),4594,0.6606908250460203,0.0,0.0,paint
+"+ recovered range chances, truth-free prior",4594,0.6588273973645294,0.0018634276814908652,0.0011922846785306534,paint
+"PLACEBO + truth-free, counts moved to another quarter",4594,0.6605056472887517,0.00018517775726864668,0.0007291299288215735,paint
+play-by-play only (with the truth-free prior's range chances),3596,0.6736477806696095,0.0,0.0,mid
+"+ recovered range chances, truth-free prior",3596,0.6743627843344022,-0.000715003664792663,0.0006391285895498513,mid
+"PLACEBO + truth-free, counts moved to another quarter",3596,0.6738886949089856,-0.0002409142393760363,0.0005111119446839822,mid
+play-by-play only (with the truth-free prior's range chances),6160,0.6725837139598269,0.0,0.0,long_two
+"+ recovered range chances, truth-free prior",6160,0.6712530616086854,0.0013306523511413954,0.0008167537651735247,long_two
+"PLACEBO + truth-free, counts moved to another quarter",6160,0.6726889228753046,-0.00010520891547780255,0.0004551243323978334,long_two
+play-by-play only (with the truth-free prior's range chances),2332,0.6788640700995815,0.0,0.0,corner_three
+"+ recovered range chances, truth-free prior",2332,0.6792746604140305,-0.0004105903144490765,0.0011256755231553795,corner_three
+"PLACEBO + truth-free, counts moved to another quarter",2332,0.6771174356840383,0.0017466344155431849,0.0017303067388358961,corner_three
+play-by-play only (with the truth-free prior's range chances),6742,0.6305202362717343,0.0,0.0,above_break_three
+"+ recovered range chances, truth-free prior",6742,0.6308694846372375,-0.0003492483655032111,0.0004172161666753826,above_break_three
+"PLACEBO + truth-free, counts moved to another quarter",6742,0.6297890145777401,0.0007312216939942593,0.0005880917757966377,above_break_three

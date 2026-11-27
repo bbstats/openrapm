@@ -1,0 +1,4 @@
+inputs,shots,log_loss,gain,gain_se_by_game
+play-by-play only (with the truth-free prior's range chances),34460,0.6621822481561862,0.0,0.0
+"+ recovered range chances, truth-free prior",34460,0.6589754443129805,0.0032068038432056635,0.00045759501219922713
+"PLACEBO + truth-free, counts moved to another quarter",34460,0.6620221708392653,0.00016007731692090088,0.00018626860700763002

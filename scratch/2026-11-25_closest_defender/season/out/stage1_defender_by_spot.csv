@@ -1,0 +1,25 @@
+spot,method,shots,top1,chance
+rim,prior trained on 2013-14 only: prior alone,6153,0.35884934178449535,0.2608004349105301
+rim,prior trained on 2013-14 only: fitted per quarter,6153,0.5215342109540062,0.45069759127273196
+rim,"prior trained on 2013-14 only: fitted per quarter, tempered",6153,0.5229969120754103,0.41271816000029166
+rim,prior trained on 2014-15's other dates: fitted per quarter,6153,0.5270599707459775,0.45457192334289964
+paint,prior trained on 2013-14 only: prior alone,2636,0.3956752655538695,0.30093336288379213
+paint,prior trained on 2013-14 only: fitted per quarter,2636,0.5284522003034902,0.4866351358562277
+paint,"prior trained on 2013-14 only: fitted per quarter, tempered",2636,0.5356600910470409,0.44949478126174053
+paint,prior trained on 2014-15's other dates: fitted per quarter,2636,0.5356600910470409,0.49276011376411577
+mid,prior trained on 2013-14 only: prior alone,2047,0.441133365901319,0.30539451769921794
+mid,prior trained on 2013-14 only: fitted per quarter,2047,0.4987787005373718,0.4659114077611808
+mid,"prior trained on 2013-14 only: fitted per quarter, tempered",2047,0.5056179775280899,0.43380802974878824
+mid,prior trained on 2014-15's other dates: fitted per quarter,2047,0.5021983390327308,0.46862567991462606
+long_two,prior trained on 2013-14 only: prior alone,3554,0.4614518851997749,0.319969142095085
+long_two,prior trained on 2013-14 only: fitted per quarter,3554,0.6795160382667417,0.5859928701891294
+long_two,"prior trained on 2013-14 only: fitted per quarter, tempered",3554,0.6899268429938098,0.5327881245703204
+long_two,prior trained on 2014-15's other dates: fitted per quarter,3554,0.6913337084974677,0.5945309461337804
+corner_three,prior trained on 2013-14 only: prior alone,1367,0.38697878566203364,0.2656430292627995
+corner_three,prior trained on 2013-14 only: fitted per quarter,1367,0.6408193123628383,0.5336792524253905
+corner_three,"prior trained on 2013-14 only: fitted per quarter, tempered",1367,0.6378931967812729,0.48007200779287235
+corner_three,prior trained on 2014-15's other dates: fitted per quarter,1367,0.6576444769568398,0.5385499761040345
+above_break_three,prior trained on 2013-14 only: prior alone,3824,0.4223326359832636,0.2960633693015587
+above_break_three,prior trained on 2013-14 only: fitted per quarter,3824,0.6686715481171548,0.5608592122847744
+above_break_three,"prior trained on 2013-14 only: fitted per quarter, tempered",3824,0.6710251046025104,0.5079000436881315
+above_break_three,prior trained on 2014-15's other dates: fitted per quarter,3824,0.6820083682008368,0.5682822551324676
