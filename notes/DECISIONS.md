@@ -14386,3 +14386,8 @@ OpenRAPM", are placeholders: wording on the site is the owner's.  On a phone the
 sideways; the new column sits where WOSA began.
 
 **Not published.**  Nothing on the site changes until the errors file is made and main has the page.
+
+**PUBLISHED 2026-11-26, main 473c6b0** (the owner: "publish").  The header is SE, the owner's choice over ±, and the
+hover line the owner's approved wording: "Standard error: sampling noise from this season's games. Does not cover
+model bias."  Corrected on the way: the number does include the noise in a player's box score stats, the larger half
+of it; what it leaves out is bias, the model wrong the same way in every one of the 30 ratings.
