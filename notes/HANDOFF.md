@@ -51,9 +51,22 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   October shot-quality code is at tag `archive/research-2026-10`, `src/eracoef/`.
 - **Rerun, no requests**: `.venv/Scripts/python scratch/2026-11-25_closest_defender/pinning/q8_quarters.py` (the
   per-quarter result), `.../lead_probe/quarter_spot_check.py` (the lead's check of it), `.../shared/shotlog_join.py`.
-- **Waits on the owner**: downloading the complete 2013-14 and 2014-15 shot logs from GitHub (no license); pulling the
-  per-quarter counts (32 requests a game date; 68,032 and 38 hours for every regular season since 2013-14); which
-  player a blocked shot's defender is, the closest at the release or the blocker.
+- **The owner's answers, 2026-11-26, through the question tool**: "Two seasons first" (pull 2014-15 and 2025-26 in
+  full, then report whether the make-model gain holds over a whole season and in today's tracking, before anything
+  bigger) and "Yes, download both" (the complete 2013-14 and 2014-15 shot logs).
+- **The complete logs are in** (`data/tracking/shotlog_github_hwchase17/`, `shotlog_github_tdy/`; kept on this
+  machine, never published): `shared/shotlog_join_full.py <season>` writes `shared/shotlog_2014_full_joined.parquet`
+  (200,660 attempts, 98.3% of the play-by-play's) and `shared/shotlog_2015_full_joined.parquet` (202,681, 98.6%).
+  The 2014-15 file agrees with the OpenML copy and with the second scrape on every shared attempt.
+- **A PULL MAY BE RUNNING**, started 2026-11-26 11:33 PM by `nohup bash .../season_pull/run_pull.sh`: 12,123
+  requests, 2 seconds apart, quiet from 5:40 to 7:20 AM for the morning job, about 8 hours.  It survives the session
+  that started it.  Progress: `season_pull/pull.log` and `requests.csv`; it writes `DONE` or `FAILED` there.  To stop
+  it: create the file `season_pull/STOP`.  To resume: run the same command; nothing is asked twice.
+  `season_pull/pull_seasons.py plan` counts what is left.
+- **Next, when the pull is done**: the per-quarter solve over the whole of 2014-15 scored on the complete log, the
+  same solve with no per-shot truth at all (the only kind possible after 2015-16), and the make-model gain in 2025-26.
+- **Still waits on the owner**: which player a blocked shot's defender is, the closest at the release or the blocker;
+  the other 12 seasons' pull.
 
 ## PUBLISHED 2026-11-26, main 473c6b0: the ratings' standard errors (the owner: "publish")
 
