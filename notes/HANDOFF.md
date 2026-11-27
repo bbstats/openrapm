@@ -67,14 +67,25 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `shared/floor_<season>_RS.parquet` the ten on the floor at every play-by-play row (`shared/floor_log.py`, 40 s).
 - **Rerun, no requests**: `.venv/Scripts/python scratch/2026-11-25_closest_defender/season/season_run.py 2015` (or
   `2026`), about 10 minutes; the lead's checks, `lead_probe/season_check.py` and `season_check_2026.py`.
-- **The pull is finished** (2026-11-27 8:29 AM, 15,298 answers on disk, 3 failed requests asked again).  To pull more
-  seasons: add them to `SEASONS` in `season_pull/pull_seasons.py` and run
-  `nohup bash scratch/2026-11-25_closest_defender/season_pull/run_pull.sh > /dev/null 2>&1 &`; it asks 2 seconds
-  apart, keeps quiet from 5:55 to 6:25 AM for the morning job, resumes where it stopped, survives the session, and
-  stops on a file named `STOP` in that folder.  36 requests a date for the ranges and the defender's categories per
-  quarter, 8 more for dribbles and touch per game.
-- **Waits on the owner**: which counts to pull for the other 12 seasons, and the playoffs; which player a blocked
-  shot's defender is, the closest at the release or the blocker; then the shot-quality model itself.
+- **A THREE-NIGHT PULL IS RUNNING** (the owner, 2026-11-27, through the question tool: "Distance, defender, dribbles,
+  touch (Recommended)").  The other twelve regular seasons: range counts per quarter for all, the defender's categories
+  per quarter only in 2013-14, 2015-16, 2016-17, 2024-25 and 2026-27, dribble and touch counts per game for all;
+  60,682 requests, 34 hours of asking.  Started 2026-11-27 8:47 AM by
+  `nohup bash scratch/2026-11-25_closest_defender/season_pull/run_pull.sh > /dev/null 2>&1 &`.  It asks only from
+  9:30 PM to 9:30 AM, 2 seconds apart, never from 5:55 to 6:25 AM (the morning job), and sleeps through the day; it
+  survives the session, resumes where it stopped, and stops on a file named `STOP` in `season_pull/`.  Order: 2018-19,
+  2013-14 and 2024-25 the first night; 2015-16, 2016-17, 2023-24 the second; 2017-18, 2019-20 to 2022-23 and 2026-27 so
+  far the third.  `season_pull/pull_seasons.py plan` counts what is left; `pull.log`, `requests.csv`, then `DONE` or
+  `FAILED`.  If the machine restarted, run the nohup command again.
+- **Each morning**: the plan count, the failed requests, that the morning job published, then
+  `season/check_season.py <season>` for every season that finished (the `season` agent was asked for that command on
+  2026-11-27; until it exists, `season/season_run.py` and `season/fields.py` cover 2015 and 2026 only), and the table
+  to the owner.  2018-19 is the first Second Spectrum season to be checked; 2013-14 has a complete log to score.
+- **Not pulled, the owner's call later**: the playoffs (581 dates); dribbles and touch per quarter (32 requests a date
+  in place of 8; by simulation about twice the gain, and the real per-game counts came in at half to two thirds of
+  their simulated value); a daily pull of the season in progress.
+- **Waits on the owner**: which player a blocked shot's defender is, the closest at the release or the blocker; then
+  the shot-quality model itself.
 
 ## PUBLISHED 2026-11-26, main 473c6b0: the ratings' standard errors (the owner: "publish")
 

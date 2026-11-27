@@ -1,20 +1,31 @@
-"""Per-quarter counts from stats.nba.com for two whole regular seasons, 2014-15 and 2025-26 (the owner, 2026-11-26,
-through the question tool: "Two seasons first").
+"""Per-quarter and per-game tracking counts from stats.nba.com for every regular season since 2013-14.
 
     .venv/Scripts/python scratch/2026-11-25_closest_defender/season_pull/pull_seasons.py [plan]
 
-For every game date of a season and every quarter 1 to 4:
-    the shooter's side   leaguedashplayerptshot, one date, one quarter, each closest-defender range
-                         (0-2, 2-4, 4-6, 6+ ft): every shooter's attempts and makes, twos and threes
-    the defender's side  leaguedashptdefend, one date, one quarter, Overall, 3 Pointers, Less Than 6Ft,
-                         Less Than 10Ft, Greater Than 15Ft: the shots on which each player was the closest defender
-and, on a date with an overtime game, the same nine counts for the whole game (overtime is the game less its quarters).
-That is 36 requests a date, 45 with overtime.
+The owner, through the question tool: 2026-11-26 "Two seasons first" (2014-15 and 2025-26, pulled that night), then
+2026-11-27 "Distance, defender, dribbles, touch (Recommended)" for the other twelve seasons, over three nights.
 
-Every answer is saved once under data/tracking/pinning_counts/<season>/<date>/<kind>.json, the layout the `pinning`
-agent's solver already reads, so the pull resumes where it stopped and nothing is asked twice.
+For every game date of a season:
+    the shooter's side   leaguedashplayerptshot, one date, each quarter 1 to 4, each closest-defender range
+                         (0-2, 2-4, 4-6, 6+ ft): every shooter's attempts and makes, twos and threes
+    the defender's side  leaguedashptdefend, one date, each quarter, Overall, 3 Pointers, Less Than 6Ft,
+                         Less Than 10Ft, Greater Than 15Ft: the shots on which each player was the closest defender.
+                         Only in the seasons of `CLEAN_DEFENDER`: from 2017-18 to 2023-24 this table is the matchup
+                         table's charge, not the closest defender (notes/DECISIONS.md)
+    overtime             on a date with an overtime game, the same counts for the whole game (overtime is the game
+                         less its quarters)
+    dribbles and touch   leaguedashplayerptshot, one date, the whole game, each of the five dribble ranges and the
+                         three touch-time ranges
+That is 24 requests a date, 44 where the defender's side is asked, and 4 or 9 more on a date with overtime.
+
+A season is asked in full before the next begins, in the order of `SEASONS`, so each morning's finished seasons can
+be checked.  Every answer is saved once: the range and defender counts under
+data/tracking/pinning_counts/<season>/<date>/<kind>.json, the layout the `pinning` and `season` agents' solvers read,
+and the dribble and touch counts under data/tracking/fields_counts/<season>/<date>/.  The pull resumes where it
+stopped and nothing is asked twice.
 
 House rules kept here:
+    requests only at night, from 9:30 PM to 9:30 AM local time; through the day the process sleeps;
     one request at a time, starts at least SPACING seconds apart;
     a hard deadline of 120 seconds on every request; on a timeout the process exits with code 3, because a process
         whose connection has gone dead stalls for good and a fresh one works;
@@ -49,7 +60,15 @@ sys.path.insert(0, str(HERE.parent / "pinning"))
 from pull import BANDS, CATS, defend_params, shot_params  # noqa: E402  (the pinning agent's request parameters)
 
 FIELD_RAW = ROOT / "data" / "tracking" / "fields_counts"
-SEASONS = (2015, 2026)
+# 2014-15 and 2025-26 are on disk.  Then one season of each later tracking provider and the second season with a
+# complete shot log come first, so the method is checked in every era after the first night:
+#   night 1  2018-19 (Second Spectrum), 2013-14 (a complete log to score against), 2024-25
+#   night 2  2015-16 (the movement files' season), 2016-17, 2023-24
+#   night 3  2017-18, 2019-20, 2020-21, 2021-22, 2022-23, and 2026-27 so far
+SEASONS = (2015, 2026, 2019, 2014, 2025, 2016, 2017, 2024, 2018, 2020, 2021, 2022, 2023, 2027)
+CLEAN_DEFENDER = frozenset({2014, 2015, 2016, 2017, 2025, 2026, 2027})
+IN_PROGRESS = 2027            # its last two days are left out: the league's tracking counts fill in after a game
+NIGHT = (datetime.time(21, 30), datetime.time(9, 30))    # requests from 9:30 PM to 9:30 AM only
 DRIBBLES = {"d0": "0 Dribbles", "d1": "1 Dribble", "d2": "2 Dribbles", "d3_6": "3-6 Dribbles", "d7p": "7+ Dribbles"}
 TOUCHES = {"t_lt2": "Touch < 2 Seconds", "t2_6": "Touch 2-6 Seconds", "t6p": "Touch 6+ Seconds"}
 QUARTERS = ("1", "2", "3", "4")
@@ -67,6 +86,9 @@ def season_dates(season: int) -> tuple[list[str], set[str]]:
     from openrapm.data.ingest import load_gamelog
     games = load_gamelog(season, "RS", load_config())[["GAME_ID", "GAME_DATE"]].drop_duplicates("GAME_ID")
     games["GAME_DATE"] = pd.to_datetime(games.GAME_DATE).dt.strftime("%Y-%m-%d")
+    if season == IN_PROGRESS:
+        newest = (datetime.date.today() - datetime.timedelta(days=2)).strftime("%Y-%m-%d")
+        games = games[games.GAME_DATE <= newest]
     floor = pd.read_parquet(SHARED / f"floor_{season}_RS.parquet", columns=["game_id", "period"])
     overtime_games = set(floor.loc[floor.period > 4, "game_id"])
     overtime_dates = set(games.loc[games.GAME_ID.astype(str).str.zfill(10).isin(overtime_games), "GAME_DATE"])
@@ -92,11 +114,9 @@ def path_of(name: str) -> Path:
 
 
 def planned() -> list[tuple[str, str, dict]]:
-    """Every (name, endpoint, parameters) of the pull, in order.
-
-    First the per-quarter range and defender counts, 2014-15 then 2025-26, date by date.  Then, added 2026-11-27
-    after the `fields` agent's read, the per-GAME counts of dribbles and touch time for the same two seasons, 8
-    requests a date: per game is the tier with the most make-model gain per request."""
+    """Every (name, endpoint, parameters) of the pull, in order: season by season in the order of `SEASONS`, a
+    season's per-quarter range counts (and defender counts where they are the closest defender) date by date, then
+    its per-game dribble and touch-time counts."""
     requests = []
     for season in SEASONS:
         dates, overtime_dates = season_dates(season)
@@ -107,11 +127,11 @@ def planned() -> list[tuple[str, str, dict]]:
                 for key in BAND_KEYS:
                     requests.append((f"{season}/{date}/shot__{key}{tag}", "leaguedashplayerptshot",
                                      shot_params(season, date, BANDS[key], quarter)))
+                if season not in CLEAN_DEFENDER:
+                    continue
                 for key in CATEGORY_KEYS:
                     requests.append((f"{season}/{date}/defend__{key}{tag}", "leaguedashptdefend",
                                      defend_params(season, date, CATS[key], quarter)))
-    for season in SEASONS:
-        dates, _ = season_dates(season)
         for date in dates:
             for key, value in DRIBBLES.items():
                 requests.append((f"fields:{season}/{date}/dribble__{key}", "leaguedashplayerptshot",
@@ -122,9 +142,16 @@ def planned() -> list[tuple[str, str, dict]]:
     return requests
 
 
+def asking_allowed(now: datetime.time) -> bool:
+    """At night (9:30 PM to 9:30 AM) and outside the morning job's window."""
+    at_night = now >= NIGHT[0] or now < NIGHT[1]
+    return at_night and not (QUIET[0] <= now < QUIET[1])
+
+
 def wait_out_quiet_hours() -> None:
-    """Sleep through the morning job's window, touching the heartbeat so a watcher knows the pull is alive."""
-    while QUIET[0] <= datetime.datetime.now().time() < QUIET[1]:
+    """Sleep through the day and the morning job's window, touching the heartbeat so a watcher knows the pull is
+    alive."""
+    while not asking_allowed(datetime.datetime.now().time()):
         HEARTBEAT.write_text(f"{time.time()} quiet hours", encoding="utf-8")
         if STOP.exists():
             raise SystemExit(5)

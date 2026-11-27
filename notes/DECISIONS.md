@@ -14600,5 +14600,11 @@ happens only on a miss and attempt-only chances cannot see it.
 4. Counts moved to another quarter of the same game are not a null for dribbles and touch time: they still hold that
    night's counts.  His own next game's counts measure his habit.
 
-**Waits on the owner.**  Which counts to pull for the other 12 seasons; the playoffs; and which player a blocked shot's
-defender is.
+**The owner's choice, 2026-11-27, through the question tool: "Distance, defender, dribbles, touch (Recommended)".**
+Asked with the two seasons' numbers and four options: that set, about 60,000 requests over three nights; the ranges
+only, 31,000; everything per quarter, 108,000; or nothing more.  The pull of the other twelve regular seasons started
+the same morning (`season_pull/pull_seasons.py`: 60,682 requests, from 9:30 PM to 9:30 AM only, the defender's
+categories only where that table is the closest defender).  Each season's make-model gain is to be checked the morning
+after it lands, 2018-19 first.
+
+**Waits on the owner.**  The playoffs; dribbles and touch per quarter; and which player a blocked shot's defender is.
