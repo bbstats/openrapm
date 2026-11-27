@@ -197,7 +197,12 @@ def main():
             "PLACEBO both, another date's shooter-game with the same attempts": np.column_stack(
                 [base, ch(sols["dribble"]["same"]), ch(sols["touch"]["same"])]),
             "PLACEBO both, his own next game's counts": np.column_stack(
-                [base, ch(sols["dribble"]["next"]), ch(sols["touch"]["next"])])}
+                [base, ch(sols["dribble"]["next"]), ch(sols["touch"]["next"])]),
+            # his own next game's counts carry his habits; this set less the one above is what THIS game's counts
+            # add beyond them (the simulation's "per game over season totals")
+            "+ dribble and touch chances, on top of his own next game's": np.column_stack(
+                [base, ch(sols["dribble"]["next"]), ch(sols["touch"]["next"]), ch(sols["dribble"]["Q"]),
+                 ch(sols["touch"]["Q"])])}
     if season == 2015:
         lg = day.in_log.to_numpy() & ~np.isnan(day.dribbles.to_numpy()) & ~np.isnan(day.touch_time.to_numpy())
         for field, K in [("dribble", 5), ("touch", 3)]:
@@ -213,7 +218,12 @@ def main():
     parts = []
     for nm, m in [("all", np.ones(lg.sum(), bool)), ("twos", (d2.value == 2).to_numpy()),
                   ("threes", (d2.value == 3).to_numpy())]:
-        t, _ = layer(d2[m].reset_index(drop=True), off[lg][m], {k: v[lg][m] for k, v in sets.items()})
+        sub = d2[m].reset_index(drop=True)
+        t, per = layer(sub, off[lg][m], {k: v[lg][m] for k, v in sets.items()})
+        dd = per["PLACEBO both, his own next game's counts"] - \
+            per["+ dribble and touch chances, on top of his own next game's"]
+        t.loc[len(t)] = dict(inputs="= this game's dribble and touch counts beyond his own next game's",
+                             shots=len(sub), gain=dd.mean(), gain_se_by_game=clustered_se(dd, sub.game_id))
         parts.append(t.assign(subset=nm))
     mk = pd.concat(parts, ignore_index=True)
     mk.to_csv(OUT / f"{ftag}_fields_make.csv", index=False)

@@ -1,0 +1,11 @@
+field,check,value
+dribble,shooter-game-values whose ranges equal his attempts,0.9958573531980734
+dribble,share of attempts with no range,0.0027338619448363088
+dribble,share of attempts forced outright,0.17120688816461546
+dribble,served mix,[4.870e-01 1.432e-01 1.115e-01 1.623e-01 9.550e-02 4.000e-04]
+dribble,settled model's mean prior,[4.870e-01 1.433e-01 1.115e-01 1.622e-01 9.550e-02 4.000e-04]
+touch,shooter-game-values whose ranges equal his attempts,0.9958573531980734
+touch,share of attempts with no range,0.0027338619448363088
+touch,share of attempts forced outright,0.2099576786496084
+touch,served mix,[5.561e-01 3.293e-01 1.141e-01 4.000e-04]
+touch,settled model's mean prior,[5.561e-01 3.294e-01 1.141e-01 4.000e-04]

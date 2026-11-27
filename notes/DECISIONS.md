@@ -14511,3 +14511,90 @@ attempt is still charged to the matchup defender.  The per-quarter result is the
 **Waits on the owner.**  Whether to download the complete 2013-14 and 2014-15 logs; whether to pull the per-quarter
 counts, and for how many seasons; and which player a blocked shot's defender is, the closest at the release or the
 blocker.
+
+## The closest-defender read over two whole seasons: no per-shot truth needed, and what dribbles and touch time add (the owner, 2026-11-26, through the question tool: "Two seasons first" and "Yes, download both", then "Do whatever you personally want/what you would recommend here. I'll be back around 8am"; `scratch/2026-11-25_closest_defender/season/`, `fields/`, `season_pull/`, `lead_probe/`)
+
+**The complete shot logs** (`data/tracking/shotlog_github_hwchase17/`, github.com/hwchase17/sportvu, no license;
+kept on this machine, never published).  `shared/shotlog_join_full.py` matches them to the play-by-play by shot order:
+2013-14, 200,660 of 202,689 rows, 98.3% of the play-by-play's attempts, 480 shooters; 2014-15, 202,681 of 203,590,
+98.6%, 490 shooters.  The 2014-15 file agrees with the OpenML copy on all 126,998 shared attempts and with a second
+scrape (tdy/NBAstat) on all 202,681, the closest defender and his distance both.  On the complete logs the blocker is
+the closest defender on 68.5% of 11,207 blocked shots in 2014-15 and 65.4% of 11,402 in 2013-14; the fouler on 78.6%
+and 75.1% of made shots with a shooting foul.
+
+**The pull** (`season_pull/pull_seasons.py`, `run_pull.sh`; 2026-11-26 11:33 PM to 2026-11-27 about 8:30 AM).  Every
+game date of 2014-15 and 2025-26, per quarter: a shooter's attempts in each of the four ranges and the shots on which
+each player was the closest defender (Overall, 3 Pointers, under 6 ft, under 10 ft, over 15 ft), the game's own
+counts on dates with an overtime game; then, per game, the five dribble ranges and three touch-time ranges.  15,298
+answers, 2 seconds apart, no request from 5:55 to 6:25 AM; four requests failed and were asked again.  The morning job
+ran 6:00 to 6:17 AM and published.
+
+**The solve with no per-shot truth** (`season/season_run.py`; the only kind possible after 2015-16).  The shots whose
+range the counts force outright, 35% of them, are the first labels, and a model of the range on what the play-by-play
+knows before the shot is fitted to them.  Every shot is then placed given its quarter's counts and that model's
+chances, and the model is refitted on the placements, each shot weighted by its chance of each range.  That repeats
+until the placements stop moving, once or twice, each shot's model coming from the other half of the games.  Attempts
+only: a make never enters.
+
+**2014-15, the whole season, scored against the complete log** (202,681 attempts; standard errors over games).
+
+| | no per-shot truth | prior trained on the log, other games | counts moved to another quarter |
+|---|---|---|---|
+| most likely range is the log's | 68.3% | 68.4% | 41.2% |
+| make-model gain a shot | 0.00355 | 0.00361 | -0.00002 |
+| share of the true distance's gain, 0.00758 | 47% | 48% | 0% |
+
+The standard error of the 68.3% is 0.12 points and of each gain 0.00019.  The true range gains 0.00647.  By location
+the range is right at the rim 62%, in the paint 69%, from midrange 71%, on long twos 73%, corner threes 68%, above the
+break 71%; the gain is 0.0093 a shot at the rim and 0.001 or less elsewhere, 0.00475 on twos and 0.00032 on threes.
+The closest defender, from a prior trained on 2013-14 alone and then fitted to the counts, is right 58.7% (prior alone
+40.4%, counts moved to another quarter 25.8%).  The two halves of the season read the same.
+
+**2025-26, the whole season, no truth** (219,159 attempts).  With the shooter's attempts of that value in that quarter
+on the play-by-play side in both seasons: the range chances gain 0.00285 a shot with a standard error of 0.00016,
+against 0.00363 in 2014-15; twos 0.00469 against 0.00476, threes 0.00026 against 0.00057; both placebos zero.  A
+shooter's four ranges add up to his attempts in 98.3% of shooter-quarters, 41% of shots are forced outright, and the
+settled model's range mix equals the served mix to the fourth decimal.  The 0.65% of attempts with no range are mostly
+blocked shots and putbacks (0.39 more blocks an attempt than groups of the same size), so "no range" is tied to the
+result and is never an input.  The defender has no truth to score there; on blocked shots the most likely defender is
+the blocker 53.2% of the time in 2025-26 and 49.6% in 2014-15, where the true closest defender is the blocker on 68.5%.
+
+**The lead's checks** (`lead_probe/season_check.py`, `season_check_2026.py`; a separate LightGBM make model on the
+saved chances).  2014-15: range right 68.0%, defender 58.5%, gain 0.00356, 43% of the true distance's 0.00823.
+2025-26: gain 0.00330, and -0.00017 when a shot is given the chances of another of the shooter's shots from the same
+location group.
+
+**The two adjustments, 2014-15.**  Shooters with 300 or more attempts: makes minus expected makes a shot from the
+range chances correlates 0.997 with the version from the true distance, against 0.980 from the play-by-play alone; a
+shooter moves 0.55 points; the split-half repeat does not rise even with the true distance (twos 0.54 to 0.52, threes
+0.29 to 0.34).  Defenders with 200 or more twos defended: make percentage allowed from the defender chances and the
+range chances correlates 0.73 with the version from the true closest defender and true distance, spread 1.4 to 1.5
+points against 2.0 to 2.2; the 20 leading shot-blockers come out 1.8 points worse than the truth, because a block
+happens only on a miss and attempt-only chances cannot see it.
+
+**Dribbles and touch time** (the `fields` agent; the same endpoint serves their ranges per game and per quarter).
+- True values on 2014-15, on top of the true distance: dribbles 0.00249 a shot, the site's three touch ranges 0.00273,
+  the tracking shot clock 0.0006 to 0.0012, all four fields 0.00708 (0.00486 from the site's ranges alone).
+- Counts built from the log with the site's reprocessing simulated, over the play-by-play and a shooter term, the three
+  fields together: season totals 0.0007, per game 0.0030, per quarter 0.0061.  Requests for 2,126 regular-season
+  dates: 168, 25,512 and 102,048.  The fields do not sharpen each other, and crossed counts are not worth their
+  requests.
+- The site against the log, shots placed in another range: touch time 4.3%, dribbles 10.2%, distance 14.6%.
+- The real per-game counts, 2014-15, solved with no truth (`season/fields.py`): the most likely dribble range is the
+  log's on 63.7% of shots against 50.1% from the prior, touch 73.1% against 60.9%; on top of the range chances the two
+  add 0.00167 a shot, all on twos, of which 0.00080 comes with the shooter's own next game's counts in their place,
+  his habit, and 0.00084 is this game's own.  The true ranges add 0.00390.
+- In 2018-19 and 2025-26 the dribble and touch counts add up to the play-by-play in 99.8% or more of shooter-quarters.
+
+**Traps met here.**
+1. A quarter's counts are sharper when the shooter took few shots, and how many he took follows his makes: a make
+   model without the shooter and his attempts that quarter on the play-by-play side credited the chances with 0.0044
+   instead of 0.0036.  The guard is a placebo that gives a shot another date's counts with the same attempts.
+2. "No range" is mostly blocked shots: counts that fall short of the attempts leak the result.
+3. The log's raw touch time on threes goes with the result differently each season (threes under 0.5 s went in 59% of
+   the time in 2013-14 and 21% in 2014-15): only the site's three ranges are usable.
+4. Counts moved to another quarter of the same game are not a null for dribbles and touch time: they still hold that
+   night's counts.  His own next game's counts measure his habit.
+
+**Waits on the owner.**  Which counts to pull for the other 12 seasons; the playoffs; and which player a blocked shot's
+defender is.
