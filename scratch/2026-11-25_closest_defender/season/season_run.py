@@ -30,14 +30,42 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from base import BANDS, CACHE, K, Groups, clustered_se, date_complete, date_counts, shots  # noqa: E402
+from base import BANDS, CACHE, K, OUT, Groups, clustered_se, date_complete, date_counts, shots  # noqa: E402
 from bands import em_model, fit_truth, game_folds  # noqa: E402
 import defender as dfn  # noqa: E402
 from make import base_logit, chances_inputs, distance_inputs, inter, layer  # noqa: E402
 
-OUT = HERE / "out"
-OUT.mkdir(exist_ok=True)
 STEPS = ["counts", "ranges", "defender", "make", "checks", "score"]
+
+# ---------------------------------------------------------------- the rules that differ by season
+# Seasons whose served defender table is the closest defender (the pull's CLEAN_DEFENDER, season_pull/
+# pull_seasons.py); 2017-18 to 2023-24 serve the matchup table's charge instead, and are solved for ranges only.
+DEFENDER_COUNTS = frozenset({2014, 2015, 2016, 2017, 2025, 2026, 2027})
+# Seasons with a complete per-shot log (shared/shotlog_<season>_full_joined.parquet): scored against it.
+TRUTH_LOG = frozenset({2014, 2015})
+# The logs that train the closest-defender prior: never the season's own.
+DEFENDER_PRIOR_LOGS = {2014: (2015,), 2015: (2014,)}
+DEFENDER_PRIOR_LOGS_DEFAULT = (2014, 2015)
+# The season in progress: its last two days are left out (the league's tracking counts fill in after a game).
+IN_PROGRESS = 2027
+# Set by check_season.py: use_defender False ignores a season's defender counts (and suffixes every file name).
+CONF = {"use_defender": True, "suffix": ""}
+
+
+def has_defender(season):
+    return season in DEFENDER_COUNTS and CONF["use_defender"]
+
+
+def prior_logs(season):
+    return DEFENDER_PRIOR_LOGS.get(season, DEFENDER_PRIOR_LOGS_DEFAULT)
+
+
+def tag_of(season, dates):
+    return f"{season}_{len(dates)}d{CONF['suffix']}"
+
+
+def other_log(season):
+    return next(y for y in TRUTH_LOG if y != season)
 
 
 def say(msg):
@@ -58,15 +86,17 @@ def season_set(season: int, refresh: bool = False):
     cache/<season>_dates.txt by the counts step, so the later steps see the same dates while the pull goes on."""
     s = shots(season)
     ot = s.groupby("date").period.max() > 4
-    manifest = CACHE / f"{season}_dates.txt"
+    dfd = has_defender(season)
+    manifest = CACHE / f"{season}{CONF['suffix']}_dates.txt"
     if refresh or not manifest.exists():
-        dates = [d for d in sorted(s.date.dropna().unique()) if date_complete(season, d, bool(ot.get(d, False)))]
+        dates = [d for d in sorted(s.date.dropna().unique())
+                 if date_complete(season, d, bool(ot.get(d, False)), defender=dfd)]
         manifest.write_text("\n".join(dates), encoding="utf-8")
     dates = manifest.read_text(encoding="utf-8").split()
     missing = sorted(set(s.date.dropna().unique()) - set(dates))
     sv, de = [], []
     for d in dates:
-        a, b = date_counts(season, d, bool(ot.get(d, False)))
+        a, b = date_counts(season, d, bool(ot.get(d, False)), defender=dfd)
         sv.append(a)
         de.append(b)
     day = s[s.date.isin(dates)].reset_index(drop=True)
@@ -94,7 +124,7 @@ def step_counts(season):
 
 def step_ranges(season):
     day, sv, de, dates, _ = season_set(season)
-    tag = f"{season}_{len(dates)}d"
+    tag = tag_of(season, dates)
     G = Groups(day, sv)
     say(f"ranges: {len(day)} attempts; exact {G.n_exact}, soft {G.n_soft}, without counts {G.n_none}, served beyond "
         f"the play-by-play {G.extra_served}; no-range share of exact counts "
@@ -130,8 +160,9 @@ def step_ranges(season):
     if not pl2.exists():
         save_mat(pl2, Groups(day, shuffle_across_dates(day, sv, np.random.default_rng(23))).place(P)[0], "q")
         say("placebo from another date's shooter with the same attempts placed")
-    if season == 2015:
-        for name, make_prior in [("log2014", lambda: fit_truth(shots(2014))(day)), ("ownlog", lambda: own_log(day))]:
+    if season in TRUTH_LOG:
+        for name, make_prior in [("otherlog", lambda: fit_truth(shots(other_log(season)))(day)),
+                                 ("ownlog", lambda: own_log(day))]:
             path = CACHE / f"{tag}_{name}_Q.parquet"
             if path.exists():
                 continue
@@ -176,12 +207,14 @@ def own_log(day):
 
 
 def step_defender(season):
+    if not has_defender(season):
+        say("defender: no closest-defender counts used this season")
+        return
     day, sv, de, dates, _ = season_set(season)
-    tag = f"{season}_{len(dates)}d"
+    tag = tag_of(season, dates)
     ddir = CACHE / f"{tag}_defender"
     ddir.mkdir(exist_ok=True)
-    # the prior's training logs: 2013-14 only for 2014-15 (its own log is the score); both logs for any later season
-    logs = [2014] if season == 2015 else [2014, 2015]
+    logs = list(prior_logs(season))           # never the season's own log (DEFENDER_PRIOR_LOGS)
     model_path = CACHE / f"defender_prior_{'_'.join(map(str, logs))}.txt"
     import lightgbm as lgb
     if model_path.exists():
@@ -217,7 +250,7 @@ def step_defender(season):
 
 def step_make(season):
     day, sv, de, dates, _ = season_set(season)
-    tag = f"{season}_{len(dates)}d"
+    tag = tag_of(season, dates)
     t0 = time.time()
     off = base_logit(None, day)
     say(f"base make model cross-fitted [{time.time() - t0:.0f}s]")
@@ -259,14 +292,14 @@ def step_make(season):
                                                               sort=False).round(5).to_string())
     say("standard errors:\n" + by.pivot_table(index="spot", columns="inputs", values="gain_se_by_game",
                                              sort=False).round(5).to_string())
-    if season == 2015:
+    if season in TRUTH_LOG:
         lg = day.in_log.to_numpy()
         truth = day.band.to_numpy()
         oh = np.zeros((len(day), 4))
         oh[np.arange(len(day))[lg], truth[lg]] = 1
         sets2 = dict(sets)
-        for name, lab in [("log2014", "prior trained on the 2013-14 log"), ("ownlog", "prior trained on the 2014-15 "
-                                                                                     "log, other games")]:
+        for name, lab in [("otherlog", "prior trained on the other season's log"),
+                          ("ownlog", "prior trained on the season's own log, other games")]:
             sets2[f"+ recovered range chances, {lab}"] = np.column_stack(
                 [Pc, chances_inputs(load_mat(CACHE / f"{tag}_{name}_Q.parquet"), day, no_range=False)])
         sets2["true range"] = np.column_stack([Pc, inter(oh[:, :3], day)])
@@ -296,11 +329,11 @@ def step_make(season):
 
 
 def step_score(season):
-    if season != 2015:
+    if season not in TRUTH_LOG:
         say("score: no per-shot truth for this season")
         return
     day, sv, de, dates, _ = season_set(season)
-    tag = f"{season}_{len(dates)}d"
+    tag = tag_of(season, dates)
     lg = day.in_log.to_numpy()
     truth = day.band.to_numpy()
     games = day.game_id.to_numpy()
@@ -332,8 +365,8 @@ def step_score(season):
         return out
     sols = {"truth-free prior alone": load_mat(CACHE / f"{tag}_em_P.parquet"),
             "truth-free, placed per quarter": load_mat(CACHE / f"{tag}_em_Q.parquet"),
-            "prior from the 2013-14 log, placed per quarter": load_mat(CACHE / f"{tag}_log2014_Q.parquet"),
-            "prior from the 2014-15 log, other games, placed per quarter": Qown,
+            "prior from the other season's log, placed per quarter": load_mat(CACHE / f"{tag}_otherlog_Q.parquet"),
+            "prior from the season's own log, other games, placed per quarter": Qown,
             "PLACEBO truth-free, counts moved to another quarter": load_mat(CACHE / f"{tag}_em_Q_placebo.parquet")}
     rows = []
     say(f"forced outright: {forced[lg].mean():.4f} of logged attempts; served range = log range on them "
@@ -359,6 +392,8 @@ def step_score(season):
     rt.to_csv(OUT / f"{tag}_range_scores.csv", index=False)
     say("range right, noise-corrected:\n" + rt.pivot_table(index="subset", columns="method", values="top1",
                                                          sort=False).round(3).to_string())
+    if not has_defender(season):
+        return
     # defender
     ddir = CACHE / f"{tag}_defender"
     X = pd.concat([pd.read_parquet(ddir / f"{d}.parquet") for d in dates], ignore_index=True)
@@ -366,7 +401,7 @@ def step_score(season):
     on = dfn.trainable(day) & has_counts
     slot = np.argmax(day[dfn.D].to_numpy() == day.def_id.to_numpy()[:, None], axis=1)
     rows = []
-    for name, cols in [("prior from 2013-14 alone", [f"prior{j}" for j in range(5)]),
+    for name, cols in [("prior from the other season's log alone", [f"prior{j}" for j in range(5)]),
                        ("fitted per quarter", [f"fit{j}" for j in range(5)]),
                        ("PLACEBO counts moved to another quarter", [f"placebo{j}" for j in range(5)])]:
         V = X[cols].to_numpy()
@@ -383,27 +418,13 @@ def step_score(season):
     dt.to_csv(OUT / f"{tag}_defender_scores.csv", index=False)
     say("defender right:\n" + dt.pivot_table(index="subset", columns="method", values="top1", sort=False).round(3)
         .to_string())
-    # one row per shot for the lead
-    per = day[["game_id", "action_number", "date", "shooter", "value", "made", "spot"] + dfn.D].copy()
-    for nm, Q in [("free", sols["truth-free, placed per quarter"]), ("log", Qown),
-                  ("free_prior", sols["truth-free prior alone"])]:
-        for j, b in enumerate(BANDS + ["none"]):
-            per[f"{nm}_{b}"] = Q[:, j]
-    for j in range(5):
-        per[f"def_p{j + 1}"] = X[f"fit{j}"].to_numpy() / X[[f"fit{k}" for k in range(5)]].sum(1).to_numpy()
-    per["def_p_none"] = X["fit5"].to_numpy()
-    per["forced"] = forced
-    per["has_counts"] = has_counts
-    path = OUT / f"{tag}_per_shot.parquet"
-    per.to_parquet(path, index=False)
-    say(f"per-shot file {path}: {len(per)} rows")
 
 
 def step_checks(season):
     """What can be checked without per-shot truth, in any season, and the per-shot file."""
     from base import foulers
     day, sv, de, dates, _ = season_set(season)
-    tag = f"{season}_{len(dates)}d"
+    tag = tag_of(season, dates)
     G = Groups(day, sv)
     rows = []
     # 1. the counts against the play-by-play
@@ -419,19 +440,23 @@ def step_checks(season):
                   value=(j.n - j.served).clip(lower=0).sum() / j.n.sum()),
              dict(check="share of attempts in shooter-quarters with no counts at all",
                   value=j.n[j.served == 0].sum() / j.n.sum())]
-    side = pd.DataFrame({"qkey": np.repeat(day.qkey.to_numpy(), 5), "player": day[dfn.D].to_numpy().ravel(),
-                         "side": np.repeat((day.game_id + "|" + day.team.astype(str)).to_numpy(), 5)})
-    side = side.drop_duplicates(["qkey", "player"])
-    dd = de.merge(side, on=["qkey", "player"], how="inner")
-    sides = dd.groupby(["qkey", "side"]).overall.sum()
-    att = day.groupby(["qkey", day.game_id + "|" + day.team.astype(str)]).size()
-    att.index.names = ["qkey", "side"]
-    ratio = (sides.reindex(att.index).fillna(0) / att)
-    rows += [dict(check="team-quarters: the defenders' Overall over the opponent's attempts, mean", value=ratio.mean()),
-             dict(check="... median", value=ratio.median()),
-             dict(check="... share exactly 1", value=(ratio == 1).mean()),
-             dict(check="... share below 0.95", value=(ratio < 0.95).mean()),
-             dict(check="attempts on which no served defender is counted, season", value=1 - sides.sum() / att.sum())]
+    dfd = has_defender(season)
+    if dfd:
+        side = pd.DataFrame({"qkey": np.repeat(day.qkey.to_numpy(), 5), "player": day[dfn.D].to_numpy().ravel(),
+                             "side": np.repeat((day.game_id + "|" + day.team.astype(str)).to_numpy(), 5)})
+        side = side.drop_duplicates(["qkey", "player"])
+        dd = de.merge(side, on=["qkey", "player"], how="inner")
+        sides = dd.groupby(["qkey", "side"]).overall.sum()
+        att = day.groupby(["qkey", day.game_id + "|" + day.team.astype(str)]).size()
+        att.index.names = ["qkey", "side"]
+        ratio = (sides.reindex(att.index).fillna(0) / att)
+        rows += [dict(check="team-quarters: the defenders' Overall over the opponent's attempts, mean",
+                      value=ratio.mean()),
+                 dict(check="... median", value=ratio.median()),
+                 dict(check="... share exactly 1", value=(ratio == 1).mean()),
+                 dict(check="... share below 0.95", value=(ratio < 0.95).mean()),
+                 dict(check="attempts on which no served defender is counted, season",
+                      value=1 - sides.sum() / att.sum())]
     # 2. the truth-free solve
     forced = G.forced()
     P = load_mat(CACHE / f"{tag}_em_P.parquet")
@@ -453,16 +478,34 @@ def step_checks(season):
     mix.to_csv(OUT / f"{tag}_range_mix.csv", index=False)
     say("range mix:\n" + mix.round(4).to_string(index=False))
     # 4. the defender: blocker and fouler checks (known after the result; never an input)
+    has_counts = np.ones(len(day), bool)
+    for idx, cc, exact in G.items:
+        if cc is None:
+            has_counts[idx] = False
+    ct = pd.DataFrame(rows)
+    ct.to_csv(OUT / f"{tag}_checks.csv", index=False)
+    say("checks:\n" + ct.round(4).to_string(index=False))
+    per = day[["game_id", "action_number", "date", "shooter", "value", "made", "spot"] + dfn.D].copy()
+    for j, b in enumerate(BANDS + ["none"]):
+        per[f"free_{b}"] = Q[:, j]
+        per[f"free_prior_{b}"] = P[:, j]
+    if season in TRUTH_LOG:
+        Qown = load_mat(CACHE / f"{tag}_ownlog_Q.parquet")
+        for j, b in enumerate(BANDS + ["none"]):
+            per[f"log_{b}"] = Qown[:, j]
+    per["forced"] = forced
+    per["has_counts"] = has_counts
+    path = OUT / f"{tag}_per_shot.parquet"
+    if not dfd:
+        per.to_parquet(path, index=False)
+        say(f"per-shot file {path}: {len(per)} rows (no defender counts this season)")
+        return
     X = pd.concat([pd.read_parquet(CACHE / f"{tag}_defender" / f"{d}.parquet") for d in dates], ignore_index=True)
     X = day[["game_id", "action_number"]].merge(X, on=["game_id", "action_number"], how="left")
     cand = day[dfn.D].to_numpy()
     fo = foulers(season)
     fid = day[["game_id", "action_number"]].merge(fo, on=["game_id", "action_number"], how="left").fouler_id \
         .fillna(0).astype("int64").to_numpy()
-    has_counts = np.ones(len(day), bool)
-    for idx, cc, exact in G.items:
-        if cc is None:
-            has_counts[idx] = False
     chk = []
     for name, cols in [("prior alone", [f"prior{j}" for j in range(5)]), ("fitted to the counts",
                                                                         [f"fit{j}" for j in range(5)]),
@@ -486,25 +529,10 @@ def step_checks(season):
     chk = pd.DataFrame(chk)
     chk.to_csv(OUT / f"{tag}_blocker_fouler.csv", index=False)
     say("blocker and fouler check:\n" + chk.round(4).to_string(index=False))
-    ct = pd.DataFrame(rows)
-    ct.to_csv(OUT / f"{tag}_checks.csv", index=False)
-    say("checks:\n" + ct.round(4).to_string(index=False))
-    # 6. the per-shot file
-    per = day[["game_id", "action_number", "date", "shooter", "value", "made", "spot"] + dfn.D].copy()
-    for j, b in enumerate(BANDS + ["none"]):
-        per[f"free_{b}"] = Q[:, j]
-        per[f"free_prior_{b}"] = P[:, j]
-    if season == 2015:
-        Qown = load_mat(CACHE / f"{tag}_ownlog_Q.parquet")
-        for j, b in enumerate(BANDS + ["none"]):
-            per[f"log_{b}"] = Qown[:, j]
     F5 = X[[f"fit{j}" for j in range(5)]].to_numpy()
     for j in range(5):
         per[f"def_p{j + 1}"] = F5[:, j] / F5.sum(1)
     per["def_p_none"] = X["fit5"].to_numpy()
-    per["forced"] = forced
-    per["has_counts"] = has_counts
-    path = OUT / f"{tag}_per_shot.parquet"
     per.to_parquet(path, index=False)
     say(f"per-shot file {path}: {len(per)} rows")
 

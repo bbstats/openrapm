@@ -33,10 +33,10 @@ sys.path.insert(0, str(HERE))
 from base import CACHE, ROOT, Groups, clustered_se  # noqa: E402
 from bands import em_model  # noqa: E402
 from make import base_logit, chances_inputs, inter, layer  # noqa: E402
-from season_run import load_mat, save_mat, say, season_set, shuffle_across_dates  # noqa: E402
+from season_run import TRUTH_LOG, load_mat, save_mat, say, season_set, shuffle_across_dates, tag_of  # noqa: E402
 
 FC = ROOT / "data" / "tracking" / "fields_counts"
-OUT = HERE / "out"
+from base import OUT  # noqa: E402
 SPEC = {"dribble": ["d0", "d1", "d2", "d3_6", "d7p"], "touch": ["t_lt2", "t2_6", "t6p"]}
 
 
@@ -97,12 +97,22 @@ def next_game(sv, field):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     pd.set_option("display.width", 250)
-    season = int(sys.argv[1])
+    run(int(sys.argv[1]))
+
+
+def run(season, require_complete=False):
+    """Returns the tag of the files written (out/<tag>_fields_*.csv).  require_complete: stop if any of the season
+    run's dates lacks its 8 per-game files."""
     T0 = time.time()
     full, sv_r, de, dates, _ = season_set(season)
-    tag = f"{season}_{len(dates)}d"
+    tag = tag_of(season, dates)
     fdates = [d for d in dates if complete(season, d)]
     say(f"{season}: {len(fdates)} of the season run's {len(dates)} dates have all 8 per-game files")
+    if require_complete and len(fdates) < len(dates):
+        raise SystemExit(f"dribble and touch counts not complete: {len(dates) - len(fdates)} dates missing")
+    if not fdates:
+        say("no dribble and touch counts yet")
+        return None
     keep = full.date.isin(fdates).to_numpy()
     day = full[keep].reset_index(drop=True)
     ftag = f"{tag}_f{len(fdates)}"
@@ -149,7 +159,7 @@ def main():
                 tot += cc
         place_rows.append(dict(field=field, check="served mix", value=str(np.round(tot / tot.sum(), 4))))
         place_rows.append(dict(field=field, check="settled model's mean prior", value=str(np.round(P.mean(0), 4))))
-        if season == 2015:
+        if season in TRUTH_LOG:
             truth = site_class(day, field)
             has = np.ones(len(day), bool)
             for idx, cc, ex in G.items:
@@ -203,7 +213,7 @@ def main():
             "+ dribble and touch chances, on top of his own next game's": np.column_stack(
                 [base, ch(sols["dribble"]["next"]), ch(sols["touch"]["next"]), ch(sols["dribble"]["Q"]),
                  ch(sols["touch"]["Q"])])}
-    if season == 2015:
+    if season in TRUTH_LOG:
         lg = day.in_log.to_numpy() & ~np.isnan(day.dribbles.to_numpy()) & ~np.isnan(day.touch_time.to_numpy())
         for field, K in [("dribble", 5), ("touch", 3)]:
             t = site_class(day, field)
@@ -230,6 +240,7 @@ def main():
     say("make model on top of the range chances:\n" +
         mk[["subset", "inputs", "shots", "log_loss", "gain", "gain_se_by_game"]].round(5).to_string(index=False))
     say(f"done in {time.time() - T0:.0f}s")
+    return ftag
 
 
 if __name__ == "__main__":

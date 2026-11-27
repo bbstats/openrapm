@@ -28,8 +28,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SHARED = HERE.parent / "shared"
 COUNTS = ROOT / "data" / "tracking" / "pinning_counts"
-CACHE = HERE / "cache"
-CACHE.mkdir(exist_ok=True)
+CACHE = Path(os.environ.get("SEASON_CACHE", HERE / "cache"))      # SEASON_CACHE: a fresh folder for a rerun
+CACHE.mkdir(parents=True, exist_ok=True)
+OUT = Path(os.environ.get("SEASON_OUT", HERE / "out"))
+OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ROOT / "src"))
 
 BANDS = ["b0_2", "b2_4", "b4_6", "b6p"]
@@ -56,7 +58,8 @@ def shots(season: int) -> pd.DataFrame:
     """Every field-goal attempt of the regular season: keys, date, quarter key, the ten on the floor, the inputs F,
     the make, and (2014, 2015) the log's truth: def_id, def_dist, log_dist, band (-1 where not logged), in_log."""
     path = CACHE / f"shots_{season}.parquet"
-    if path.exists():
+    floor_path = SHARED / f"floor_{season}_RS.parquet"
+    if path.exists() and path.stat().st_mtime >= floor_path.stat().st_mtime:      # rebuilt when the floor table is
         return pd.read_parquet(path)
     from openrapm.data.config import load_config
     from openrapm.data.creation_counts import season_shots
@@ -177,16 +180,24 @@ def _table(path: Path):
     return pd.DataFrame(s["rowSet"], columns=s["headers"])
 
 
-def date_complete(season: int, date: str, overtime: bool) -> bool:
+def date_complete(season: int, date: str, overtime: bool, defender: bool = True) -> bool:
     d = COUNTS / str(season) / date
     need = [f"shot__{b}_q{q}" for b in BANDS for q in "1234"] + \
-        [f"defend__{c}_q{q}" for c in SERVED_CATS for q in "1234"]
+        ([f"defend__{c}_q{q}" for c in SERVED_CATS for q in "1234"] if defender else [])
     if overtime:
-        need += [f"shot__{b}" for b in BANDS] + [f"defend__{c}" for c in SERVED_CATS]
+        need += [f"shot__{b}" for b in BANDS] + ([f"defend__{c}" for c in SERVED_CATS] if defender else [])
     return all((d / f"{n}.json").exists() for n in need)
 
 
-def date_counts(season: int, date: str, overtime: bool):
+def date_counts(season: int, date: str, overtime: bool, defender: bool = True):
+    """As below; defender=False reads no defender answers and returns an empty defender table."""
+    if not defender:
+        s, _ = _date_counts(season, date, overtime, defender=False)
+        return s, pd.DataFrame(columns=["qkey", "player"] + CATS)
+    return _date_counts(season, date, overtime)
+
+
+def _date_counts(season: int, date: str, overtime: bool, defender: bool = True):
     """The served counts of one date, per quarter and (dates with an overtime game) for overtime as the game less its
     four quarters.  Returns (shooter, defender):
         shooter  qkey, player, value (2 or 3), b0_2, b2_4, b4_6, b6p   attempts by range
@@ -195,8 +206,8 @@ def date_counts(season: int, date: str, overtime: bool):
     cdir = CACHE / f"counts_{season}"
     cdir.mkdir(exist_ok=True)
     ps, pd_ = cdir / f"{date}_shooter.parquet", cdir / f"{date}_defender.parquet"
-    if ps.exists() and pd_.exists():
-        return pd.read_parquet(ps), pd.read_parquet(pd_)
+    if ps.exists() and (pd_.exists() or not defender):
+        return pd.read_parquet(ps), (pd.read_parquet(pd_) if defender else None)
     d = COUNTS / str(season) / date
     windows = [("1", "_q1"), ("2", "_q2"), ("3", "_q3"), ("4", "_q4")] + ([("G", "")] if overtime else [])
     srows, drows = [], []
@@ -208,7 +219,7 @@ def date_counts(season: int, date: str, overtime: bool):
             for v in (2, 3):
                 srows.append(pd.DataFrame({"w": w, "player": t.PLAYER_ID.astype("int64"), "value": v, "band": b,
                                            "n": t[f"FG{v}A"].astype(float)}))
-        for c in SERVED_CATS:
+        for c in (SERVED_CATS if defender else []):
             t = _table(d / f"defend__{c}{tag}.json")
             if t is None or t.empty:
                 continue
@@ -218,20 +229,21 @@ def date_counts(season: int, date: str, overtime: bool):
     s = pd.concat(srows, ignore_index=True).pivot_table(index=["w", "player", "value"], columns="band", values="n",
                                                         aggfunc="sum", fill_value=0)
     s = s.reindex(columns=BANDS, fill_value=0)
+    s = _overtime(s).reset_index()
+    s.insert(0, "qkey", np.where(s.w == "OT", date + "|OT", date + "|q" + s.w.astype(str)))
+    s = s.drop(columns="w")
+    s = s[s[BANDS].sum(1) > 0]
+    s.to_parquet(ps, index=False)
+    if not defender:
+        return s, None
     de = pd.concat(drows, ignore_index=True).pivot_table(index=["w", "player"], columns="cat", values="n",
                                                          aggfunc="sum", fill_value=0)
     de = de.reindex(columns=SERVED_CATS, fill_value=0)
     de["two"] = de.overall - de.three
-    s, de = _overtime(s), _overtime(de)
-    s = s.reset_index()
-    de = de.reset_index()
-    for t in (s, de):
-        t.insert(0, "qkey", np.where(t.w == "OT", date + "|OT", date + "|q" + t.w.astype(str)))
-    s = s.drop(columns="w")
+    de = _overtime(de).reset_index()
+    de.insert(0, "qkey", np.where(de.w == "OT", date + "|OT", date + "|q" + de.w.astype(str)))
     de = de.drop(columns="w")[["qkey", "player"] + CATS]
-    s = s[s[BANDS].sum(1) > 0]
     de = de[de[CATS].sum(1) > 0]
-    s.to_parquet(ps, index=False)
     de.to_parquet(pd_, index=False)
     return s, de
 

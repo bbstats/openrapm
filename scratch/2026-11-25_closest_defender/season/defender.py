@@ -154,7 +154,7 @@ def fit_prior(s, season=None, seed: int = 0):
         ys.append((t[D].to_numpy() == t.def_id.to_numpy()[:, None]).ravel().astype(float))
         gs.append(np.repeat(t.game_id.to_numpy(), 5))
     X, y, g5 = np.vstack(Xs), np.concatenate(ys), np.concatenate(gs)
-    games = np.unique(g5)
+    games = pd.unique(g5)          # in order of first appearance, as the one-season version had it
     rng = np.random.default_rng(seed)
     val = np.isin(g5, rng.choice(games, size=len(games) // 8, replace=False))
     params = dict(objective=_obj, learning_rate=0.1, num_leaves=31, min_data_in_leaf=200, feature_fraction=0.8,

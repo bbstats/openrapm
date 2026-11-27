@@ -78,9 +78,11 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   far the third.  `season_pull/pull_seasons.py plan` counts what is left; `pull.log`, `requests.csv`, then `DONE` or
   `FAILED`.  If the machine restarted, run the nohup command again.
 - **Each morning**: the plan count, the failed requests, that the morning job published, then
-  `season/check_season.py <season>` for every season that finished (the `season` agent was asked for that command on
-  2026-11-27; until it exists, `season/season_run.py` and `season/fields.py` cover 2015 and 2026 only), and the table
-  to the owner.  2018-19 is the first Second Spectrum season to be checked; 2013-14 has a complete log to score.
+  `.venv/Scripts/python scratch/2026-11-25_closest_defender/season/check_season.py <season>` for every season that
+  finished (12 to 15 minutes each, never between 5:55 and 6:25 AM; it refuses a season whose counts are not all on
+  disk unless given `--partial`, prints one table and adds a row to `season/out/seasons_summary.csv`), and the table to
+  the owner.  Rerun from an empty cache it gives 2014-15's and 2025-26's reported numbers.  2018-19 is the first Second
+  Spectrum season to be checked; 2013-14 has a complete log to score.
 - **Not pulled, the owner's call later**: the playoffs (581 dates); dribbles and touch per quarter (32 requests a date
   in place of 8; by simulation about twice the gain, and the real per-game counts came in at half to two thirds of
   their simulated value); a daily pull of the season in progress.
