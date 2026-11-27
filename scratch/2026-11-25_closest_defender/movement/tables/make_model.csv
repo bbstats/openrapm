@@ -1,0 +1,12 @@
+inputs,logloss,per1000_vs_pbp,se_per1000,share_of_true_gain
+play-by-play,0.6654,0.0,0.0,0.0
++ true closest-defender distance,0.6573,-8.0778,0.4763,1.0
+"+ true distance, second closest, closing over 0.5 s",0.655,-10.3326,0.5305,1.2791
++ distance predicted from the play-by-play,0.6655,0.1115,0.1867,-0.0138
++ guarding defender's habit,0.6651,-0.2448,0.2261,0.0303
++ true closest defender's habit,0.6654,0.0586,0.2403,-0.0073
++ shooter's habit,0.6654,0.0589,0.2262,-0.0073
+"+ shooter's band counts, this shot left out",0.6642,-1.1941,0.3154,0.1478
++ shooter's band counts as published (this shot in),0.6628,-2.6286,0.3744,0.3254
++ guard habit + shooter habit + published band counts,0.6624,-3.0124,0.3891,0.3729
+placebo: true distance shuffled within spot,0.665,-0.3382,0.2186,0.0419

@@ -1,0 +1,7 @@
+shots,credit,corr_with_truth
+2s,"proxy chances, no pair attempts",0.586
+2s,"proxy chances, pair attempts as published",0.687
+2s,"proxy, the blocker set to certain on blocked shots",0.732
+3s,"proxy chances, no pair attempts",0.608
+3s,"proxy chances, pair attempts as published",0.646
+3s,"proxy, the blocker set to certain on blocked shots",0.643

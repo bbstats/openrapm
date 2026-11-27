@@ -1,0 +1,4 @@
+case,n,closest,second,third_plus,not_on_floor,is_guard
+blocked shot: blocker,5994,0.659,0.245,0.096,0.0,0.472
+made shot with a shooting foul: fouler,2410,0.777,0.156,0.067,0.0,0.594
+"shooting-foul trip, no field goal, ball reached the rim: fouler",8935,0.762,0.174,0.064,0.0,0.591

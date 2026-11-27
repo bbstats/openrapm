@@ -1,0 +1,22 @@
+method,shots,chance_of_truth,top1,log_loss
+blind base rates by shot value,59795,0.3187631531187236,0.4256543189229869,1.2324292923069247
+play-by-play model alone,59795,0.37473352505898944,0.4589179697299105,1.097595507307436
+play-by-play + shooter's habits from other games,59795,0.39188798168626066,0.48534158374446024,1.063756981112322
+A attempts only: every consistent placement equally likely,59795,0.4331603916044222,0.5097750648047495,1.4403225397031438
+A attempts only: play-by-play model conditioned on the counts,59795,0.4972260024194874,0.5781085375031357,1.3244059157783286
+A attempts only: play-by-play + habits conditioned on the counts,59795,0.5000994996157622,0.5827744794715277,1.3153905082047752
+A attempts only: share of logged shots whose band is forced outright,59795,0.07632745212810435,,
+"A attempts only: on the forced shots, served band = log band",4564,0.8253724802804557,,
+B with makes (after the result): every consistent placement equally likely,59795,0.49747878482171615,0.5564344844886696,1.643297899367382
+B with makes (after the result): play-by-play model conditioned on the counts,59795,0.56387076090211,0.6288151183209298,1.5381289721855884
+B with makes (after the result): play-by-play + habits conditioned on the counts,59795,0.5660807471776218,0.6328622794548039,1.530244358476781
+B with makes (after the result): share of logged shots whose band is forced outright,59795,0.18197173676728823,,
+"B with makes (after the result): on the forced shots, served band = log band",10881,0.8264865361639555,,
+[full shooter-games] A attempts only: served counts,59299,0.4975760666694402,0.5784583213882191,1.3242288988084772
+[full shooter-games] A attempts only: the log's own counts (if served agreed with the log),59299,0.5304844072196627,0.6288638931516551,0.7826495707621476
+[full shooter-games] B with makes (after the result): served counts,59299,0.5642024904995286,0.6291168485134656,1.5373701224128282
+[full shooter-games] B with makes (after the result): the log's own counts (if served agreed with the log),59299,0.6214000939350398,0.7007032159058332,0.611232857126775
+[full shooter-games] play-by-play model alone,59299,0.37473938477690716,0.459029663232095,1.0974509853090915
+PLACEBO counts shuffled across games: A attempts only,59795,0.40312553050806066,0.45191069487415336,2.641414181719957
+PLACEBO counts shuffled across games: B with makes (after the result),59795,0.42282747933224774,0.46120913119826074,3.6486496407339337
+"A attempts only: conditioned on the counts, then noise-corrected (served-vs-log table from forced shots of other dates)",59795,0.4584279213406891,0.5811689940630488,0.9232678823000166

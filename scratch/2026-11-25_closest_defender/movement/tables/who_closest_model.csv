@@ -1,0 +1,10 @@
+inputs,top1,chance_to_true,logloss
+blind chance,0.2,0.2,1.6094
+rule: closest in height,0.3222,,
+rule: most matchup time on the shooter,0.4586,,
+height only,0.3863,0.2602,1.4638
+matchup time shares only,0.4587,0.3165,1.3611
+time shares + heights + positions,0.4684,0.3263,1.3315
+"+ pair attempts, this shot left out",0.4674,0.3254,1.3331
++ pair attempts as published (this shot in),0.5423,0.4129,1.1108
++ as published + defender's closest rate from other games,0.5443,0.4148,1.1053

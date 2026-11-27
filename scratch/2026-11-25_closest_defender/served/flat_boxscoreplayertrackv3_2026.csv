@@ -1,0 +1,26 @@
+personId,firstName,familyName,nameI,playerSlug,position,comment,jerseyNum,teamId,minutes,speed,distance,reboundChancesOffensive,reboundChancesDefensive,reboundChancesTotal,touches,secondaryAssists,freeThrowAssists,passes,assists,contestedFieldGoalsMade,contestedFieldGoalsAttempted,contestedFieldGoalPercentage,uncontestedFieldGoalsMade,uncontestedFieldGoalsAttempted,uncontestedFieldGoalsPercentage,fieldGoalPercentage,defendedAtRimFieldGoalsMade,defendedAtRimFieldGoalsAttempted,defendedAtRimFieldGoalPercentage
+1630162,Anthony,Edwards,A. Edwards,anthony-edwards,F,,5,1610612750,37:10,4.26,2.63,0,2,2,68,0,1,35,2,5,8,0.625,10,19,0.526,0.556,2,2,1.0
+203944,Julius,Randle,J. Randle,julius-randle,F,,30,1610612750,33:20,4.11,2.28,2,6,8,57,0,0,33,3,4,6,0.667,6,14,0.429,0.5,3,4,0.75
+203497,Rudy,Gobert,R. Gobert,rudy-gobert,C,,27,1610612750,37:45,4.35,2.73,6,13,19,49,1,0,45,2,3,5,0.6,1,1,1.0,0.667,4,13,0.308
+1628978,Donte,DiVincenzo,D. DiVincenzo,donte-divincenzo,G,,0,1610612750,32:12,4.47,2.4,1,3,4,46,1,0,49,8,0,1,0.0,3,8,0.375,0.333,0,1,0.0
+201144,Mike,Conley,M. Conley,mike-conley,G,,10,1610612750,29:41,4.51,2.22,1,1,2,56,1,0,53,2,0,0,0.0,2,6,0.333,0.333,2,3,0.667
+1629675,Naz,Reid,N. Reid,naz-reid,,,11,1610612750,24:55,4.29,1.77,0,11,11,38,0,0,27,1,1,3,0.333,2,9,0.222,0.25,1,3,0.333
+1630538,Bones,Hyland,B. Hyland,bones-hyland,,,8,1610612750,25:26,4.59,1.94,1,3,4,47,0,0,41,4,0,1,0.0,3,9,0.333,0.3,0,0,0.0
+1630545,Terrence,Shannon Jr,T. Shannon Jr,terrence-shannon-jr,,,1,1610612750,5:45,4.79,0.46,0,1,1,8,1,0,5,0,0,1,0.0,0,0,0.0,0.0,2,2,1.0
+1641740,Jaylen,Clark,J. Clark,jaylen-clark,,,22,1610612750,13:46,4.25,0.97,1,0,1,18,0,0,15,3,0,0,0.0,2,2,1.0,1.0,0,0,0.0
+1642866,Joan,Beringer,J. Beringer,joan-beringer,,DNP - Coach's Decision,19,1610612750,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1642265,Rob,Dillingham,R. Dillingham,rob-dillingham,,DNP - Coach's Decision,4,1610612750,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1630548,Johnny,Juzang,J. Juzang,johnny-juzang,,DNP - Coach's Decision,9,1610612750,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1631159,Leonard,Miller,L. Miller,leonard-miller,,DNP - Coach's Decision,33,1610612750,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1628404,Josh,Hart,J. Hart,josh-hart,F,,3,1610612752,42:27,4.5,3.18,4,11,15,70,0,1,54,8,2,7,0.286,3,7,0.429,0.357,2,5,0.4
+1626157,Karl-Anthony,Towns,K. Towns,karl-anthony-towns,F,,32,1610612752,34:31,4.19,2.4,4,9,13,45,0,0,18,1,9,15,0.6,5,9,0.556,0.583,2,4,0.5
+1629011,Mitchell,Robinson,M. Robinson,mitchell-robinson,C,,23,1610612752,26:03,4.19,1.92,6,1,7,20,0,0,16,1,1,4,0.25,0,0,0.0,0.25,2,4,0.5
+1628969,Mikal,Bridges,M. Bridges,mikal-bridges,G,,25,1610612752,37:49,4.87,2.94,1,6,7,46,0,1,31,0,4,9,0.444,3,7,0.429,0.438,3,4,0.75
+1642278,Tyler,Kolek,T. Kolek,tyler-kolek,G,,13,1610612752,31:26,5.1,2.66,2,10,12,73,0,0,56,8,5,9,0.556,4,13,0.308,0.409,0,0,0.0
+1630574,Ariel,Hukporti,A. Hukporti,ariel-hukporti,,,55,1610612752,11:45,4.63,0.91,3,0,3,10,0,0,2,0,0,2,0.0,0,0,0.0,0.333,0,0,0.0
+203903,Jordan,Clarkson,J. Clarkson,jordan-clarkson,,,00,1610612752,29:56,4.63,2.3,0,2,2,24,0,0,16,1,1,7,0.143,2,4,0.5,0.273,1,1,1.0
+1642885,Mohamed,Diawara,M. Diawara,mohamed-diawara,,,51,1610612752,10:08,4.71,0.79,2,0,2,8,0,0,8,0,0,1,0.0,1,2,0.5,0.333,1,1,1.0
+1641755,Kevin,McCullar Jr.,K. McCullar Jr.,kevin-mccullar-jr,,,9,1610612752,4:33,4.84,0.37,0,0,0,7,0,0,8,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1642359,Pacôme,Dadiet,P. Dadiet,pacôme-dadiet,,,4,1610612752,10:47,4.55,0.82,0,2,2,11,0,0,9,1,0,0,0.0,0,2,0.0,0.0,1,1,1.0
+1641787,Tosan,Evbuomwan,T. Evbuomwan,tosan-evbuomwan,,,20,1610612752,0:35,4.12,0.04,0,0,0,1,0,0,1,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1641998,Trey,Jemison III,T. Jemison III,trey-jemison-iii,,DNP - Coach's Decision,50,1610612752,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0

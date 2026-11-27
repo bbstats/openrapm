@@ -1,0 +1,13 @@
+player,shots,measure,players,r,r_full,shots_per_half,sd_of_means
+closest defender,2s,dist1,315,0.438,0.609,100,0.238
+closest defender,2s,resid_pbp,315,0.545,0.705,100,0.259
+closest defender,3s,dist1,183,0.502,0.668,55,0.465
+closest defender,3s,resid_pbp,183,0.471,0.641,55,0.442
+guarding defender,2s,dist1,317,0.348,0.517,106,0.203
+guarding defender,2s,resid_pbp,317,0.549,0.709,106,0.262
+guarding defender,3s,dist1,178,0.519,0.683,57,0.489
+guarding defender,3s,resid_pbp,178,0.502,0.669,57,0.472
+shooter,2s,dist1,288,0.8,0.889,102,0.496
+shooter,2s,resid_pbp,288,0.703,0.825,102,0.347
+shooter,3s,dist1,162,0.806,0.893,64,0.867
+shooter,3s,resid_pbp,162,0.801,0.889,64,0.835

@@ -1,0 +1,100 @@
+shots 127337
+
+== all shots
+      shots   mean     sd  p10  p25  median  p75  p90  share 0-2  share 2-4  share 4-6  share 6+   make
+all                                                                                                    
+all  127337  4.123  2.757  1.4  2.3     3.7  5.3  7.2      0.183      0.363      0.275     0.179  0.452
+
+== by shot location
+                   shots   mean     sd  p10  p25  median  p75   p90  share 0-2  share 2-4  share 4-6  share 6+   make
+spot                                                                                                                 
+rim                40694  2.703  2.362  0.8  1.6     2.3  3.3   4.6      0.371      0.475      0.111     0.044  0.604
+paint              16651  2.584  1.391  1.0  1.7     2.4  3.3   4.3      0.330      0.528      0.122     0.019  0.396
+mid                13465  3.957  1.875  1.9  2.7     3.8  4.9   6.1      0.105      0.441      0.341     0.113  0.405
+long_two           22836  5.064  2.183  2.8  3.7     4.7  6.0   7.7      0.032      0.275      0.437     0.257  0.400
+corner_three        8828  6.380  3.326  3.3  4.3     5.6  7.4  10.5      0.019      0.164      0.377     0.440  0.387
+above_break_three  24863  5.900  2.758  3.3  4.2     5.3  6.8   9.2      0.018      0.180      0.425     0.377  0.339
+
+== by how the possession reached the shot
+               shots   mean     sd  p10  p25  median  p75  p90  share 0-2  share 2-4  share 4-6  share 6+   make
+context                                                                                                         
+putback         8609  2.779  2.190  0.7  1.5     2.3  3.4  5.2      0.374      0.440      0.115     0.070  0.536
+second_chance   7490  4.421  2.902  1.5  2.5     3.9  5.6  7.8      0.161      0.347      0.274     0.217  0.429
+transition     14523  4.641  3.947  1.4  2.3     3.8  5.7  8.5      0.182      0.347      0.241     0.230  0.565
+early           2268  4.177  2.732  1.5  2.4     3.7  5.3  7.3      0.175      0.369      0.270     0.185  0.373
+s7_14          37140  4.270  2.628  1.5  2.4     3.9  5.5  7.3      0.164      0.345      0.292     0.199  0.450
+s14_20         36598  4.079  2.456  1.5  2.4     3.8  5.3  6.9      0.173      0.360      0.296     0.170  0.435
+s20_plus       20709  4.017  2.425  1.6  2.4     3.7  5.1  6.7      0.166      0.385      0.297     0.151  0.389
+
+== by result (blocked / and-one / made / missed)
+                                shots   mean     sd  p10  p25  median  p75  p90  share 0-2  share 2-4  share 4-6  share 6+  make
+kind                                                                                                                            
+and-one (made + shooting foul)   3007  2.453  1.799  0.7  1.4     2.1  3.1  4.1      0.437      0.446      0.085     0.032   1.0
+blocked                          7283  2.226  1.308  0.7  1.4     2.1  2.8  3.8      0.451      0.457      0.080     0.011   0.0
+made, no foul                   54578  4.212  2.927  1.5  2.4     3.7  5.3  7.3      0.169      0.373      0.273     0.185   1.0
+missed, not blocked             62469  4.346  2.653  1.6  2.5     4.0  5.5  7.4      0.152      0.339      0.309     0.200   0.0
+
+== by location and result: blocked, and-one, made no foul, missed not blocked (mean ft)
+kind               and-one (made + shooting foul)  blocked  made, no foul  missed, not blocked
+spot                                                                                          
+rim                                          2.32     2.07           3.10                 2.26
+paint                                        2.41     2.12           2.76                 2.56
+mid                                          3.02     2.63           4.18                 3.90
+long_two                                     3.10     3.43           5.26                 4.98
+corner_three                                 4.16     4.17           6.66                 6.24
+above_break_three                            3.75     3.78           6.16                 5.80
+kind               and-one (made + shooting foul)  blocked  made, no foul  missed, not blocked
+spot                                                                                          
+rim                                          2128     4758          22435                11373
+paint                                         489     1626           6098                 8438
+mid                                           185      386           5273                 7621
+long_two                                      109      253           9017                13457
+corner_three                                   28       79           3391                 5330
+above_break_three                              68      181           8364                16250
+
+== made shots: assisted against unassisted, by location
+                    size         mean       median                            gap
+assisted               0      1     0     1      0    1 assisted minus unassisted
+spot                                                                             
+rim                11527  13036  2.81  3.23    2.3  2.8                      0.42
+paint               3903   2684  2.65  2.85    2.5  2.7                      0.20
+mid                 3061   2397  3.69  4.71    3.6  4.4                      1.01
+long_two            3725   5401  4.45  5.77    4.3  5.4                      1.32
+corner_three         176   3243  4.95  6.73    4.5  5.9                      1.78
+above_break_three   1738   6694  5.06  6.42    4.8  5.7                      1.36
+all makes: assisted mean 4.69, unassisted 3.33
+
+== within location, a make against a miss: mean distance, share 0-2 ft, share 6+ ft (blocked misses in and out)
+             spot shot_dist                misses  makes  misses_n  mean_make  mean_miss  make_minus_miss    se  tight_make  tight_miss  open_make  open_miss
+              rim       0-6           with blocks  24563     16131      3.031      2.204            0.827 0.021       0.316       0.454      0.064      0.015
+              rim       0-6 without blocked shots  24563     11373      3.031      2.258            0.773 0.022       0.316       0.439      0.064      0.017
+            paint       0-6           with blocks   1948      3070      2.468      2.245            0.223 0.038       0.351       0.437      0.010      0.010
+            paint       0-6 without blocked shots   1948      2346      2.468      2.299            0.169 0.041       0.351       0.414      0.010      0.011
+            paint      6-10           with blocks   4251      6370      2.819      2.567            0.252 0.028       0.275       0.325      0.031      0.016
+            paint      6-10 without blocked shots   4251      5517      2.819      2.630            0.189 0.029       0.275       0.303      0.031      0.017
+              mid                     with blocks   5458      8007      4.136      3.836            0.300 0.033       0.089       0.116      0.135      0.098
+              mid           without blocked shots   5458      7621      4.136      3.897            0.239 0.034       0.089       0.107      0.135      0.103
+         long_two                     with blocks   9126     13710      5.231      4.953            0.279 0.030       0.027       0.036      0.286      0.237
+         long_two           without blocked shots   9126     13457      5.231      4.981            0.250 0.030       0.027       0.034      0.286      0.241
+     corner_three                     with blocks   3419      5409      6.642      6.213            0.429 0.073       0.013       0.023      0.474      0.418
+     corner_three           without blocked shots   3419      5330      6.642      6.244            0.399 0.074       0.013       0.022      0.474      0.423
+above_break_three                     with blocks   8432     16431      6.140      5.777            0.362 0.037       0.011       0.021      0.411      0.360
+above_break_three           without blocked shots   8432     16250      6.140      5.800            0.340 0.038       0.011       0.020      0.411      0.363
+
+== make rate by band within location (the result's pull on distance, the other way round)
+band                 0-2    2-4    4-6     6+
+spot                                         
+rim                0.515  0.612  0.758  0.868
+paint              0.352  0.400  0.471  0.543
+mid                0.344  0.385  0.426  0.484
+long_two           0.331  0.360  0.402  0.446
+corner_three       0.269  0.340  0.378  0.418
+above_break_three  0.208  0.297  0.335  0.370
+band                 0-2    2-4    4-6    6+
+spot                                        
+rim                15082  19310   4505  1797
+paint               5502   8797   2035   317
+mid                 1420   5940   4585  1520
+long_two             734   6271   9972  5859
+corner_three         167   1450   3330  3881
+above_break_three    438   4474  10566  9385

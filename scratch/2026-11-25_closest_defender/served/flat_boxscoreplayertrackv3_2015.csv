@@ -1,0 +1,27 @@
+personId,firstName,familyName,nameI,playerSlug,position,comment,jerseyNum,teamId,minutes,speed,distance,reboundChancesOffensive,reboundChancesDefensive,reboundChancesTotal,touches,secondaryAssists,freeThrowAssists,passes,assists,contestedFieldGoalsMade,contestedFieldGoalsAttempted,contestedFieldGoalPercentage,uncontestedFieldGoalsMade,uncontestedFieldGoalsAttempted,uncontestedFieldGoalsPercentage,fieldGoalPercentage,defendedAtRimFieldGoalsMade,defendedAtRimFieldGoalsAttempted,defendedAtRimFieldGoalPercentage
+203084,Harrison,Barnes,H. Barnes,harrison-barnes,F,,40,1610612744,24:28,4.29,1.81,3,7,10,31,0,0,26,1,1,2,0.5,1,2,0.5,0.5,2,3,0.667
+203110,Draymond,Green,D. Green,draymond-green,F,,23,1610612744,29:53,3.89,2.0,3,14,16,69,0,0,54,3,0,2,0.0,2,6,0.333,0.25,2,3,0.667
+201578,Marreese,Speights,M. Speights,marreese-speights,C,,5,1610612744,26:00,3.93,1.75,3,8,11,25,0,0,12,0,2,4,0.5,6,8,0.75,0.667,2,3,0.667
+202691,Klay,Thompson,K. Thompson,klay-thompson,G,,11,1610612744,40:02,4.29,2.95,2,6,8,59,0,3,27,3,4,8,0.5,10,17,0.588,0.56,0,2,0.0
+201939,Stephen,Curry,S. Curry,stephen-curry,G,,30,1610612744,34:47,4.29,2.56,3,5,8,92,0,0,64,15,2,5,0.4,6,12,0.5,0.471,0,0,0.0
+101106,Andrew,Bogut,A. Bogut,andrew-bogut,,,12,1610612744,14:41,3.86,0.97,4,7,11,31,0,0,26,0,1,3,0.333,1,1,1.0,0.5,2,3,0.667
+2738,Andre,Iguodala,A. Iguodala,andre-iguodala,,,9,1610612744,31:53,4.09,2.24,3,2,5,42,0,1,34,3,0,1,0.0,1,4,0.25,0.2,2,2,1.0
+2733,Shaun,Livingston,S. Livingston,shaun-livingston,,,34,1610612744,13:13,4.26,0.97,2,3,5,33,1,0,30,4,0,1,0.0,1,2,0.5,0.333,0,0,0.0
+101135,David,Lee,D. Lee,david-lee,,,10,1610612744,17:05,4.19,1.23,3,5,8,37,0,0,24,1,4,7,0.571,2,3,0.667,0.6,2,2,1.0
+203200,Justin,Holiday,J. Holiday,justin-holiday,,,7,1610612744,7:58,4.24,0.58,2,1,3,7,0,0,4,0,0,2,0.0,1,1,1.0,0.333,0,2,0.0
+2571,Leandro,Barbosa,L. Barbosa,leandro-barbosa,,DNP - Coach's Decision,19,1610612744,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+203136,Ognjen,Kuzmic,O. Kuzmic,ognjen-kuzmic,,DNP - Coach's Decision,1,1610612744,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+201575,Brandon,Rush,B. Rush,brandon-rush,,DNP - Coach's Decision,4,1610612744,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+203524,Solomon,Hill,S. Hill,solomon-hill,F,,44,1610612754,34:16,4.43,2.61,5,7,12,57,0,0,39,2,4,8,0.5,4,7,0.571,0.533,5,5,1.0
+2561,David,West,D. West,david-west,F,,21,1610612754,34:27,3.66,2.17,4,9,12,68,0,0,52,6,2,2,1.0,4,9,0.444,0.545,2,2,1.0
+201579,Roy,Hibbert,R. Hibbert,roy-hibbert,C,,55,1610612754,5:39,4.1,0.4,1,1,2,13,0,0,11,0,0,0,0.0,1,2,0.5,0.5,0,0,0.0
+101139,CJ,Miles,C. Miles,cj-miles,G,,0,1610612754,34:47,4.07,2.43,0,0,0,48,0,0,31,1,1,5,0.2,3,10,0.3,0.267,2,2,1.0
+201228,C.J.,Watson,C. Watson,cj-watson,G,,32,1610612754,27:49,4.38,2.03,2,5,6,73,3,0,59,5,0,0,0.0,0,3,0.0,0.0,1,1,1.0
+202730,Lavoy,Allen,L. Allen,lavoy-allen,,,5,1610612754,33:13,4.16,2.37,10,12,22,53,0,0,43,3,3,4,0.75,2,2,1.0,0.833,4,7,0.571
+203142,Chris,Copeland,C. Copeland,chris-copeland,,,22,1610612754,26:57,4.05,1.88,2,5,7,27,0,0,19,2,1,1,1.0,1,5,0.2,0.333,0,1,0.0
+202388,Donald,Sloan,D. Sloan,donald-sloan,,,15,1610612754,20:11,4.53,1.64,2,8,9,64,0,0,46,5,5,7,0.714,1,4,0.25,0.545,2,2,1.0
+2449,Luis,Scola,L. Scola,luis-scola,,,4,1610612754,21:48,4.31,1.61,7,10,17,55,0,0,38,0,2,7,0.286,3,5,0.6,0.417,0,3,0.0
+203963,Shayne,Whittington,S. Whittington,shayne-whittington,,,42,1610612754,0:53,4.15,0.06,0,0,0,2,0,0,2,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+201588,George,Hill,G. Hill,george-hill,,DND - Left Groin Strain,3,1610612754,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+204014,Damjan,Rudez,D. Rudez,damjan-rudez,,DNP - Coach's Decision,9,1610612754,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+201155,Rodney,Stuckey,R. Stuckey,rodney-stuckey,,DND - Sore Right Groin,2,1610612754,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0

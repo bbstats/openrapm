@@ -1,0 +1,19 @@
+season,category,defenders,defenders_not_in_box,whole_numbers,defended_FGA,opp_box_FGA,share_with_defender,defended_FGM,opp_box_FGM,teams_exact,teams,columns
+2014,Overall,258,0.0,True,2109,2110.0,0.9995,944.0,944.0,25.0,26.0,
+2015,Overall,268,0.0,True,2183,2183.0,1.0,945.0,945.0,26.0,26.0,
+2015,3 Pointers,209,,True,570,570.0,1.0,,,,,"FG3M,FG3A"
+2015,2 Pointers,258,,True,1613,1613.0,1.0,,,,,"FG2M,FG2A"
+2015,Less Than 6Ft,225,,True,737,,,,,,,"FGM_LT_06,FGA_LT_06"
+2015,Less Than 10Ft,236,,True,992,,,,,,,"FGM_LT_10,FGA_LT_10"
+2015,Greater Than 15Ft,247,,True,1012,,,,,,,"FGM_GT_15,FGA_GT_15"
+2015,Overall_p1,200,,True,564,564.0,1.0,,,,,"D_FGM,D_FGA"
+2017,Overall,318,0.0,True,2569,2569.0,1.0,1160.0,1160.0,30.0,30.0,
+2019,Overall,265,0.0,True,2540,2315.0,1.0972,1207.0,1091.0,0.0,26.0,
+2026,Overall,295,0.0,True,2456,2476.0,0.9919,1192.0,1206.0,14.0,28.0,
+2026,3 Pointers,276,,True,999,1005.0,0.994,,,,,"FG3M,FG3A"
+2026,2 Pointers,282,,True,1457,1471.0,0.9905,,,,,"FG2M,FG2A"
+2026,Less Than 6Ft,255,,True,812,,,,,,,"FGM_LT_06,FGA_LT_06"
+2026,Less Than 10Ft,267,,True,1061,,,,,,,"FGM_LT_10,FGA_LT_10"
+2026,Greater Than 15Ft,280,,True,1177,,,,,,,"FGM_GT_15,FGA_GT_15"
+2026,Overall_p1,224,,True,647,653.0,0.9908,,,,,"D_FGM,D_FGA"
+2027,Overall,266,0.0,True,2033,2071.0,0.9817,973.0,994.0,8.0,24.0,

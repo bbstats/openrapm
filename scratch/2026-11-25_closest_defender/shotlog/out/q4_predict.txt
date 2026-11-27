@@ -1,0 +1,140 @@
+overall mean (blind)                                         rmse 2.7566  r2 0.0000
+mean by shot location                                        rmse 2.3482  r2 0.2744
+play-by-play only                                            rmse 2.2252  r2 0.3484
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:32: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  tot = t[kind].sum(1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[f"srv_{kind}_meanband"] = (t[kind] * np.array([1, 3, 5, 8])).sum(1) / tot.clip(lower=1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:32: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  tot = t[kind].sum(1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[f"srv_{kind}_meanband"] = (t[kind] * np.array([1, 3, 5, 8])).sum(1) / tot.clip(lower=1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:32: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  tot = t[kind].sum(1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[f"srv_{kind}_meanband"] = (t[kind] * np.array([1, 3, 5, 8])).sum(1) / tot.clip(lower=1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:32: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  tot = t[kind].sum(1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[f"srv_{kind}_meanband"] = (t[kind] * np.array([1, 3, 5, 8])).sum(1) / tot.clip(lower=1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:32: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  tot = t[kind].sum(1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[f"srv_{kind}_meanband"] = (t[kind] * np.array([1, 3, 5, 8])).sum(1) / tot.clip(lower=1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:32: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  tot = t[kind].sum(1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[f"srv_{kind}_meanband"] = (t[kind] * np.array([1, 3, 5, 8])).sum(1) / tot.clip(lower=1)
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:134: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  + ", ".join(f"{b} {np.corrcoef(both[b] / both[['0-2','2-4','4-6','6+']].sum(1), both[i] / both[[0,1,2,3]].sum(1))[0,1]:.3f}"
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:134: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  + ", ".join(f"{b} {np.corrcoef(both[b] / both[['0-2','2-4','4-6','6+']].sum(1), both[i] / both[[0,1,2,3]].sum(1))[0,1]:.3f}"
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:134: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  + ", ".join(f"{b} {np.corrcoef(both[b] / both[['0-2','2-4','4-6','6+']].sum(1), both[i] / both[[0,1,2,3]].sum(1))[0,1]:.3f}"
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:134: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  + ", ".join(f"{b} {np.corrcoef(both[b] / both[['0-2','2-4','4-6','6+']].sum(1), both[i] / both[[0,1,2,3]].sum(1))[0,1]:.3f}"
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:134: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  + ", ".join(f"{b} {np.corrcoef(both[b] / both[['0-2','2-4','4-6','6+']].sum(1), both[i] / both[[0,1,2,3]].sum(1))[0,1]:.3f}"
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:134: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  + ", ".join(f"{b} {np.corrcoef(both[b] / both[['0-2','2-4','4-6','6+']].sum(1), both[i] / both[[0,1,2,3]].sum(1))[0,1]:.3f}"
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:134: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  + ", ".join(f"{b} {np.corrcoef(both[b] / both[['0-2','2-4','4-6','6+']].sum(1), both[i] / both[[0,1,2,3]].sum(1))[0,1]:.3f}"
+A:\code\spmm\scratch\2026-11-25_closest_defender\shotlog\q4_predict.py:134: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  + ", ".join(f"{b} {np.corrcoef(both[b] / both[['0-2','2-4','4-6','6+']].sum(1), both[i] / both[[0,1,2,3]].sum(1))[0,1]:.3f}"
+
+split-half reliability of a player's mean distance beyond the play-by-play (ft), odd against even games:
+                        measured                                           who             zone  players  median_weight_per_half  split_half_r  spearman_brown  true_sd  observed_sd
+              against the league                        defender, true closest        all zones      363                 140.000         0.600           0.750    0.238        0.308
+              against the league          defender, proxy chances box_bio_pair        all zones      365                 139.595         0.541           0.702    0.123        0.167
+              against the league defender, proxy chances box_bio_pair+tracking        all zones      363                 138.109         0.545           0.706    0.124        0.167
+              against the league             placebo: a random one of the five        all zones      367                 146.000         0.241           0.388    0.118        0.243
+              against the league                             shooter (the log)        all zones      279                 184.000         0.681           0.810    0.268        0.325
+              against the league                        defender, true closest    rim and paint      290                  65.500         0.356           0.525    0.202        0.338
+              against the league          defender, proxy chances box_bio_pair    rim and paint      300                  64.275         0.424           0.595    0.112        0.171
+              against the league defender, proxy chances box_bio_pair+tracking    rim and paint      295                  63.775         0.426           0.597    0.113        0.174
+              against the league             placebo: a random one of the five    rim and paint      303                  74.000         0.069           0.129    0.067        0.254
+              against the league                             shooter (the log)    rim and paint      239                  88.000         0.503           0.669    0.203        0.287
+              against the league                        defender, true closest mid and long two      239                  51.000         0.628           0.771    0.333        0.420
+              against the league          defender, proxy chances box_bio_pair mid and long two      239                  51.531         0.423           0.594    0.137        0.211
+              against the league defender, proxy chances box_bio_pair+tracking mid and long two      236                  51.618         0.451           0.622    0.141        0.210
+              against the league             placebo: a random one of the five mid and long two      238                  51.000         0.060           0.114    0.071        0.289
+              against the league                             shooter (the log) mid and long two      168                  71.000         0.738           0.849    0.372        0.434
+              against the league                        defender, true closest            three      199                  53.000         0.631           0.774    0.455        0.573
+              against the league          defender, proxy chances box_bio_pair            three      209                  52.700         0.528           0.691    0.218        0.302
+              against the league defender, proxy chances box_bio_pair+tracking            three      208                  52.332         0.496           0.663    0.207        0.296
+              against the league             placebo: a random one of the five            three      231                  49.000         0.174           0.297    0.179        0.429
+              against the league                             shooter (the log)            three      172                  74.500         0.729           0.843    0.553        0.648
+against his own team's defenders                        defender, true closest        all zones      363                 140.000         0.590           0.742    0.220        0.286
+against his own team's defenders          defender, proxy chances box_bio_pair        all zones      365                 139.595         0.269           0.424    0.060        0.116
+against his own team's defenders defender, proxy chances box_bio_pair+tracking        all zones      363                 138.109         0.291           0.451    0.063        0.117
+against his own team's defenders             placebo: a random one of the five        all zones      367                 146.000         0.078           0.144    0.059        0.213
+against his own team's defenders                        defender, true closest    rim and paint      290                  65.500         0.281           0.439    0.163        0.308
+against his own team's defenders          defender, proxy chances box_bio_pair    rim and paint      300                  64.275         0.035           0.067    0.020        0.110
+against his own team's defenders defender, proxy chances box_bio_pair+tracking    rim and paint      295                  63.775         0.022           0.044    0.017        0.111
+against his own team's defenders             placebo: a random one of the five    rim and paint      303                  74.000        -0.127          -0.291    0.000        0.222
+against his own team's defenders                        defender, true closest mid and long two      239                  51.000         0.631           0.774    0.315        0.396
+against his own team's defenders          defender, proxy chances box_bio_pair mid and long two      239                  51.531         0.259           0.411    0.083        0.163
+against his own team's defenders defender, proxy chances box_bio_pair+tracking mid and long two      236                  51.618         0.292           0.452    0.087        0.161
+against his own team's defenders             placebo: a random one of the five mid and long two      238                  51.000        -0.066          -0.141    0.000        0.255
+against his own team's defenders                        defender, true closest            three      199                  53.000         0.577           0.732    0.398        0.524
+against his own team's defenders          defender, proxy chances box_bio_pair            three      209                  52.700         0.275           0.432    0.110        0.209
+against his own team's defenders defender, proxy chances box_bio_pair+tracking            three      208                  52.332         0.244           0.392    0.102        0.206
+against his own team's defenders             placebo: a random one of the five            three      231                  49.000         0.033           0.063    0.068        0.375
+
+served (same dates) against the log, shooters 281: log attempts 127337, served 128364; correlation of band shares 0-2 0.982, 2-4 0.966, 4-6 0.955, 6+ 0.972
+
++ true closest defender's habit                              rmse 2.2076  r2 0.3587
++ placebo: a random one of the five's habit                  rmse 2.2261  r2 0.3479
++ proxy defender, habits learned on truth (box_bio_pair)     rmse 2.2234  r2 0.3494
++ proxy defender, habits learned on proxy (box_bio_pair)     rmse 2.2236  r2 0.3493
++ proxy defender, habits learned on truth (box_bio_pair+tracking) rmse 2.2228  r2 0.3498
++ proxy defender, habits learned on proxy (box_bio_pair+tracking) rmse 2.2236  r2 0.3493
++ shooter's habit from the log (training games)              rmse 2.2093  r2 0.3576
++ shooter's served band shares, log dates                    rmse 2.1926  r2 0.3674
++ shooter's served band shares, whole season                 rmse 2.1925  r2 0.3674
++ known after the result: made, blocked, fouled, assisted, and-one rmse 2.2004  r2 0.3628
++ every pre-result source: served shares, shooter log habit, proxy defender (proxy-learned) rmse 2.2051  r2 0.3601
++ served shares, shooter log habit, TRUE defender habit      rmse 2.1931  r2 0.3670
++ every pre-result source + after the result                 rmse 2.1836  r2 0.3725
+{'model': "+ true closest defender's habit", 'accuracy': np.float64(0.4932344880121253), 'log_loss': 1.05394021923731}
+{'model': '+ served shares, shooter log habit, proxy defender', 'accuracy': np.float64(0.49411404383643404), 'log_loss': 1.051238825239524}
+{'model': '+ served shares, shooter log habit, TRUE defender', 'accuracy': np.float64(0.5045352097190918), 'log_loss': 1.0391387769741647}
+{'model': '+ after the result', 'accuracy': np.float64(0.49057226100819085), 'log_loss': 1.0532017155171984}
+
+                                                                                      model   rmse    mae     r2 note
+                                                                       overall mean (blind) 2.7566 1.9498 0.0000     
+                                                                      mean by shot location 2.3482 1.5323 0.2744     
+                                                                          play-by-play only 2.2252 1.4477 0.3484     
+                                                            + true closest defender's habit 2.2076 1.4318 0.3587     
+                                                + placebo: a random one of the five's habit 2.2261 1.4497 0.3479     
+                                   + proxy defender, habits learned on truth (box_bio_pair) 2.2234 1.4455 0.3494     
+                                   + proxy defender, habits learned on proxy (box_bio_pair) 2.2236 1.4466 0.3493     
+                          + proxy defender, habits learned on truth (box_bio_pair+tracking) 2.2228 1.4450 0.3498     
+                          + proxy defender, habits learned on proxy (box_bio_pair+tracking) 2.2236 1.4465 0.3493     
+                                            + shooter's habit from the log (training games) 2.2093 1.4349 0.3576     
+                                                  + shooter's served band shares, log dates 2.1926 1.4196 0.3674     
+                                               + shooter's served band shares, whole season 2.1925 1.4194 0.3674     
+                         + known after the result: made, blocked, fouled, assisted, and-one 2.2004 1.4306 0.3628     
++ every pre-result source: served shares, shooter log habit, proxy defender (proxy-learned) 2.2051 1.4305 0.3601     
+                                    + served shares, shooter log habit, TRUE defender habit 2.1931 1.4197 0.3670     
+                                               + every pre-result source + after the result 2.1836 1.4152 0.3725     
+
+four bands (0-2, 2-4, 4-6, 6+ ft), held out by game:
+                                             model  accuracy  log_loss
+                             blind: overall shares    0.3631    1.3416
+                           band shares by location    0.4591    1.1203
+                                 play-by-play only    0.4832    1.0650
+                   + true closest defender's habit    0.4932    1.0539
++ served shares, shooter log habit, proxy defender    0.4941    1.0512
+ + served shares, shooter log habit, TRUE defender    0.5045    1.0391
+                                + after the result    0.4906    1.0532
+
+by location, play-by-play model:
+                     shots     sd  rmse_location_mean  rmse_pbp  r2_within_location
+spot                                                                               
+above_break_three  24863.0  2.758               2.758     2.643               0.082
+corner_three        8828.0  3.326               3.327     3.300               0.016
+long_two           22836.0  2.183               2.183     1.998               0.162
+mid                13465.0  1.875               1.875     1.740               0.139
+paint              16651.0  1.391               1.391     1.357               0.049
+rim                40694.0  2.362               2.362     2.207               0.127

@@ -1,0 +1,9 @@
+shots,credit,defenders,split_half_r,r_full,sd_pts
+2s,true closest defender,289,0.183,0.309,2.42
+2s,"proxy chances, no pair attempts",287,0.082,0.151,0.89
+2s,"proxy chances, pair attempts as published",284,0.14,0.245,1.29
+2s,"proxy, the blocker set to certain on blocked shots",282,0.348,0.516,2.44
+3s,true closest defender,121,0.093,0.17,2.05
+3s,"proxy chances, no pair attempts",114,0.029,0.056,0.61
+3s,"proxy chances, pair attempts as published",115,0.109,0.197,1.29
+3s,"proxy, the blocker set to certain on blocked shots",116,0.059,0.111,0.97

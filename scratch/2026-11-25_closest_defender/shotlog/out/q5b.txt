@@ -1,0 +1,81 @@
+1 play-by-play + shooter                                                              0.65076
+2 + true distance                                                                     0.64390
+2c + every tracking field                                                             0.64081
+3 true distance + true defender offset, pad 150                                       0.64373
+3 true distance + true defender offset, pad 400                                       0.64357
+3 true distance + true defender offset, pad 1000                                      0.64368
+3t true distance + defending team offset, pad 150                                     0.64414
+3td true distance + team offset + true defender offset, pad 400                       0.64409
+3td true distance + team offset + true defender offset, pad 1000                      0.64406
+placebo: true distance + offset of a random one of the five, pad 400                  0.64408
+3b true defender offset, no distance, pad 400                                         0.65038
+5 true distance + proxy defender offset (box_bio_pair), pad 400                       0.64386
+5 true distance + proxy defender offset (box_bio_pair), pad 1000                      0.64387
+5 true distance + proxy defender offset (box_bio_pair+tracking), pad 400              0.64386
+5n true distance + offset fitted on blocker/fouler else proxy, applied with the proxy, pad 400 0.64380
+5t true distance + team offset + proxy defender offset (box_bio_pair), pad 400        0.64437
+5b true distance + offset fitted on truth, applied with the proxy, pad 400            0.64384
+6b proxy defender offset, no distance (box_bio_pair), pad 400                         0.65070
+4 play-by-play + predicted distance: control: distance predicted from the play-by-play alone 0.65071
+4 play-by-play + predicted distance: shooter's served band shares                     0.65049
+4 play-by-play + predicted distance: shooter's distance habit from the log            0.65051
+4 play-by-play + predicted distance: proxy defender's distance habit                  0.64928
+4 play-by-play + predicted distance: TRUE defender's distance habit                   0.64885
+4 play-by-play + predicted distance: every pre-result source (served, shooter habit, proxy defender) 0.64962
+4 play-by-play + predicted distance: served, shooter habit, TRUE defender             0.65042
+6 predicted distance (every pre-result source) + proxy defender offset, pad 400       0.64956
+6t predicted distance (every pre-result source) + team offset + proxy defender offset, pad 400 0.65001
+
+the true gain: from 1 to the best '3td' version, 0.00670 a shot
+                                                                                             version  log_loss note  gain_vs_1  share_of_true_gain
+                                                                            1 play-by-play + shooter   0.65076         0.00000             0.00000
+                                                                                   2 + true distance   0.64390         0.00686             1.02272
+                                                                           2c + every tracking field   0.64081         0.00995             1.48399
+                                                     3 true distance + true defender offset, pad 150   0.64373         0.00703             1.04828
+                                                     3 true distance + true defender offset, pad 400   0.64357         0.00719             1.07228
+                                                    3 true distance + true defender offset, pad 1000   0.64368         0.00708             1.05631
+                                                   3t true distance + defending team offset, pad 150   0.64414         0.00662             0.98800
+                                     3td true distance + team offset + true defender offset, pad 400   0.64409         0.00667             0.99519
+                                    3td true distance + team offset + true defender offset, pad 1000   0.64406         0.00670             1.00000
+                                placebo: true distance + offset of a random one of the five, pad 400   0.64408         0.00668             0.99642
+                                                       3b true defender offset, no distance, pad 400   0.65038         0.00038             0.05631
+                                     5 true distance + proxy defender offset (box_bio_pair), pad 400   0.64386         0.00690             1.02939
+                                    5 true distance + proxy defender offset (box_bio_pair), pad 1000   0.64387         0.00689             1.02760
+                            5 true distance + proxy defender offset (box_bio_pair+tracking), pad 400   0.64386         0.00690             1.02937
+      5n true distance + offset fitted on blocker/fouler else proxy, applied with the proxy, pad 400   0.64380         0.00696             1.03781
+                      5t true distance + team offset + proxy defender offset (box_bio_pair), pad 400   0.64437         0.00639             0.95356
+                          5b true distance + offset fitted on truth, applied with the proxy, pad 400   0.64384         0.00692             1.03303
+                                       6b proxy defender offset, no distance (box_bio_pair), pad 400   0.65070         0.00006             0.00951
+        4 play-by-play + predicted distance: control: distance predicted from the play-by-play alone   0.65071         0.00005             0.00735
+                                   4 play-by-play + predicted distance: shooter's served band shares   0.65049         0.00027             0.04072
+                          4 play-by-play + predicted distance: shooter's distance habit from the log   0.65051         0.00025             0.03752
+                                4 play-by-play + predicted distance: proxy defender's distance habit   0.64928         0.00148             0.22061
+                                 4 play-by-play + predicted distance: TRUE defender's distance habit   0.64885         0.00191             0.28476
+4 play-by-play + predicted distance: every pre-result source (served, shooter habit, proxy defender)   0.64962         0.00114             0.17015
+                           4 play-by-play + predicted distance: served, shooter habit, TRUE defender   0.65042         0.00034             0.05119
+                     6 predicted distance (every pre-result source) + proxy defender offset, pad 400   0.64956         0.00120             0.17939
+      6t predicted distance (every pre-result source) + team offset + proxy defender offset, pad 400   0.65001         0.00075             0.11122
+
+gains, log loss a shot, game-clustered standard errors:
+  1 play-by-play + shooter
+     -> 2 + true distance: 0.00686 (se 0.00038)
+  2 + true distance
+     -> 3 true distance + true defender offset, pad 400: 0.00033 (se 0.00007)
+  2 + true distance
+     -> 3t true distance + defending team offset, pad 150: -0.00023 (se 0.00009)
+  3t true distance + defending team offset, pad 150
+     -> 3td true distance + team offset + true defender offset, pad 400: 0.00005 (se 0.00006)
+  2 + true distance
+     -> placebo: true distance + offset of a random one of the five, pad 400: -0.00018 (se 0.00005)
+  2 + true distance
+     -> 5 true distance + proxy defender offset (box_bio_pair), pad 400: 0.00004 (se 0.00003)
+  3t true distance + defending team offset, pad 150
+     -> 5t true distance + team offset + proxy defender offset (box_bio_pair), pad 400: -0.00023 (se 0.00002)
+  1 play-by-play + shooter
+     -> 4 play-by-play + predicted distance: control: distance predicted from the play-by-play alone: 0.00005 (se 0.00026)
+  1 play-by-play + shooter
+     -> 4 play-by-play + predicted distance: every pre-result source (served, shooter habit, proxy defender): 0.00114 (se 0.00025)
+  4 play-by-play + predicted distance: control: distance predicted from the play-by-play alone
+     -> 4 play-by-play + predicted distance: every pre-result source (served, shooter habit, proxy defender): 0.00109 (se 0.00023)
+  4 play-by-play + predicted distance: control: distance predicted from the play-by-play alone
+     -> 4 play-by-play + predicted distance: served, shooter habit, TRUE defender: 0.00029 (se 0.00025)

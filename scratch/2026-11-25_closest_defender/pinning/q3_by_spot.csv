@@ -1,0 +1,31 @@
+spot,method,shots,chance_of_truth,top1
+above_break_three,"prior alone (heights, positions, location)",11673,0.28605095285931825,0.41009166452497214
+above_break_three,A attempts only,11673,0.37530285147624187,0.5183757388846055
+above_break_three,B with makes (after the result),11673,0.4505889705293316,0.5776578428852909
+above_break_three,A + blocker and fouler (after the result),11673,0.37898560891234995,0.5230017990233873
+corner_three,"prior alone (heights, positions, location)",4090,0.26019381793948676,0.3765281173594132
+corner_three,A attempts only,4090,0.3496563216946783,0.4799511002444988
+corner_three,B with makes (after the result),4090,0.43117788608809127,0.5606356968215159
+corner_three,A + blocker and fouler (after the result),4090,0.3534613714581028,0.48337408312958435
+long_two,"prior alone (heights, positions, location)",10589,0.30984028160155075,0.45084521673434697
+long_two,A attempts only,10589,0.42458847254791765,0.5541599773349702
+long_two,B with makes (after the result),10589,0.4952028279736441,0.6040230427802437
+long_two,A + blocker and fouler (after the result),10589,0.42933256076488213,0.5604872981395788
+mid,"prior alone (heights, positions, location)",6411,0.303881036466035,0.4323818437061301
+mid,A attempts only,6411,0.40913159380727593,0.48073623459678677
+mid,B with makes (after the result),6411,0.44072445600916305,0.48713149274684137
+mid,A + blocker and fouler (after the result),6411,0.4159478634933595,0.4893152394322259
+paint,"prior alone (heights, positions, location)",7950,0.30587715739898225,0.420251572327044
+paint,A attempts only,7950,0.39724121381325767,0.45748427672955977
+paint,B with makes (after the result),7950,0.4515095764256265,0.48867924528301887
+paint,A + blocker and fouler (after the result),7950,0.41246338505995017,0.4734591194968553
+rim,"prior alone (heights, positions, location)",19006,0.2620201434363816,0.3658844575397243
+rim,A attempts only,19006,0.34186946431738696,0.4312848574134484
+rim,B with makes (after the result),19006,0.392557282826522,0.4734294433336841
+rim,A + blocker and fouler (after the result),19006,0.37518931328872146,0.470851310112596
+blocked,"prior alone (heights, positions, location)",3461,0.2806946469607408,0.4016180294712511
+blocked,A attempts only,3461,0.3595425663620797,0.44322450158913607
+blocked,A + blocker and fouler (after the result),3461,0.5051912973814074,0.6238081479341231
+made with a shooting foul,"prior alone (heights, positions, location)",1423,0.2603480348339536,0.3527758257203092
+made with a shooting foul,A attempts only,1423,0.32768181592841633,0.4111033028812368
+made with a shooting foul,A + blocker and fouler (after the result),1423,0.5826145991446023,0.7090653548840478

@@ -1,0 +1,28 @@
+version,log_loss,note,gain_vs_1,share_of_true_gain
+1 play-by-play + shooter,0.6507599964007492,,0.0,0.0
+2 + true distance,0.6439042799453676,,0.006855716455381633,1.022716316382132
+2c + every tracking field,0.6408121363116083,,0.009947860089140947,1.483993524595777
+"3 true distance + true defender offset, pad 150",0.6437328870526035,,0.007027109348145766,1.0482842215139456
+"3 true distance + true defender offset, pad 400",0.6435720618772247,,0.0071879345235245085,1.0722756645695792
+"3 true distance + true defender offset, pad 1000",0.6436790943520314,,0.007080902048717808,1.0563088638595461
+"3t true distance + defending team offset, pad 150",0.6441369651628992,,0.006623031237850019,0.9880049962598267
+"3td true distance + team offset + true defender offset, pad 400",0.6440887681179303,,0.006671228282818964,0.9951948945894827
+"3td true distance + team offset + true defender offset, pad 1000",0.6440565573868555,,0.006703439013893697,1.0
+"placebo: true distance + offset of a random one of the five, pad 400",0.6440805501279309,,0.006679446272818357,0.9964208310054566
+"3b true defender offset, no distance, pad 400",0.6503825363475423,,0.000377460053206935,0.05630841907036118
+"5 true distance + proxy defender offset (box_bio_pair), pad 400",0.643859572695506,,0.0069004237052432416,1.0293856169857396
+"5 true distance + proxy defender offset (box_bio_pair), pad 1000",0.6438715227445843,,0.006888473656164962,1.0276029425922661
+"5 true distance + proxy defender offset (box_bio_pair+tracking), pad 400",0.6438596439121997,,0.006900352488549477,1.029374993081559
+"5n true distance + offset fitted on blocker/fouler else proxy, applied with the proxy, pad 400",0.6438031202303617,,0.006956876170387538,1.037807035458749
+"5t true distance + team offset + proxy defender offset (box_bio_pair), pad 400",0.6443678443516756,,0.006392152049073618,0.9535630943796313
+"5b true distance + offset fitted on truth, applied with the proxy, pad 400",0.6438351586008425,,0.0069248377999067134,1.0330276423122728
+"6b proxy defender offset, no distance (box_bio_pair), pad 400",0.6506962608909769,,6.373550977234466e-05,0.009507882392939657
+4 play-by-play + predicted distance: control: distance predicted from the play-by-play alone,0.6507107506183368,,4.9245782412388195e-05,0.007346346003942198
+4 play-by-play + predicted distance: shooter's served band shares,0.6504870517392557,,0.0002729446614935238,0.04071710966979973
+4 play-by-play + predicted distance: shooter's distance habit from the log,0.6505084983459397,,0.00025149805480950693,0.03751776577488755
+4 play-by-play + predicted distance: proxy defender's distance habit,0.6492811766863658,,0.0014788197143834614,0.22060612639548546
+4 play-by-play + predicted distance: TRUE defender's distance habit,0.6488511068866886,,0.001908889514060652,0.28476271807713105
+"4 play-by-play + predicted distance: every pre-result source (served, shooter habit, proxy defender)",0.6496194194735404,,0.001140576927208814,0.17014802772798093
+"4 play-by-play + predicted distance: served, shooter habit, TRUE defender",0.6504168611328786,,0.0003431352678706645,0.051187945047232425
+"6 predicted distance (every pre-result source) + proxy defender offset, pad 400",0.6495574350205355,,0.0012025613802136847,0.17939469244386788
+"6t predicted distance (every pre-result source) + team offset + proxy defender offset, pad 400",0.6500144513128023,,0.0007455450879468861,0.11121829950293464

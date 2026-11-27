@@ -1,0 +1,49 @@
+1 play-by-play + shooter                                                    0.65076
+2 + true distance                                                           0.64390
+2b + true band only (0-2, 2-4, 4-6, 6+)                                     0.64689
+2c + every tracking field (distance, shot clock, dribbles, touch time)      0.64081
+3 + true distance + true defender term                                      0.64468
+3b + true defender term, no distance                                        0.64988
+4a + shooter's served band shares (log dates)                               0.65505
+4b + shooter's distance habit from the log                                  0.65187
+4c + proxy defender's distance habit (proxy-learned)                        0.64860
+4d + TRUE defender's distance habit                                         0.64826
+4 + every pre-result distance proxy (4a + 4b + 4c)                          0.65486
+5 true distance + proxy defender term (box_bio_pair)                        0.64321
+5 true distance + proxy defender term (box_bio_pair+tracking)               0.64382
+5 true distance + proxy defender term (box_bio_pair+after)                  0.64226
+5b true distance + defender term learned on truth, applied with proxy chances 0.64388
+6 every pre-result distance proxy + proxy defender term (box_bio_pair)      0.65356
+6b proxy defender term only, no distance (box_bio_pair)                     0.64912
+placebo: true distance + defender term of a random one of the five          0.64515
+
+                                                                      version  log_loss                       note  gain_vs_1  share_of_true_gain
+                                                blind: the league's make rate   0.68858                        NaN   -0.03782            -6.22312
+                                                     1 play-by-play + shooter   0.65076                               0.00000             0.00000
+                                                            2 + true distance   0.64390                               0.00686             1.12822
+                                      2b + true band only (0-2, 2-4, 4-6, 6+)   0.64689                               0.00387             0.63701
+       2c + every tracking field (distance, shot clock, dribbles, touch time)   0.64081                               0.00995             1.63708
+                                       3 + true distance + true defender term   0.64468                               0.00608             1.00000
+                                         3b + true defender term, no distance   0.64988                               0.00088             0.14475
+                                4a + shooter's served band shares (log dates)   0.65505                              -0.00429            -0.70566
+                                   4b + shooter's distance habit from the log   0.65187                              -0.00111            -0.18303
+                         4c + proxy defender's distance habit (proxy-learned)   0.64860                               0.00216             0.35568
+                                          4d + TRUE defender's distance habit   0.64826                               0.00250             0.41084
+                           4 + every pre-result distance proxy (4a + 4b + 4c)   0.65486                              -0.00410            -0.67474
+                         5 true distance + proxy defender term (box_bio_pair)   0.64321                               0.00755             1.24209
+                5 true distance + proxy defender term (box_bio_pair+tracking)   0.64382                               0.00694             1.14155
+                   5 true distance + proxy defender term (box_bio_pair+after)   0.64226 after-result chances: leak    0.00850             1.39824
+5b true distance + defender term learned on truth, applied with proxy chances   0.64388                               0.00688             1.13152
+       6 every pre-result distance proxy + proxy defender term (box_bio_pair)   0.65356                              -0.00280            -0.46018
+                      6b proxy defender term only, no distance (box_bio_pair)   0.64912                               0.00164             0.26927
+           placebo: true distance + defender term of a random one of the five   0.64515                               0.00561             0.92360
+
+gains in log loss a shot with game-clustered standard errors:
+  1 play-by-play + shooter  ->  2 + true distance: 0.00686 (se 0.00038)
+  2 + true distance  ->  3 + true distance + true defender term: -0.00078 (se 0.00031)
+  1 play-by-play + shooter  ->  4 + every pre-result distance proxy (4a + 4b + 4c): -0.00410 (se 0.00046)
+  1 play-by-play + shooter  ->  4a + shooter's served band shares (log dates): -0.00429 (se 0.00044)
+  1 play-by-play + shooter  ->  4c + proxy defender's distance habit (proxy-learned): 0.00216 (se 0.00027)
+  2 + true distance  ->  5 true distance + proxy defender term (box_bio_pair): 0.00069 (se 0.00024)
+  2 + true distance  ->  placebo: true distance + defender term of a random one of the five: -0.00124 (se 0.00026)
+  1 play-by-play + shooter  ->  6 every pre-result distance proxy + proxy defender term (box_bio_pair): -0.00280 (se 0.00045)

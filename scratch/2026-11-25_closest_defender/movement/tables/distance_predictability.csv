@@ -1,0 +1,9 @@
+inputs,r2,mae_ft,band_logloss,band_acc
+league average only,0.0,2.1396,1.3628,0.3384
+play-by-play,0.3321,1.6329,1.1101,0.4659
+"+ guarding defender's habit (who guards the shooter, other games)",0.3485,1.6075,1.0969,0.4753
++ true closest defender's habit (other games),0.3507,1.602,1.0936,0.4775
++ shooter's habit (other games),0.3702,1.5712,1.0776,0.4884
+"+ shooter's band counts this game, this shot left out",0.3483,1.6091,1.1039,0.4706
+"+ shooter's band counts this game, as published (this shot in)",0.4627,1.4213,0.7877,0.6254
++ guard habit + shooter habit + published band counts,0.4724,1.4056,0.7789,0.6314

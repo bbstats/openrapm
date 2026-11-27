@@ -1,0 +1,227 @@
+rows 127522; both fives known 0.9997; true defender on the floor among those 0.9988; rows used 127337
+blocked shots 7283, made shots with a shooting foul 3007
+
+block rate by the log's closest-defender distance band:
+band
+0-2    0.1409
+2-4    0.0720
+4-6    0.0167
+6+     0.0036
+
+==================== BLOCKED SHOTS: the blocker: 7283 shots; the named man is the log's closest defender 0.6887 (se 0.0054)
+named man on the floor (d1..d5): 1.0000
+
+-- by shot location (pipeline spot)
+                   shots  closest_is_named     se  median_def_dist
+spot                                                              
+rim                 4758             0.655  0.007              2.0
+paint               1626             0.683  0.012              2.0
+mid                  386             0.808  0.020              2.4
+long_two             253             0.905  0.018              3.3
+corner_three          79             0.987  0.013              4.1
+above_break_three    181             0.939  0.018              3.8
+
+-- by the play-by-play's shot distance
+         shots  closest_is_named     se  median_def_dist
+in_band                                                 
+0-3       3177             0.664  0.008              2.0
+3-6       2345             0.650  0.010              1.9
+6-10       853             0.699  0.016              2.1
+10-16      413             0.794  0.020              2.4
+16-23.7    274             0.909  0.017              3.3
+23.7+      221             0.950  0.015              3.8
+
+-- by the log's closest-defender distance (ft)
+           shots  closest_is_named     se  median_def_dist
+dist_band                                                 
+0-1         1031             0.635  0.015              0.5
+1-2         2257             0.690  0.010              1.6
+2-3         2342             0.696  0.010              2.4
+3-4          988             0.713  0.014              3.3
+4-6          583             0.731  0.018              4.5
+6+            82             0.524  0.055              7.0
+
+-- by how the possession reached the shot
+               shots  closest_is_named     se  median_def_dist
+context                                                       
+early            144             0.750  0.036              2.1
+putback          606             0.571  0.020              1.9
+s14_20          2010             0.694  0.010              2.1
+s20_plus        1117             0.705  0.014              2.1
+s7_14           1993             0.705  0.010              2.0
+second_chance    404             0.616  0.024              2.2
+transition      1009             0.719  0.014              2.1
+
+-- the distance of the log's closest defender on these shots, percentiles (ft)
+          all  named_is_closest  named_is_not
+0.01     0.00              0.00           0.0
+0.05     0.40              0.40           0.2
+0.1      0.70              0.80           0.6
+0.25     1.40              1.50           1.3
+0.5      2.10              2.10           2.0
+0.75     2.80              2.90           2.8
+0.9      3.80              3.90           3.8
+0.95     4.50              4.50           4.5
+0.99     6.10              5.80           7.4
+mean     2.23              2.24           2.2
+n     7283.00           5016.00        2267.0
+
+-- one-foot histogram of the closest-defender distance, share of shots
+def_dist
+[0, 1)       0.142
+[1, 2)       0.310
+[2, 3)       0.322
+[3, 4)       0.136
+[4, 5)       0.061
+[5, 6)       0.019
+[6, 7)       0.005
+[7, 8)       0.003
+[8, 9)       0.002
+[9, 10)      0.001
+[10, 11)     0.000
+[11, 12)     0.000
+[12, 100)    0.001
+
+-- where the named man is NOT the log's closest defender (2267 shots)
+named man taller than the logged defender: 0.646; same height 0.059; shorter 0.295
+mean height named 81.5 in, logged 79.3 in, shooter 79.1 in
+where he IS: mean height named 80.9, shooter 79.0
+positions, named man (rows) by logged defender (columns), count:
+log_pos      C    F    G
+named_pos               
+C           50  498  397
+F          298  313  398
+G           87  148   78
+
+-- hit rate by the named man's position
+           shots  closest_is_named     se  median_def_dist
+named_pos                                                 
+C           2676             0.647  0.009              2.1
+F           3271             0.692  0.008              2.1
+G           1336             0.766  0.012              2.1
+
+-- hit rate by the named man's height minus the shooter's (in)
+       shots  closest_is_named     se  median_def_dist
+hdiff                                                 
+<-3      545             0.637  0.021              2.1
+-3..0   1408             0.741  0.012              2.0
+0..3    2335             0.725  0.009              2.0
+3..6    1552             0.667  0.012              2.1
+6+      1443             0.622  0.013              2.1
+
+==================== MADE SHOTS WITH A SHOOTING FOUL: the fouler: 3007 shots; the named man is the log's closest defender 0.7931 (se 0.0074)
+named man on the floor (d1..d5): 1.0000
+
+-- by shot location (pipeline spot)
+                   shots  closest_is_named     se  median_def_dist
+spot                                                              
+rim                 2128             0.766  0.009             2.00
+paint                489             0.816  0.018             2.10
+mid                  185             0.870  0.025             2.50
+long_two             109             0.954  0.020             3.10
+corner_three          28             1.000  0.000             4.35
+above_break_three     68             0.941  0.029             3.60
+
+-- by the play-by-play's shot distance
+         shots  closest_is_named     se  median_def_dist
+in_band                                                 
+0-3       1746             0.771  0.010             2.00
+3-6        572             0.760  0.018             2.00
+6-10       293             0.843  0.021             2.30
+10-16      192             0.854  0.025             2.35
+16-23.7    121             0.942  0.021             3.20
+23.7+       83             0.952  0.024             3.70
+
+-- by the log's closest-defender distance (ft)
+           shots  closest_is_named     se  median_def_dist
+dist_band                                                 
+0-1          408             0.819  0.019              0.5
+1-2          905             0.825  0.013              1.6
+2-3          878             0.813  0.013              2.4
+3-4          464             0.780  0.019              3.3
+4-6          255             0.714  0.028              4.5
+6+            97             0.474  0.051             10.7
+
+-- by how the possession reached the shot
+               shots  closest_is_named     se  median_def_dist
+context                                                       
+early             78             0.718  0.051             2.20
+putback          286             0.682  0.028             1.90
+s14_20           647             0.771  0.017             2.20
+s20_plus         186             0.812  0.029             2.15
+s7_14            961             0.824  0.012             2.10
+second_chance    140             0.721  0.038             2.00
+transition       709             0.834  0.014             2.20
+
+-- the distance of the log's closest defender on these shots, percentiles (ft)
+          all  named_is_closest  named_is_not
+0.01     0.00               0.0          0.00
+0.05     0.40               0.4          0.40
+0.1      0.70               0.7          0.90
+0.25     1.40               1.4          1.50
+0.5      2.10               2.1          2.40
+0.75     3.10               2.9          3.50
+0.9      4.10               3.9          5.20
+0.95     5.00               4.6         11.00
+0.99    11.20               7.6         11.80
+mean     2.45               2.3          3.05
+n     3007.00            2385.0        622.00
+
+-- one-foot histogram of the closest-defender distance, share of shots
+def_dist
+[0, 1)       0.136
+[1, 2)       0.301
+[2, 3)       0.292
+[3, 4)       0.154
+[4, 5)       0.063
+[5, 6)       0.022
+[6, 7)       0.008
+[7, 8)       0.002
+[8, 9)       0.001
+[9, 10)      0.002
+[10, 11)     0.005
+[11, 12)     0.011
+[12, 100)    0.002
+
+-- where the named man is NOT the log's closest defender (622 shots)
+named man taller than the logged defender: 0.436; same height 0.069; shorter 0.495
+mean height named 79.5 in, logged 79.7 in, shooter 79.2 in
+where he IS: mean height named 79.7, shooter 79.4
+positions, named man (rows) by logged defender (columns), count:
+log_pos     C    F   G
+named_pos             
+C           8   71  50
+F          70  110  91
+G          65  100  57
+
+-- hit rate by the named man's position
+           shots  closest_is_named     se  median_def_dist
+named_pos                                                 
+C            676             0.809  0.015              2.0
+F           1319             0.795  0.011              2.1
+G           1012             0.781  0.013              2.2
+
+-- hit rate by the named man's height minus the shooter's (in)
+       shots  closest_is_named     se  median_def_dist
+hdiff                                                 
+<-3      426             0.744  0.021              2.2
+-3..0    845             0.809  0.014              2.1
+0..3     975             0.813  0.012              2.1
+3..6     455             0.804  0.019              2.1
+6+       306             0.735  0.025              2.2
+
+made shots with a fouler: pipeline and_one flag set 0.998; made shots with and_one but no fouler found 2
+and-ones by value: {2: 2911, 3: 96}
+
+==================== match quality, all ok attempts
+abs gap between the log's shot distance and the play-by-play's, quantiles: {0.5: 1.4, 0.9: 4.4, 0.95: 7.3, 0.99: 23.1}
+log clock minus play-by-play clock, quantiles: {0.01: -0.1, 0.05: 1.0, 0.5: 2.0, 0.95: 4.0, 0.99: 5.0}
+share with distance within 4 ft and clock gap -2..6 s: 0.8772
+blocked: hit when match looks good 0.7024 (n 6140), when it looks off 0.6150 (n 1143)
+made with shooting foul: hit when match looks good 0.8115 (n 2408), when it looks off 0.7195 (n 599)
+
+==================== missed shots with a shooting foul
+shooter-games in the log 14343; log rows 128069; the play-by-play's FGA for them 128359; two- and three-shot free-throw trips with no made shot at that clock (the fouled misses, plus a few away-from-the-ball fouls) 15482
+log rows minus play-by-play FGA, per shooter-game: {-17.0: 1, -12.0: 2, -10.0: 1, -7.0: 3, -5.0: 1, -4.0: 4, -3.0: 2, -2.0: 10, -1.0: 178, 0.0: 14135, 1.0: 5, 2.0: 1}
+correlation of that excess with the fouled-miss trips: -0.018
+share of shooter-games where log rows equal FGA exactly: 0.9855; among shooter-games with at least one fouled-miss trip: 0.9832

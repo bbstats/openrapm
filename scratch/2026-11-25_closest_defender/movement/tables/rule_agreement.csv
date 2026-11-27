@@ -1,0 +1,6 @@
+,n,share,se
+"shooter's guard, rule A = rule B (possession)",84536.0,0.873,0.001
+rule B possession = rule B at release,84536.0,0.604,0.002
+"closest = guard, rule B (possession)",84536.0,0.645,0.002
+"closest = guard, rule A (possession)",84536.0,0.622,0.002
+"closest = guard, rule B at release",101861.0,0.851,0.001

@@ -1,0 +1,5 @@
+,family,defenders,corr,ratio_median
+0,defend_overall,378,0.955,0.932
+1,defend_3_pointers,378,0.949,0.907
+2,defend_2_pointers,378,0.967,0.934
+3,defend_less_than_6ft,378,0.968,0.929

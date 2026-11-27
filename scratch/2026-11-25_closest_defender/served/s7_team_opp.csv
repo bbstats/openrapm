@@ -1,0 +1,13 @@
+season,table,band,teams,teams_equal,total,expected
+2015,leaguedashteamptshot,0-2 Feet - Very Tight,26,26,411,411
+2015,leaguedashoppptshot,0-2 Feet - Very Tight,26,26,411,411
+2015,leaguedashteamptshot,2-4 Feet - Tight,26,26,771,771
+2015,leaguedashoppptshot,2-4 Feet - Tight,26,26,771,771
+2015,leaguedashteamptshot,4-6 Feet - Open,26,26,548,548
+2015,leaguedashoppptshot,4-6 Feet - Open,26,26,548,548
+2015,leaguedashteamptshot,6+ Feet - Wide Open,26,26,453,453
+2015,leaguedashoppptshot,6+ Feet - Wide Open,26,26,453,453
+2026,leaguedashoppptshot,0-2 Feet - Very Tight,28,28,288,288
+2026,leaguedashoppptshot,2-4 Feet - Tight,28,28,854,854
+2026,leaguedashoppptshot,4-6 Feet - Open,28,28,692,692
+2026,leaguedashoppptshot,6+ Feet - Wide Open,28,28,620,620

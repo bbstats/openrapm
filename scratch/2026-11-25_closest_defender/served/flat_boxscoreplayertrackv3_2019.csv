@@ -1,0 +1,26 @@
+personId,firstName,familyName,nameI,playerSlug,position,comment,jerseyNum,teamId,minutes,speed,distance,reboundChancesOffensive,reboundChancesDefensive,reboundChancesTotal,touches,secondaryAssists,freeThrowAssists,passes,assists,contestedFieldGoalsMade,contestedFieldGoalsAttempted,contestedFieldGoalPercentage,uncontestedFieldGoalsMade,uncontestedFieldGoalsAttempted,uncontestedFieldGoalsPercentage,fieldGoalPercentage,defendedAtRimFieldGoalsMade,defendedAtRimFieldGoalsAttempted,defendedAtRimFieldGoalPercentage
+202710,Jimmy,Butler III,J. Butler III,jimmy-butler-iii,F,,23,1610612755,34:36,4.63,2.85,6,9,15,52,0,1,34,3,2,7,0.286,3,9,0.333,0.313,3,4,0.75
+201163,Wilson,Chandler,W. Chandler,wilson-chandler,F,,22,1610612755,30:54,4.28,2.36,4,9,13,35,0,0,28,2,3,3,1.0,3,4,0.75,0.857,2,4,0.5
+203954,Joel,Embiid,J. Embiid,joel-embiid,C,,21,1610612755,32:10,4.24,2.43,12,22,31,99,2,0,66,2,7,13,0.538,4,10,0.4,0.478,3,5,0.6
+200755,JJ,Redick,J. Redick,jj-redick,G,,17,1610612755,36:09,4.79,3.09,1,3,4,52,3,0,33,4,3,6,0.5,2,9,0.222,0.333,3,3,1.0
+1627732,Ben,Simmons,B. Simmons,ben-simmons,G,,25,1610612755,35:22,4.24,2.67,7,13,19,100,0,0,74,7,7,12,0.583,2,6,0.333,0.5,3,7,0.429
+101161,Amir,Johnson,A. Johnson,amir-johnson,,,5,1610612755,11:52,4.38,0.93,0,0,0,25,0,0,21,4,0,1,0.0,0,0,0.0,0.0,2,2,1.0
+1629013,Landry,Shamet,L. Shamet,landry-shamet,,,1,1610612755,20:10,4.78,1.75,0,4,4,25,0,0,17,1,0,1,0.0,4,5,0.8,0.667,1,2,0.5
+203488,Mike,Muscala,M. Muscala,mike-muscala,,,31,1610612755,16:39,4.42,1.34,4,7,11,31,0,0,26,2,0,0,0.0,2,3,0.667,0.667,2,5,0.4
+1627788,Furkan,Korkmaz,F. Korkmaz,furkan-korkmaz,,,30,1610612755,4:51,4.76,0.43,0,0,0,8,0,0,4,1,1,1,1.0,0,3,0.0,0.25,0,0,0.0
+204456,T.J.,McConnell,T. McConnell,tj-mcconnell,,,12,1610612755,17:17,5.08,1.59,1,0,1,52,0,0,47,1,0,1,0.0,1,4,0.25,0.2,1,2,0.5
+1627743,Demetrius,Jackson,D. Jackson,demetrius-jackson,,DNP - Coach's Decision,11,1610612755,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1629003,Shake,Milton,S. Milton,shake-milton,,DNP - Coach's Decision,18,1610612755,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+202325,Wesley,Johnson,W. Johnson,wesley-johnson,F,,33,1610612740,22:17,4.57,1.8,6,4,9,26,0,1,19,2,0,3,0.0,2,4,0.5,0.286,2,2,1.0
+202703,Nikola,Mirotic,N. Mirotic,nikola-mirotic,F,,3,1610612740,29:16,4.22,2.2,7,13,19,49,2,0,37,0,1,3,0.333,2,6,0.333,0.333,1,2,0.5
+203076,Anthony,Davis,A. Davis,anthony-davis,C,,23,1610612740,40:59,3.92,2.87,13,18,30,87,0,0,62,6,2,9,0.222,2,4,0.5,0.308,6,14,0.429
+202734,E'Twaun,Moore,E. Moore,etwaun-moore,G,,55,1610612740,38:23,4.54,3.11,4,1,5,62,0,0,33,1,9,12,0.75,4,13,0.308,0.52,1,1,1.0
+201950,Jrue,Holiday,J. Holiday,jrue-holiday,G,,11,1610612740,40:43,4.64,3.37,3,4,7,99,1,0,62,10,8,15,0.533,3,9,0.333,0.458,1,2,0.5
+203944,Julius,Randle,J. Randle,julius-randle,,,30,1610612740,28:07,4.03,2.05,6,11,17,57,0,0,36,3,3,9,0.333,3,4,0.75,0.462,6,7,0.857
+203121,Darius,Miller,D. Miller,darius-miller,,,21,1610612740,16:45,4.05,1.25,1,2,3,19,0,0,15,0,0,0,0.0,2,4,0.5,0.5,1,2,0.5
+203546,Ian,Clark,I. Clark,ian-clark,,,2,1610612740,10:55,4.44,0.88,0,0,0,16,0,0,15,1,0,1,0.0,0,0,0.0,0.0,0,1,0.0
+1628402,Frank,Jackson,F. Jackson,frank-jackson,,,15,1610612740,12:33,4.63,1.05,0,3,3,12,0,0,10,1,1,1,1.0,0,1,0.0,0.5,0,0,0.0
+1626143,Jahlil,Okafor,J. Okafor,jahlil-okafor,,,8,1610612740,0:03,7.36,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1627767,Cheick,Diallo,C. Diallo,cheick-diallo,,DNP - Coach's Decision,13,1610612740,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+204025,Tim,Frazier,T. Frazier,tim-frazier,,DNP - Coach's Decision,10,1610612740,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+203524,Solomon,Hill,S. Hill,solomon-hill,,DNP - Coach's Decision,44,1610612740,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0

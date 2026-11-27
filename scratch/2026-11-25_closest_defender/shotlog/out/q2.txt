@@ -1,0 +1,85 @@
+nearest in height to the shooter: mixed with blind chance at weight 0.79
+same position: mixed with blind chance at weight 0.74
+fitting height_pos_only (24 inputs)
+  fold 0 rounds 387; top gains: rank_abs 0.28, dw_diff 0.11, dh_abs 0.08, d_h_vs5 0.06, d_w 0.05, shot_dist 0.04, spot_i 0.04, s_w 0.04, d_h 0.03, ctx_i 0.03
+fitting box_bio (34 inputs)
+  fold 0 rounds 397; top gains: rank_abs 0.21, dh_abs 0.09, dw_diff 0.08, d_h_vs5 0.04, spot_i 0.04, shot_dist 0.04, s_w 0.03, d_dreb36_share5 0.03, d_blk36_share5 0.03, ctx_i 0.03
+fitting box_bio_pair (44 inputs)
+  fold 0 rounds 387; top gains: rank_abs 0.23, dw_diff 0.08, dh_abs 0.07, spot_i 0.05, d_blk36_share5 0.04, d_h_vs5 0.03, shot_dist 0.03, s_w 0.03, pos_gap 0.03, ctx_i 0.03
+fitting box_bio_pair+after (51 inputs)
+  fold 0 rounds 408; top gains: rank_abs 0.22, dw_diff 0.07, is_blocker 0.07, dh_abs 0.06, is_fouler 0.04, spot_i 0.03, d_h_vs5 0.03, s_w 0.03, shot_dist 0.03, d_blk36_share5 0.03
+fitting box_bio_pair+tracking (54 inputs)
+  fold 0 rounds 299; top gains: rank_abs 0.24, dw_diff 0.07, dh_abs 0.07, spot_i 0.05, trk_2_share5 0.04, shot_dist 0.03, s_w 0.03, trk_3_share5 0.03, ctx_i 0.03, trk_lt6_share5 0.03
+fitting box_bio_pair+tracking+after (61 inputs)
+  fold 0 rounds 404; top gains: rank_abs 0.21, is_blocker 0.07, dw_diff 0.06, dh_abs 0.06, is_fouler 0.04, spot_i 0.04, s_w 0.03, trk_2_share5 0.03, shot_dist 0.03, trk_3_share5 0.03
+
+                             set spot  shots   top1  top1_se  mean_p_true  log_loss
+                blind chance 20%  all 127337 0.1962   0.0011       0.2000    1.6094
+nearest in height to the shooter  all 127337 0.3332   0.0013       0.2282    1.5491
+                   same position  all 127337 0.2929   0.0013       0.2254    1.5509
+         height-rank counterpart  all 127337 0.3658   0.0013       0.2348    1.5359
+                 height_pos_only  all 127337 0.4171   0.0014       0.2964    1.3910
+                         box_bio  all 127337 0.4263   0.0014       0.3015    1.3811
+                    box_bio_pair  all 127337 0.4244   0.0014       0.3005    1.3828
+              box_bio_pair+after  all 127337 0.4512   0.0014       0.3232    1.3413
+           box_bio_pair+tracking  all 127337 0.4300   0.0014       0.3043    1.3738
+     box_bio_pair+tracking+after  all 127337 0.4568   0.0014       0.3261    1.3341
+
+by shot location, top-1 accuracy:
+spot                                all    rim  paint    mid  long_two  corner_three  above_break_three
+set                                                                                                    
+blind chance 20%                  0.196  0.208  0.198  0.191     0.193         0.190              0.184
+box_bio                           0.426  0.373  0.438  0.465     0.482         0.406              0.441
+box_bio_pair                      0.424  0.373  0.441  0.462     0.477         0.396              0.439
+box_bio_pair+after                0.451  0.424  0.478  0.482     0.488         0.408              0.442
+box_bio_pair+tracking             0.430  0.374  0.448  0.470     0.487         0.404              0.445
+box_bio_pair+tracking+after       0.457  0.426  0.485  0.491     0.496         0.412              0.451
+height-rank counterpart           0.366  0.288  0.382  0.407     0.428         0.366              0.403
+height_pos_only                   0.417  0.366  0.435  0.451     0.472         0.390              0.429
+nearest in height to the shooter  0.333  0.280  0.355  0.368     0.376         0.318              0.354
+same position                     0.293  0.257  0.312  0.317     0.328         0.277              0.300
+
+by shot location, average chance given to the true defender:
+spot                                all    rim  paint    mid  long_two  corner_three  above_break_three
+set                                                                                                    
+blind chance 20%                  0.200  0.200  0.200  0.200     0.200         0.200              0.200
+box_bio                           0.302  0.273  0.323  0.326     0.331         0.273              0.304
+box_bio_pair                      0.301  0.272  0.322  0.325     0.330         0.272              0.303
+box_bio_pair+after                0.323  0.313  0.355  0.343     0.339         0.280              0.309
+box_bio_pair+tracking             0.304  0.275  0.327  0.329     0.334         0.275              0.307
+box_bio_pair+tracking+after       0.326  0.315  0.360  0.346     0.341         0.283              0.312
+height-rank counterpart           0.235  0.218  0.238  0.244     0.248         0.235              0.243
+height_pos_only                   0.296  0.267  0.319  0.320     0.326         0.268              0.299
+nearest in height to the shooter  0.228  0.217  0.233  0.235     0.237         0.225              0.233
+same position                     0.225  0.216  0.231  0.233     0.234         0.221              0.227
+
+by shot location, log loss:
+spot                                all    rim  paint    mid  long_two  corner_three  above_break_three
+set                                                                                                    
+blind chance 20%                  1.609  1.609  1.609  1.609     1.609         1.609              1.609
+box_bio                           1.381  1.444  1.327  1.333     1.315         1.441              1.379
+box_bio_pair                      1.383  1.446  1.329  1.336     1.316         1.445              1.381
+box_bio_pair+after                1.341  1.371  1.269  1.303     1.298         1.429              1.371
+box_bio_pair+tracking             1.374  1.439  1.317  1.326     1.307         1.436              1.371
+box_bio_pair+tracking+after       1.334  1.366  1.260  1.294     1.291         1.420              1.362
+height-rank counterpart           1.536  1.602  1.522  1.501     1.483         1.536              1.504
+height_pos_only                   1.391  1.452  1.338  1.347     1.324         1.453              1.390
+nearest in height to the shooter  1.549  1.596  1.530  1.519     1.511         1.560              1.532
+same position                     1.551  1.599  1.534  1.519     1.512         1.560              1.532
+
+shots with a blocker or a fouler:
+              subset                           set  shots   top1  mean_p_true  log_loss
+       blocked shots                  box_bio_pair   7283 0.4066       0.2944    1.3800
+made + shooting foul                  box_bio_pair   3007 0.3735       0.2752    1.4522
+             neither                  box_bio_pair 117047 0.4268       0.3015    1.3812
+       blocked shots            box_bio_pair+after   7283 0.6882       0.5252    0.9628
+made + shooting foul            box_bio_pair+after   3007 0.7922       0.6400    0.7718
+             neither            box_bio_pair+after 117047 0.4277       0.3024    1.3795
+       blocked shots         box_bio_pair+tracking   7283 0.4038       0.2966    1.3753
+made + shooting foul         box_bio_pair+tracking   3007 0.3785       0.2777    1.4507
+             neither         box_bio_pair+tracking 117047 0.4329       0.3055    1.3718
+       blocked shots   box_bio_pair+tracking+after   7283 0.6872       0.5248    0.9630
+made + shooting foul   box_bio_pair+tracking+after   3007 0.7928       0.6412    0.7691
+             neither   box_bio_pair+tracking+after 117047 0.4339       0.3056    1.3717
+       blocked shots the named man alone, chance 1   7283 0.6887       0.6890    2.1502
+made + shooting foul the named man alone, chance 1   3007 0.7931       0.7934    1.4289

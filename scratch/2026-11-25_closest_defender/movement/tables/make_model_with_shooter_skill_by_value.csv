@@ -1,0 +1,27 @@
+shots,inputs,per1000_vs_base,se_per1000
+2s,play-by-play + shooter skill,0.0,0.0
+2s,+ true closest-defender distance,-9.616,0.585
+2s,+ guarding defender's habit,-0.246,0.254
+2s,+ shooter's habit,-5.278,0.299
+2s,+ shooter's band counts as published (this shot in),-1.857,0.406
+2s,+ guard habit + shooter habit + published band counts,-5.177,0.424
+2s,placebo: + only his number of attempts of this value this game,-0.912,0.25
+2s,"+ band shares only, this shot in (no attempt total)",-1.597,0.367
+2s,"+ band shares only, this shot left out",-0.093,0.308
+2s,"+ true distance + band shares, this shot in",-9.848,0.612
+2s,+ true distance + shooter's habit,-14.58,0.617
+2s,"+ true distance + band shares, this shot left out",-9.92,0.615
+2s,+ true distance + his number of attempts of this value,-10.592,0.614
+3s,play-by-play + shooter skill,0.0,0.0
+3s,+ true closest-defender distance,-2.906,0.619
+3s,+ guarding defender's habit,0.107,0.421
+3s,+ shooter's habit,-8.795,0.59
+3s,+ shooter's band counts as published (this shot in),-4.655,0.681
+3s,+ guard habit + shooter habit + published band counts,-8.666,0.763
+3s,placebo: + only his number of attempts of this value this game,-3.721,0.608
+3s,"+ band shares only, this shot in (no attempt total)",-2.435,0.578
+3s,"+ band shares only, this shot left out",-2.575,0.623
+3s,"+ true distance + band shares, this shot in",-6.378,0.779
+3s,+ true distance + shooter's habit,-10.421,0.744
+3s,"+ true distance + band shares, this shot left out",-7.055,0.88
+3s,+ true distance + his number of attempts of this value,-7.614,0.844

@@ -1,0 +1,27 @@
+personId,firstName,familyName,nameI,playerSlug,position,comment,jerseyNum,teamId,minutes,speed,distance,reboundChancesOffensive,reboundChancesDefensive,reboundChancesTotal,touches,secondaryAssists,freeThrowAssists,passes,assists,contestedFieldGoalsMade,contestedFieldGoalsAttempted,contestedFieldGoalPercentage,uncontestedFieldGoalsMade,uncontestedFieldGoalsAttempted,uncontestedFieldGoalsPercentage,fieldGoalPercentage,defendedAtRimFieldGoalsMade,defendedAtRimFieldGoalsAttempted,defendedAtRimFieldGoalPercentage
+201163,Wilson,Chandler,W. Chandler,wilson-chandler,F,,21,1610612743,37:08,4.14,2.58,9,13,21,73,2,0,42,4,12,19,0.632,2,6,0.333,0.56,0,1,0.0
+202702,Kenneth,Faried,K. Faried,kenneth-faried,F,,35,1610612743,24:01,4.39,1.76,11,11,20,40,1,0,26,1,4,6,0.667,2,2,1.0,0.75,1,3,0.333
+203994,Jusuf,Nurkić,J. Nurkić,jusuf-nurkić,C,,23,1610612743,21:54,4.33,1.58,2,6,8,53,0,0,43,3,2,4,0.5,1,2,0.5,0.5,2,3,0.667
+2749,Jameer,Nelson,J. Nelson,jameer-nelson,G,,1,1610612743,41:18,4.05,2.8,2,10,12,97,1,0,74,13,3,7,0.429,5,9,0.556,0.5,1,2,0.5
+1626144,Emmanuel,Mudiay,E. Mudiay,emmanuel-mudiay,G,,0,1610612743,30:07,4.27,2.16,4,3,7,81,1,0,68,5,1,4,0.25,4,6,0.667,0.5,0,0,0.0
+1627750,Jamal,Murray,J. Murray,jamal-murray,,,27,1610612743,34:26,4.61,2.66,7,6,11,60,1,0,40,0,2,6,0.333,3,10,0.3,0.313,2,2,1.0
+203999,Nikola,Jokić,N. Jokić,nikola-jokić,,,15,1610612743,29:21,4.31,2.13,9,10,19,71,0,0,55,5,1,4,0.25,2,3,0.667,0.429,6,9,0.667
+201589,Darrell,Arthur,D. Arthur,darrell-arthur,,,00,1610612743,20:04,4.07,1.38,4,4,8,40,0,0,30,0,0,0,0.0,2,5,0.4,0.4,3,3,1.0
+202087,Alonzo,Gee,A. Gee,alonzo-gee,,,7,1610612743,26:41,4.51,2.02,4,8,11,33,0,0,22,3,1,3,0.333,1,5,0.2,0.25,0,0,0.0
+1627736,Malik,Beasley,M. Beasley,malik-beasley,,DNP - Coach's Decision,25,1610612743,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+201568,Danilo,Gallinari,D. Gallinari,danilo-gallinari,,DND - Right Thigh Soreness,8,1610612743,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+203914,Gary,Harris,G. Harris,gary-harris,,DND - Right Foot Injury,14,1610612743,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1627823,Juancho,Hernangomez,J. Hernangomez,juancho-hernangomez,,DND - Right Ankle Sprain,41,1610612743,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+203460,Andre,Roberson,A. Roberson,andre-roberson,F,,21,1610612760,34:54,4.47,2.61,3,6,9,29,0,0,22,1,3,3,1.0,1,3,0.333,0.667,5,6,0.833
+1627734,Domantas,Sabonis,D. Sabonis,domantas-sabonis,F,,3,1610612760,28:20,4.32,2.02,3,11,14,48,1,1,40,1,2,3,0.667,3,4,0.75,0.714,5,10,0.5
+203500,Steven,Adams,S. Adams,steven-adams,C,,12,1610612760,30:24,4.13,2.11,8,8,14,34,0,0,23,1,2,3,0.667,1,4,0.25,0.429,2,3,0.667
+203506,Victor,Oladipo,V. Oladipo,victor-oladipo,G,,5,1610612760,42:05,4.29,3.03,2,6,8,71,1,0,48,7,7,10,0.7,4,9,0.444,0.579,5,5,1.0
+201566,Russell,Westbrook,R. Westbrook,russell-westbrook,G,,0,1610612760,41:14,4.03,2.79,4,19,23,102,1,2,61,17,3,12,0.25,6,13,0.462,0.36,1,3,0.333
+203924,Jerami,Grant,J. Grant,jerami-grant,,,9,1610612760,28:50,4.42,2.14,2,10,12,34,1,0,23,0,1,3,0.333,0,3,0.0,0.167,2,3,0.667
+201627,Anthony,Morrow,A. Morrow,anthony-morrow,,,2,1610612760,21:41,4.14,1.51,0,0,0,22,0,0,12,1,3,8,0.375,1,1,1.0,0.444,2,5,0.4
+202683,Enes,Freedom,E. Freedom,enes-freedom,,,11,1610612760,19:16,4.2,1.4,4,3,7,25,0,0,14,1,3,5,0.6,2,4,0.5,0.556,2,3,0.667
+203530,Joffrey,Lauvergne,J. Lauvergne,joffrey-lauvergne,,,77,1610612760,18:02,4.12,1.23,1,9,10,37,0,0,29,0,0,0,0.0,6,8,0.75,0.75,2,4,0.5
+203902,Semaj,Christon,S. Christon,semaj-christon,,,6,1610612760,0:14,2.47,0.01,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+203518,Alex,Abrines,A. Abrines,alex-abrines,,DNP - Coach's Decision,8,1610612760,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+2555,Nick,Collison,N. Collison,nick-collison,,DNP - Coach's Decision,4,1610612760,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+202713,Kyle,Singler,K. Singler,kyle-singler,,DNP - Coach's Decision,15,1610612760,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0

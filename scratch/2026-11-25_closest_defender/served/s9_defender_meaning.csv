@@ -1,0 +1,8 @@
+season,compare,defenders,total_a,total_b,equal,corr
+2017,hustle contested shots vs closest-defender attempts,316,1915,2565,46,0.836
+2019,hustle contested shots vs closest-defender attempts,263,1716,2536,24,0.801
+2019,matchup attempts vs closest-defender attempts,19,218,218,19,1.0
+2026,hustle contested shots vs closest-defender attempts,284,1165,2440,16,0.781
+2026,matchup attempts vs closest-defender attempts,18,187,189,8,0.989
+2027,hustle contested shots vs closest-defender attempts,253,847,2011,14,0.674
+2027,matchup attempts vs closest-defender attempts,266,2024,2033,79,0.92

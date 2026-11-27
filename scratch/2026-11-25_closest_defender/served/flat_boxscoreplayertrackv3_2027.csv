@@ -1,0 +1,29 @@
+personId,firstName,familyName,nameI,playerSlug,position,comment,jerseyNum,teamId,minutes,speed,distance,reboundChancesOffensive,reboundChancesDefensive,reboundChancesTotal,touches,secondaryAssists,freeThrowAssists,passes,assists,contestedFieldGoalsMade,contestedFieldGoalsAttempted,contestedFieldGoalPercentage,uncontestedFieldGoalsMade,uncontestedFieldGoalsAttempted,uncontestedFieldGoalsPercentage,fieldGoalPercentage,defendedAtRimFieldGoalsMade,defendedAtRimFieldGoalsAttempted,defendedAtRimFieldGoalPercentage
+1629680,Matisse,Thybulle,M. Thybulle,matisse-thybulle,F,,4,1610612747,21:28,4.21,1.5,1,2,3,21,0,0,23,3,1,1,1.0,0,3,0.0,0.25,0,0,0.0
+1630533,Ziaire,Williams,Z. Williams,ziaire-williams,F,,11,1610612747,18:08,4.16,1.25,1,5,6,16,0,0,14,0,1,1,1.0,1,2,0.5,0.667,0,0,0.0
+1631117,Walker,Kessler,W. Kessler,walker-kessler,C,,14,1610612747,30:53,4.33,2.22,12,9,21,43,0,0,33,1,1,4,0.25,2,3,0.667,0.429,3,7,0.429
+1629656,Quentin,Grimes,Q. Grimes,quentin-grimes,G,,5,1610612747,35:28,4.32,2.54,3,10,13,64,0,4,45,4,1,6,0.167,7,13,0.538,0.4,1,1,1.0
+1629029,Luka,Dončić,L. Dončić,luka-dončić,G,,77,1610612747,36:53,3.86,2.36,3,9,12,90,4,0,58,7,7,17,0.412,3,11,0.273,0.357,3,4,0.75
+1630572,Sandro,Mamukelashvili,S. Mamukelashvili,sandro-mamukelashvili,,,54,1610612747,20:52,4.4,1.53,4,6,10,26,0,1,19,0,0,4,0.0,1,6,0.167,0.1,2,3,0.667
+1631222,Jake,LaRavia,J. LaRavia,jake-laravia,,,12,1610612747,30:15,4.8,2.41,3,7,10,26,0,0,33,2,2,3,0.667,0,0,0.0,0.667,2,2,1.0
+1629020,Jarred,Vanderbilt,J. Vanderbilt,jarred-vanderbilt,,,2,1610612747,12:26,4.41,0.91,2,7,9,20,0,0,19,3,0,1,0.0,0,0,0.0,0.0,0,0,0.0
+1629012,Collin,Sexton,C. Sexton,collin-sexton,,,10,1610612747,19:45,4.3,1.41,1,3,4,41,0,1,27,1,3,5,0.6,1,3,0.333,0.5,0,0,0.0
+1642876,Adou,Thiero,A. Thiero,adou-thiero,,,1,1610612747,6:28,4.43,0.48,3,1,4,4,0,0,5,1,0,2,0.0,0,0,0.0,0.0,0,0,0.0
+1630702,Jaden,Hardy,J. Hardy,jaden-hardy,,,7,1610612747,1:51,3.14,0.1,0,0,0,3,1,0,3,1,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1642355,Bronny,James,B. James,bronny-james,,,9,1610612747,1:51,4.24,0.13,0,0,0,4,0,0,4,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1643721,Carson,Cooper,C. Cooper,carson-cooper,,,20,1610612747,1:51,3.42,0.1,0,1,1,3,0,0,1,0,0,0,0.0,1,1,1.0,1.0,0,0,0.0
+1643418,Cameron,Carr,C. Carr,cameron-carr,,,43,1610612747,1:51,3.96,0.12,0,2,2,4,0,0,5,1,0,0,0.0,1,1,1.0,1.0,0,0,0.0
+1626172,Kevon,Looney,K. Looney,kevon-looney,,DNP - Coach's Decision,55,1610612747,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1630182,Josh,Green,J. Green,josh-green,F,,5,1610612762,28:12,4.71,2.2,0,6,6,27,0,0,24,2,1,1,1.0,3,3,1.0,1.0,3,4,0.75
+1642846,Ace,Bailey,A. Bailey,ace-bailey,F,,19,1610612762,26:47,4.12,1.83,7,10,17,43,1,0,24,3,2,9,0.222,5,10,0.5,0.368,3,4,0.75
+1628964,Mo,Bamba,M. Bamba,mo-bamba,C,,44,1610612762,22:39,4.16,1.56,4,18,22,33,0,0,26,0,2,3,0.667,1,2,0.5,0.6,1,4,0.25
+1643408,Darryn,Peterson,D. Peterson,darryn-peterson,G,,22,1610612762,18:34,4.66,1.43,0,5,5,34,2,0,27,3,1,2,0.5,2,3,0.667,0.6,4,5,0.8
+1641718,Keyonte,George,K. George,keyonte-george,G,,3,1610612762,38:53,4.12,2.65,1,5,6,97,3,2,78,10,3,8,0.375,6,9,0.667,0.529,2,2,1.0
+1629637,Jaxson,Hayes,J. Hayes,jaxson-hayes,,,11,1610612762,25:21,3.99,1.68,3,13,16,30,0,0,23,2,1,6,0.167,1,1,1.0,0.286,0,2,0.0
+1641729,Brice,Sensabaugh,B. Sensabaugh,brice-sensabaugh,,,28,1610612762,13:51,4.53,1.04,0,3,3,24,0,0,18,2,2,3,0.667,1,4,0.25,0.5,1,1,1.0
+1629006,Josh,Okogie,J. Okogie,josh-okogie,,,21,1610612762,15:24,4.2,1.07,1,1,2,11,0,0,11,0,0,0,0.0,1,2,0.5,0.5,0,0,0.0
+1629004,Svi,Mykhailiuk,S. Mykhailiuk,svi-mykhailiuk,,,10,1610612762,34:20,4.31,2.45,2,7,9,55,0,0,43,5,0,0,0.0,4,10,0.4,0.4,0,0,0.0
+1642268,Isaiah,Collier,I. Collier,isaiah-collier,,,8,1610612762,9:34,4.35,0.69,0,1,1,28,1,1,26,2,0,0,0.0,0,0,0.0,0.0,1,2,0.5
+1642271,Kyle,Filipowski,K. Filipowski,kyle-filipowski,,,2,1610612762,6:25,4.68,0.5,4,3,7,7,0,0,9,0,0,0,0.0,0,0,0.0,0.0,1,3,0.333
+1643265,Jonas,Aidoo,J. Aidoo,jonas-aidoo,,DNP - Coach's Decision,,1610612762,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0
+1628396,Tony,Bradley,T. Bradley,tony-bradley,,DNP - Coach's Decision,13,1610612762,0:00,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0.0,0.0,0,0,0.0

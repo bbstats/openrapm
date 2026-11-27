@@ -1,0 +1,2 @@
+game_id,error
+0022600265,"OfflineFetch('OPENRAPM_OFFLINE=1 and the play-by-play of 0022600265 would have to be fetched from the network: A:\\code\\spmm\\data\\raw\\pbp\\2027\\0022600265.parquet is missing (or a refetch was forced).  Copy the file in, or unset OPENRAPM_OFFLINE to download it.')"

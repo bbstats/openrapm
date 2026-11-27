@@ -1,0 +1,30 @@
+season,test,compared_with,players,players_equal,total,total_expected
+2015,"4 bands with Period=1, added",play-by-play Q1 FGA,192,192,564,564
+2015,Period=1 band 0-2 alone,"band 0-2, all periods (must differ)",170,16,106,411
+2015,GameSegment=Second Half,play-by-play Q3+Q4 FGA,238,238,1066,1066
+2015,"band 0-2 by 7 shot-clock ranges, added",band 0-2,170,170,411,411
+2015,"band 0-2 by 5 dribble ranges, added",band 0-2,170,170,411,411
+2015,"band 0-2 by 3 touch ranges, added",band 0-2,170,170,411,411
+2015,"Catch and Shoot by 4 bands, added",Catch and Shoot alone,204,204,649,649
+2015,Catch and Shoot alone,all shots (must differ),261,10,649,2183
+2015,">=10 ft by 4 bands, added",>=10 ft alone,231,231,1191,1191
+2015,>=10 ft alone,play-by-play shots logged at 10 ft or more,232,140,1191,1129
+2015,"band 0-2, touch<2 by 5 dribble ranges, added",band 0-2 with touch<2,108,108,184,184
+2015,"Less Than 10 ft by 4 bands, added",Less Than 10 ft alone,228,228,992,992
+2015,Less Than 10 ft alone,play-by-play shots logged under 10 ft,238,146,992,1054
+2015,Less Than 10 ft + >=10 ft,all shots,261,261,2183,2183
+2015,band 0-2 with Pullups: cells above either filter alone,"min(Pullups, band 0-2)",27,27,32,502
+2015,band 0-2 with Location=Home,band 0-2 for the home / winning players only,80,80,212,212
+2015,band 0-2 with Outcome=W,band 0-2 for the home / winning players only,89,89,205,205
+2015,band 0-2 with OpponentTeamID,band 0-2 for that opponent's players only,6,6,18,18
+2026,"4 bands with Period=1, added",play-by-play Q1 FGA,215,210,648,653
+2026,Period=1 band 0-2 alone,"band 0-2, all periods (must differ)",154,24,73,288
+2026,GameSegment=Second Half,play-by-play Q3+Q4 FGA,269,269,1184,1184
+2026,"band 0-2 by 7 shot-clock ranges, added",band 0-2,154,152,286,288
+2026,"band 0-2 by 5 dribble ranges, added",band 0-2,154,154,288,288
+2026,"band 0-2 by 3 touch ranges, added",band 0-2,154,154,288,288
+2026,"Catch and Shoot by 4 bands, added",Catch and Shoot alone,234,231,811,814
+2026,Catch and Shoot alone,all shots (must differ),293,16,814,2476
+2026,">=10 ft by 4 bands, added",>=10 ft alone,255,243,1392,1405
+2026,>=10 ft alone,play-by-play shots logged at 10 ft or more,257,127,1405,1258
+2026,"band 0-2, touch<2 by 5 dribble ranges, added",band 0-2 with touch<2,93,93,143,143

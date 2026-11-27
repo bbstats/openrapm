@@ -1,0 +1,68 @@
+defender make-percentage allowed beyond the model, in percentage points; split by odd and even games, defenders with 50+ shots (or 50+ chance-weighted shots) in each half
+                       base  shots                                           assignment  players  median_weight_per_half  split_half_r  spearman_brown  true_sd  observed_sd
+             after location   twos                                true closest defender      294                 111.500         0.223           0.365    2.336        4.950
+             after location   twos              truth, but the blocker on blocked shots      293                 113.000         0.333           0.499    3.118        5.406
+             after location   twos                           proxy chances box_bio_pair      302                 107.624         0.170           0.290    1.083        2.631
+             after location   twos                  proxy chances box_bio_pair+tracking      298                 109.200         0.188           0.317    1.135        2.617
+             after location   twos                     proxy chances box_bio_pair+after      300                 108.520         0.423           0.594    2.068        3.182
+             after location   twos blocker / fouler when known, else proxy box_bio_pair      298                 110.247         0.480           0.649    2.451        3.541
+             after location   twos                    placebo: a random one of the five      303                 118.000        -0.043          -0.090    0.000        4.484
+             after location threes                                true closest defender      110                  68.000         0.044           0.084    1.258        6.028
+             after location threes              truth, but the blocker on blocked shots      110                  67.500         0.040           0.078    1.212        6.038
+             after location threes                           proxy chances box_bio_pair      113                  63.618         0.163           0.280    1.296        3.213
+             after location threes                  proxy chances box_bio_pair+tracking      112                  65.079         0.128           0.227    1.140        3.184
+             after location threes                     proxy chances box_bio_pair+after      114                  63.349         0.144           0.252    1.234        3.252
+             after location threes blocker / fouler when known, else proxy box_bio_pair      112                  63.457         0.176           0.299    1.354        3.233
+             after location threes                    placebo: a random one of the five      109                  62.000         0.122           0.218    2.144        6.137
+after location and distance   twos                                true closest defender      294                 111.500         0.235           0.381    2.378        4.906
+after location and distance   twos              truth, but the blocker on blocked shots      293                 113.000         0.348           0.516    3.169        5.373
+after location and distance   twos                           proxy chances box_bio_pair      302                 107.624         0.144           0.252    0.970        2.554
+after location and distance   twos                  proxy chances box_bio_pair+tracking      298                 109.200         0.165           0.283    1.032        2.543
+after location and distance   twos                     proxy chances box_bio_pair+after      300                 108.520         0.419           0.590    2.014        3.112
+after location and distance   twos blocker / fouler when known, else proxy box_bio_pair      298                 110.247         0.477           0.646    2.396        3.472
+after location and distance   twos                    placebo: a random one of the five      303                 118.000        -0.055          -0.115    0.000        4.418
+after location and distance threes                                true closest defender      110                  68.000         0.031           0.060    1.064        6.035
+after location and distance threes              truth, but the blocker on blocked shots      110                  67.500         0.027           0.053    0.998        6.048
+after location and distance threes                           proxy chances box_bio_pair      113                  63.618         0.156           0.270    1.263        3.205
+after location and distance threes                  proxy chances box_bio_pair+tracking      112                  65.079         0.118           0.212    1.089        3.168
+after location and distance threes                     proxy chances box_bio_pair+after      114                  63.349         0.143           0.250    1.228        3.254
+after location and distance threes blocker / fouler when known, else proxy box_bio_pair      112                  63.457         0.165           0.284    1.315        3.240
+after location and distance threes                    placebo: a random one of the five      109                  62.000         0.147           0.256    2.335        6.095
+
+mean make-percentage allowed beyond location and distance (points), defenders with 300+ shots as the true closest, by their season blocks per 36:
+               truth  blocker_swap  proxy_box_bio_pair  proxy_box_bio_pair+after  named_else_proxy  defenders
+blk_tier                                                                                                     
+lowest fifth    1.47          2.13               -0.22                      1.09              1.14         40
+2               0.58          1.32               -0.08                      0.57              0.82         39
+3               0.41          0.73               -0.01                      0.11              0.35         39
+4              -0.67         -0.87               -0.10                     -0.62             -0.54         39
+highest fifth  -2.67         -3.81               -0.47                     -2.20             -2.69         39
+  blocker_swap: correlation with truth 0.966; error against truth per block per 36: -1.01 points; mean error, top fifth by blocks -1.14
+  proxy_box_bio_pair: correlation with truth 0.554; error against truth per block per 36: 1.93 points; mean error, top fifth by blocks 2.19
+  proxy_box_bio_pair+after: correlation with truth 0.766; error against truth per block per 36: 0.47 points; mean error, top fifth by blocks 0.47
+  named_else_proxy: correlation with truth 0.724; error against truth per block per 36: 0.07 points; mean error, top fifth by blocks -0.03
+
+the 12 biggest shot-blockers (300+ shots as the true closest):
+            n  blk36  truth  blocker_swap  proxy_box_bio_pair  proxy_box_bio_pair+after  named_else_proxy
+d                                                                                                        
+203089  325.0   3.78  -7.10         -9.01               -4.23                     -6.48             -7.81
+203497  485.0   3.15  -8.83        -10.44               -2.26                     -5.10             -6.32
+203076  608.0   2.91  -6.97         -8.16               -0.48                     -3.89             -4.77
+201586  812.0   2.64  -7.68         -9.14               -4.13                     -5.90             -6.78
+101106  432.0   2.62  -9.03        -10.05               -4.91                     -6.82             -7.39
+203458  552.0   2.49  -1.86         -3.25                1.68                     -0.72             -1.03
+201599  793.0   2.35  -0.69         -3.04                0.11                     -1.80             -3.25
+1495    630.0   2.34  -4.49         -5.41               -1.09                     -3.24             -3.62
+201148  339.0   2.34  -2.42         -4.44                0.35                     -1.41             -3.23
+201579  509.0   2.34  -4.89         -6.31               -0.95                     -2.91             -3.71
+203994  336.0   2.22  -5.15         -6.29               -1.26                     -3.27             -3.24
+203457  586.0   2.21  -0.24         -3.46               -1.19                     -2.61             -4.26
+
+defender terms on the logit scale (padded 150 shots), defenders with 300+ true shots: against the truth's
+                                                                                                                 estimate  corr_with_truth  sd_estimate  sd_truth  slope_on_truth  error_per_block36  mean_error_top_blockers
+                                                                           proxy chances before the result (box_bio_pair)           0.5594       0.0461    0.0928          0.2778             0.0635                   0.0734
+                                                                      proxy chances after the result (box_bio_pair+after)           0.7742       0.0616    0.0928          0.5142             0.0152                   0.0152
+                                                                                  blocker / fouler when known, else proxy           0.7310       0.0708    0.0928          0.5578             0.0013                  -0.0026
+                                                                    joint: identity estimated with the make and the block           0.6113       0.1919    0.0928          1.2644            -0.1488                  -0.1959
+                                                                             joint: identity estimated with the make only           0.5245       0.0821    0.0928          0.4639             0.0552                   0.0621
+joint: identity estimated with the block only (blocked shots toward the blocker, unblocked shots away from shot-blockers)           0.6970       0.0882    0.0928          0.6624            -0.0317                  -0.0460

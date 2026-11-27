@@ -1,0 +1,14 @@
+inputs,logloss,per1000_vs_base,se_per1000,share_of_true_gain
+play-by-play + shooter skill,0.6615,0.0,0.0,0.0
++ true closest-defender distance,0.6537,-7.7267,0.4544,1.0
++ guarding defender's habit,0.6613,-0.1466,0.2153,0.019
++ shooter's habit,0.6552,-6.2684,0.2729,0.8113
++ shooter's band counts as published (this shot in),0.6588,-2.645,0.3618,0.3423
++ guard habit + shooter habit + published band counts,0.6553,-6.1597,0.3724,0.7972
+placebo: + only his number of attempts of this value this game,0.6598,-1.7033,0.255,0.2204
+"+ band shares only, this shot in (no attempt total)",0.6596,-1.8334,0.3129,0.2373
+"+ band shares only, this shot left out",0.6607,-0.7917,0.2856,0.1025
+"+ true distance + band shares, this shot in",0.6526,-8.8708,0.4929,1.1481
++ true distance + shooter's habit,0.6481,-13.4086,0.4958,1.7354
+"+ true distance + band shares, this shot left out",0.6524,-9.113,0.5192,1.1794
++ true distance + his number of attempts of this value,0.6517,-9.7534,0.5116,1.2623

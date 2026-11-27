@@ -1,0 +1,65 @@
+  [133] defend_2014_Overall: 200, 21723 bytes, 1.6s
+  [134] defend_2015_Overall: 200, 22521 bytes, 1.3s
+  [135] defend_2017_Overall: 200, 26675 bytes, 1.3s
+  [136] defend_2019_Overall: 200, 22561 bytes, 1.4s
+  [137] defend_2026_Overall: 200, 25193 bytes, 1.3s
+  [138] defend_2027_Overall: 200, 22734 bytes, 1.3s
+  [139] defend_2015_3_Pointers: 200, 17824 bytes, 1.3s
+  [140] defend_2015_2_Pointers: 200, 21865 bytes, 1.3s
+  [141] defend_2015_Less_Than_6Ft: 200, 19113 bytes, 1.5s
+  [142] defend_2015_Less_Than_10Ft: 200, 20052 bytes, 1.3s
+  [143] defend_2015_Greater_Than_15Ft: 200, 20884 bytes, 1.3s
+  [144] defend_2015_Overall_p1: 200, 16814 bytes, 1.4s
+  [145] teamdefend_2015_Overall: 200, 2480 bytes, 0.9s
+  [146] defend_2026_3_Pointers: 200, 23736 bytes, 1.3s
+  [147] defend_2026_2_Pointers: 200, 24313 bytes, 1.4s
+  [148] defend_2026_Less_Than_6Ft: 200, 21948 bytes, 1.2s
+  [149] defend_2026_Less_Than_10Ft: 200, 23013 bytes, 1.2s
+  [150] defend_2026_Greater_Than_15Ft: 200, 24074 bytes, 1.3s
+  [151] defend_2026_Overall_p1: 200, 19079 bytes, 1.4s
+  [152] teamdefend_2026_Overall: 200, 2610 bytes, 0.9s
+  [153] shotdefend_2015_203524: 200, 571 bytes, 2.5s
+  [154] shotdefend_2026_1626157: 200, 572 bytes, 0.7s
+defend columns: ['CLOSE_DEF_PERSON_ID', 'PLAYER_NAME', 'PLAYER_LAST_TEAM_ID', 'PLAYER_LAST_TEAM_ABBREVIATION', 'PLAYER_POSITION', 'AGE', 'GP', 'G', 'FREQ', 'D_FGM', 'D_FGA', 'D_FG_PCT', 'NORMAL_FG_PCT', 'PCT_PLUSMINUS']
+    season           category  defenders  defenders_not_in_box  whole_numbers  defended_FGA  opp_box_FGA  share_with_defender  defended_FGM  opp_box_FGM  teams_exact  teams              columns
+0     2014            Overall        258                   0.0           True          2109       2110.0               0.9995         944.0        944.0         25.0   26.0                  NaN
+1     2015            Overall        268                   0.0           True          2183       2183.0               1.0000         945.0        945.0         26.0   26.0                  NaN
+2     2015         3 Pointers        209                   NaN           True           570        570.0               1.0000           NaN          NaN          NaN    NaN            FG3M,FG3A
+3     2015         2 Pointers        258                   NaN           True          1613       1613.0               1.0000           NaN          NaN          NaN    NaN            FG2M,FG2A
+4     2015      Less Than 6Ft        225                   NaN           True           737          NaN                  NaN           NaN          NaN          NaN    NaN  FGM_LT_06,FGA_LT_06
+5     2015     Less Than 10Ft        236                   NaN           True           992          NaN                  NaN           NaN          NaN          NaN    NaN  FGM_LT_10,FGA_LT_10
+6     2015  Greater Than 15Ft        247                   NaN           True          1012          NaN                  NaN           NaN          NaN          NaN    NaN  FGM_GT_15,FGA_GT_15
+7     2015         Overall_p1        200                   NaN           True           564        564.0               1.0000           NaN          NaN          NaN    NaN          D_FGM,D_FGA
+8     2017            Overall        318                   0.0           True          2569       2569.0               1.0000        1160.0       1160.0         30.0   30.0                  NaN
+9     2019            Overall        265                   0.0           True          2540       2315.0               1.0972        1207.0       1091.0          0.0   26.0                  NaN
+10    2026            Overall        295                   0.0           True          2456       2476.0               0.9919        1192.0       1206.0         14.0   28.0                  NaN
+11    2026         3 Pointers        276                   NaN           True           999       1005.0               0.9940           NaN          NaN          NaN    NaN            FG3M,FG3A
+12    2026         2 Pointers        282                   NaN           True          1457       1471.0               0.9905           NaN          NaN          NaN    NaN            FG2M,FG2A
+13    2026      Less Than 6Ft        255                   NaN           True           812          NaN                  NaN           NaN          NaN          NaN    NaN  FGM_LT_06,FGA_LT_06
+14    2026     Less Than 10Ft        267                   NaN           True          1061          NaN                  NaN           NaN          NaN          NaN    NaN  FGM_LT_10,FGA_LT_10
+15    2026  Greater Than 15Ft        280                   NaN           True          1177          NaN                  NaN           NaN          NaN          NaN    NaN  FGM_GT_15,FGA_GT_15
+16    2026         Overall_p1        224                   NaN           True           647        653.0               0.9908           NaN          NaN          NaN    NaN          D_FGM,D_FGA
+17    2027            Overall        266                   0.0           True          2033       2071.0               0.9817         973.0        994.0          8.0   24.0                  NaN
+teamdefend_2015_Overall LeagueDashPtTeamDefend 26 ['TEAM_ID', 'TEAM_NAME', 'TEAM_ABBREVIATION', 'GP', 'G', 'FREQ', 'D_FGM', 'D_FGA', 'D_FG_PCT', 'NORMAL_FG_PCT', 'PCT_PLUSMINUS']
+     [1610612758, 'Sacramento Kings', 'SAC', 1, 1, 1.0, 29, 89, 0.326, 0.447, -0.121]
+     [1610612749, 'Milwaukee Bucks', 'MIL', 1, 1, 1.0, 25, 83, 0.301, 0.408, -0.107]
+     [1610612762, 'Utah Jazz', 'UTA', 1, 1, 1.0, 28, 84, 0.333, 0.438, -0.105]
+     [1610612760, 'Oklahoma City Thunder', 'OKC', 1, 1, 1.0, 36, 92, 0.391, 0.455, -0.064]
+     [1610612743, 'Denver Nuggets', 'DEN', 1, 1, 1.0, 35, 88, 0.398, 0.453, -0.055]
+     [1610612738, 'Boston Celtics', 'BOS', 1, 1, 1.0, 30, 74, 0.405, 0.45, -0.045]
+     [1610612751, 'Brooklyn Nets', 'BKN', 1, 1, 1.0, 35, 88, 0.398, 0.442, -0.044]
+     [1610612745, 'Houston Rockets', 'HOU', 1, 1, 1.0, 34, 82, 0.415, 0.451, -0.036]
+teamdefend_2026_Overall LeagueDashPtTeamDefend 28 ['TEAM_ID', 'TEAM_NAME', 'TEAM_ABBREVIATION', 'GP', 'G', 'FREQ', 'D_FGM', 'D_FGA', 'D_FG_PCT', 'NORMAL_FG_PCT', 'PCT_PLUSMINUS']
+     [1610612761, 'Toronto Raptors', 'TOR', 1, 1, 1.0, 33, 82, 0.402, 0.469, -0.067]
+     [1610612750, 'Minnesota Timberwolves', 'MIN', 1, 1, 1.0, 41, 99, 0.414, 0.48, -0.066]
+     [1610612751, 'Brooklyn Nets', 'BKN', 1, 1, 1.0, 33, 81, 0.407, 0.46, -0.053]
+     [1610612766, 'Charlotte Hornets', 'CHA', 1, 1, 1.0, 40, 97, 0.412, 0.463, -0.051]
+     [1610612749, 'Milwaukee Bucks', 'MIL', 1, 1, 1.0, 33, 81, 0.407, 0.458, -0.051]
+     [1610612757, 'Portland Trail Blazers', 'POR', 1, 1, 1.0, 37, 85, 0.435, 0.459, -0.024]
+     [1610612752, 'New York Knicks', 'NYK', 1, 1, 1.0, 42, 93, 0.452, 0.476, -0.024]
+     [1610612763, 'Memphis Grizzlies', 'MEM', 1, 1, 1.0, 40, 90, 0.444, 0.467, -0.023]
+shotdefend_2015_203524 DefendingShots 0 ['MATCHUPID', 'GP', 'G', 'DEFENSE_CATEGORY', 'FREQ', 'D_FGM', 'D_FGA', 'D_FG_PCT', 'NORMAL_FG_PCT', 'PCT_PLUSMINUS']
+shotdefend_2026_1626157 DefendingShots 0 ['MATCHUPID', 'GP', 'G', 'DEFENSE_CATEGORY', 'FREQ', 'D_FGM', 'D_FGA', 'D_FG_PCT', 'NORMAL_FG_PCT', 'PCT_PLUSMINUS']
+
+2014-15 defenders: site total 2183 log total 1937 ; defenders equal 93 of 268 ; corr 0.929 ; mean |site-log| 1.25
+   log share of box FGA on the date: 0.887 -> site minus log expected about 246

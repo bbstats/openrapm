@@ -1,0 +1,4 @@
+  fold 0 rounds 252; top gains: rank_abs 0.26, dw_diff 0.08, dh_abs 0.08, spot_i 0.05, d_blk36_share5 0.03, d_h_vs5 0.03, shot_dist 0.03, pos_gap 0.03, s_w 0.03, ctx_i 0.03
+placebo: pair events shuffled among the five                 top1 0.4238  mean p 0.2998  log loss 1.3830
+  fold 0 rounds 251; top gains: rank_abs 0.25, dw_diff 0.09, dh_abs 0.06, spot_i 0.06, d_h_vs5 0.04, d_blk36_share5 0.04, s_w 0.03, shot_dist 0.03, same_pos 0.03, pos_gap 0.03
+box_bio_pair held out by shooter                             top1 0.4170  mean p 0.2958  log loss 1.3932
