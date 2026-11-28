@@ -14607,4 +14607,19 @@ the same morning (`season_pull/pull_seasons.py`: 60,682 requests, from 9:30 PM t
 categories only where that table is the closest defender).  Each season's make-model gain is to be checked the morning
 after it lands, 2018-19 first.
 
+**The first night, 2026-11-27 9:30 PM to 2026-11-28** (16,989 requests, none failed; the morning job published at
+6:18 AM).  `season/check_season.py`, the same solve with no per-shot truth and the same controls; gains are log loss a
+shot, held out by game, standard errors about 0.0002 for the ranges and 0.00013 for dribbles and touch.
+
+| season | tracking | attempts | forced outright | range gain | twos | threes | counts moved to another quarter | dribbles and touch on top | beyond the shooter's next game | range right | defender right |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2013-14 | STATS | 204,172 | 33.8% | 0.00288 | 0.00370 | 0.00053 | -0.00004 | 0.00142 | 0.00071 | 66.7% | 57.8% |
+| 2014-15 | STATS | 205,570 | 35.3% | 0.00363 | 0.00476 | 0.00057 | -0.00003 | 0.00167 | 0.00084 | 68.3% | 58.7% |
+| 2018-19 | Second Spectrum | 219,458 | 40.8% | 0.00431 | 0.00649 | 0.00041 | -0.00002 | 0.00207 | 0.00108 | no log | no counts |
+| 2025-26 | Hawk-Eye | 219,159 | 41.3% | 0.00285 | 0.00469 | 0.00026 | -0.00001 | 0.00158 | 0.00105 | no log | no log |
+
+So the gain is there under each of the three tracking providers, and a second season with a complete log scores
+within two points of the first.  2013-14's same-attempts placebo is 0.00012 with a standard error of 0.00004, small
+and not zero, as in 2014-15.
+
 **Waits on the owner.**  The playoffs; dribbles and touch per quarter; and which player a blocked shot's defender is.
