@@ -14624,3 +14624,88 @@ within two points of the first.  2013-14's same-attempts placebo is 0.00012 with
 and not zero, as in 2014-15.
 
 **Waits on the owner.**  The playoffs; dribbles and touch per quarter; and which player a blocked shot's defender is.
+
+## A BPM-style team adjustment in the box-score prior: a read, nothing built (the owner, 2026-11-28: "applying the BPM team rating adjustment (eg each player gets the team (actual rating minus the player ratings*%poss played)/5 ... at the on-court (or at least game level), regressed for luck", then "doing this as part of the prior and then box adj and then pi rapm"; `scratch/2026-11-28_team_adjustment/`, `outputs/team_adjustment/`)
+
+**What prompted it.**  Off adj clusters by team.  In the published Detail view, players of 1,000+ possessions on one
+team: 71% of Off adj's spread on offense and 80% on defense is the team-season average, and a team's average Off adj is
+-0.30 times its average On adj, correlation -0.97.  A team that beat its players' box-score priors shows that surplus as
+a plus in every player's On adj and about a third of it back as a minus in every Off adj.
+
+**The shift.**  For each of the 360 held-back samples of rd143's step 4, every season 1997-2026 rated 12 times from three
+quarters of its games and scored on the other quarter, from the fit games only:
+- step 3 on the sample's stored prior; each fit stint's surplus, its target less the context and the ten players'
+  scaled priors;
+- a team's surplus on an end, the possession-weighted mean over the stints it attacks or defends, against the league's
+  mean.  Its standard deviation over a sample's teams is about 2.5 per 100 on each end;
+- each player's shift, his teams' surplus weighted by his fit possessions for each, divided by 5.  A team 2.5 per 100
+  better than its priors moves each player's prior part by +0.5, so a lineup's prior sum moves by the whole +2.5, as
+  BPM's team adjustment does;
+- the game-level version: the surplus of his team in each fit game, weighted by his possessions in it, divided by 5.
+
+The owner's order: the shift goes into the box-score prior, Box Adj is learned on top, then step 3.  Box Adj holds each
+team's total to its box-score prior's (`second_prior.hold_team_totals`), so a shift equal for every player on a team
+passes through it unchanged; the season-level shift was added to the step-3 prior and step 3 refit
+(`compute.py`), the game-level shift added to the box-score input of the per-player sums with Box Adj's line refit on
+top (`read2.py`).
+
+**Checks.**  Step 3 on each sample's stored prior gives its stored parts to 7e-13 or closer, all 360.  The team-game
+multipliers refit on the stored samples are `prior_shrink.multipliers_by_season`'s to 3.3e-12.  The per-player sums,
+with rd143's two defense inputs added, are `rd143_line`'s sums to 5e-14 in every season.
+
+**Prediction, written before any number:** a tie on both tests.  Wrong on held-back team-games, for this reason: step 3
+takes the shift back from starters, not from the bench.  Share of the full season-level shift a player keeps after
+step 3, by fit-game possessions, one sample a season (`kept.py`):
+
+| possessions | offense | defense |
+|---|---|---|
+| under 250 | 0.96 | 0.98 |
+| 250-500 | 0.85 | 0.91 |
+| 500-1,000 | 0.78 | 0.84 |
+| 1,000-2,000 | 0.67 | 0.71 |
+| 2,000-3,000 | 0.54 | 0.56 |
+| 3,000+ | 0.39 | 0.40 |
+
+So the shift is team-wide going in and not coming out: it moves a team's surplus from its starters to its bench.
+
+**Held-back team-games** (`read1.py`, `read1b.py`): step 4's team-game least squares, the four multipliers refit for each
+version under the test rule on the 8 nearest seasons, every sample's controls free, scored on the rated season's own
+samples.  Base error 111.03 per 100 squared.  Change, below 0 better:
+
+| version | 1997-2006 | 2007-2016 | 2017-2026 | all 30 | standard error | z | seasons better |
+|---|---|---|---|---|---|---|---|
+| half shift | -0.216 | -0.252 | -0.325 | -0.264 | 0.026 | -10.3 | 29 |
+| full shift | -0.335 | -0.427 | -0.565 | -0.442 | 0.049 | -9.0 | 29 |
+| full, surplus shuffled across teams | +0.040 | +0.059 | +0.106 | +0.068 | 0.020 | +3.4 | 8 |
+| full, team averages of the change only | -0.034 | -0.064 | -0.171 | -0.090 | 0.026 | -3.4 | 23 |
+| full, within-team deviations of the change only | -0.327 | -0.379 | -0.393 | -0.366 | 0.031 | -11.8 | 30 |
+| the shift as one more free column, luck-adjusted target | +0.000 | -0.046 | -0.031 | -0.025 | 0.022 | -1.1 | 19 |
+| the same on points as scored | -0.037 | -0.045 | -0.079 | -0.054 | 0.019 | -2.8 | 22 |
+
+Four fifths of the gain is the within-team move of credit to the bench, the content the team-game unit misjudges: minutes
+react to the score, so a team's bench-heavy games are often its blowouts ("Why the shrink cuts the offense: the unit it
+is fitted on").  Scored with the published two layers, team means on the team-game multipliers and deviations on the
+published within multipliers, the full shift reads -0.471, z -9.4, but the shuffled control gains there too, -0.119,
+z -5.5, 24 of 30, so that scoring is not read: the within multipliers were not refit for each version.
+
+**The within-season WOWY test** (`read2.py`): the per-player sums of noage142_players with rd143's two defense inputs,
+Box Adj's line refit for each rated season on the seasons more than one away, half-life 8, penalty 1e-4.  Base error
+3,660.4.  Change, below 0 better:
+
+| version | 1997-2006 | 2007-2016 | 2017-2026 | all 30 | standard error | z | seasons better |
+|---|---|---|---|---|---|---|---|
+| season-level shift, full | +0.029 | +0.073 | +0.097 | +0.067 | 0.022 | +3.1 | 9 |
+| game-level shift, half | +0.081 | +0.084 | +0.014 | +0.059 | 0.018 | +3.3 | 6 |
+| game-level shift, full | +0.108 | +0.110 | +0.066 | +0.095 | 0.019 | +5.1 | 4 |
+| game-level shift as one more free column | +0.007 | +0.004 | -0.031 | -0.007 | 0.006 | -1.1 | 17 |
+| game-level shift shuffled across players, full | +0.126 | +0.126 | +0.185 | +0.145 | 0.021 | +6.8 | 2 |
+| the same as a free column | -0.003 | +0.003 | +0.002 | +0.001 | 0.001 | +0.7 | 13 |
+
+The free column's weights are 0.06 on offense and 0.14 on defense, a tenth of the full shift's.
+
+**Reading.**  In the owner's order the shift loses the within-season WOWY test in every version and every era but one
+tie: the season-level full shift by +0.067, z +3.1.  Its gain on held-back team-games is mostly the move of credit to the
+bench, which that test sees and rejects.  The one clean team-game gain is the team averages of the change alone,
+-0.090, z -3.4, 23 of 30, a change in team levels that the within-season test cannot see, and not the owner's version:
+it would move every player of a team by the same amount after step 3.  Year over year and the 2026 top 20 not run, by
+the plan's condition that a read first show a gain on the within-season WOWY test.  Verdict the owner's.
