@@ -425,12 +425,15 @@ def test_every_team_carries_the_same_leverage_times_possessions():
     stints, seconds, _, _ = _league()
     fast = stints.home_team_id.to_numpy() == stints.home_team_id.iloc[0]
     stints = stints.assign(poss_h=np.where(fast, stints.poss_h * 1.2, stints.poss_h))     # one team plays faster
+    stints = stints[stints.game_id != stints.game_id.iloc[0]].reset_index(drop=True)    # and one team a game fewer
+    seconds = sw.stint_durations(stints)
     home, away = wins.leverage_by_team(stints, seconds, wins.fit_win_model(stints, seconds, 2001))
     possessions = (stints.poss_h + stints.poss_a).to_numpy(dtype=float)
-    totals = pd.Series(np.concatenate([home * possessions, away * possessions])).groupby(
-        np.concatenate([stints.home_team_id, stints.away_team_id])).sum()
-    assert totals.to_numpy() == pytest.approx(totals.mean())
-    assert totals.mean() == pytest.approx(2.0 * possessions.sum() / totals.size)        # the season's mean weight is 1
+    teams = np.concatenate([stints.home_team_id, stints.away_team_id])
+    totals = pd.Series(np.concatenate([home * possessions, away * possessions])).groupby(teams).sum()
+    games = pd.Series(np.concatenate([stints.game_id] * 2)).groupby(teams).nunique()
+    assert games.nunique() > 1                                                           # the games played differ
+    assert (totals / games).to_numpy() == pytest.approx((totals / games).mean())        # the same per game played
 
 
 def test_the_long_way_round_matches_with_a_weight_per_team():

@@ -29,8 +29,8 @@ Words used below
                      possessions that built the lead, and its decided end stays near 0.  Read against the season's mean
                      instead (`relative_leverage`, shipped first), San Antonio's 2026 games read 0.89 with Wembanyama
                      and 1.06 without: a player was marked down for the blowouts he caused.  Then each team's side is
-                     scaled so every team's sum of weight x possessions played is the league's mean
-                     (`leverage_by_team`): no team gains for playing fast or for more games played so far
+                     scaled so every team's sum of weight x possessions played per game played is the league's mean
+                     (`leverage_by_team`): no team gains for playing fast
     points per win   how many rating points, weighted by the weight, a team needs for one more win: one number, 30,
                      read from the standings over 30 seasons (check 157; 28.7, 28.9 and 30.4 by era, each season's
                      correlation 0.92 to 0.98).  The win model's own 1 over its mean leverage reads 41 to 45 and is not
@@ -275,16 +275,20 @@ def leverage_inside_games(stints: pd.DataFrame, seconds: np.ndarray, model: WinM
 
 def leverage_by_team(stints: pd.DataFrame, seconds: np.ndarray, model: WinModel) -> tuple[np.ndarray, np.ndarray]:
     """(each stint's weight for the home team, for the away team): `leverage_inside_games`, then each team's side
-    scaled so every team's sum of weight x possessions played, both ends, is the league's mean (the owner, 2026-11-27:
-    "sum of (leverage x possessions played) should be the exact same for every team").  No team gains for playing fast
-    or for having played more games so far.
+    scaled so every team's sum of weight x possessions played, both ends, per game it has played is the league's mean
+    (the owner, 2026-11-27: "sum of (leverage x possessions played) should be the exact same for every team"; 2026-11-28:
+    per game, so a team with fewer games played so far is not stretched to the others' count).  No team gains for
+    playing fast; with every team at 82 games it is the same total for every team.
 
     Example: a team at 100 possessions a game in a league at 98 reads 0.98 on its side of every stint."""
     weight = leverage_inside_games(stints, seconds, model)
     levered = weight * (stints.poss_h + stints.poss_a).to_numpy(dtype=float)
     home_team, away_team = stints.home_team_id.to_numpy(), stints.away_team_id.to_numpy()
-    totals = pd.Series(np.concatenate([levered, levered])).groupby(np.concatenate([home_team, away_team])).sum()
-    scale = totals.mean() / totals.where(totals > 0.0)
+    teams = np.concatenate([home_team, away_team])
+    totals = pd.Series(np.concatenate([levered, levered])).groupby(teams).sum()
+    games = pd.Series(np.concatenate([stints.game_id.to_numpy()] * 2)).groupby(teams).nunique()
+    per_game = totals / games
+    scale = per_game.mean() / per_game.where(per_game > 0.0)
     return (weight * scale.reindex(home_team).fillna(1.0).to_numpy(),
             weight * scale.reindex(away_team).fillna(1.0).to_numpy())
 
