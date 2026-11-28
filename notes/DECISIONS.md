@@ -14616,6 +14616,7 @@ shot, held out by game, standard errors about 0.0002 for the ranges and 0.00013 
 | 2013-14 | STATS | 204,172 | 33.8% | 0.00288 | 0.00370 | 0.00053 | -0.00004 | 0.00142 | 0.00071 | 66.7% | 57.8% |
 | 2014-15 | STATS | 205,570 | 35.3% | 0.00363 | 0.00476 | 0.00057 | -0.00003 | 0.00167 | 0.00084 | 68.3% | 58.7% |
 | 2018-19 | Second Spectrum | 219,458 | 40.8% | 0.00431 | 0.00649 | 0.00041 | -0.00002 | 0.00207 | 0.00108 | no log | no counts |
+| 2024-25 | Hawk-Eye | 219,527 | 40.2% | 0.00287 | 0.00458 | 0.00053 | -0.00001 | 0.00180 | 0.00103 | no log | no log |
 | 2025-26 | Hawk-Eye | 219,159 | 41.3% | 0.00285 | 0.00469 | 0.00026 | -0.00001 | 0.00158 | 0.00105 | no log | no log |
 
 So the gain is there under each of the three tracking providers, and a second season with a complete log scores
