@@ -14703,8 +14703,9 @@ Box Adj's line refit for each rated season on the seasons more than one away, ha
 
 The free column's weights are 0.06 on offense and 0.14 on defense, a tenth of the full shift's.
 
-**Reading.**  In the owner's order the shift loses the within-season WOWY test in every version and every era but one
-tie: the season-level full shift by +0.067, z +3.1.  Its gain on held-back team-games is mostly the move of credit to the
+**Reading.**  In the owner's order, at half or full strength, the shift loses the within-season WOWY test over the 30
+seasons in every version: the season-level full shift by +0.067, z +3.1.  Only the free column, which the line may weigh
+near 0, ties: -0.007, z -1.1, its gain all since 2017, -0.031, z -2.3.  Its gain on held-back team-games is mostly the move of credit to the
 bench, which that test sees and rejects.  The one clean team-game gain is the team averages of the change alone,
 -0.090, z -3.4, 23 of 30, a change in team levels that the within-season test cannot see, and not the owner's version:
 it would move every player of a team by the same amount after step 3.  Year over year and the 2026 top 20 not run, by
