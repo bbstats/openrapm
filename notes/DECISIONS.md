@@ -14710,3 +14710,6 @@ bench, which that test sees and rejects.  The one clean team-game gain is the te
 -0.090, z -3.4, 23 of 30, a change in team levels that the within-season test cannot see, and not the owner's version:
 it would move every player of a team by the same amount after step 3.  Year over year and the 2026 top 20 not run, by
 the plan's condition that a read first show a gain on the within-season WOWY test.  Verdict the owner's.
+
+**The owner's verdict, 2026-11-28, through the question tool:** "Leave it off".  Nothing built; the scripts stay in
+`scratch/2026-11-28_team_adjustment/` and the per-sample files in `outputs/team_adjustment/`, about 60 MB.
