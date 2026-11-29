@@ -226,24 +226,35 @@ def _date_counts(season: int, date: str, overtime: bool, defender: bool = True):
             a, _ = DEF_COLS[c]
             drows.append(pd.DataFrame({"w": w, "player": t.CLOSE_DEF_PERSON_ID.astype("int64"), "cat": c,
                                        "n": t[a].astype(float)}))
-    s = pd.concat(srows, ignore_index=True).pivot_table(index=["w", "player", "value"], columns="band", values="n",
-                                                        aggfunc="sum", fill_value=0)
-    s = s.reindex(columns=BANDS, fill_value=0)
-    s = _overtime(s).reset_index()
-    s.insert(0, "qkey", np.where(s.w == "OT", date + "|OT", date + "|q" + s.w.astype(str)))
-    s = s.drop(columns="w")
-    s = s[s[BANDS].sum(1) > 0]
+    if srows:
+        s = pd.concat(srows, ignore_index=True).pivot_table(index=["w", "player", "value"], columns="band",
+                                                            values="n", aggfunc="sum", fill_value=0)
+        s = s.reindex(columns=BANDS, fill_value=0)
+        s = _overtime(s).reset_index()
+        s.insert(0, "qkey", np.where(s.w == "OT", date + "|OT", date + "|q" + s.w.astype(str)))
+        s = s.drop(columns="w")
+        s = s[s[BANDS].sum(1) > 0]
+    else:
+        # The league serves no tracking counts at all for this date: every answer has no rows.  2024-03-09 is one,
+        # seven games, nothing even unfiltered (asked again 2026-11-29).  Its shots stay on the prior and out of
+        # every score, like the attempts in games the site lacks.  (The lead's fix, 2026-11-29.)
+        s = pd.DataFrame({"qkey": pd.Series(dtype=str), "player": pd.Series(dtype="int64"),
+                          "value": pd.Series(dtype="int64"), **{b: pd.Series(dtype=float) for b in BANDS}})
     s.to_parquet(ps, index=False)
     if not defender:
         return s, None
-    de = pd.concat(drows, ignore_index=True).pivot_table(index=["w", "player"], columns="cat", values="n",
-                                                         aggfunc="sum", fill_value=0)
-    de = de.reindex(columns=SERVED_CATS, fill_value=0)
-    de["two"] = de.overall - de.three
-    de = _overtime(de).reset_index()
-    de.insert(0, "qkey", np.where(de.w == "OT", date + "|OT", date + "|q" + de.w.astype(str)))
-    de = de.drop(columns="w")[["qkey", "player"] + CATS]
-    de = de[de[CATS].sum(1) > 0]
+    if drows:
+        de = pd.concat(drows, ignore_index=True).pivot_table(index=["w", "player"], columns="cat", values="n",
+                                                             aggfunc="sum", fill_value=0)
+        de = de.reindex(columns=SERVED_CATS, fill_value=0)
+        de["two"] = de.overall - de.three
+        de = _overtime(de).reset_index()
+        de.insert(0, "qkey", np.where(de.w == "OT", date + "|OT", date + "|q" + de.w.astype(str)))
+        de = de.drop(columns="w")[["qkey", "player"] + CATS]
+        de = de[de[CATS].sum(1) > 0]
+    else:
+        de = pd.DataFrame({"qkey": pd.Series(dtype=str), "player": pd.Series(dtype="int64"),
+                           **{c: pd.Series(dtype=float) for c in CATS}})
     de.to_parquet(pd_, index=False)
     return s, de
 

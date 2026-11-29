@@ -14615,13 +14615,24 @@ shot, held out by game, standard errors about 0.0002 for the ranges and 0.00013 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2013-14 | STATS | 204,172 | 33.8% | 0.00288 | 0.00370 | 0.00053 | -0.00004 | 0.00142 | 0.00071 | 66.7% | 57.8% |
 | 2014-15 | STATS | 205,570 | 35.3% | 0.00363 | 0.00476 | 0.00057 | -0.00003 | 0.00167 | 0.00084 | 68.3% | 58.7% |
+| 2015-16 | STATS | 208,049 | 36.5% | 0.00351 | 0.00455 | 0.00093 | -0.00003 | 0.00156 | 0.00065 | no log | no log |
+| 2016-17 | STATS | 210,115 | 37.6% | 0.00358 | 0.00504 | 0.00046 | -0.00002 | 0.00175 | 0.00085 | no log | no log |
 | 2018-19 | Second Spectrum | 219,458 | 40.8% | 0.00431 | 0.00649 | 0.00041 | -0.00002 | 0.00207 | 0.00108 | no log | no counts |
+| 2023-24 | Hawk-Eye | 218,702 | 42.2% | 0.00422 | 0.00671 | 0.00040 | -0.00002 | 0.00155 | 0.00096 | no log | no counts |
 | 2024-25 | Hawk-Eye | 219,527 | 40.2% | 0.00287 | 0.00458 | 0.00053 | -0.00001 | 0.00180 | 0.00103 | no log | no log |
 | 2025-26 | Hawk-Eye | 219,159 | 41.3% | 0.00285 | 0.00469 | 0.00026 | -0.00001 | 0.00158 | 0.00105 | no log | no log |
 
 So the gain is there under each of the three tracking providers, and a second season with a complete log scores
 within two points of the first.  2013-14's same-attempts placebo is 0.00012 with a standard error of 0.00004, small
 and not zero, as in 2014-15.
+
+**The second night, 2026-11-28 9:30 PM to 2026-11-29 9:30 AM**: 19,319 requests; four failed and were asked again
+(two answers of 500, one 503, one with no answer in 60 seconds); 2015-16, 2016-17 and 2023-24 complete, their rows in
+the table above.  The gain is 0.0042 to 0.0043 a shot in 2018-19 and 2023-24 and 0.0029 in 2024-25 and 2025-26: the
+ranges the league serves changed with the 2024-25 season, as its closest-defender table did.  **The league serves no
+tracking counts for 2024-03-09**, seven games: every answer has no rows, asked again on 2026-11-29 with no filter at
+all, while 2024-03-10 answers 174 players.  `season/base.py` now reads such a date as one with no counts; its shots
+stay on the prior and out of every score (1.1% of 2023-24's attempts sit in shooter-quarters with no counts).
 
 **Waits on the owner.**  The playoffs; dribbles and touch per quarter; and which player a blocked shot's defender is.
 
