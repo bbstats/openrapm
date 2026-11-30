@@ -1,0 +1,61 @@
+stat,n,provider,seasons,e3_wins,e4_wins
+"opponents' twos, player on the floor",10,Hawk-Eye,3,2,2
+"opponents' twos, player on the floor",10,STATS,4,3,3
+"opponents' twos, player on the floor",10,Second Spectrum,1,0,0
+"opponents' twos, player on the floor",20,Hawk-Eye,3,1,1
+"opponents' twos, player on the floor",20,STATS,4,2,2
+"opponents' twos, player on the floor",20,Second Spectrum,1,1,1
+"opponents' threes, player on the floor",10,Hawk-Eye,3,3,3
+"opponents' threes, player on the floor",10,STATS,4,2,2
+"opponents' threes, player on the floor",10,Second Spectrum,1,0,0
+"opponents' threes, player on the floor",20,Hawk-Eye,3,3,3
+"opponents' threes, player on the floor",20,STATS,4,3,3
+"opponents' threes, player on the floor",20,Second Spectrum,1,1,1
+"teammates' twos, player on the floor",10,Hawk-Eye,3,2,3
+"teammates' twos, player on the floor",10,STATS,4,3,3
+"teammates' twos, player on the floor",10,Second Spectrum,1,0,1
+"teammates' twos, player on the floor",20,Hawk-Eye,3,2,3
+"teammates' twos, player on the floor",20,STATS,4,3,3
+"teammates' twos, player on the floor",20,Second Spectrum,1,1,1
+"teammates' threes, player on the floor",10,Hawk-Eye,3,2,2
+"teammates' threes, player on the floor",10,STATS,4,4,4
+"teammates' threes, player on the floor",10,Second Spectrum,1,0,0
+"teammates' threes, player on the floor",20,Hawk-Eye,3,1,2
+"teammates' threes, player on the floor",20,STATS,4,4,3
+"teammates' threes, player on the floor",20,Second Spectrum,1,1,1
+shooter's own twos,10,Hawk-Eye,3,0,3
+shooter's own twos,10,STATS,4,2,4
+shooter's own twos,10,Second Spectrum,1,0,1
+shooter's own twos,20,Hawk-Eye,3,1,3
+shooter's own twos,20,STATS,4,3,4
+shooter's own twos,20,Second Spectrum,1,1,1
+shooter's own threes,10,Hawk-Eye,3,3,3
+shooter's own threes,10,STATS,4,4,4
+shooter's own threes,10,Second Spectrum,1,0,0
+shooter's own threes,20,Hawk-Eye,3,1,3
+shooter's own threes,20,STATS,4,4,4
+shooter's own threes,20,Second Spectrum,1,1,1
+team's opponents' twos,10,Hawk-Eye,3,2,2
+team's opponents' twos,10,STATS,4,3,2
+team's opponents' twos,10,Second Spectrum,1,0,0
+team's opponents' twos,20,Hawk-Eye,3,0,1
+team's opponents' twos,20,STATS,4,2,1
+team's opponents' twos,20,Second Spectrum,1,1,1
+team's opponents' threes,10,Hawk-Eye,3,3,3
+team's opponents' threes,10,STATS,4,2,2
+team's opponents' threes,10,Second Spectrum,1,1,1
+team's opponents' threes,20,Hawk-Eye,3,3,3
+team's opponents' threes,20,STATS,4,3,2
+team's opponents' threes,20,Second Spectrum,1,1,1
+team's own twos,10,Hawk-Eye,3,1,2
+team's own twos,10,STATS,4,3,2
+team's own twos,10,Second Spectrum,1,1,1
+team's own twos,20,Hawk-Eye,3,2,2
+team's own twos,20,STATS,4,2,1
+team's own twos,20,Second Spectrum,1,1,1
+team's own threes,10,Hawk-Eye,3,1,1
+team's own threes,10,STATS,4,3,3
+team's own threes,10,Second Spectrum,1,0,0
+team's own threes,20,Hawk-Eye,3,1,2
+team's own threes,20,STATS,4,3,4
+team's own threes,20,Second Spectrum,1,0,0

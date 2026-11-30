@@ -14823,3 +14823,37 @@ play-by-play's own looks, at 10 games and at 20 games in at least 7 of the 8 sea
 at least a fifth more games to match it.  A stat that passes goes on to the within-season test as an input or a
 target piece; one that does not is dropped.  Estimate 2 against estimate 1 is reported beside it: what the
 play-by-play could already do.
+
+**The result, 2026-11-30** (the `stabilize` agent; `stabilize/read.py`, `summarize.py`, tables in `stabilize/out/`).
+Three of the ten stats pass, all through estimate 4, the dribble and touch looks; the distance range alone passes
+none.  Errors are root mean squared, in points per 100 attempts; "noise" is the coin-flip part of the later rate.
+
+| stat | games | raw, padded | play-by-play looks | range looks | range, dribble and touch looks | noise | seasons estimate 4 beats 2, of 8 | games the raw rate needs to match |
+|---|---|---|---|---|---|---|---|---|
+| a shooter's own twos | 10 | 9.77 | 9.05 | 9.06 | 8.27 | 5.14 | 8 | 25.2 |
+| a shooter's own twos | 20 | 8.99 | 8.51 | 8.52 | 7.96 | 5.44 | 8 | 36.4 |
+| a shooter's own threes | 10 | 12.03 | 12.01 | 11.90 | 11.82 | 9.21 | 7 | 12.3 |
+| his teammates' twos with him on the floor | 10 | 4.87 | 4.76 | 4.76 | 4.56 | 2.76 | 7 | 18.5 |
+| his teammates' twos with him on the floor | 20 | 4.74 | 4.68 | 4.69 | 4.53 | 2.92 | 7 | 27.5 |
+| a team's opponents' threes | 20 | 3.95 | 3.91 | 3.85 | 3.85 | 3.40 | 6 | curve too flat to read |
+
+- **A shooter's own twos pass and hold up.**  How he gets his twos, off the catch with a short touch or after
+  dribbles, says what he will shoot before his makes do: 10 games of it with his makes are worth 25 games of makes
+  alone, 20 are worth 36.  Dribble and touch chances placed from another shooter's counts with the same attempts keep
+  none of the gain; attempts a game added to every estimate changes nothing (the look's weight 1.12 to 1.10); it
+  passes inside each tracking provider's seasons.
+- **A shooter's own threes pass the rule and fail the volume check**: chances from another shooter's counts gain as
+  much, and with attempts a game on every side the looks win 5 of 8.
+- **His teammates' twos with him on the floor pass, smaller**: 7 of 8 at 10 games and 6 of 8 at 20 once attempts a
+  game is on every side.
+- **The distance range alone makes no stat settle faster**; its best signs are opponents' threes at 20 games, 7 of 8
+  seasons for teams and for a player on the floor.  No team stat and no on-floor defensive stat passes.
+- **The lead's check** (`lead_probe/settle_check.py`, written apart from the agent's code; expected makes from the
+  location group alone or with the dribble and touch chances; 2,451 shooter-seasons at 10 games): raw 9.63, location
+  8.95, dribble and touch 8.39 in 8 of 8 seasons, another shooter's dribble and touch 8.96; at 20 games 8.88, 8.41,
+  8.05 in 8 of 8, and 8.42.
+
+**What it says for the owner's aim.**  The stats that settle faster are the shooter's, through how he gets his shots,
+not the defense's and not through the defender's distance.  The box-score prior's shooting inputs, effective
+field-goal percentage, true shooting percentage and points per 100, are padded makes today; a two-point rate rebuilt
+from the dribble and touch looks is the candidate input, for 2013-14 on, to be scored on the within-season test.

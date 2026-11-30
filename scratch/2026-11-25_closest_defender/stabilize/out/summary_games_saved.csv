@@ -1,0 +1,241 @@
+stat,seasons,n,estimate,raw_games_needed,ratio
+"opponents' twos, player on the floor",all,10,e2,14.711793398560836,1.4711793398560835
+"opponents' twos, player on the floor",all,10,e3,15.25209392600552,1.5252093926005519
+"opponents' twos, player on the floor",all,10,e4,14.621875566789287,1.4621875566789286
+"opponents' twos, player on the floor",all,20,e2,28.75195889302094,1.437597944651047
+"opponents' twos, player on the floor",all,20,e3,28.475737771074268,1.4237868885537135
+"opponents' twos, player on the floor",all,20,e4,28.61168029631105,1.4305840148155524
+"opponents' twos, player on the floor",STATS,10,e2,5.0,0.5
+"opponents' twos, player on the floor",STATS,10,e3,5.0,0.5
+"opponents' twos, player on the floor",STATS,10,e4,5.0,0.5
+"opponents' twos, player on the floor",STATS,20,e2,28.438485357774457,1.421924267888723
+"opponents' twos, player on the floor",STATS,20,e3,28.210248345204114,1.4105124172602057
+"opponents' twos, player on the floor",STATS,20,e4,28.844505505435414,1.4422252752717708
+"opponents' twos, player on the floor",Second Spectrum,10,e2,26.91454635620427,2.6914546356204267
+"opponents' twos, player on the floor",Second Spectrum,10,e3,26.399677272754403,2.6399677272754403
+"opponents' twos, player on the floor",Second Spectrum,10,e4,23.46817532845865,2.346817532845865
+"opponents' twos, player on the floor",Second Spectrum,20,e2,30.533142355533222,1.526657117776661
+"opponents' twos, player on the floor",Second Spectrum,20,e3,31.262912794635028,1.5631456397317514
+"opponents' twos, player on the floor",Second Spectrum,20,e4,32.19314352670273,1.6096571763351364
+"opponents' twos, player on the floor",Hawk-Eye,10,e2,12.58742795458965,1.258742795458965
+"opponents' twos, player on the floor",Hawk-Eye,10,e3,13.19939144171566,1.319939144171566
+"opponents' twos, player on the floor",Hawk-Eye,10,e4,13.415359393466133,1.3415359393466133
+"opponents' twos, player on the floor",Hawk-Eye,20,e2,27.833598151670085,1.3916799075835042
+"opponents' twos, player on the floor",Hawk-Eye,20,e3,26.42855207458765,1.3214276037293824
+"opponents' twos, player on the floor",Hawk-Eye,20,e4,24.257719178530124,1.2128859589265062
+"opponents' threes, player on the floor",all,10,e2,inf,inf
+"opponents' threes, player on the floor",all,10,e3,inf,inf
+"opponents' threes, player on the floor",all,10,e4,inf,inf
+"opponents' threes, player on the floor",all,20,e2,inf,inf
+"opponents' threes, player on the floor",all,20,e3,inf,inf
+"opponents' threes, player on the floor",all,20,e4,inf,inf
+"opponents' threes, player on the floor",STATS,10,e2,inf,inf
+"opponents' threes, player on the floor",STATS,10,e3,inf,inf
+"opponents' threes, player on the floor",STATS,10,e4,inf,inf
+"opponents' threes, player on the floor",STATS,20,e2,inf,inf
+"opponents' threes, player on the floor",STATS,20,e3,inf,inf
+"opponents' threes, player on the floor",STATS,20,e4,inf,inf
+"opponents' threes, player on the floor",Second Spectrum,10,e2,inf,inf
+"opponents' threes, player on the floor",Second Spectrum,10,e3,inf,inf
+"opponents' threes, player on the floor",Second Spectrum,10,e4,inf,inf
+"opponents' threes, player on the floor",Second Spectrum,20,e2,inf,inf
+"opponents' threes, player on the floor",Second Spectrum,20,e3,inf,inf
+"opponents' threes, player on the floor",Second Spectrum,20,e4,inf,inf
+"opponents' threes, player on the floor",Hawk-Eye,10,e2,inf,inf
+"opponents' threes, player on the floor",Hawk-Eye,10,e3,inf,inf
+"opponents' threes, player on the floor",Hawk-Eye,10,e4,inf,inf
+"opponents' threes, player on the floor",Hawk-Eye,20,e2,inf,inf
+"opponents' threes, player on the floor",Hawk-Eye,20,e3,inf,inf
+"opponents' threes, player on the floor",Hawk-Eye,20,e4,inf,inf
+"teammates' twos, player on the floor",all,10,e2,12.57117228227137,1.257117228227137
+"teammates' twos, player on the floor",all,10,e3,12.594678995440084,1.2594678995440085
+"teammates' twos, player on the floor",all,10,e4,18.527648886823457,1.8527648886823456
+"teammates' twos, player on the floor",all,20,e2,22.07037575312939,1.1035187876564696
+"teammates' twos, player on the floor",all,20,e3,21.713836965890916,1.085691848294546
+"teammates' twos, player on the floor",all,20,e4,27.47112280628996,1.373556140314498
+"teammates' twos, player on the floor",STATS,10,e2,11.882250538352444,1.1882250538352443
+"teammates' twos, player on the floor",STATS,10,e3,12.590850028814664,1.2590850028814664
+"teammates' twos, player on the floor",STATS,10,e4,14.102785348505277,1.4102785348505278
+"teammates' twos, player on the floor",STATS,20,e2,22.1450725017296,1.10725362508648
+"teammates' twos, player on the floor",STATS,20,e3,22.84426102188123,1.1422130510940616
+"teammates' twos, player on the floor",STATS,20,e4,25.02619670015673,1.2513098350078367
+"teammates' twos, player on the floor",Second Spectrum,10,e2,11.309856130474902,1.1309856130474902
+"teammates' twos, player on the floor",Second Spectrum,10,e3,10.993010909919255,1.0993010909919254
+"teammates' twos, player on the floor",Second Spectrum,10,e4,17.74517898682606,1.7745178986826058
+"teammates' twos, player on the floor",Second Spectrum,20,e2,19.183842278285194,0.9591921139142597
+"teammates' twos, player on the floor",Second Spectrum,20,e3,19.340013275470216,0.9670006637735108
+"teammates' twos, player on the floor",Second Spectrum,20,e4,31.052417898268278,1.552620894913414
+"teammates' twos, player on the floor",Hawk-Eye,10,e2,14.679146364400303,1.4679146364400304
+"teammates' twos, player on the floor",Hawk-Eye,10,e3,13.559233747747637,1.3559233747747637
+"teammates' twos, player on the floor",Hawk-Eye,10,e4,25.200256767593324,2.5200256767593325
+"teammates' twos, player on the floor",Hawk-Eye,20,e2,25.586352443031494,1.2793176221515747
+"teammates' twos, player on the floor",Hawk-Eye,20,e3,20.17842301541121,1.0089211507705604
+"teammates' twos, player on the floor",Hawk-Eye,20,e4,32.26936463533145,1.6134682317665725
+"teammates' threes, player on the floor",all,10,e2,11.297656606313785,1.1297656606313784
+"teammates' threes, player on the floor",all,10,e3,11.955092674572866,1.1955092674572865
+"teammates' threes, player on the floor",all,10,e4,19.245567945113226,1.9245567945113227
+"teammates' threes, player on the floor",all,20,e2,18.998347440413376,0.9499173720206688
+"teammates' threes, player on the floor",all,20,e3,23.107598852313686,1.1553799426156843
+"teammates' threes, player on the floor",all,20,e4,27.988414425534167,1.3994207212767082
+"teammates' threes, player on the floor",STATS,10,e2,12.247195246795796,1.2247195246795797
+"teammates' threes, player on the floor",STATS,10,e3,13.102266501906218,1.310226650190622
+"teammates' threes, player on the floor",STATS,10,e4,18.90770008392692,1.890770008392692
+"teammates' threes, player on the floor",STATS,20,e2,19.991074597825563,0.9995537298912781
+"teammates' threes, player on the floor",STATS,20,e3,24.182876099269453,1.2091438049634726
+"teammates' threes, player on the floor",STATS,20,e4,27.22435552062205,1.3612177760311026
+"teammates' threes, player on the floor",Second Spectrum,10,e2,7.678069771835499,0.76780697718355
+"teammates' threes, player on the floor",Second Spectrum,10,e3,5.258584887325466,0.5258584887325466
+"teammates' threes, player on the floor",Second Spectrum,10,e4,5.767004882716527,0.5767004882716527
+"teammates' threes, player on the floor",Second Spectrum,20,e2,5.676678408313477,0.28383392041567385
+"teammates' threes, player on the floor",Second Spectrum,20,e3,6.529470035760767,0.32647350178803836
+"teammates' threes, player on the floor",Second Spectrum,20,e4,7.281531723978846,0.3640765861989423
+"teammates' threes, player on the floor",Hawk-Eye,10,e2,8.537949972002888,0.8537949972002888
+"teammates' threes, player on the floor",Hawk-Eye,10,e3,11.629106811589924,1.1629106811589924
+"teammates' threes, player on the floor",Hawk-Eye,10,e4,19.354458188815403,1.9354458188815404
+"teammates' threes, player on the floor",Hawk-Eye,20,e2,18.96335609226771,0.9481678046133855
+"teammates' threes, player on the floor",Hawk-Eye,20,e3,18.318918440189503,0.9159459220094751
+"teammates' threes, player on the floor",Hawk-Eye,20,e4,33.88793288622293,1.6943966443111464
+shooter's own twos,all,10,e2,17.04749155999572,1.704749155999572
+shooter's own twos,all,10,e3,16.88350962164675,1.6883509621646748
+shooter's own twos,all,10,e4,25.205764571645396,2.5205764571645397
+shooter's own twos,all,20,e2,27.887180042173775,1.3943590021086887
+shooter's own twos,all,20,e3,27.606022105048154,1.3803011052524077
+shooter's own twos,all,20,e4,36.38883722709818,1.819441861354909
+shooter's own twos,STATS,10,e2,19.896249441106413,1.9896249441106413
+shooter's own twos,STATS,10,e3,19.636513690232103,1.9636513690232102
+shooter's own twos,STATS,10,e4,25.80099371429377,2.580099371429377
+shooter's own twos,STATS,20,e2,26.78684585703346,1.339342292851673
+shooter's own twos,STATS,20,e3,26.608504579470765,1.3304252289735383
+shooter's own twos,STATS,20,e4,35.487641892452096,1.7743820946226048
+shooter's own twos,Second Spectrum,10,e2,14.179549931774849,1.4179549931774849
+shooter's own twos,Second Spectrum,10,e3,14.207570877399935,1.4207570877399935
+shooter's own twos,Second Spectrum,10,e4,24.94518091718581,2.494518091718581
+shooter's own twos,Second Spectrum,20,e2,27.058137596363235,1.3529068798181618
+shooter's own twos,Second Spectrum,20,e3,27.454834152557282,1.372741707627864
+shooter's own twos,Second Spectrum,20,e4,inf,inf
+shooter's own twos,Hawk-Eye,10,e2,16.194065968141263,1.6194065968141262
+shooter's own twos,Hawk-Eye,10,e3,16.02956523515657,1.602956523515657
+shooter's own twos,Hawk-Eye,10,e4,24.360443554090764,2.4360443554090763
+shooter's own twos,Hawk-Eye,20,e2,29.781275081684903,1.489063754084245
+shooter's own twos,Hawk-Eye,20,e3,29.211401560646014,1.4605700780323008
+shooter's own twos,Hawk-Eye,20,e4,35.404096646631224,1.7702048323315611
+shooter's own threes,all,10,e2,9.203270559646043,0.9203270559646043
+shooter's own threes,all,10,e3,11.504841048564444,1.1504841048564445
+shooter's own threes,all,10,e4,12.29308291033506,1.229308291033506
+shooter's own threes,all,20,e2,20.331739655871708,1.0165869827935854
+shooter's own threes,all,20,e3,23.63076653418083,1.1815383267090414
+shooter's own threes,all,20,e4,26.64601829867501,1.3323009149337506
+shooter's own threes,STATS,10,e2,9.244579916271018,0.9244579916271018
+shooter's own threes,STATS,10,e3,12.715633385644978,1.2715633385644978
+shooter's own threes,STATS,10,e4,13.802789379134257,1.3802789379134257
+shooter's own threes,STATS,20,e2,20.514984520770376,1.0257492260385188
+shooter's own threes,STATS,20,e3,35.47996027891868,1.7739980139459341
+shooter's own threes,STATS,20,e4,38.487524278848724,1.9243762139424363
+shooter's own threes,Second Spectrum,10,e2,9.902408082225506,0.9902408082225506
+shooter's own threes,Second Spectrum,10,e3,6.583983216737095,0.6583983216737095
+shooter's own threes,Second Spectrum,10,e4,9.59515765082569,0.9595157650825691
+shooter's own threes,Second Spectrum,20,e2,19.46491492680281,0.9732457463401405
+shooter's own threes,Second Spectrum,20,e3,20.74823732923118,1.037411866461559
+shooter's own threes,Second Spectrum,20,e4,24.31952171023221,1.2159760855116104
+shooter's own threes,Hawk-Eye,10,e2,8.727603735889272,0.8727603735889271
+shooter's own threes,Hawk-Eye,10,e3,10.692175220645812,1.0692175220645812
+shooter's own threes,Hawk-Eye,10,e4,10.891048416193623,1.0891048416193623
+shooter's own threes,Hawk-Eye,20,e2,20.46258583067795,1.0231292915338974
+shooter's own threes,Hawk-Eye,20,e3,20.15863008981988,1.007931504490994
+shooter's own threes,Hawk-Eye,20,e4,20.084712976483292,1.0042356488241646
+team's opponents' twos,all,10,e2,23.150701212963675,2.3150701212963676
+team's opponents' twos,all,10,e3,22.90983816878941,2.290983816878941
+team's opponents' twos,all,10,e4,20.681132915183028,2.0681132915183027
+team's opponents' twos,all,20,e2,35.82918254068857,1.7914591270344284
+team's opponents' twos,all,20,e3,32.27762147943532,1.613881073971766
+team's opponents' twos,all,20,e4,32.15888031511119,1.6079440157555596
+team's opponents' twos,STATS,10,e2,18.716109653976986,1.8716109653976987
+team's opponents' twos,STATS,10,e3,18.80524660734272,1.880524660734272
+team's opponents' twos,STATS,10,e4,15.822777280814904,1.5822777280814904
+team's opponents' twos,STATS,20,e2,35.508680112056894,1.7754340056028446
+team's opponents' twos,STATS,20,e3,34.225590232382515,1.7112795116191257
+team's opponents' twos,STATS,20,e4,33.03307375790545,1.6516536878952723
+team's opponents' twos,Second Spectrum,10,e2,43.983910080046755,4.398391008004675
+team's opponents' twos,Second Spectrum,10,e3,38.546371524615964,3.8546371524615965
+team's opponents' twos,Second Spectrum,10,e4,7.677789237057152,0.7677789237057152
+team's opponents' twos,Second Spectrum,20,e2,44.62368050629938,2.231184025314969
+team's opponents' twos,Second Spectrum,20,e3,44.08508815851893,2.2042544079259465
+team's opponents' twos,Second Spectrum,20,e4,48.063600160143785,2.4031800080071894
+team's opponents' twos,Hawk-Eye,10,e2,21.93007889226391,2.193007889226391
+team's opponents' twos,Hawk-Eye,10,e3,23.685939756513108,2.3685939756513106
+team's opponents' twos,Hawk-Eye,10,e4,23.21056164378351,2.321056164378351
+team's opponents' twos,Hawk-Eye,20,e2,23.374201725166124,1.1687100862583062
+team's opponents' twos,Hawk-Eye,20,e3,20.743887571699315,1.0371943785849658
+team's opponents' twos,Hawk-Eye,20,e4,19.64539957277194,0.982269978638597
+team's opponents' threes,all,10,e2,6.4701851991386885,0.6470185199138688
+team's opponents' threes,all,10,e3,46.95969855259223,4.695969855259223
+team's opponents' threes,all,10,e4,43.81654652376483,4.381654652376483
+team's opponents' threes,all,20,e2,5.0,0.25
+team's opponents' threes,all,20,e3,59.392464103506356,2.969623205175318
+team's opponents' threes,all,20,e4,53.36057273015057,2.6680286365075285
+team's opponents' threes,STATS,10,e2,5.0,0.5
+team's opponents' threes,STATS,10,e3,5.0,0.5
+team's opponents' threes,STATS,10,e4,5.0,0.5
+team's opponents' threes,STATS,20,e2,5.0,0.25
+team's opponents' threes,STATS,20,e3,11.254419125581686,0.5627209562790843
+team's opponents' threes,STATS,20,e4,5.0,0.25
+team's opponents' threes,Second Spectrum,10,e2,27.7784186786979,2.77784186786979
+team's opponents' threes,Second Spectrum,10,e3,29.197000204379016,2.9197000204379018
+team's opponents' threes,Second Spectrum,10,e4,42.2222901475113,4.2222290147511305
+team's opponents' threes,Second Spectrum,20,e2,7.621956455719505,0.38109782278597526
+team's opponents' threes,Second Spectrum,20,e3,52.12289794109498,2.606144897054749
+team's opponents' threes,Second Spectrum,20,e4,inf,inf
+team's opponents' threes,Hawk-Eye,10,e2,56.62284598952219,5.662284598952219
+team's opponents' threes,Hawk-Eye,10,e3,inf,inf
+team's opponents' threes,Hawk-Eye,10,e4,inf,inf
+team's opponents' threes,Hawk-Eye,20,e2,5.0,0.25
+team's opponents' threes,Hawk-Eye,20,e3,inf,inf
+team's opponents' threes,Hawk-Eye,20,e4,inf,inf
+team's own twos,all,10,e2,10.52429257424408,1.052429257424408
+team's own twos,all,10,e3,10.512267999682091,1.0512267999682092
+team's own twos,all,10,e4,9.893817120375125,0.9893817120375126
+team's own twos,all,20,e2,17.914678574581828,0.8957339287290914
+team's own twos,all,20,e3,16.200358973763624,0.8100179486881812
+team's own twos,all,20,e4,13.46919155847274,0.673459577923637
+team's own twos,STATS,10,e2,10.84522977270453,1.084522977270453
+team's own twos,STATS,10,e3,13.13289618533865,1.313289618533865
+team's own twos,STATS,10,e4,10.995959609474413,1.0995959609474413
+team's own twos,STATS,20,e2,13.340200571373675,0.6670100285686837
+team's own twos,STATS,20,e3,14.365023541303145,0.7182511770651573
+team's own twos,STATS,20,e4,12.916347010973096,0.6458173505486549
+team's own twos,Second Spectrum,10,e2,5.0,0.5
+team's own twos,Second Spectrum,10,e3,5.0,0.5
+team's own twos,Second Spectrum,10,e4,5.0,0.5
+team's own twos,Second Spectrum,20,e2,17.34726883566799,0.8673634417833995
+team's own twos,Second Spectrum,20,e3,18.582873723710765,0.9291436861855382
+team's own twos,Second Spectrum,20,e4,18.491388197657905,0.9245694098828953
+team's own twos,Hawk-Eye,10,e2,10.55917235225106,1.055917235225106
+team's own twos,Hawk-Eye,10,e3,9.013556686334375,0.9013556686334375
+team's own twos,Hawk-Eye,10,e4,8.920574661858074,0.8920574661858074
+team's own twos,Hawk-Eye,20,e2,19.073980265022165,0.9536990132511083
+team's own twos,Hawk-Eye,20,e3,15.538870190064147,0.7769435095032073
+team's own twos,Hawk-Eye,20,e4,12.820136286009108,0.6410068143004554
+team's own threes,all,10,e2,9.733394845625416,0.9733394845625416
+team's own threes,all,10,e3,8.830120075133218,0.8830120075133218
+team's own threes,all,10,e4,8.612883042588955,0.8612883042588955
+team's own threes,all,20,e2,18.519515996532782,0.9259757998266391
+team's own threes,all,20,e3,16.891881635355528,0.8445940817677764
+team's own threes,all,20,e4,17.680159330867916,0.8840079665433958
+team's own threes,STATS,10,e2,9.702615895361205,0.9702615895361205
+team's own threes,STATS,10,e3,9.101285209603544,0.9101285209603545
+team's own threes,STATS,10,e4,9.211341280603781,0.9211341280603781
+team's own threes,STATS,20,e2,12.249242474023374,0.6124621237011687
+team's own threes,STATS,20,e3,11.026744600617466,0.5513372300308733
+team's own threes,STATS,20,e4,12.919992684478338,0.6459996342239169
+team's own threes,Second Spectrum,10,e2,5.0,0.5
+team's own threes,Second Spectrum,10,e3,5.0,0.5
+team's own threes,Second Spectrum,10,e4,5.0,0.5
+team's own threes,Second Spectrum,20,e2,5.0,0.25
+team's own threes,Second Spectrum,20,e3,5.0,0.25
+team's own threes,Second Spectrum,20,e4,5.0,0.25
+team's own threes,Hawk-Eye,10,e2,10.151248776668387,1.0151248776668387
+team's own threes,Hawk-Eye,10,e3,6.561439897744188,0.6561439897744188
+team's own threes,Hawk-Eye,10,e4,5.388103913413389,0.5388103913413389
+team's own threes,Hawk-Eye,20,e2,20.609408645340757,1.030470432267038
+team's own threes,Hawk-Eye,20,e3,19.186792833146317,0.9593396416573159
+team's own threes,Hawk-Eye,20,e4,18.901964377994958,0.9450982188997479
