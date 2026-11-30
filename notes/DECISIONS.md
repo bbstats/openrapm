@@ -14853,6 +14853,26 @@ none.  Errors are root mean squared, in points per 100 attempts; "noise" is the 
   8.95, dribble and touch 8.39 in 8 of 8 seasons, another shooter's dribble and touch 8.96; at 20 games 8.88, 8.41,
   8.05 in 8 of 8, and 8.42.
 
+**The shot clock** (the owner, 2026-11-30: "maybe add in shot clock too?"; `lead_probe/settle_shot_clock.py`, then
+`settle_shot_clock_weights.py`, each look given a weight of its own; a shooter's own twos, the lead's test above).
+
+| looks, each added to the ones before | 10 games | seasons better than the row above | 20 games | seasons better |
+|---|---|---|---|---|
+| raw makes, padded | 9.63 | | 8.88 | |
+| where he shoots from | 8.95 | 8 of 8 | 8.41 | 8 of 8 |
+| the play-by-play's shot clock: how the possession reached the shot | 8.77 | 8 of 8 | 8.28 | 6 of 8 |
+| where he shoots from, then dribble and touch | 8.23 | | 7.93 | |
+| then the play-by-play's shot clock | 8.23 | 5 of 8 | 7.94 | 5 of 8 |
+| 2013-14 and 2014-15: location, play-by-play clock, dribble and touch | 7.84 | | 7.63 | |
+| then the tracked shot clock, true per shot | 7.84 | 1 of 2 | 7.71 | 0 of 2 |
+
+- The play-by-play's own shot clock helps where there are no dribble and touch counts, and it exists for every season
+  since 1997 with no request: location and that clock at 10 games do what raw makes do at about 22.
+- Once dribbles and touch time are in, it adds nothing.
+- The tracked shot clock, at the most its counts could give, adds nothing: no pull of the shot-clock counts.
+- With one weight on the whole look the clock read worse than location alone (9.16 against 8.95): where he shoots
+  from repeats more than when in the clock he shoots, so each look needs its own weight.
+
 **What it says for the owner's aim.**  The stats that settle faster are the shooter's, through how he gets his shots,
 not the defense's and not through the defender's distance.  The box-score prior's shooting inputs, effective
 field-goal percentage, true shooting percentage and points per 100, are padded makes today; a two-point rate rebuilt
