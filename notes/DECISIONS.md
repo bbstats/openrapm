@@ -14724,3 +14724,33 @@ the plan's condition that a read first show a gain on the within-season WOWY tes
 
 **The owner's verdict, 2026-11-28, through the question tool:** "Leave it off".  Nothing built; the scripts stay in
 `scratch/2026-11-28_team_adjustment/` and the per-sample files in `outputs/team_adjustment/`, about 60 MB.
+
+## Is a defense's two-point make-or-miss surprise luck, or the looks it forces? A read (the owner, 2026-11-29: "for data where we *do* have closest defender stuff, we can get *really robust* prior informed RAPM by doing some jujitsu by making some inferences about the prior, the targets (eg true luck adjustments) etc. using empirical evidence. we could even weigh the seasons differently?", then "sure" to this read; registered before any result; `scratch/2026-11-25_closest_defender/lead_probe/two_point_surprise.py`)
+
+**Why.**  The targets replace made free throws by their expectation and take three quarters of the three-point luck
+off the defense, and leave every two as scored, because the play-by-play cannot tell a contested layup from an open
+one: pricing twos from the play-by-play would call a defense's forced misses luck.  The per-quarter counts name the
+defender's distance range on two shots in three.  If the part of a defense's two-point surprise that repeats is the
+looks it forces, a two can be priced with the range and its make-or-miss surprise mostly dropped.
+
+**The read**, 2013-14 and 2014-15, two-point attempts with a logged closest defender, nothing built.
+- Three prices of each two, the chance it goes in from what is known before the result, each fitted on the other four
+  fifths of the season's games: **play-by-play** (location group, how the possession reached the shot, distance in two
+  bands inside 10 ft, the shooter, the shooter's twos that quarter); **counts**, the same with the four range chances
+  from the per-quarter counts, placed with no per-shot truth; **true distance**, the same with the log's defender
+  distance.
+- A team's surprise is makes less price, per two-point attempt, on defense over its opponents' twos and on offense
+  over its own.  Each team's games alternate between two halves in date order.  Over the 60 team-seasons the
+  covariance of a team's two halves is the variance of the part that repeats; its square root is reported in points
+  of two-point percentage, with a standard error from 2,000 resamples of the team-seasons, and the differences
+  between prices are paired.
+- The play-by-play surprise is the sum of the look, true-distance price less play-by-play price, and the surprise
+  left under the true-distance price; the repeating variance of each and of their overlap is reported, and the same
+  split with the counts price.  The same for each defender on the floor, with his team-season's mean taken out.
+
+**The rule, set before the numbers.**  The plan of pricing twos stands if, on defense, (1) the surprise under the
+play-by-play price repeats, its repeating variance above zero by two standard errors; (2) the true-distance price
+takes away at least a third of that repeating variance; and (3) the counts price takes away at least a third of what
+the true-distance price does.  If (1) holds and (2) fails, a defense's real two-point defense is not the distance at
+the release, and a two's surprise has to be kept at whatever share held-back games give it.  If (1) fails there is
+little to protect and twos can be priced from the play-by-play alone.
