@@ -15294,3 +15294,79 @@ pair's +0.096, 90th percentile 0.769, the five largest all players back from mis
 garbage-time share for the deep bench, which raise players who hardly play; fouls, a stand-in; turnovers and two late
 picks, too small or noise.  **Still true of every number here**: read from saved sums, which overstated the fade's
 gain by a third; and the year-over-year test cannot see a change that is 0 on finished seasons.
+
+## The two early-season fixes built into the package, switched off: the plan and its rule (the owner, 2026-11-30, through the question tool: "Both fixes, switched off (Recommended)"; registered before any result of the build)
+
+The option the owner chose, word for word: "I add both to the package switched off, prove nothing changes while off,
+run the early-season tests through the real build with a noise control, dry-run the morning job, and bring you the
+final 2026-27 table with every low-minute player who moves more than a point.  Nothing is switched on or published
+without your word."  The two fixes are the candidate of the section above: the offense's early columns on made twos
+and missed twos, and the offense's missed-games gap.
+
+**Where the work is done.**  A side checkout, `A:/code/spmm_early`, branch `early-season-weights`, with its own
+config whose data paths point at the main folder (`outputs/early_build/config_side.yaml`, `OPENRAPM_CONFIG`), and no
+junctions.  The 6 AM job runs the main folder's code, so nothing of this reaches it until the new code has been
+shown to write the same bytes while switched off.
+
+**What is built.**
+
+1. `src/openrapm/early_columns.py`: the fade g(s) = 1 - s / 0.75 below three quarters of a season and 0 from there
+   on; the missed-games gap, a player's share of his team's possessions in the games he has played less his share of
+   all of them; the early columns' weights for a rated season, fitted beside its line with the line held as fitted;
+   and the line with those weights laid on it for a season at share s.
+2. `openrapm early-columns`: for each season and each set of season-so-far folds, the within-season test's sums over
+   the line's columns and the gap, by the code that writes the line's own sums (`rating_line.py`), written under
+   `outputs/early_columns/<TAG>/`.  The fold sets are the read's: `looks_cut10_held`, `looks_cut25_held` and
+   `looks_cut50_held`, each season of 1997-2026 rated from its first tenth, quarter and half by the boosters the line
+   itself was fitted on (`rebuilt_base`), prior scales held and blended as a season in progress has them.
+3. A setting, `settings.PriorSettings.early_columns`, "" as shipped: off.  With a tag, a season in progress short of
+   three quarters is rated on its line plus the early columns; a finished season and a season past three quarters
+   never read them, so their code path is the shipped one.
+4. `openrapm folds` rates a season so far the same way when the saved boosters' build had the setting on, or when
+   `--early-columns TAG` asks, so the tests and the standard errors' folds rate as the build does.
+5. The Detail view: the early columns are a player's own numbers, so they sit in the Box score column, and Box Adj
+   stays what it is without them.
+
+**What differs from the read.**  The weights of a rated season train on the seasons its line trains on: every
+finished season for 2026-27 in the product setting, where the read's 2026-27 weights left 2026 out; so 2026-27's
+weights will not be the read's +8.06 on the gap to the last digit.  The package's sums are checked against the
+read's (`outputs/direct/early/sums4_<tag>`) on the columns both hold before any weight is fitted.
+
+**No change while off.**  CONTRIBUTING.md's refactor rule: tables built by the code before the change and after it,
+same settings and seasons, compared byte for byte: the product setting on 1999, 2012, 2026 and the season in
+progress as the morning job rates it, the test setting on 2012, and one season-so-far fold; then the whole test
+suite.  Only then does the code go into the main folder.
+
+**The tests through the real build.**  The read scored ratings from saved sums, which overstated the fade's gain by
+a third.  Here every arm is built by `openrapm folds` from the shipped test-setting boosters and line (`rd143`), each
+season of 1997-2026 rated from its season so far and scored on the rest of it, prior scales held and blended as the
+season in progress has them, and scored by the within-season WOWY test with the shipped step 4, the whole season's
+(`scripts/checks/151_wowy.py --step4-from`):
+
+    off      the shipped rating
+    on       both fixes
+    pair     the two-point pair alone, at a tenth and a quarter, to say what each fix adds
+    noise    the noise control: the shipped rating from the boosters of `noise_rd143`, which differ only in which
+             players share a fold
+
+at 0.05, 0.10, 0.15, 0.25, 0.35, 0.50 and 0.75 of a season.
+
+**The rule, set before any of it is built.**
+
+1. At a tenth and at a quarter: on better than off in each of 1997-2006, 2007-2016 and 2017-2026, the 30-season
+   paired z at or below -2, and the 30-season change at least twice the noise control's in size.
+2. At 0.05, 0.15, 0.35 and a half: not worse than off at z +2 in any era.  The weights never saw 0.05, 0.15 or 0.35.
+3. At three quarters: every rating of on equal to off's, byte for byte.
+4. Read beside them, no rule: the pair alone; the rating before step 4; the team-games a regular missed.
+5. The eye check: 2026-27 as published and with both fixes, and every player under 150 offensive possessions who
+   moves by more than a point.
+
+What the read leads one to expect: -1.15 at a tenth, -0.74 at a quarter and -0.37 at a half from saved sums; if
+this build keeps two thirds, as the fade's did, about -0.75, -0.5 and -0.25.  A pass on smaller numbers is still a
+pass; the sizes are reported as they come.  The verdict is the owner's, and nothing is switched on or published
+without it.
+
+**The morning job.**  With the code in the main folder and the setting off, `PUBLISH=0 bash scripts/daily_update.sh`
+end to end.  With the setting on, 2026-27 through `openrapm build --name`, its standard errors' folds
+(`openrapm folds --in-progress`) and the site's files written to a scratch folder, none of it under the published
+name.
