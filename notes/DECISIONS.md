@@ -14886,3 +14886,46 @@ none.  Errors are root mean squared, in points per 100 attempts; "noise" is the 
 not the defense's and not through the defender's distance.  The box-score prior's shooting inputs, effective
 field-goal percentage, true shooting percentage and points per 100, are padded makes today; a two-point rate rebuilt
 from the dribble and touch looks is the candidate input, for 2013-14 on, to be scored on the within-season test.
+
+## The two-point looks on the within-season test: they do not pass (the owner, 2026-11-30, through the question tool: "Test it in the prior (Recommended)"; the `screen` agent, `scratch/2026-11-25_closest_defender/screen/`, tables in `outputs/direct/looks/`)
+
+**The read.**  The direct screen through Box Adj's line, pointed at today's line `rd143_line` and its folds; every
+season's sums gave back the shipped line's own to 5e-16.  Candidates per player-season from each fold's own games, each
+padded like the panel's rates and offered per attempt and per 100 possessions: where he shoots his twos from; the step
+the play-by-play's shot clock adds; makes less expected, the surprise; and for 2014 to 2026 the step the dribble and
+touch chances add and the surprise against that fuller expectation.  Each beside a copy shuffled among the season's
+players.  Below 0 is better.
+
+| end | candidate | seasons | change | z | better of | 1997-2006 | 2007-2016 | 2017-2026 | shuffled | by the rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| offense | where he shoots from, per attempt | 30 | +0.002 | +0.67 | 16 | -0.006 | +0.014 | -0.002 | +0.001 | fails |
+| offense | shot-clock step, per attempt | 30 | +0.004 | +1.10 | 19 | +0.011 | +0.001 | -0.001 | -0.000 | fails |
+| offense | surprise, per attempt | 30 | +0.001 | +0.33 | 17 | +0.003 | -0.002 | +0.003 | +0.000 | fails |
+| offense | where he shoots from, per 100 | 30 | +0.005 | +3.97 | 7 | +0.002 | +0.007 | +0.005 | +0.000 | worse |
+| offense | dribble and touch step, per attempt | 13 | +0.013 | +2.16 | 3 | | | +0.017 | +0.000 | worse |
+| offense | surprise against the fuller expected, per attempt | 13 | -0.004 | -0.41 | 7 | | | -0.002 | +0.002 | a tie |
+| defense | shot-clock step, per 100 | 30 | -0.055 | -3.23 | 23 | -0.072 | -0.089 | -0.005 | +0.000 | passes |
+
+- **No offense candidate passes**, alone or together (the three play-by-play looks +0.008, 13 of 30; with the dribble
+  and touch looks +0.030, 6 of 13).  A stat that settles sooner did not make the ratings better: the line already
+  reads his made and missed twos, threes and free throws, his assists and rebounds, and the box-score prior beside
+  them.
+- **The one pass is a stand-in for size.**  The shot-clock step on the defense end marks big men whose twos are
+  putbacks as better defenders, by up to 1.05 points per 100 (Valanciunas, Mitchell Robinson, Drummond), and
+  transition guards as worse; it gains nothing since 2017 (-0.005, z -0.21).  Read from its 2026 weight and movers.
+- **Early in a season**, on new folds that rate a season from its first tenth, quarter or half and score the rest
+  (`openrapm folds --cut`, tags `looks_cut10`, `looks_cut25`, `looks_cut50`): the surprise per 100 reads -0.109 at a
+  tenth (z -6.33, 27 of 30), -0.041 at a quarter, -0.029 at a half.  **A control with no look in it does the same**:
+  his two-point makes less the league's rate, padded the same way, with its weight fitted on the other seasons' early
+  folds and today's line held as fitted, reads -0.274 at a tenth (z -3.49, eras -0.196, -0.380, -0.246) and -0.142 at
+  a quarter (z -3.17, 26 of 30, eras -0.141, -0.166, -0.119), its shuffled copy 0; the looks beside it add -0.010 to
+  -0.047 and fail an era.  So the early gain is the line weighing two-point makes differently when little of a season
+  has been played, not how he gets his shots.  Which way that weight points was not read here; it is the next read.
+- **Players with few possessions**: where he shoots from, offered only for players ranked 301 and beyond, reads -0.036
+  at three quarters (z -2.83, 22 of 30) but was picked from 60 rows, is the noise control's size in 1997-2006, and
+  reverses early (+0.035 at a tenth).  Not a pass.
+- **Not run**: the year-over-year test, which this screen does not give; the LightGBM's own screen, which was to come
+  only if this passed.
+
+**The verdict.**  The dribble and touch looks, the play-by-play looks and the distance ranges are not inputs to the
+ratings: nothing built.  The lead that came out of it is the early-season weight on box-score makes.
