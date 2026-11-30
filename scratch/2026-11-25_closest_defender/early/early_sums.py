@@ -60,11 +60,33 @@ OWN_BOX = ["threes_made_per100", "threes_missed_per100", "twos_made_per100", "tw
 ROLE = ["height_in", "weight_lb", "games_started_share", "team_possession_share"]
 
 
-def names(second: bool = False) -> list:
+# --third (notes/DECISIONS.md, "The rest of Box Adj's line offered an early column", registered 2026-11-30): every input
+# shuffled, each group of the line's inputs as one column (each input times the weight its season's own line gives it,
+# outputs/direct/early/line_weights.json) and each group shuffled; written to sums3_<tag>
+_TODAY = list(second_prior.INPUT_SETS[INPUT_SET])
+GROUPS = {
+    "own_box": OWN_BOX,
+    "box_prior": ["box_prior"],
+    "other_box": ["box_prior_other_end"],
+    "role": ["team_possession_share", "games_started_share", "garbage_time_share"],
+    "body": ["height_in", "weight_lb"],
+    "on_court": ["teammates_offence_on", "teammates_defence_on", "opponents_offence_on", "opponents_defence_on"],
+    "bench": ["teammates_offence_bench", "teammates_defence_bench", "opponents_offence_bench",
+              "opponents_defence_bench"],
+    "team_on": [n for n in _TODAY if n.startswith("team_") and n.endswith("_on") and n != "team_possession_share"],
+    "team_off": [n for n in _TODAY if n.startswith("team_") and n.endswith("_off")],
+    "d143": ["off_rebound_share", "close_game_share_over_share"],
+}
+
+
+def names(second: bool = False, third: bool = False) -> list:
     today = list(second_prior.INPUT_SETS[INPUT_SET])
     per_side = [*today, *[f"shuffled_{n}" for n in OWN_BOX]]
     if second:
         per_side += [*[f"shuffled_{n}" for n in ROLE], *[f"shuffled2_{n}" for n in OWN_BOX]]
+    if third:
+        per_side = [*today, *[f"shuffledall_{n}" for n in today], *[f"group_{g}" for g in GROUPS],
+                    *[f"shuffledgroup_{g}" for g in GROUPS]]
     return ["O:fitted", "D:fitted", *[f"O:{c}" for c in per_side], *[f"D:{c}" for c in per_side]]
 
 
@@ -74,8 +96,13 @@ def main() -> int:
     parser.add_argument("--seasons", default="")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--second", action="store_true", help="the role and body shuffles and a second shuffle too")
+    parser.add_argument("--third", action="store_true", help="every input shuffled, the groups and their shuffles")
     args = parser.parse_args()
     prefix, names_file = ("sums2_", "names2.json") if args.second else ("sums_", "names.json")
+    if args.third:
+        prefix, names_file = "sums3_", "names3.json"
+        line_weights = json.loads((resolve(load_config(), "outputs") / "direct" / "early" / "line_weights.json")
+                                  .read_text())
     cfg = load_config()
     outputs = resolve(cfg, "outputs")
     out = outputs / "direct" / "early"
@@ -84,8 +111,8 @@ def main() -> int:
     shipped = json.loads((outputs / "second_prior" / LINE / "run.json").read_text())
     assert shipped["inputs"] == today, "the line's run.json names other inputs"
     scale = shipped["type_scale"]
-    (out / names_file).write_text(json.dumps(dict(names=names(args.second), today=today, own_box=OWN_BOX, role=ROLE),
-                                              indent=0))
+    (out / names_file).write_text(json.dumps(dict(names=names(args.second, args.third), today=today, own_box=OWN_BOX,
+                                                  role=ROLE, groups=GROUPS), indent=0))
     within = pd.read_csv(outputs / "direct" / "looks_held" / "within.csv").set_index("season")
     seasons = SEASONS if not args.seasons else [int(s) for s in args.seasons.split(",")]
     saved_all = load_models(outputs, MODELS)
@@ -120,6 +147,18 @@ def main() -> int:
                 mixed = np.column_stack([rng.permutation(frame[c].to_numpy()) for c in OWN_BOX])
                 extra[side] = pd.concat([frame, pd.DataFrame(mixed, index=frame.index,
                                                              columns=[f"shuffled_{c}" for c in OWN_BOX])], axis=1)
+            if args.third:
+                rng_all, rng_group = np.random.default_rng([season, 2614]), np.random.default_rng([season, 2615])
+                weights = line_weights[str(season)]
+                for side in ("O", "D"):
+                    frame = inputs[side][today].astype(float)
+                    mixed = pd.DataFrame(np.column_stack([rng_all.permutation(frame[c].to_numpy()) for c in today]),
+                                         index=frame.index, columns=[f"shuffledall_{c}" for c in today])
+                    group = pd.DataFrame({f"group_{g}": sum(weights[f"{side}:{n}"] * frame[n] for n in members)
+                                          for g, members in GROUPS.items()}, index=frame.index)
+                    shuffled = pd.DataFrame({f"shuffledgroup_{g}": rng_group.permutation(group[f"group_{g}"].to_numpy())
+                                             for g in GROUPS}, index=frame.index)
+                    extra[side] = pd.concat([frame, mixed, group, shuffled], axis=1)
             if args.second:
                 rng_role, rng_two = np.random.default_rng([season, 2612]), np.random.default_rng([season, 2613])
                 for side in ("O", "D"):

@@ -15170,3 +15170,42 @@ At most eight columns in all.  Every candidate's row at every step is kept.
 
 Then today's 2026-27 top 20 as published, with the two-point pair, and with the final set, in points.  Nothing is
 built; the build is the owner's next decision.
+
+**The result, 2026-11-30: conditions 1 to 4 pass by a wide margin, condition 5 fails in part, and the set as chosen
+is not a candidate** (`early/ext_read.py`, `ext_trim.py`, `ext_table.py`; `outputs/direct/early/ext_*.csv`).
+- **The steps chose** the offense's role group, the defense's role group, then the offense's turnovers, the defense's
+  opponents' offense on the bench, teammates' offense on the court and other-end box-score prior, reaching the cap of
+  eight with the pair.  The offense's box-score prior group failed 1997-2006.
+- **The eight columns against today's line**: a tenth -2.259 (z -8.27), a quarter -1.757 (z -8.64), a half -0.872;
+  never fitted, 0.05 -2.589, 0.15 -1.916, 0.35 -1.372; every era at each, and beyond the two-point pair by -1.844,
+  -1.454 and -1.128 at the three unseen shares in every era.  Exactly 0 at three quarters and on 2026.  Seven steps
+  over shuffled copies find at most -0.025 and -0.046 beyond the pair against the real -1.632 and -1.426; chosen on
+  the even seasons the set beats the pair on the odd ones by -1.421 and -1.524, the reverse -1.684 and -1.206; both
+  halves chose the two role groups first and differ after that.
+- **Condition 5.**  Each role group is one input: on offense share of team possessions (alone -0.977 at a tenth
+  against the group's -0.877; the group adds -0.024 beside it), on defense garbage-time share (the group adds +0.022
+  beside it).  The last two columns are noise: removing either costs 0.005 and 0.012, and their weights are below 0
+  in 8 and 10 of 30 seasons.  Trimmed to the pair, share of team possessions and turnovers on offense, garbage-time
+  share and teammates' offense on the court on defense: a tenth -2.347, a quarter -1.816, 0.05 -2.715, 0.15 -2.068,
+  0.35 -1.382, better than the eight at every share.
+- **What the role columns say**, from their built weights: early in a season the line should nearly ignore how large
+  a share of his team's possessions a player has had, 6% of today's weight at a tenth and 28% at a quarter, and half
+  ignore the defense's garbage-time share, 40% and 54%.  The players moved are reserves and players who have missed
+  games (McLaughlin +0.65 on offense, Cryer +0.57).
+- **Where it breaks.**  The padding does not reach share of possessions, and the within-season test cannot see a
+  player who hardly plays.  Under the eight columns the 104 players of 2026-27 under 150 offensive possessions move by
+  a median of 1.362 against 0.185 under the pair, nearly all upward: Nnaji +2.78 on 24 possessions, Holmes +2.44 on
+  28.  The regulars' median move is 0.208, smaller than the pair's 0.250, because the role columns give back to
+  heavy-minute scorers part of what the pair takes (Wembanyama 10.20 to 9.71 against 8.93 under the pair).
+
+**The next pass, registered before its result.**  The record's own lesson is that when a candidate wins where the
+score is blind, the criterion is split.  So:
+1. the two role columns each split into five by the player's rank in offensive possessions within the fold (top 30,
+   31 to 90, 91 to 150, 151 to 300, 301 and beyond), a weight for each; a tier is kept only if, beside its own
+   shuffled copy, the test is better at a tenth and at a quarter in every era;
+2. a column that names the mechanism the movers point to: his share of his team's possessions in the games he has
+   played less his share of all of them, the missed-games gap, times the fade.  If the plain role column no longer
+   passes beside it, the gap replaces it;
+3. the final set is the pair, turnovers, teammates' offense on the court and whichever role columns survive 1 and 2;
+   it has to clear the same conditions as before, and its 2026-27 table is reported for players under 150
+   possessions beside the pair's.

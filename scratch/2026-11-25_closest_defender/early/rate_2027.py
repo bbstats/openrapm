@@ -96,7 +96,18 @@ def main() -> int:
     print(f"the settings `openrapm build --seasons {args.season}` makes equal the package's PRODUCT: "
           f"{settings == PRODUCT}", flush=True)
     found = json.loads((out / args.weights).read_text())
-    early = {(side, name): w for (side, name), w in zip(found["inputs"], found["early_weights"])}
+    if "additions" in found:
+        # ext_read.py: each column's weight laid on the line's inputs (a group's by the line's own weights)
+        early = {(side, name): w for side, part in found["additions"].items() for name, w in part.items()}
+    else:
+        early = {(side, name): w for (side, name), w in zip(found["inputs"], found["early_weights"])}
+    original_inputs = second_prior.season_second_priors
+
+    def keep_inputs(*a, **k):
+        values, inputs = original_inputs(*a, **k)
+        LOG["inputs"] = inputs
+        return values, inputs
+    second_prior.season_second_priors = keep_inputs
     print(f"early columns: {early}; share played {share_played(args.season, cfg):.4f}, fade "
           f"{fade(share_played(args.season, cfg)):.4f}", flush=True)
     tables = {}
@@ -108,6 +119,8 @@ def main() -> int:
         LOG.clear()
         tables[arm] = rate(cfg, settings, args.season, chosen)
         tables[arm].to_parquet(path, index=False)
+        pd.concat([frame.assign(side=side) for side, frame in LOG["inputs"].items()]).reset_index().to_parquet(
+            out / f"inputs_{args.season}.parquet", index=False)
         line = LOG["line"]
         print(f"{arm}: the line the build fitted for {args.season}, offense box_prior {line['O'][0]:+.4f}, "
               f"twos_made_per100 {line['O'][12]:+.4f}; defense box_prior {line['D'][0]:+.4f}", flush=True)
