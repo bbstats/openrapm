@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## Read 2026-11-26 and 27, nothing built: a proxy for the closest defender and his distance on every shot
+## Read 2026-11-26 to 30, nothing built: a proxy for the closest defender and his distance, then which shot stats settle faster
 
 - **The owner's question** (2026-11-25): without tracking, who the closest defender was on each shot and how far away
   he stood, for a shot-quality model with a shooter adjustment and a defender adjustment.  DECISIONS.md holds every
@@ -67,27 +67,42 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `shared/floor_<season>_RS.parquet` the ten on the floor at every play-by-play row (`shared/floor_log.py`, 40 s).
 - **Rerun, no requests**: `.venv/Scripts/python scratch/2026-11-25_closest_defender/season/season_run.py 2015` (or
   `2026`), about 10 minutes; the lead's checks, `lead_probe/season_check.py` and `season_check_2026.py`.
-- **A THREE-NIGHT PULL IS RUNNING** (the owner, 2026-11-27, through the question tool: "Distance, defender, dribbles,
-  touch (Recommended)").  The other twelve regular seasons: range counts per quarter for all, the defender's categories
-  per quarter only in 2013-14, 2015-16, 2016-17, 2024-25 and 2026-27, dribble and touch counts per game for all;
-  60,682 requests, 34 hours of asking.  Started 2026-11-27 8:47 AM by
-  `nohup bash scratch/2026-11-25_closest_defender/season_pull/run_pull.sh > /dev/null 2>&1 &`.  It asks only from
-  9:30 PM to 9:30 AM, 2 seconds apart, never from 5:55 to 6:25 AM (the morning job), and sleeps through the day; it
-  survives the session, resumes where it stopped, and stops on a file named `STOP` in `season_pull/`.  Order: 2018-19,
-  2013-14 and 2024-25 the first night; 2015-16, 2016-17, 2023-24 the second; 2017-18, 2019-20 to 2022-23 and 2026-27 so
-  far the third.  `season_pull/pull_seasons.py plan` counts what is left; `pull.log`, `requests.csv`, then `DONE` or
-  `FAILED`.  If the machine restarted, run the nohup command again.
-- **Each morning**: the plan count, the failed requests, that the morning job published, then
-  `.venv/Scripts/python scratch/2026-11-25_closest_defender/season/check_season.py <season>` for every season that
-  finished (12 to 15 minutes each, never between 5:55 and 6:25 AM; it refuses a season whose counts are not all on
-  disk unless given `--partial`, prints one table and adds a row to `season/out/seasons_summary.csv`), and the table to
-  the owner.  Rerun from an empty cache it gives 2014-15's and 2025-26's reported numbers.  2018-19 is the first Second
-  Spectrum season to be checked; 2013-14 has a complete log to score.
+- **The pull of every regular season since 2013-14 is all but finished** (the owner, 2026-11-27, through the question
+  tool: "Distance, defender, dribbles, touch (Recommended)").  On disk for 2013-14 to 2025-26: range counts per quarter,
+  the defender's categories per quarter in 2013-14 to 2016-17, 2024-25 and 2025-26 only, dribble and touch counts per
+  game.  Left on 2026-11-30 at 9:30 AM: 1,577 requests, all of 2026-27 so far, which the sleeping process asks from
+  9:30 PM that night (`nohup bash scratch/2026-11-25_closest_defender/season_pull/run_pull.sh > /dev/null 2>&1 &`
+  started it on 2026-11-27; it asks only from 9:30 PM to 9:30 AM, never from 5:55 to 6:25 AM, survives the session,
+  stops on a file named `STOP` in `season_pull/`, and writes `DONE` or `FAILED` there).  Ten requests failed in about
+  74,000, each asked again.  Then: `shared/floor_log.py 2027 RS`, `season/check_season.py 2027`, the row into
+  DECISIONS.md's table.
+- **Every scored season shows the same thing** (DECISIONS.md, "The closest-defender read over two whole seasons", the
+  table of 2013-14 to 2025-26): the range chances gain a make model 0.0029 to 0.0043 a shot, the placebos read zero,
+  dribbles and touch add 0.0014 to 0.0023 on top.  The league serves no tracking counts for 2024-03-09.
+  `.venv/Scripts/python scratch/2026-11-25_closest_defender/season/check_season.py <season>` scores a season in 12 to
+  15 minutes (never between 5:55 and 6:25 AM) and adds its row to `season/out/seasons_summary.csv`; each season's
+  per-shot chances are `season/out/<season>_<dates>d_per_shot.parquet`, its dribble and touch chances
+  `season/cache/<season>_<dates>d_f<dates>_dribble_Q.parquet` and `_touch_Q.parquet`.
+- **Twos are not to be luck-adjusted** (DECISIONS.md, "Is a defense's two-point make-or-miss surprise luck, or the
+  looks it forces?", registered before its result, 2026-11-29).  Two thirds of a team defense's half-season surprise on
+  twos repeats, and the defender's distance is 16% of that, 22% at the rim.  The targets' twos stay as scored.
+- **What the owner is after** (2026-11-30): "better and faster stabilization of stats. whether that be the prior or
+  the target or both".  The read registered for it, "Do the looks make shot stats settle faster?": a shooter's
+  two-point percentage settles in 10 games as raw makes do in 25 when it is rebuilt from where he shoots, his dribbles
+  and his touch time (8 of 8 seasons; another shooter's dribbles and touch gain nothing); where he shoots plus the
+  play-by-play's own shot clock does half of that for every season since 1997; the defender's distance range, the
+  tracked shot clock, threes and team stats do not pass.
+- **IN PROGRESS, 2026-11-30: the screen of those two-point looks** on the within-season test through Box Adj's line
+  (the owner, through the question tool: "Test it in the prior (Recommended)"; no full build, nothing published).  The
+  `screen` agent's work is in `scratch/2026-11-25_closest_defender/screen/`; its brief asks for every candidate beside
+  its shuffled copy by era, the play-by-play looks for 1997 on and the dribble and touch looks for 2014 on, and the
+  gain by share of the season played and by the player's possessions.  If the session ended before it reported, read
+  that folder, then run the read again from its scripts.
 - **Not pulled, the owner's call later**: the playoffs (581 dates); dribbles and touch per quarter (32 requests a date
-  in place of 8; by simulation about twice the gain, and the real per-game counts came in at half to two thirds of
-  their simulated value); a daily pull of the season in progress.
-- **Waits on the owner**: which player a blocked shot's defender is, the closest at the release or the blocker; then
-  the shot-quality model itself.
+  in place of 8); the shot-clock counts (the tracked shot clock added nothing at its best); a daily pull of the season
+  in progress, which any input adopted from these counts would need in the morning job.
+- **Waits on the owner**: the screen's verdict; which player a blocked shot's defender is, the closest at the release
+  or the blocker; the shot-quality model itself.
 
 ## PUBLISHED 2026-11-26, main 473c6b0: the ratings' standard errors (the owner: "publish")
 
