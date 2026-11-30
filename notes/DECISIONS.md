@@ -14788,3 +14788,38 @@ points of two-point percentage; standard errors in the columns beside.
   no reason to weigh those seasons more or to score held-back games on priced twos.  What they do give is the look as
   an input: a team's twos by defender-distance range with a player on and off the court, on offense above all, the
   kind of input Box Adj already reads by zone.
+
+## Do the looks make shot stats settle faster? A read (the owner, 2026-11-30: "what we are looking for here is - better and faster stabilization of stats. whether that be the prior or the target or both"; registered before any result; `scratch/2026-11-25_closest_defender/stabilize/`)
+
+**Why.**  The read above asked the wrong size of question: over half a season of a whole team even make-or-miss luck
+averages out, so the looks could only be a fifth of what repeats.  The owner's aim is how fast a stat settles.  A
+look is known from the first game with almost no noise; a make needs many shots.  In a small sample, 10 games of a
+team, a player's on-court shots, a shooter's first month, a fifth of the real thing measured cleanly can beat all of
+it measured through coin flips.  The make-driven numbers in play: the box-score prior reads effective field-goal
+percentage, true shooting percentage, points per 100 and assists per 100; Box Adj reads the team's makes and misses
+by zone with a player on and off the court; the targets leave twos as scored.
+
+**The read**, every season whose per-shot chances are on disk today (2013-14 to 2016-17, 2018-19, 2023-24 to 2025-26),
+nothing built, no requests.  Each stat is points per attempt, twos and threes apart:
+- a shooter's own shots;
+- a team's opponents' shots, and a team's own;
+- with a player on the floor, the opponents' shots, and his teammates' shots that are not his.
+
+From a unit's first n games, n = 5, 10, 20 and 40, four estimates of its rate over the rest of its season:
+1. **raw, padded**: (makes + k x the league's rate) / (attempts + k);
+2. **play-by-play looks and padded surprise**: the rate the league makes on shots from those locations, plus makes
+   less that, padded by its own constant;
+3. **range looks and padded surprise**: the same with each shot's expected make from its location and its four
+   distance-range chances;
+4. **range, dribble and touch looks and padded surprise**: the same with the dribble and touch chances added.
+
+A shot's expected make comes from a model fitted on other games.  Every constant, and the weight on each look, is
+fitted on the other seasons and applied to the season left out.  The score is squared error against the unit's raw
+rate over its remaining games, weighted by those attempts, the seasons paired.  "Games saved": how many games the
+padded raw rate needs to reach the error estimate 3 or 4 has at 10 games and at 20.
+
+**The rule, set before the numbers.**  The looks make a stat settle faster if estimate 3 or 4 beats estimate 2, the
+play-by-play's own looks, at 10 games and at 20 games in at least 7 of the 8 seasons, and the padded raw rate needs
+at least a fifth more games to match it.  A stat that passes goes on to the within-season test as an input or a
+target piece; one that does not is dropped.  Estimate 2 against estimate 1 is reported beside it: what the
+play-by-play could already do.
