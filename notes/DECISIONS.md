@@ -14994,3 +14994,32 @@ season_ratings_rebuilt_base_step3's 8 seasons nearest its own" and "the boosters
 a season in progress.  Early on, a player's made twos say less about the rest of his season than the line assumes; his
 misses say as much.  A finished season's ratings do not read this; the season in progress does, every morning.  The
 next step is the owner's.
+
+## Box Adj's weights by how much of the season has been played: the design and its rule (the owner, 2026-11-30, through the question tool: "Design it, show me 2026-27 first (Recommended)"; registered before any result; `scratch/2026-11-25_closest_defender/early/`)
+
+**The design.**  Today's line stays exactly as fitted.  Beside it, for a season of which the share s has been played,
+an early column for an input is that input, as the line reads it, times a fade g(s) = 1 - s / 0.75 below three
+quarters of a season and 0 from there on, so a finished season and the line's own three-quarter folds are untouched by
+construction.  Each early column has one weight for every share, fitted through the rating on the other seasons'
+season-so-far folds at a tenth, a quarter and a half together (built as the season in progress is rated: prior scales
+held, the boosters told the share), seasons more than one from the rated one, faded at half-life 8, the line's own
+penalty.  A whole line fitted on one early fold a season is unstable (51,830 against 3,660), which is why only added
+columns are fitted.  The fade's shape was chosen from the weights already read, -0.45, -0.33 and -0.20 at a tenth, a
+quarter and a half, a ratio of 1 to 0.73 to 0.44 against the fade's 1 to 0.77 to 0.38.
+
+**The columns.**  The offense's made twos first, the piece that passed.  Then, one at a time, the other inputs the line
+reads from his own box score, on each end (made and missed threes and free throws, missed twos, rebounds, assists,
+turnovers, steals, blocks, fouls): one is added only if, beside its shuffled copy, the test is better at a tenth and
+at a quarter in each of 1997-2006, 2007-2016 and 2017-2026.  Every candidate's row is reported.
+
+**The checks.**
+1. At a tenth, a quarter and a half: the change against today's line, by era, beside shuffled copies.
+2. At two shares the fit never saw, 0.15 and 0.35, on folds built the same way: the fade's shape has to hold there.
+3. At three quarters and on a finished season: no change, shown in numbers.
+4. Today's 2026-27 ratings, rated as the morning job rates them and again with the early columns at the season's
+   share: the top 20 before and after, in points, and every player moved by more than 0.1.
+
+**The rule, set before the numbers.**  It goes to the owner as a candidate if check 1 is better at a tenth and at a
+quarter in every era and no worse at a half by z +2; check 2 is better at both unseen shares over the 30 seasons at
+z -2 or beyond and in at least two eras each; and check 3 is exact.  A full change to how a season in progress is
+rated, and anything published, waits for the owner's word after check 4's table.
