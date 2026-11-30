@@ -8,6 +8,7 @@ export OPENRAPM_CONFIG="A:/code/spmm/outputs/early_build/config_side.yaml"
 PY=/a/code/spmm/.venv/Scripts/python
 L=/a/code/spmm/outputs/early_build/logs
 W=/a/code/spmm/outputs/within
+failed=0
 for cut in "$@"; do
   systems="off=early_off_cut$cut,on=early_on_cut$cut"
   from="off:rd143,on:rd143"
@@ -15,5 +16,8 @@ for cut in "$@"; do
   if [ -d $W/early_noise_cut$cut ]; then systems="$systems,noise=early_noise_cut$cut"; from="$from,noise:noise_rd143"; fi
   $PY -u scripts/checks/151_wowy.py --systems=$systems --ref=off --step4-from=$from --tag=early_cut$cut \
     > $L/score_cut$cut.log 2>&1
-  echo "score cut $cut exit $? $(date '+%I:%M %p')" >> $L/score.done
+  code=$?
+  echo "score cut $cut exit $code $(date '+%I:%M %p')" >> $L/score.done
+  [ $code -eq 0 ] || failed=1
 done
+exit $failed

@@ -1,7 +1,6 @@
-"""Read-only: 2026-27 as the morning job rates it today against the same build with the early columns on, both built
-by `openrapm build --seasons 2027 --name ...` on the same data (identity.sh's `early_before_2027`, and
-`--early-columns rd143_so_far` under `early_on_2027`; the two-point pair alone under `early_pair_2027` when it is
-there).
+"""Read-only: 2026-27 as the morning job rates it against the same build with the early columns on, built one after
+the other on the same data by `openrapm build --seasons 2027 --name ...` (night.sh): `early_tbl_off`, the shipped
+rating; `early_tbl_on`, `--early-columns rd143_so_far`; `early_tbl_pair`, the two-point pair alone, when it is there.
 
 Prints the top 20 as published and with both fixes, who enters and leaves it, how far players move, every player
 under 150 offensive possessions who moves by more than a point, and where the movement sits in the Detail view's
@@ -30,10 +29,11 @@ def table(name: str) -> pd.DataFrame:
     return frame[frame.season == 2027][KEEP].set_index("player_id")
 
 
-off, on = table("early_before_2027"), table("early_on_2027")
+off, on = table("early_tbl_off"), table("early_tbl_on")
 published = table("product")
 gap = (off.rating_total - published.rating_total.reindex(off.index)).abs().max()
-print(f"the shipped build of today against the published table, 2026-27: largest gap {gap:.1e} over {len(off)} players")
+print(f"the shipped rating built here against the table under the published name, 2026-27: largest gap {gap:.1e} over "
+      f"{len(off)} players (0 unless the data moved between the two builds)")
 assert set(off.index) == set(on.index)
 on = on.reindex(off.index)
 both = pd.DataFrame({"player": off.player_name, "possessions": off.poss_off.round().astype(int),
@@ -44,8 +44,8 @@ both["moved_def"] = on.rating_def - off.rating_def
 both["moved_box_score"] = (on.prior_off - on.box_adj_off) - (off.prior_off - off.box_adj_off)
 both["moved_box_adj"] = on.box_adj_off - off.box_adj_off
 both["moved_games_part"] = on.u_off - off.u_off
-if (out / "season_ratings_early_pair_2027.parquet").exists():
-    pair = table("early_pair_2027").reindex(off.index)
+if (out / "season_ratings_early_tbl_pair.parquet").exists():
+    pair = table("early_tbl_pair").reindex(off.index)
     both.insert(3, "pair_alone", pair.rating_total)
 both.to_csv(out / "early_build" / "table_2027.csv")
 show = [c for c in ("player", "possessions", "published", "pair_alone", "both_fixes", "moved") if c in both.columns]

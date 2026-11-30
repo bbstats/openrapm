@@ -21,8 +21,11 @@ cp $O/rating_errors_product.parquet $O/rating_errors_$N.parquet
 step() {   # $1 the log's name, then the command
   log=$L/candidate_$1.log; shift
   "$@" > "$log" 2>&1
-  echo "candidate $(basename $log .log) exit $? $(date '+%I:%M %p')" >> $L/candidate.done
+  code=$?
+  echo "candidate $(basename $log .log) exit $code $(date '+%I:%M %p')" >> $L/candidate.done
+  [ $code -eq 0 ] || failed=1
 }
+failed=0
 step build $PY -u -m openrapm build --seasons 2027 --name $N --replace-seasons --early-columns rd143_so_far \
   --save-models $N
 rm -rf $O/within/${N}_k10
@@ -32,4 +35,5 @@ step errors $PY -u -m openrapm errors --name $N --seasons 2027 --folds ${N}_k10
 mkdir -p $O/early_build/site_on
 step site $PY -u -m openrapm site --ratings $O/season_ratings_$N.parquet --openrapm-decomposition --power \
   --power-forecast --out-dir $O/early_build/site_on
-echo "candidate ALL DONE $(date '+%I:%M %p')" >> $L/candidate.done
+[ $failed -eq 0 ] && echo "candidate ALL DONE $(date '+%I:%M %p')" >> $L/candidate.done
+exit $failed
