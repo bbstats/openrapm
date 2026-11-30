@@ -55,9 +55,16 @@ OWN_BOX = ["threes_made_per100", "threes_missed_per100", "twos_made_per100", "tw
            "assists_per100", "turnovers_per100", "steals_per100", "blocks_per100", "fouls_per100"]
 
 
-def names() -> list:
+# --second (the lead's follow-up of 2026-11-30): also the role and body inputs shuffled, and a second shuffle of every
+# own-box input, each from its own random draw, so the first shuffle stays as it was; written to sums2_<tag>
+ROLE = ["height_in", "weight_lb", "games_started_share", "team_possession_share"]
+
+
+def names(second: bool = False) -> list:
     today = list(second_prior.INPUT_SETS[INPUT_SET])
     per_side = [*today, *[f"shuffled_{n}" for n in OWN_BOX]]
+    if second:
+        per_side += [*[f"shuffled_{n}" for n in ROLE], *[f"shuffled2_{n}" for n in OWN_BOX]]
     return ["O:fitted", "D:fitted", *[f"O:{c}" for c in per_side], *[f"D:{c}" for c in per_side]]
 
 
@@ -66,7 +73,9 @@ def main() -> int:
     parser.add_argument("--tags", required=True, help="fold-set tags under outputs/within, comma separated")
     parser.add_argument("--seasons", default="")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--second", action="store_true", help="the role and body shuffles and a second shuffle too")
     args = parser.parse_args()
+    prefix, names_file = ("sums2_", "names2.json") if args.second else ("sums_", "names.json")
     cfg = load_config()
     outputs = resolve(cfg, "outputs")
     out = outputs / "direct" / "early"
@@ -75,7 +84,8 @@ def main() -> int:
     shipped = json.loads((outputs / "second_prior" / LINE / "run.json").read_text())
     assert shipped["inputs"] == today, "the line's run.json names other inputs"
     scale = shipped["type_scale"]
-    (out / "names.json").write_text(json.dumps(dict(names=names(), today=today, own_box=OWN_BOX), indent=0))
+    (out / names_file).write_text(json.dumps(dict(names=names(args.second), today=today, own_box=OWN_BOX, role=ROLE),
+                                              indent=0))
     within = pd.read_csv(outputs / "direct" / "looks_held" / "within.csv").set_index("season")
     seasons = SEASONS if not args.seasons else [int(s) for s in args.seasons.split(",")]
     saved_all = load_models(outputs, MODELS)
@@ -85,7 +95,7 @@ def main() -> int:
         stints = whole = shared = None
         saved = season_models(saved_all, season)
         for tag in args.tags.split(","):
-            sums_dir = out / f"sums_{tag}"
+            sums_dir = out / f"{prefix}{tag}"
             sums_dir.mkdir(parents=True, exist_ok=True)
             path = sums_dir / f"season_{season}.npz"
             if path.exists() and not args.force:
@@ -110,6 +120,16 @@ def main() -> int:
                 mixed = np.column_stack([rng.permutation(frame[c].to_numpy()) for c in OWN_BOX])
                 extra[side] = pd.concat([frame, pd.DataFrame(mixed, index=frame.index,
                                                              columns=[f"shuffled_{c}" for c in OWN_BOX])], axis=1)
+            if args.second:
+                rng_role, rng_two = np.random.default_rng([season, 2612]), np.random.default_rng([season, 2613])
+                for side in ("O", "D"):
+                    frame = inputs[side][today].astype(float)
+                    role = np.column_stack([rng_role.permutation(frame[c].to_numpy()) for c in ROLE])
+                    two = np.column_stack([rng_two.permutation(frame[c].to_numpy()) for c in OWN_BOX])
+                    extra[side] = pd.concat([extra[side],
+                                             pd.DataFrame(role, index=frame.index, columns=[f"shuffled_{c}" for c in ROLE]),
+                                             pd.DataFrame(two, index=frame.index,
+                                                          columns=[f"shuffled2_{c}" for c in OWN_BOX])], axis=1)
             fit_ids, _ = fold_games(directory, fold)
             fit = fit_designs(season, cfg, whole, fit_ids)
             # from three quarters on the fold's prior scales are its own fitted ones (blended all the way), so its

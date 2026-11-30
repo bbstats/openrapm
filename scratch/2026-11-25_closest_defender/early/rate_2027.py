@@ -84,6 +84,9 @@ def rate(cfg, settings, season: int, early: dict) -> pd.DataFrame:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--season", type=int, default=2027)
+    parser.add_argument("--weights", default="weights_2027.json", help="the early weights, in outputs/direct/early")
+    parser.add_argument("--arms", default="shipped,early")
+    parser.add_argument("--label", default="early", help="the early arm's name in the file written")
     args = parser.parse_args()
     cfg = load_config()
     out = resolve(cfg, "outputs") / "direct" / "early"
@@ -92,18 +95,24 @@ def main() -> int:
     settings = replace(settings, shrink=shrink_options(settings.shrink, flags), swap=swap_options(settings.swap, flags))
     print(f"the settings `openrapm build --seasons {args.season}` makes equal the package's PRODUCT: "
           f"{settings == PRODUCT}", flush=True)
-    found = json.loads((out / "weights_2027.json").read_text())
+    found = json.loads((out / args.weights).read_text())
     early = {(side, name): w for (side, name), w in zip(found["inputs"], found["early_weights"])}
     print(f"early columns: {early}; share played {share_played(args.season, cfg):.4f}, fade "
           f"{fade(share_played(args.season, cfg)):.4f}", flush=True)
     tables = {}
-    for arm, chosen in (("shipped", {}), ("early", early)):
+    for arm, chosen in (("shipped", {}), (args.label, early)):
+        path = out / f"rated_{args.season}_{arm}.parquet"
+        if arm == "shipped" and "shipped" not in args.arms.split(","):
+            tables[arm] = pd.read_parquet(path)
+            continue
         LOG.clear()
         tables[arm] = rate(cfg, settings, args.season, chosen)
-        tables[arm].to_parquet(out / f"rated_{args.season}_{arm}.parquet", index=False)
+        tables[arm].to_parquet(path, index=False)
         line = LOG["line"]
         print(f"{arm}: the line the build fitted for {args.season}, offense box_prior {line['O'][0]:+.4f}, "
               f"twos_made_per100 {line['O'][12]:+.4f}; defense box_prior {line['D'][0]:+.4f}", flush=True)
+    a, b = tables["shipped"], tables[args.label]
+    tables = {"shipped": a, "early": b}
     keys = ["player_id", "rating_off", "rating_def", "rating_total", "prior_off", "prior_def", "u_off", "u_def"]
     a, b = (tables[arm][keys].set_index("player_id") for arm in ("shipped", "early"))
     moved = (b - a.reindex(b.index))

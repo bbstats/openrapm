@@ -15097,3 +15097,43 @@ on, though every weight is fitted without the rated season.  Nothing was fitted 
 fade runs 0.87 to 1.  Nurkic on 80 possessions moves 0.55.  The package applies one set of weights to every share;
 the morning job and the Detail view's Box score column would need the change.  The year-over-year test reads 0 by
 construction.
+
+**The four columns explained and attacked, 2026-11-30** (`early/follow_read.py`, `pieces_2027.py`, `share_check.py`,
+`pair_table.py`; `outputs/direct/early/follow_*.csv`, `pieces_2027.csv`; the lead's `lead_probe/pair_top20.py`).
+- **Made and missed twos together mark down a high two-point percentage early, not a high volume.**  In 2026-27 the
+  made-twos piece is -2.35 for Antetokounmpo and -2.33 for Wembanyama, the missed-twos piece +0.64 and +0.73;
+  Gilgeous-Alexander -1.70 and +1.22.
+- **Fouls stand in for playing time.**  The piece raises reserves who foul a lot on few possessions (Essengue +1.10,
+  Bona +0.92) and lowers starters who foul little (Bey, Lillard, Herro about -0.47); fouls per 100 correlate -0.49
+  with possessions and -0.48 with share of team possessions.  With an early column for share of team possessions
+  beside it the fouls column gains +0.010 at a tenth and -0.008 at a quarter: nothing.  Height does not take it.
+  Share of team possessions in fouls' place reads -0.775 and -0.745 and passes every era, its early weight about
+  -0.96 against the line's +0.57 in all 30 seasons: a large share of possessions is trusted too much early (Jokic
+  -0.62, Murray -0.58, Brunson -0.52).  That input was outside the registered list.
+- **Turnovers** are small, 0.11 on average, easing the penalty on ball handlers (Doncic +0.48).
+- **The selection is not the source.**  Forward steps over shuffled copies alone, two shuffles, find at most -0.024
+  at a tenth and -0.009 at a quarter.  Chosen on the even seasons the set (made twos, fouls, missed twos, missed free
+  throws) reads -0.851 at a tenth and -0.617 at a quarter on the odd ones, 14 and 13 of 15; chosen on the odd seasons
+  alone nothing passes, made twos failing 1997-2006 at a quarter by +0.043.
+- **The first two weeks.**  On a set at a twentieth of a season the four read -1.137 (z -8.67, 30 of 30); holding the
+  fade at its value at a tenth instead is a tie, -0.004 with a standard error of 0.008.
+- **Few possessions.**  Padding does not keep the moves small: under 150 offensive possessions the median move is
+  0.295 against 0.233 at 250 or more.  Nurkic's +0.55 on 80 possessions is fouls +0.38 and made twos +0.32.
+
+**The two-point pair alone** passes every check by itself, shuffled copies between -0.019 and +0.014:
+
+| share | change | z | 1997-2006 | 2007-2016 | 2017-2026 | the four inputs |
+|---|---|---|---|---|---|---|
+| a tenth | -0.627 | -5.11 | -0.586 | -0.634 | -0.661 | -0.955 |
+| 0.15, never fitted | -0.462 | -4.29 | better | better | better | -0.735 |
+| a quarter | -0.330 | -4.60 | -0.306 | -0.342 | -0.343 | -0.578 |
+| 0.35, never fitted | -0.244 | -3.78 | better | better | better | -0.409 |
+| a half | -0.147 | -3.77 | better | better | better | -0.275 |
+
+2026-27 under the pair: Wembanyama 10.20 to 8.93, Doncic 7.10 to 6.70, Antetokounmpo 6.12 to 4.75, Flagg 5.66 to
+5.34, Curry 5.52 to 5.24, Towns 4.87 to 4.22, Jokic 4.77 to 4.23, Sengun 4.71 to 4.26; Caruso comes into the top 20
+at 2.99 and Avdija leaves it; 361 of 484 players move by more than 0.1, the regulars' median move 0.250.
+
+**Where it stands.**  The two-point pair is the candidate that is understood.  The fouls column is not to be built.
+The registered list held only his own box score; the line's role, body, context and team-zone inputs have not been
+offered an early column, and one of them, share of team possessions, reads larger than the pair.
