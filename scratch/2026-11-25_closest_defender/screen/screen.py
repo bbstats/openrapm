@@ -32,7 +32,7 @@ for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 import numpy as np
 import pandas as pd
 
-from openrapm import rating_line, second_prior
+from openrapm import prior_rapm, rating_line, second_prior
 from openrapm.commands.build import season_lineup_rows, step4_folds, within_layer_multipliers
 from openrapm.commands.second_prior import (RatingSeason, check_fit_designs, fold_inputs, fold_players,
                                             held_back_stints, stored_box)
@@ -54,10 +54,15 @@ SEASONS = list(range(1997, 2027))
 CANDS = ["a_loc", "a_clock", "a_surprise", "c_loc", "c_clock", "c_surprise", "b_dt", "b_surprise", "cb_dt", "cb_surprise",
          "a_raw", "c_raw"]
 TIER_NAMES = ["top30", "31_90", "91_150", "151_300", "301_up"]
+# the line's own shooting inputs, each given a shuffled copy (the held-scale round of 2026-11-30)
+LINE_SHOOTING = ["twos_made_per100", "twos_missed_per100", "threes_made_per100", "threes_missed_per100",
+                 "free_throws_made_per100", "free_throws_missed_per100"]
+# outputs/direct/<LOOKS_OUT>: "looks" for the first rounds, "looks_held" for the held-scale round
+OUT_NAME = os.environ.get("LOOKS_OUT", "looks")
 
 
 def out_dir(cfg) -> Path:
-    return resolve(cfg, "outputs") / "direct" / "looks"
+    return resolve(cfg, "outputs") / "direct" / OUT_NAME
 
 
 def prepare(args) -> int:
@@ -73,6 +78,8 @@ def prepare(args) -> int:
     tiers = [f"{c}@{t}" for c in CANDS for t in TIER_NAMES]
     candidates = [*CANDS, *tiers]
     per_side = [*today, *candidates, *[f"shuffled_{c}" for c in CANDS], *[f"shuffled_{c}" for c in tiers]]
+    if OUT_NAME != "looks":
+        per_side += [f"shuffled_line_{c}" for c in LINE_SHOOTING]
     names = ["O:fitted", "D:fitted", *[f"O:{c}" for c in per_side], *[f"D:{c}" for c in per_side]]
     within = within_layer_multipliers(cfg, sorted({f.season for f in folds}), folds, where, shrink)
     within.to_csv(out / "within.csv", index=False)
@@ -107,6 +114,11 @@ def with_candidates(inputs: dict, meta: dict, cands: pd.DataFrame, rng) -> dict:
         extra = pd.DataFrame(np.column_stack([values, split, shuffled, split_shuffled]), index=frame.index,
                              columns=[*CANDS, *tier_names, *[f"shuffled_{c}" for c in CANDS],
                                       *[f"shuffled_{c}" for c in tier_names]])
+        if any(n.startswith("O:shuffled_line_") for n in meta["names"]):
+            line = frame[LINE_SHOOTING].astype(float).to_numpy()
+            mixed = np.column_stack([rng.permutation(line[:, j]) for j in range(len(LINE_SHOOTING))])
+            extra = pd.concat([extra, pd.DataFrame(mixed, index=frame.index,
+                                                   columns=[f"shuffled_line_{c}" for c in LINE_SHOOTING])], axis=1)
         out[side] = pd.concat([frame[meta["today"]].astype(float), extra], axis=1)
     return out
 
@@ -133,6 +145,22 @@ def date_fold_inputs(fold, directory: Path, stints: pd.DataFrame, saved: dict, s
             held_ids)
 
 
+def held_check(fold, designs: dict, penalty: float) -> float:
+    """check_fit_designs with each fold's prior scales as it stored them: a fold rated with held scales
+    (`openrapm folds --hold-prior-scale`) has to be refitted at those, not at freely fitted ones.  Fitted scales are
+    reproduced the same way, since holding a scale at its fitted value changes nothing."""
+    worst = 0.0
+    offence, defence = fold.rows["O"].set_index("player_id"), fold.rows["D"].set_index("player_id")
+    held = (float(offence.prior_scale_off.iloc[0]), float(offence.prior_scale_def.iloc[0]))
+    prior_o, prior_d = offence.prior_raw_off.to_dict(), (-defence.prior_raw_def).to_dict()
+    for target, stored, column in ((TEST.targets.offence, offence.prior_off + offence.u_off, "offense"),
+                                   (TEST.targets.defence, -(defence.prior_def + defence.u_def), "defense")):
+        fitted = prior_rapm.fit(designs[target], prior_o, prior_d, penalty, scale=held).ratings.set_index("player_id")
+        gap = (fitted[column].reindex(stored.index) - stored).dropna()
+        worst = max(worst, float((gap - gap.mean()).abs().max()))
+    return worst
+
+
 def build(args) -> int:
     cfg = load_config()
     out = out_dir(cfg)
@@ -142,12 +170,14 @@ def build(args) -> int:
         directory = resolve(cfg, "within") / args.date
         folds = load_folds(directory, (1997, 2026), splits=("date",))
         where = {fold.stem: directory for fold in folds}
-        sums_dir, cands_dir = out / f"sums_{args.date}", out / "cands" / args.date
+        sums_dir = out / f"sums_{args.date}"
+        # the candidates depend on the fold's games only, so a held-scale fold set reads its unheld twin's
+        cands_dir = resolve(cfg, "outputs") / "direct" / "looks" / "cands" / (args.cands or args.date)
     else:
         folds, where = step4_folds(cfg, replace(TEST.shrink, folds_tag=FOLDS_TAG))
         sums_dir, cands_dir = out / "sums", out / "cands" / "rebuilt_base"
     sums_dir.mkdir(parents=True, exist_ok=True)
-    split_dir = out / "models"
+    split_dir = resolve(cfg, "outputs") / "direct" / "looks" / "models"
     saved_all = None if (split_dir / "season_2026.pkl").exists() else load_models(resolve(cfg, "outputs"), MODELS)
     designs = DesignCache(cfg, keep=1)
     k_today, k_all = len(meta["today"]), len(meta["names"]) // 2 - 1
@@ -183,7 +213,8 @@ def build(args) -> int:
             fit_ids, _ = fold_games(directory, fold)
             fit = fit_designs(season, cfg, whole, fit_ids)
             if number == 0:
-                ridge_gap = check_fit_designs(fold, fit, shared.penalty)
+                ridge_gap = held_check(fold, fit, shared.penalty) if args.date else check_fit_designs(fold, fit,
+                                                                                                       shared.penalty)
                 # the package's tolerance is 1e-3; a date fold's ridge on a quarter of a season refits to 1.4e-3 in
                 # 1998, so date folds are held to 1e-2 and the gap printed
                 assert ridge_gap < (1e-2 if args.date else 1e-3), (fold.stem, ridge_gap)
@@ -219,6 +250,7 @@ def main() -> int:
     parser.add_argument("command", choices=("prepare", "build"))
     parser.add_argument("--seasons", default="")
     parser.add_argument("--date", default="")
+    parser.add_argument("--cands", default="", help="the candidates' fold-set tag, when not --date's")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     return prepare(args) if args.command == "prepare" else build(args)
