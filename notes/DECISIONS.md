@@ -14965,3 +14965,32 @@ makes is better at a tenth and at a quarter in each of 1997-2006, 2007-2016 and 
 copy, with a weight of the same sign in every era.  If it holds, the next step is the owner's: Box Adj's weights by
 how much of the season has been played, read on the season-so-far folds and then a full build.  If the gain falls to
 the shuffled copy's size, the first reading was the prior scale and the lead is closed.
+
+**The result, 2026-11-30: the lead stands by the rule** (`screen/date_folds_held.sh`, `held_read.py`; folds
+`outputs/within/looks_cut10_held`, `looks_cut25_held`, `looks_cut50_held`, each passing its 810 checks; tables in
+`outputs/direct/looks_held/`).  The fold runs say "every fold's prior scales held at the mean of
+season_ratings_rebuilt_base_step3's 8 seasons nearest its own" and "the boosters are told its share of the season".
+
+| share of the season | change | z | better of 30 | 1997-2006 | 2007-2016 | 2017-2026 | shuffled copy | weight by era |
+|---|---|---|---|---|---|---|---|---|
+| a tenth | -0.273 | -3.49 | 23 | -0.196 | -0.378 | -0.245 | -0.002 | -0.45, -0.54, -0.57 |
+| a quarter | -0.142 | -3.17 | 26 | -0.141 | -0.165 | -0.118 | +0.008 | -0.33, -0.36, -0.42 |
+| a half | -0.040 | -1.10 | 19 | +0.024 | -0.162 | +0.019 | +0.012 | -0.20, -0.22, -0.28 |
+
+- The added column of two-point makes is better at a tenth and at a quarter in every era, by far more than its
+  shuffled copy, its weight below zero in all 30 seasons at both shares.  At a half it is a tie that fails two eras.
+- **The lead's worry was misplaced.**  The numbers equal the first reading's to the third decimal because the screen
+  never reads a fold's own prior scale: the line's weights are fitted across the training seasons, and a fold's own
+  ratings enter only through the stand-in given to unrated players.  Fitted early the scales do run high and swing
+  (offense 5.40 at a tenth against 4.43 held, spread 0.74 against 0.49), which is why the season in progress holds
+  them, but that is not what this read measures.
+- The line's own shooting inputs, each refitted alone at a quarter, now beside shuffled copies: twos made -0.158
+  (z -2.54, 23 of 30, eras -0.046, -0.186, -0.243, shuffled +0.006); free throws made -0.093 (fails 1997-2006);
+  threes made -0.071 (fails 2007-2016); the three misses within 0.015 of zero.
+- 2026's first-quarter fold, before team totals are held: Antetokounmpo -1.25, Ayton -1.21, Jokic -1.20, Kalkbrenner
+  -1.01, Duren -0.88; Carrington +0.72, Morant +0.68, Walker +0.68, Dillingham +0.68, Cam Thomas +0.62.
+
+**What it means.**  Box Adj's line is fitted on folds that hold three quarters of a season and is applied unchanged to
+a season in progress.  Early on, a player's made twos say less about the rest of his season than the line assumes; his
+misses say as much.  A finished season's ratings do not read this; the season in progress does, every morning.  The
+next step is the owner's.
