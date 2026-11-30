@@ -14929,3 +14929,39 @@ players.  Below 0 is better.
 
 **The verdict.**  The dribble and touch looks, the play-by-play looks and the distance ranges are not inputs to the
 ratings: nothing built.  The lead that came out of it is the early-season weight on box-score makes.
+
+## Early in a season the folds want a player's made twos counted less: a lead, and the read that has to confirm it (registered 2026-11-30 before its result; `scratch/2026-11-25_closest_defender/screen/follow_up.py`)
+
+**Which way the weight points** (the `screen` agent, from the built weights and the players moved, as the rule on
+describing an effect asks).  In points of offensive rating per possession-weighted standard deviation of the column:
+
+| column | fitted on | 2026 | range over 30 seasons | 1997-2006 | 2007-2016 | 2017-2026 |
+|---|---|---|---|---|---|---|
+| added: his two-point makes per 100, less the league's | first tenth | -0.48 | -0.92 to -0.01 | -0.45 | -0.54 | -0.57 |
+| added: the same | first quarter | -0.30 | -0.55 to -0.19 | -0.33 | -0.36 | -0.42 |
+| added: the same | first half | -0.24 | -0.36 to -0.16 | -0.20 | -0.22 | -0.28 |
+| the line's own twos made per 100 | random three-quarter folds | +0.38 | +0.38 to +0.81 | +0.53 | +0.56 | +0.57 |
+| the line's own twos missed per 100 | random three-quarter folds | -0.20 | -0.37 to +0.01 | -0.09 | -0.21 | -0.28 |
+
+Refitted one at a time on the other seasons' first-quarter folds, the rest of the line held: twos made +0.38 to +0.04
+in 2026, a third of its weight at the median, the test better by 0.159 (z -2.55, 23 of 30, every era); free throws
+made half their weight (-0.094, fails 1997-2006); threes made half (-0.071, fails 2007-2016); the misses about
+unchanged.  In 2026's first-quarter fold it lowers Antetokounmpo 1.25, Ayton 1.22, Jokic 1.21 and other efficient big
+men, and raises lower-percentage guards by 0.55 to 0.72, before the team totals are held.
+
+**What is not yet shown.**  Those early folds were built with `openrapm folds --cut` alone, so each fold's ridge
+fitted its own prior scales on a tenth or a quarter of a season.  The season in progress is not rated that way: its
+prior scales are held at the 8 nearest seasons' mean through a quarter of the season and move to its own by three
+quarters (experiment 109, because fitted on a season's first games they swing), and the record's early folds were
+built with `--hold-prior-scale` for that reason.  A prior scale fitted too high on a hot start would look like makes
+counted too much.  No shuffled copy of the line's own inputs is in the saved sums either.
+
+**The read.**  The same three early folds built as the season in progress is rated, `--hold-prior-scale
+season_ratings_rebuilt_base_step3 --blend-through 0.75 --blend-from 0.25`; the screen's sums on them; the added
+column of two-point makes and the one-at-a-time refits of the line's six shooting inputs, each beside a shuffled copy.
+
+**The rule, set before the numbers.**  The lead stands if, on the held-scale folds, the added column of two-point
+makes is better at a tenth and at a quarter in each of 1997-2006, 2007-2016 and 2017-2026, by more than its shuffled
+copy, with a weight of the same sign in every era.  If it holds, the next step is the owner's: Box Adj's weights by
+how much of the season has been played, read on the season-so-far folds and then a full build.  If the gain falls to
+the shuffled copy's size, the first reading was the prior scale and the lead is closed.
