@@ -8,6 +8,7 @@
     openrapm folds     the within-season folds: each season rated from three quarters of its games
     openrapm errors    every rating's standard error, from the folds that hold back a tenth of a season's games
     openrapm second-prior   the sums Box Adj's line is fitted on, from the folds' held-back games
+    openrapm early-columns  the sums Box Adj's early columns are fitted on, from folds of each season so far
     openrapm site      the site's data: docs/data/ratings.json, and the Detail view's, similarity, power and bias
                        pages' files when asked
     openrapm compare   two parquet tables, value by value
@@ -34,6 +35,7 @@ from pathlib import Path
 
 from ..data.legacy_names import feature_set_name, target_name
 from ..settings import (
+    EARLY_COLUMN_SETS,
     PREDICTIONS,
     PRODUCT,
     ROW_LABELS,
@@ -154,7 +156,8 @@ def chosen_settings(args: argparse.Namespace) -> Settings:
                                  second_prior_inputs=args.second_prior_inputs,
                                  second_prior_nearest=int(args.second_prior_nearest),
                                  second_prior_halflife=float(args.second_prior_halflife),
-                                 box_first=bool(args.box_first)))
+                                 box_first=bool(args.box_first),
+                                 early_columns=args.early_columns, early_columns_set=args.early_columns_set))
 
 
 def table_stem(text: str) -> str:
@@ -212,13 +215,19 @@ def _run_folds(args: argparse.Namespace, cfg: dict) -> int:
     return run_folds(cfg, args.models, args.base, args.seasons, args.tag, args.reproduce_only, args.pieces,
                      args.whole_season_inputs, args.whole_season_context, args.folds_per_repeat, args.repeats,
                      args.cut, args.so_far, args.hold_prior_scale, args.blend_through, args.blend_from,
-                     args.in_progress)
+                     args.in_progress, args.early_columns, args.early_columns_set)
 
 
 def _run_second_prior(args: argparse.Namespace, cfg: dict) -> int:
     from .second_prior import run_second_prior
     return run_second_prior(cfg, args.models, args.folds, args.tag, args.seasons, argv=args.argv, inputs=args.inputs,
                             target=args.target)
+
+
+def _run_early_columns(args: argparse.Namespace, cfg: dict) -> int:
+    from .early_columns import run_early_columns
+    return run_early_columns(cfg, [tag for tag in args.folds.split(",") if tag], args.tag, args.line, args.inputs,
+                             args.seasons, argv=args.argv)
 
 
 def _run_site(args: argparse.Namespace, cfg: dict) -> int:
@@ -340,6 +349,15 @@ def _add_setting_options(parser) -> None:
     parser.add_argument("--box-first", action=argparse.BooleanOptionalAction, default=PRODUCT.prior.box_first,
                         help="the Detail view's Box score column from his own stats' weights learned alone, Box Adj "
                              "the rest of the same prior; no rating moves (default %(default)s)")
+    parser.add_argument("--early-columns", metavar="TAG", default=PRODUCT.prior.early_columns,
+                        help="Box Adj early in a season: a season in progress short of three quarters of its games is "
+                             "rated on its line plus the early columns, their weights fitted on "
+                             "outputs/early_columns/<TAG>/, which `openrapm early-columns` writes.  Empty: off, the "
+                             "line alone (default, shipped)")
+    parser.add_argument("--early-columns-set", choices=EARLY_COLUMN_SETS, default=PRODUCT.prior.early_columns_set,
+                        help="which early columns, a key of early_columns.SETS: twos_and_missed_games, the offense's "
+                             "made and missed twos and its missed-games gap; twos, the two-point columns alone "
+                             "(default %(default)s)")
 
 
 def _add_folds_tag(parser) -> None:
@@ -624,6 +642,13 @@ def _add_folds(commands) -> None:
     folds.add_argument("--blend-from", type=parse_share, default=PRODUCT.ridge.held_scale_blend_from, metavar="SHARE",
                        help="with --blend-through: held in full until SHARE of the season, the line from there "
                             "(default %(default)s, as shipped; 0 is the line from the first game)")
+    folds.add_argument("--early-columns", metavar="TAG", default=None,
+                       help="Box Adj's early columns for a rating of a season short of three quarters of its games (a "
+                            "--cut fold, the season in progress), their weights fitted on "
+                            "outputs/early_columns/<TAG>/; an empty TAG turns them off.  Default: as the saved "
+                            "boosters' build had them")
+    folds.add_argument("--early-columns-set", choices=EARLY_COLUMN_SETS, default=None,
+                       help="which early columns, a key of early_columns.SETS (default: the saved boosters' build's)")
     folds.add_argument("--in-progress", action="store_true",
                        help="the seasons are in progress and --models their own boosters, saved by the build that "
                             "rated them (`openrapm build --save-models`): the season so far and every fold are rated "
@@ -687,6 +712,30 @@ def _add_second_prior(commands) -> None:
                              "out of what the line may claim; rating, the within-season test itself, through the ridge "
                              "(rating_line.py) (default %(default)s)")
     second.set_defaults(run=_run_second_prior)
+
+
+def _add_early_columns(commands) -> None:
+    early = commands.add_parser(
+        "early-columns", help="the sums Box Adj's early columns are fitted on, from folds of each season so far",
+        description="For every season-so-far fold (`openrapm folds --cut`): each player's line inputs and his "
+                    "missed-games gap from the fit games, and the fold's share of the within-season test's normal "
+                    "equations over them, as `openrapm second-prior --target rating` writes the line's own.  Writes "
+                    "outputs/early_columns/<TAG>/, which `rate --early-columns TAG` and `build --early-columns TAG` "
+                    "fit the early weights on.")
+    early.add_argument("--folds", required=True, metavar="TAG",
+                       help="the season-so-far fold sets, comma-separated folders under outputs/within/, each built "
+                            "by `openrapm folds --cut` from the boosters the line was fitted on, e.g. "
+                            "looks_cut10_held,looks_cut25_held,looks_cut50_held")
+    early.add_argument("--tag", required=True, help="the folder under outputs/early_columns/")
+    early.add_argument("--line", metavar="TAG", default=PRODUCT.prior.second_prior,
+                       help="the line the early columns stand beside, outputs/second_prior/<TAG>/ (default "
+                            "%(default)s)")
+    early.add_argument("--inputs", choices=SECOND_PRIOR_INPUTS, default=PRODUCT.prior.second_prior_inputs,
+                       help="the line's inputs, a key of second_prior.INPUT_SETS (default %(default)s)")
+    early.add_argument("--seasons", type=parse_seasons, default=None,
+                       help="the seasons to write: 2026, 2017-2026 or 2017,2018 (default every season of the line's "
+                            "folds)")
+    early.set_defaults(run=_run_early_columns)
 
 
 def parse_date(text: str) -> str:
@@ -775,6 +824,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_folds(commands)
     _add_errors(commands)
     _add_second_prior(commands)
+    _add_early_columns(commands)
     _add_site(commands)
     _add_compare(commands)
     _add_glossary(commands)

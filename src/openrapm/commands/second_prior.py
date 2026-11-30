@@ -78,10 +78,13 @@ def stored_box(players: pd.DataFrame) -> dict:
             "D": pd.Series(-defence.prior_raw_def.to_numpy(float), index=defence.player_id.to_numpy())}
 
 
-def fold_answers(players: pd.DataFrame, saved: dict) -> tuple[dict, float]:
+def fold_answers(players: pd.DataFrame, saved: dict, share: float = 1.0) -> tuple[dict, float]:
     """({"O", "D"}: every saved booster's answer for the fold's players, second_prior.BoosterAnswers), the largest gap
-    between the box-score prior those answers give and the one the fold stored."""
-    answers = {side: second_prior.booster_answers(saved_booster(saved[side]), prior_rows(players, side, saved[side]))
+    between the box-score prior those answers give and the one the fold stored.  `share` is the share of a season the
+    boosters are told the fit games cover: 1 for a fold drawn over a whole season, a season-so-far fold's own
+    `rated_share` (`openrapm folds --cut`)."""
+    answers = {side: second_prior.booster_answers(saved_booster(saved[side]),
+                                                  prior_rows(players, side, saved[side], share))
                for side in SIDES}
     box = stored_box(players)
     gap = max(float(np.nanmax(np.abs(second_prior.own_priors(answers[side]).reindex(box[side].index).to_numpy()
@@ -108,12 +111,13 @@ def inputs_frame(inputs: dict, fold) -> pd.DataFrame:
     return frame.assign(season=fold.season, repeat=fold.repeat, fold=fold.fold)
 
 
-def fold_inputs(fold, directory: Path, stints: pd.DataFrame, saved: dict, scale: dict | None, input_set: str | None):
+def fold_inputs(fold, directory: Path, stints: pd.DataFrame, saved: dict, scale: dict | None, input_set: str | None,
+                share: float = 1.0):
     """One fold's line inputs: ({"O", "D"}: from its fit games, the prior check's largest gap, the fit games' stint
-    rows, the held-back game ids)."""
+    rows, the held-back game ids).  `share` as in `fold_answers`."""
     fit_ids, held_ids = fold_games(directory, fold)
     players = fold_players(directory, fold.stem)
-    answers, gap = fold_answers(players, saved)
+    answers, gap = fold_answers(players, saved, share)
     game = stints.game_id.astype(str)
     fit_stints = stints[game.isin(fit_ids).to_numpy()]
     context = second_prior.context_numbers(fit_stints, answers["O"], answers["D"])
@@ -159,17 +163,24 @@ def held_back_stints(season: RatingSeason, directory: Path, fold) -> rating_line
                                 stand_in=(fold.fill_o, fold.fill_d))
 
 
-def check_fit_designs(fold, designs: dict, penalty: float, targets: Targets = TEST.targets) -> float:
+def check_fit_designs(fold, designs: dict, penalty: float, targets: Targets = TEST.targets,
+                      stored_scales: bool = False) -> float:
     """The largest gap between step 3 refitted on `designs` and the ratings the fold stored, each end's level aside:
-    these are the fold's own fit games and targets, or the sums would read another ridge than the folds rate with."""
+    these are the fold's own fit games and targets, or the sums would read another ridge than the folds rate with.
+    With `stored_scales`, the refit holds the prior scales at the ones the fold stored, as a fold rated with held
+    scales has to be refitted (`openrapm folds --hold-prior-scale`); a fitted scale held at its own value changes
+    nothing."""
     worst = 0.0
     offence, defence = fold.rows["O"].set_index("player_id"), fold.rows["D"].set_index("player_id")
+    held = ({"scale": (float(offence.prior_scale_off.iloc[0]), float(offence.prior_scale_def.iloc[0]))}
+            if stored_scales else {})
     # the prior step 3 read before its scale: Box Adj's, or the box-score prior's in folds rated without Box Adj
     read = "second_prior_raw" if "second_prior_raw_off" in offence.columns else "prior_raw"
     prior_o, prior_d = offence[f"{read}_off"].to_dict(), (-defence[f"{read}_def"]).to_dict()
     for target, stored, column in ((targets.offence, offence.prior_off + offence.u_off, "offense"),
                                    (targets.defence, -(defence.prior_def + defence.u_def), "defense")):
-        fitted = prior_rapm.fit(designs[target], prior_o, prior_d, penalty).ratings.set_index("player_id")[column]
+        fitted = prior_rapm.fit(designs[target], prior_o, prior_d, penalty,
+                                **held).ratings.set_index("player_id")[column]
         gap = (fitted.reindex(stored.index) - stored).dropna()
         worst = max(worst, float((gap - gap.mean()).abs().max()))
     return worst
@@ -185,6 +196,15 @@ def fold_rating_sums(fold, directory: Path, stints: pd.DataFrame, saved: dict, s
         ridge_gap = check_fit_designs(fold, designs, season.penalty, season.targets)
         if not ridge_gap < RIDGE_TOLERANCE:
             raise SystemExit(f"{fold.stem}: step 3 refitted here misses the fold's ratings by {ridge_gap:.1e}")
+    sums = input_rating_sums(fold, directory, inputs, fit_stints, designs, season)
+    return sums, inputs_frame(inputs, fold), gap
+
+
+def input_rating_sums(fold, directory: Path, inputs: dict, fit_stints: pd.DataFrame, designs: dict,
+                      season: RatingSeason) -> rating_line.RatingSums:
+    """One fold's rating_line.RatingSums over the two fitted parts and the columns of `inputs`, {"O", "D"}: one row a
+    player from the fit games, whose lineup rows are `fit_stints` and whose designs are `designs`: the line's own
+    inputs (`fold_rating_sums`), or those and more (commands/early_columns.py)."""
     design = designs[season.targets.offence]
     players, context = design_blocks(design)
     ids = design.spec.players["player_id"].to_numpy(dtype=np.int64)
@@ -193,9 +213,8 @@ def fold_rating_sums(fold, directory: Path, stints: pd.DataFrame, saved: dict, s
     offence, defence, explained = rating_line.ridge_parts(
         players, context, np.asarray(design.w, dtype=float), np.asarray(design.y, dtype=float),
         np.asarray(designs[season.targets.defence].y, dtype=float), priors, season.penalty)
-    sums = rating_line.held_back_sums(held_back_stints(season, directory, fold), (offence, defence), priors, explained,
+    return rating_line.held_back_sums(held_back_stints(season, directory, fold), (offence, defence), priors, explained,
                                       season.within)
-    return sums, inputs_frame(inputs, fold), gap
 
 
 def rating_season(cfg: dict, season: int, season_folds: list, where: dict, saved: dict, within: pd.DataFrame,

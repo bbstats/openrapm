@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .. import box_prior, prior_rapm, prior_shrink, rapm, second_prior, swap_adjust, swap_test
+from .. import box_prior, early_columns, prior_rapm, prior_shrink, rapm, second_prior, swap_adjust, swap_test
 from ..data.config import booster_params, resolve
 from ..data.designs import DesignCache
 from ..data.panel import (
@@ -52,7 +52,7 @@ from ..data.panel import (
 )
 from ..data.roles import main_teams
 from ..data.seasons import all_seasons, last_finished, share_played, trainable, trainable_through
-from ..data.second_prior_files import line_setup, load_grams
+from ..data.second_prior_files import line_setup, load_early_sums, load_grams
 from ..data.stints import has_playoff_stints, load_season_stints, stints_have
 from ..data.tables import design_row_teams, player_names
 from ..data.within_folds import check_fold_files, fold_games, held_back_stints, load_folds
@@ -89,6 +89,9 @@ def describe(settings, seasons) -> str:
     second = (f"; step 3 reads the second prior, its line from outputs/second_prior/{prior.second_prior} on the "
               f"inputs {prior.second_prior_inputs}, team totals {prior.second_prior_team_totals}{fade}"
               if prior.second_prior else "")
+    if prior.second_prior and prior.early_columns:
+        second += (f"; a season in progress short of {early_columns.FULL_SHARE:g} of its games also reads the early "
+                   f"columns {prior.early_columns_set} from outputs/early_columns/{prior.early_columns}")
     bags = "".join([f"; {prior.bags} bags predicted out of bag" if prior.prediction == "out_of_bag" else "",
                     "; each bag its own split" if prior.split_per_bag else "",
                     f"; bag draw {prior.bag_draw}" if prior.bag_draw else ""])
@@ -177,6 +180,9 @@ class SecondPriorLines:
     grams: dict
     trainable: set
     type_scale: dict | None = None          # with the line on step 5's numbers too (second_prior.type_scale)
+    # with PriorSettings.early_columns, {season: [(share, RatingSums), ...]}, the season-so-far sums the early columns'
+    # weights are fitted on (data.second_prior_files.load_early_sums); None when off, as shipped
+    early: dict | None = None
 
 
 @dataclass
@@ -203,6 +209,10 @@ def rated_second_prior(cfg: dict, season: int, panel: pd.DataFrame, priors: dict
                                                     prior.second_prior_nearest, prior.second_prior_halflife)
     if coefficients is None:
         raise SystemExit(f"{season}: no season of outputs/second_prior/{prior.second_prior} may train its line")
+    early = early_weights(season, lines, settings, share)
+    names = list(second_prior.INPUT_SETS[prior.second_prior_inputs])
+    if early is not None:
+        coefficients = early_columns.extended_line(coefficients, early, share, names)
     answers = {side: second_prior.booster_answers(
         priors[side].model,
         box_prior.rated_rows(panel[(panel.side == side) & (panel.season == season)], priors[side].feature_names, share,
@@ -215,15 +225,37 @@ def rated_second_prior(cfg: dict, season: int, panel: pd.DataFrame, priors: dict
     values, inputs = second_prior.season_second_priors(stints, answers, box, coefficients,
                                                        prior.second_prior_folds, prior.second_prior_team_totals,
                                                        types, prior.second_prior_inputs,
-                                                       panel[(panel.side == "D") & (panel.season == season)])
+                                                       panel[(panel.side == "D") & (panel.season == season)],
+                                                       missed_games_gap=early is not None)
     first_stage = (second_prior.season_first_stage(lines.grams, season, lines.trainable, settings.exclude_neighbours,
                                                    prior.second_prior_folds, prior.second_prior_penalty,
                                                    prior.second_prior_nearest, prior.second_prior_inputs,
                                                    prior.second_prior_halflife)
                    if prior.box_first else None)
+    if first_stage is not None and early is not None:
+        # the early columns are a player's own numbers, so the Detail view's Box score column carries them and Box Adj
+        # is what it would be without them
+        first_stage = early_columns.extended_line(first_stage, early, share, names)
     team_poss = None if first_stage is None else {side: second_prior.team_possessions(stints, side) for side in SIDES}
     return SeasonSecondPrior(values=values, coefficients=coefficients, inputs=inputs, first_stage=first_stage,
                              team_poss=team_poss)
+
+
+def early_weights(season: int, lines: SecondPriorLines, settings, share: float) -> dict | None:
+    """The rated season's early weights (second_prior.season_early_weights), said once; None with the early columns
+    off (`lines.early`), and for a finished season or one past three quarters, whose fade is 0 (early_columns.fade)."""
+    if lines.early is None or not early_columns.fade(share) > 0.0:
+        return None
+    prior = settings.prior
+    weights = second_prior.season_early_weights(lines.grams, lines.early, season, lines.trainable,
+                                                settings.exclude_neighbours, prior.second_prior_penalty,
+                                                prior.second_prior_nearest, prior.second_prior_inputs,
+                                                prior.second_prior_halflife, prior.early_columns_set)
+    words = "; ".join(f"{side} " + ", ".join(f"{name} {weight:+.3f}" for name, weight in weights[side].items())
+                      for side in SIDES if weights[side])
+    print(f"    {season}: {share:.1%} of the season played, so the early columns count {early_columns.fade(share):.3f} "
+          f"of their weights: {words}", flush=True)
+    return weights
 
 
 def with_box_adj(table: pd.DataFrame, second: SeasonSecondPrior | None, n_folds: int) -> pd.DataFrame:
@@ -484,12 +516,20 @@ def rate_table(cfg: dict, settings, seasons, keep_models: bool = False) -> tuple
         record = line_setup(cfg, settings.prior.second_prior,
                             second_prior.INPUT_SETS[settings.prior.second_prior_inputs])
         lines = SecondPriorLines(load_grams(cfg, settings.prior.second_prior), set(trainable(cfg).seasons),
-                                 record.get("type_scale"))
+                                 record.get("type_scale"), season_so_far_sums(cfg, settings.prior))
     tables, models = rate_seasons(seasons, sums, panel, designs, settings, params, keep_models=keep_models,
                                   lines=lines, part_seasons=part_season_panel(cfg, settings),
                                   progress=SeasonsInProgress.read(cfg, seasons, settings))
     table = prior_rapm.published_table(pd.concat(tables, ignore_index=True), player_names(cfg))
     return table, models
+
+
+def season_so_far_sums(cfg: dict, prior) -> dict | None:
+    """The sums the early columns' weights are fitted on, {season: [(share, RatingSums), ...]}, when
+    settings.PriorSettings.early_columns names them; None when it is "", as shipped."""
+    if not prior.early_columns:
+        return None
+    return load_early_sums(cfg, prior.early_columns, second_prior.INPUT_SETS[prior.second_prior_inputs])
 
 
 def write_table(table: pd.DataFrame, path: Path, started: float) -> None:

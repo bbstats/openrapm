@@ -64,6 +64,12 @@ held-back games included, while the player's own box-score prior and the ridge r
 those folds against the honest ones says how much of the second prior's gain a leak would explain.  Folds built this way
 say `context_inputs` "whole season" and are never step 4's.
 
+The early columns (early_columns.py, 2026-11-30).  When the saved boosters' build read them
+(settings.PriorSettings.early_columns), or `--early-columns TAG` asks, a rating of a season short of three quarters,
+a `--cut` fold or the season in progress, reads its line with the early weights laid on it and the missed-games gap
+from the fit games, as the build rates a season in progress.  The whole of a finished season and its random folds
+never do.
+
 The leak control, --whole-season-inputs (2026-10-15).  An input that exists only as a season total, such as the
 tracking and hustle dashboards, cannot be rebuilt from the fit games, so a fold's prior would read the held-back games
 too.  With this flag every input the boosters read comes from the whole season, held-back games included; the ridge
@@ -81,7 +87,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .. import box_prior, decomposition, prior_rapm, second_prior, trade_set
+from .. import box_prior, decomposition, early_columns, prior_rapm, second_prior, trade_set
 from ..data import legacy_names
 from ..data.careers import careers_before
 from ..data.config import resolve
@@ -101,7 +107,7 @@ from ..data.panel import (
 )
 from ..data.roles import player_season_inputs, roles_path
 from ..data.seasons import share_played, trainable, trainable_through
-from ..data.second_prior_files import line_setup, load_grams
+from ..data.second_prior_files import line_setup, load_early_sums, load_grams
 from ..data.shots import DEFENSE_TARGETS, OPPONENT_THREE_LUCK_KEPT, expected_threes
 from ..data.tables import team_of_rows
 from ..data.within_folds import OUTSIDE
@@ -403,6 +409,8 @@ class ContextInputs:
     team_totals: str = "held"    # second_prior.TEAM_TOTALS
     type_scale: dict | None = None   # with the line on step 5's numbers too, their standardization
     input_set: str | None = None     # PriorSettings.second_prior_inputs; None reads it from type_scale
+    # the line carries the early weights and reads the missed-games gap too (early_columns.extended_line)
+    missed_games_gap: bool = False
 
 
 def rate_world(world: SeasonWorld, saved: dict, prior_panel: pd.DataFrame | None = None,
@@ -432,7 +440,8 @@ def rate_world(world: SeasonWorld, saved: dict, prior_panel: pd.DataFrame | None
             panel[(panel.side == "O") & (panel.possessions > 0)], context.type_scale))
         prior, _ = second_prior.season_second_priors(context.stints, answers, box, context.coefficients,
                                                      context.n_folds, context.team_totals, types, context.input_set,
-                                                     panel[(panel.side == "D") & (panel.possessions > 0)])
+                                                     panel[(panel.side == "D") & (panel.possessions > 0)],
+                                                     missed_games_gap=context.missed_games_gap)
     designs = {target: world.designs[target] for target in settings.targets.distinct()}
     table = prior_rapm.rate_season_blended(designs, prior, settings, world.season, scale, held_weight)
     world.checks["ridge: possessions are the fit games' possessions"] = bool(np.isclose(
@@ -578,6 +587,8 @@ class SeasonRun:
     line_type_scale: dict | None = None       # with the line on step 5's numbers too
     line_input_set: str | None = None         # the line's inputs, PriorSettings.second_prior_inputs
     stints: pd.DataFrame | None = None        # the season's stint rows (swap_test.season_rows), with the line
+    # the season's early weights (second_prior.season_early_weights) with the early columns on, else None
+    early: dict | None = None
     context_panel: pd.DataFrame | None = None  # the whole season's panel rows with --whole-season-context, else None
     n_folds: int = N_FOLDS       # the folds of each repeat: 1 / n_folds of the season's games held back
     repeats: int = REPEATS
@@ -617,6 +628,15 @@ class SeasonRun:
             return 1.0
         return max(float(self.season_share), float(self.least_share))
 
+    def early_share(self, fit_ids) -> float:
+        """The share of the season the early columns fade by (early_columns.fade): the season in progress's for every
+        rating of it, a season so far's for its folds (--cut, --so-far), and 1, where every early column is 0, for the
+        whole of a finished season and its random folds."""
+        if self.in_progress_share is not None:
+            return float(self.in_progress_share)
+        whole = {str(game) for game in fit_ids} == set(self.game_ids)
+        return 1.0 if whole or self.cut is None else float(self.season_share)
+
     @property
     def game_ids(self) -> pd.Series:
         """game_idx -> game_id (text) for every game of the season."""
@@ -647,6 +667,11 @@ class SeasonRun:
                 world.checks["second prior: stint rows only from fit games"] = set(stints.game_id.astype(str)) <= fit
             context = ContextInputs(self.line, stints, self.context_panel, self.line_folds, self.line_team_totals,
                                     self.line_type_scale, self.line_input_set)
+            share = self.early_share(fit_ids)
+            if self.early is not None and early_columns.fade(share) > 0.0:
+                names = list(second_prior.INPUT_SETS[self.line_input_set])
+                context = replace(context, missed_games_gap=True,
+                                  coefficients=early_columns.extended_line(self.line, self.early, share, names))
         whole = {str(game) for game in fit_ids} == set(self.game_ids)
         held = self.held_scale if self.in_progress_share is not None or not whole else None
         return rate_world(world, self.saved, self.prior_panel, context, self.settings, self.prior_share(fit_ids),
@@ -810,6 +835,8 @@ def run_fold(run: SeasonRun, folds: pd.DataFrame, repeat: int, fold: int, starte
                    prior_scale_off=float(rated.table.prior_scale_off.iloc[0]),
                    prior_scale_def=float(rated.table.prior_scale_def.iloc[0]),
                    seconds=round(time.time() - fold_started, 1))
+    if run.early is not None:
+        summary["early_fade"] = early_columns.fade(run.early_share(fit_ids))
     record = dict(summary=summary, checks={key: (bool(value) if isinstance(value, (bool, np.bool_)) else value)
                                            for key, value in checks.items()})
     (run.out_dir / f"fold_{stem}.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
@@ -906,14 +933,26 @@ class FoldLines:
     input_set: str | None
     trainable: set               # the seasons a line may be fitted on
     half_life: float = 0.0       # PriorSettings.second_prior_halflife of the saved boosters' build
+    # the season-so-far sums the early weights are fitted on (data.second_prior_files.load_early_sums) and which early
+    # columns (early_columns.SETS), with the early columns on; None and the shipped set when off
+    early: dict | None = None
+    early_set: str = PRODUCT.prior.early_columns_set
 
 
-def fold_lines(cfg: dict, meta: dict, whole_season_context: bool) -> FoldLines | None:
-    """The second prior the folds rate with, None when the boosters were saved without one; says which."""
+def fold_lines(cfg: dict, meta: dict, whole_season_context: bool, early_tag: str | None = None,
+               early_set: str | None = None) -> FoldLines | None:
+    """The second prior the folds rate with, None when the boosters were saved without one; says which.  The early
+    columns are the saved boosters' build's (its settings' `early_columns` and `early_columns_set`) unless `early_tag`
+    or `early_set` name others (--early-columns, --early-columns-set); "" is off."""
     grams, line_folds, line_penalty, team_totals, record = second_prior_lines(cfg, meta)
     if whole_season_context and grams is None:
         raise SystemExit("--whole-season-context is the second prior's leak arm; these boosters were saved without one")
+    saved_prior_settings = (meta.get("settings") or {}).get("prior") or {}
+    early_tag = saved_prior_settings.get("early_columns", "") if early_tag is None else early_tag
+    early_set = early_set or saved_prior_settings.get("early_columns_set") or PRODUCT.prior.early_columns_set
     if grams is None:
+        if early_tag:
+            raise SystemExit("the early columns stand beside Box Adj's line; these boosters were saved without one")
         return None
     half_life = float(record.get("half_life", 0.0))
     fade = f", a training season counted half for every {half_life:g} seasons from the rated one" if half_life else ""
@@ -922,9 +961,14 @@ def fold_lines(cfg: dict, meta: dict, whole_season_context: bool) -> FoldLines |
           f"team totals {team_totals}{fade}"
           + ("; the leak arm: its context numbers from the WHOLE season" if whole_season_context else ""),
           flush=True)
+    input_set = saved_prior_settings.get("second_prior_inputs")
+    early = None
+    if early_tag:
+        early = load_early_sums(cfg, early_tag, second_prior.INPUT_SETS[input_set or "context"])
+        print(f"the early columns {early_set}: a rating of a season short of {early_columns.FULL_SHARE:g} of its "
+              f"games reads them, their weights from outputs/early_columns/{early_tag}", flush=True)
     return FoldLines(grams, line_folds, line_penalty, team_totals, record.get("type_scale"), record["nearest"],
-                     ((meta.get("settings") or {}).get("prior") or {}).get("second_prior_inputs"),
-                     set(trainable(cfg).seasons), half_life)
+                     input_set, set(trainable(cfg).seasons), half_life, early, early_set)
 
 
 def attach_line(run: SeasonRun, lines: FoldLines, whole_season_context: bool,
@@ -939,6 +983,10 @@ def attach_line(run: SeasonRun, lines: FoldLines, whole_season_context: bool,
     run.stints = season_lineup_rows(run.cfg, run.season)
     if run.line is None:
         raise SystemExit(f"{run.season}: no season of the grams may train its second prior's line")
+    if lines.early is not None:
+        run.early = second_prior.season_early_weights(lines.grams, lines.early, run.season, lines.trainable,
+                                                      neighbours, lines.penalty, lines.nearest, lines.input_set,
+                                                      lines.half_life, lines.early_set)
     if whole_season_context:
         run.context_panel = run.world(set(run.game_ids)).panel
 
@@ -1067,7 +1115,8 @@ def run_folds(cfg: dict, models: str, base: str, seasons, tag: str, reproduce_on
               pieces: bool = False, whole_season_inputs: bool = False, whole_season_context: bool = False,
               n_folds: int = N_FOLDS, repeats: int = REPEATS, cut: float | None = None,
               so_far: float | None = None, hold_prior_scale: str | None = None,
-              blend_through: float | None = None, blend_from: float = 0.0, in_progress: bool = False) -> int:
+              blend_through: float | None = None, blend_from: float = 0.0, in_progress: bool = False,
+              early_tag: str | None = None, early_set: str | None = None) -> int:
     """`openrapm folds`: the reproduction check and the folds of every season, then the gathered files.  With
     `pieces`, each fold also writes its pieces_<stem>.parquet (`fold_pieces`); with `whole_season_inputs`, every
     fold's boosters read the whole season's inputs (the leak control, the module docstring); with
@@ -1083,7 +1132,10 @@ def run_folds(cfg: dict, models: str, base: str, seasons, tag: str, reproduce_on
     With `in_progress`, the seasons are seasons in progress and `models` their own boosters, saved by the build that
     rated them (`openrapm build --save-models`, the product setting): the whole season so far and every fold are
     rated as that build rates the season (`in_progress_run`), so the whole-season rebuild must give back the published
-    rows.  Step 4 never reads these folds; the ratings' standard errors do (commands/errors.py)."""
+    rows.  Step 4 never reads these folds; the ratings' standard errors do (commands/errors.py).
+
+    `early_tag` and `early_set` (--early-columns, --early-columns-set) name the early columns a season short of three
+    quarters is rated with, in place of the saved boosters' build's own (`fold_lines`)."""
     neighbours, panel = fold_scope(cfg, seasons, in_progress, (cut, so_far, hold_prior_scale))
     if cut is not None and so_far is not None:
         raise SystemExit("--cut and --so-far are two fold designs; ask for one")
@@ -1119,7 +1171,7 @@ def run_folds(cfg: dict, models: str, base: str, seasons, tag: str, reproduce_on
     if cut is not None:
         print(cut_words(cut, part_season_rows, split), flush=True)
     scales = held_scale_table(outputs, hold_prior_scale, cfg)
-    lines = fold_lines(cfg, meta, whole_season_context)
+    lines = fold_lines(cfg, meta, whole_season_context, early_tag, early_set)
     started = time.time()
     for season in seasons:
         saved = season_models(saved_all, season, neighbours)

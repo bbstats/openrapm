@@ -181,6 +181,11 @@ the line gives weight 0 (rating_line._solve), so only the defense end weighs the
 Example: a defender on the court for 30% of his team's possessions in the last five minutes of the fourth quarter or
 overtime with the margin within 5, and for 20% of all its possessions in the games he played, over 150 such team
 possessions, reads (0.30 - 0.20) x 150 / (150 + 50) = +0.075.
+
+Early in a season (early_columns.py; settings.PriorSettings.early_columns, off as shipped): a season in progress short
+of three quarters reads the line with early weights laid on it, fitted beside the line on season-so-far folds
+(`season_early_weights`), and one more input after the line's own, the missed-games gap (`season_second_priors`'
+`missed_games_gap`).  A finished season never does.
 """
 from __future__ import annotations
 
@@ -190,7 +195,7 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 
-from . import box_prior, rating_line, swap_adjust
+from . import box_prior, early_columns, rating_line, swap_adjust
 from .box_rates import shrink
 from .features import add_features
 from .on_court import NO_SPREAD_K
@@ -205,7 +210,7 @@ __all__ = ["CONTEXT", "BOX", "INPUTS", "OTHER_BOX", "TYPES", "INPUT_SETS", "type
            "reads_types", "adjustments", "TEAM_RATES", "TEAM_TAKEN", "TEAM_PROFILE_RATES", "ALL_TEAM_RATES",
            "reads_team_rates", "team_rate_numbers", "with_team_rates", "LINE_TARGETS", "box_score_positions",
            "season_first_stage", "season_weight", "DEFENCE_ONLY", "CLOSE_GAME_SHARE", "reads_defence_only",
-           "close_game_shares", "defence_only_numbers"]
+           "close_game_shares", "defence_only_numbers", "season_early_weights"]
 
 CONTEXT = ["teammates_offence_on", "teammates_defence_on", "opponents_offence_on", "opponents_defence_on",
            "teammates_offence_bench", "teammates_defence_bench", "opponents_offence_bench", "opponents_defence_bench"]
@@ -819,6 +824,39 @@ def season_first_stage(grams: dict, season: int, trainable: set, exclude_near: i
                                    box_score_positions(input_set))
 
 
+def season_early_weights(grams: dict, early: dict, season: int, trainable: set, exclude_near: int, penalty: float,
+                         nearest: int, input_set: str, half_life: float = 0.0,
+                         early_set: str = "twos_and_missed_games") -> dict:
+    """{"O", "D"}: {input or early_columns.GAP: early weight} for the rated season (early_columns.py): the early
+    columns of `early_set` fitted beside the season's line, the line held as fitted (rating_line.beside_held), on the
+    season-so-far folds of the seasons the line itself trains on, each counted as the line counts it.
+
+    `grams` is {season: rating_line.RatingSums}, the line's own; `early` {season: [(share, RatingSums), ...]}, each
+    season's season-so-far folds over each end's inputs and its gap (data.second_prior_files.load_early_sums).  A
+    season the line trains on without such folds stops the fit: the early weights and the line must have seen the same
+    seasons.
+
+    Example: rating 2027 in the product setting with a half-life of 8, the early weights come from the first tenth,
+    quarter and half of each season 1997-2026, 2026 counted 0.92 and 2019 a half."""
+    train = _line_seasons(grams, season, trainable, exclude_near, nearest)
+    if not train or not isinstance(grams[train[0]], rating_line.RatingSums):
+        raise ValueError(f"{season}: the early columns stand beside a line fitted on the rating, and none may be "
+                         "fitted for this season")
+    missing = [other for other in train if not early.get(other)]
+    if missing:
+        raise ValueError(f"{season}: no season-so-far sums for {missing}, which its line trains on")
+    names = list(INPUT_SETS[input_set])
+    chosen = early_columns.SETS[early_set]
+    held = rating_line.every_weight(_line_parts(grams, season, train, half_life), penalty)
+    parts = [early_columns.faded_sums(sums, share, names, chosen).scaled(season_weight(other, season, half_life))
+             for other in train for share, sums in early[other]]
+    fitted = rating_line.beside_held(parts, held, penalty)
+    out = {"O": {}, "D": {}}
+    for (side, name, _), weight in zip(early_columns.early_positions(names, chosen), fitted):
+        out[side][name] = float(weight)
+    return out
+
+
 def second_priors(inputs: pd.DataFrame, coefficients: np.ndarray, n_folds: int) -> pd.Series:
     """player_id -> x' beta, each player's line the one fitted without his player fold (player_id % n_folds)."""
     fold = inputs.index.to_numpy(dtype=np.int64) % int(n_folds)
@@ -900,7 +938,8 @@ def adjustments(values: dict, inputs: dict, coefficients: dict, n_folds: int, fi
 def season_second_priors(stints: pd.DataFrame, answers: dict, box: dict, coefficients: dict,
                          n_folds: int, team_totals: str = "held",
                          types: pd.DataFrame | None = None, input_set: str | None = None,
-                         defence_rows: pd.DataFrame | None = None) -> tuple[dict, dict]:
+                         defence_rows: pd.DataFrame | None = None,
+                         missed_games_gap: bool = False) -> tuple[dict, dict]:
     """({"O", "D"}: {player_id: second prior}, {"O", "D"}: the inputs it came from) for one rated season.
 
     `answers` is {"O", "D"}: `booster_answers` for the players the context reads; `box` {"O", "D"}: {player_id:
@@ -908,7 +947,10 @@ def season_second_priors(stints: pd.DataFrame, answers: dict, box: dict, coeffic
     `season_coefficients`; `team_totals` one of `TEAM_TOTALS`, each team's total read on `stints`' possessions;
     `types`, with the line on `INPUT_SETS["context_and_types"]`, `standardised_types` of the same games; `input_set`
     the line's inputs, read from `types` when not given; a set of `CENTRED_SETS` is centered on the season (`centred`);
-    `defence_rows`, with a set that reads `DEFENCE_ONLY`, the season's defense rows of the same games.
+    `defence_rows`, with a set that reads `DEFENCE_ONLY`, the season's defense rows of the same games.  With
+    `missed_games_gap`, each end's inputs end with the player's missed-games gap on `stints` (early_columns.with_gap),
+    and `coefficients` must carry its weight in a last column (early_columns.extended_line): a season in progress
+    short of three quarters with the early columns on, and no other.
     """
     if team_totals not in TEAM_TOTALS:
         raise ValueError(f"team totals are one of {TEAM_TOTALS}, not {team_totals!r}")
@@ -921,10 +963,15 @@ def season_second_priors(stints: pd.DataFrame, answers: dict, box: dict, coeffic
             raise ValueError(f"the line's inputs {input_set!r} read {DEFENCE_ONLY}: the defense rows are missing")
         defence_only = defence_only_numbers(stints, defence_rows)
     inputs = side_inputs(box, context, types, input_set, team_rates, defence_only)
+    if missed_games_gap:
+        inputs = {side: early_columns.with_gap(frame, stints, side) for side, frame in inputs.items()}
     if input_set in CENTRED_SETS:
         inputs = {side: centred(frame, team_possessions(stints, side).groupby("player_id").poss.sum())
                   for side, frame in inputs.items()}
     for side in ("O", "D"):
+        if np.asarray(coefficients[side]).shape[1] != inputs[side].shape[1]:
+            raise ValueError(f"the line has {np.asarray(coefficients[side]).shape[1]} weights for "
+                             f"{inputs[side].shape[1]} inputs: the missed-games gap and its weight go together")
         line = second_priors(inputs[side], coefficients[side], n_folds)
         if team_totals in ("held", "spread_held"):
             # the line's own box-score part, b x box-score prior, b from the line his player fold reads

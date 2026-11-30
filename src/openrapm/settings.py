@@ -32,7 +32,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 
 __all__ = ["Targets", "LabelSettings", "UNSHRINK_LABELS", "PriorSettings", "ROW_LABELS", "TEAM_TOTALS", "PREDICTIONS",
-           "SECOND_PRIOR_INPUTS", "SECOND_PRIOR_TARGETS",
+           "SECOND_PRIOR_INPUTS", "SECOND_PRIOR_TARGETS", "EARLY_COLUMN_SETS",
            "RidgeSettings", "ShrinkSettings", "factor_for", "describe_factors",
            "SwapSettings", "WinsSettings", "Settings", "PRODUCT", "TEST"]
 
@@ -205,6 +205,14 @@ class PriorSettings:
     # on the box-score prior.  True: it is his own stats' weights learned alone, and Box Adj is the rest of the same
     # prior (rating_line.first_stage; the owner's choice of 2026-11-05, published the same day)
     box_first: bool = True
+    # Box Adj early in a season (early_columns.py; notes/DECISIONS.md, "The two early-season fixes built into the
+    # package, switched off", 2026-11-30).  "": off, as shipped.  A tag: a season in progress short of three quarters
+    # is rated on its line plus the early columns of `early_columns_set`, their weights fitted on the season-so-far
+    # sums under outputs/early_columns/<tag>/ (`openrapm early-columns`).  A finished season never reads them
+    early_columns: str = ""
+    # which early columns, a key of early_columns.SETS: the offense's made and missed twos and its missed-games gap
+    # (the candidate of 2026-11-30), or "twos", the two-point columns alone
+    early_columns_set: str = "twos_and_missed_games"
 
 
 ROW_LABELS = ("career", "outside", "nearest")
@@ -223,6 +231,7 @@ SECOND_PRIOR_INPUTS = ("context", "context_and_types", "context_and_types_centre
 # what the line's target adds back to a swap's residual, `openrapm second-prior --target` (second_prior.py, experiment
 # 130)
 SECOND_PRIOR_TARGETS = ("whole_rating", "prior_part", "rating")
+EARLY_COLUMN_SETS = ("twos_and_missed_games", "twos")    # PriorSettings.early_columns_set, early_columns.SETS' keys
 
 
 @dataclass(frozen=True)

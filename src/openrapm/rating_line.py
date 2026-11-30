@@ -66,7 +66,7 @@ import scipy.sparse as sp
 from .rapm import normal_equations, solve_ridge
 
 __all__ = ["RatingSums", "HeldBack", "FITTED_PARTS", "ridge_parts", "team_free", "prior_columns", "team_levels",
-           "held_back_sums", "coefficients", "first_stage"]
+           "held_back_sums", "coefficients", "first_stage", "every_weight", "beside_held"]
 
 FITTED_PARTS = 2                 # the columns before the inputs: each end's fitted part
 NO_SPREAD = 1e-14                # a column's possession-weighted mean square at or below this has no spread
@@ -247,6 +247,29 @@ def first_stage(parts: list, n_folds: int, penalty: float, box_score: list) -> d
     weights = np.zeros(total.Q.shape[0])
     weights[at] = _solve(total, at, penalty)
     return _as_line(weights, n_folds)
+
+
+def every_weight(parts: list, penalty: float) -> np.ndarray:
+    """One weight per column of `parts`, the two fitted parts' first: what `coefficients` solves, before it throws the
+    fitted parts' weights away.  `beside_held` needs them, since the columns it adds are fitted on what the whole line
+    leaves, fitted parts included."""
+    total = sum(parts[1:], parts[0])
+    return _solve(total, np.arange(total.Q.shape[0]), penalty)
+
+
+def beside_held(parts: list, held: np.ndarray, penalty: float) -> np.ndarray:
+    """The weights of the columns after the first len(`held`), fitted with the first columns' weights held at `held`:
+    the ridge of `_solve` on those columns alone, the target less what the held columns already explain.  `parts` are
+    sums over [the held columns, the added columns]; early_columns.py fits its early weights this way, beside a line
+    that is not refitted.
+
+    Example: the held column x1 has weight 1.0 and y = x1 + 0.5 x2 + noise: x2 is fitted to y - 1.0 x1 and gets 0.5,
+    whatever x1 and x2 share, where a joint fit would also have moved x1's weight."""
+    total = sum(parts[1:], parts[0])
+    held = np.asarray(held, dtype=float)
+    first = np.arange(len(held))
+    left = RatingSums(Q=total.Q, c=total.c - total.Q[:, first] @ held, yy=total.yy, sw=total.sw)
+    return _solve(left, np.arange(len(held), total.Q.shape[0]), penalty)
 
 
 def _solve(total: RatingSums, at: np.ndarray, penalty: float) -> np.ndarray:

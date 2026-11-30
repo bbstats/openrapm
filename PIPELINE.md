@@ -33,7 +33,8 @@ flowchart TD
 `openrapm rate` runs steps 1-3 with Box Adj, `openrapm shrink` step 4, `openrapm swap` step 5, and `openrapm build`
 all of them in one process (`src/openrapm/commands/build.py`), and at the product setting WOSA after them. Each command
 writes its tables once, at the end. `openrapm second-prior` writes the sums Box Adj's line is fitted from, and
-`openrapm folds` the held-back games that Box Adj and step 4 are fitted on.
+`openrapm folds` the held-back games that Box Adj and step 4 are fitted on. `openrapm early-columns` writes the sums
+Box Adj's early columns are fitted from; they are off as shipped.
 
 Every library runs on one thread, so one process keeps one core busy. `openrapm rate --jobs N`, `openrapm folds --jobs
 N` and `openrapm wins --jobs N` split their seasons over N processes and give the same numbers
@@ -239,8 +240,19 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
 - **The Detail view's split:** `PriorSettings.box_first` takes the Box score column from the line's fit on his own
   stats' inputs alone, `rating_line.first_stage`, and Box Adj is the rest of the same prior. No rating reads the
   split.
-- **Code:** `src/openrapm/second_prior.py`, `rating_line.py`, `commands/second_prior.py`,
-  `data/second_prior_files.py`.
+- **Early in a season, off as shipped** (`early_columns.py`; notes/DECISIONS.md, "The two early-season fixes built
+  into the package, switched off", 2026-11-30): the line is fitted on folds that rate a season from three quarters
+  of its games, and read on a season's first weeks it trusts a hot start on twos and a share of possessions made
+  small by missed games.  With `PriorSettings.early_columns` naming a folder of `outputs/early_columns/`, a season in
+  progress short of three quarters is rated on its line plus early columns: an input times the fade
+  g(share) = 1 - share / 0.75, share the part of the regular season played.  The shipped set,
+  `early_columns_set` `twos_and_missed_games`, is the offense's made twos, its missed twos and its missed-games gap,
+  a player's share of his team's possessions in the games he has played less his share of all of them.  Their
+  weights are fitted beside the season's line, the line held as fitted (`rating_line.beside_held`), on folds that
+  rate each season from its first tenth, quarter and half (`openrapm folds --cut`, then `openrapm early-columns`).
+  A finished season never reads them, and `""`, the shipped value, reads none.
+- **Code:** `src/openrapm/second_prior.py`, `rating_line.py`, `early_columns.py`, `commands/second_prior.py`,
+  `commands/early_columns.py`, `data/second_prior_files.py`.
 
 ## Step 3: the rating (`prior_rapm.py`)
 
@@ -576,6 +588,7 @@ The model layer, `src/openrapm/`, is handed data and returns numbers:
 | `rapm.py` | step 1: plain RAPM, and the label |
 | `box_prior.py` | step 2: the box-score prior |
 | `second_prior.py`, `rating_line.py` | Box Adj: its inputs, and its weights fitted on held-back games |
+| `early_columns.py` | Box Adj early in a season, off as shipped: the fade, the missed-games gap, the early weights |
 | `prior_rapm.py` | step 3: the rating |
 | `prior_shrink.py` | step 4: the shrink |
 | `swap_adjust.py`, `swap_test.py` | step 5, off, and the lineup swaps it read |
@@ -615,6 +628,7 @@ The commands, `src/openrapm/commands/`, join the two:
 | `commands/data.py` | `openrapm data` |
 | `commands/build.py` | `openrapm rate`, `shrink`, `swap` and `build` |
 | `commands/second_prior.py` | `openrapm second-prior` |
+| `commands/early_columns.py` | `openrapm early-columns` |
 | `commands/errors.py` | `openrapm errors` |
 | `commands/within_season.py` | `openrapm folds` |
 | `commands/wins.py` | `openrapm wins` |

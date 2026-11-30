@@ -245,6 +245,35 @@ def test_the_game_by_game_priors_flags_are_gone():
         cli.build_parser().parse_args(["game-rates", "train", "--tag", "net1"])
 
 
+def test_the_early_columns_are_off_unless_asked_and_reach_the_prior():
+    """Box Adj's early columns (early_columns.py): on rate and build alike, off as shipped."""
+    for command in ("rate", "build"):
+        assert cli.chosen_settings(_parse(command)) == PRODUCT
+        chosen = cli.chosen_settings(_parse(command, "--early-columns", "so_far", "--early-columns-set", "twos"))
+        assert (chosen.prior.early_columns, chosen.prior.early_columns_set) == ("so_far", "twos")
+        assert replace(chosen, prior=replace(chosen.prior, early_columns="",
+                                             early_columns_set="twos_and_missed_games")) == PRODUCT
+    with pytest.raises(SystemExit):
+        _parse("rate", "--early-columns-set", "threes")
+
+
+def test_folds_take_the_saved_builds_early_columns_unless_told():
+    """None reads the saved boosters' own setting; a tag, or "" for off, overrides it (within_season.fold_lines)."""
+    args = _parse("folds", "--models", "m", "--base", "b")
+    assert args.early_columns is None and args.early_columns_set is None
+    args = _parse("folds", "--models", "m", "--base", "b", "--early-columns", "so_far", "--early-columns-set", "twos")
+    assert (args.early_columns, args.early_columns_set) == ("so_far", "twos")
+    assert _parse("folds", "--models", "m", "--base", "b", "--early-columns", "").early_columns == ""
+
+
+def test_early_columns_needs_its_folds_and_tag_and_stands_beside_the_shipped_line():
+    args = _parse("early-columns", "--folds", "a,b", "--tag", "so_far")
+    assert (args.folds, args.tag, args.line, args.seasons) == ("a,b", "so_far", PRODUCT.prior.second_prior, None)
+    assert args.inputs == PRODUCT.prior.second_prior_inputs
+    with pytest.raises(SystemExit):
+        _parse("early-columns", "--tag", "so_far")
+
+
 def test_folds_needs_its_models_and_base_and_defaults_to_2017_2026():
     args = _parse("folds", "--models", "m", "--base", "b")
     assert (args.models, args.base, args.tag, args.reproduce_only) == ("m", "b", "within", False)

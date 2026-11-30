@@ -13,6 +13,15 @@ A line fitted on the rating (rating_line.py, `openrapm second-prior --target rat
 the grams: Q, c, yy and sw of rating_line.RatingSums, both ends in one file.
 
 Example: outputs/second_prior/ctx81/grams_2019.npz holds 2019's share of both lines, from its twelve folds.
+
+The early columns' files (early_columns.py; `openrapm early-columns --tag TAG`) are under outputs/early_columns/<TAG>/:
+
+    sums_<folds>_<season>.npz   one season-so-far fold's rating_line.RatingSums over each end's line inputs and its
+                                missed-games gap, with `share`, the share of the season the fold was rated from;
+                                <folds> is the fold set's tag under outputs/within/
+    run.json                    the line they stand beside, the fold sets and boosters read, the inputs in order
+
+Example: outputs/early_columns/rd143_so_far/sums_looks_cut25_held_2019.npz is 2019 rated from its first quarter.
 """
 from __future__ import annotations
 
@@ -26,7 +35,8 @@ from ..swap_adjust import PairGrams
 from .config import resolve
 
 __all__ = ["SIDES", "grams_directory", "grams_path", "write_grams", "read_grams", "rating_sums_path",
-           "write_rating_sums", "read_rating_sums", "load_grams", "write_run", "read_run", "line_setup"]
+           "write_rating_sums", "read_rating_sums", "load_grams", "write_run", "read_run", "line_setup",
+           "early_directory", "early_sums_path", "write_early_sums", "load_early_sums"]
 
 SIDES = ("offense", "defense")
 FIELDS = ("G", "b", "G_fold", "b_fold", "n")
@@ -120,3 +130,43 @@ def line_setup(cfg: dict, tag: str, inputs: list) -> dict:
 def read_run(directory: Path) -> dict:
     path = Path(directory) / "run.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def early_directory(cfg: dict, tag: str) -> Path:
+    """outputs/early_columns/<tag>/."""
+    return resolve(cfg, "outputs") / "early_columns" / tag
+
+
+def early_sums_path(directory: Path, folds_tag: str, season: int) -> Path:
+    return Path(directory) / f"sums_{folds_tag}_{int(season)}.npz"
+
+
+def write_early_sums(path: Path, sums: RatingSums, share: float) -> None:
+    """One season-so-far fold's `RatingSums` and the share of the season it was rated from, to `path`."""
+    np.savez(path, Q=sums.Q, c=sums.c, yy=sums.yy, sw=sums.sw, share=float(share))
+
+
+def load_early_sums(cfg: dict, tag: str, inputs: list) -> dict:
+    """{season: [(share, RatingSums), ...]} from outputs/early_columns/<tag>/, a season's fold sets in the order
+    run.json names them; stops when there are none, when they were written for other inputs than `inputs`, the line's
+    in order, or when a file does not hold one column per input and one for the gap on each end."""
+    directory = early_directory(cfg, tag)
+    record = read_run(directory)
+    if not record:
+        raise SystemExit(f"no early-column sums in {directory}: `openrapm early-columns --tag {tag}` writes them")
+    if list(record.get("inputs", [])) != list(inputs):
+        raise SystemExit(f"outputs/early_columns/{tag} was written for the inputs {record.get('inputs')}, not {inputs}")
+    size = FITTED_PARTS + 2 * (len(inputs) + 1)
+    out = {}
+    for folds_tag in record["folds"]:
+        for season in record["seasons"]:
+            path = early_sums_path(directory, folds_tag, season)
+            if not path.exists():
+                raise SystemExit(f"{path} is missing: `openrapm early-columns --tag {tag}` stopped before it")
+            stored = np.load(path)
+            if stored["Q"].shape[0] != size:
+                raise SystemExit(f"{path} holds {stored['Q'].shape[0]} columns where {size} are expected: two fitted "
+                                 f"parts, and {len(inputs)} inputs and the gap on each end")
+            sums = RatingSums(Q=stored["Q"], c=stored["c"], yy=float(stored["yy"]), sw=float(stored["sw"]))
+            out.setdefault(int(season), []).append((float(stored["share"]), sums))
+    return out
