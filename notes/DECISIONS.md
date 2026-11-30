@@ -15137,3 +15137,36 @@ at 2.99 and Avdija leaves it; 361 of 484 players move by more than 0.1, the regu
 **Where it stands.**  The two-point pair is the candidate that is understood.  The fouls column is not to be built.
 The registered list held only his own box score; the line's role, body, context and team-zone inputs have not been
 offered an early column, and one of them, share of team possessions, reads larger than the pair.
+
+## The rest of Box Adj's line offered an early column: the extension and its rule (the owner, 2026-11-30, through the question tool: "Finish the read, then build once (Recommended)"; registered before any result)
+
+**Starting point.**  The two-point pair, the offense's made and missed twos, stays in.  The fouls column is out.
+
+**The candidates**, on each end, each times the same fade, 1 - s / 0.75 below three quarters of a season:
+- **the line's parts as groups first**: for a group of inputs, the part of today's line they make together (each
+  input times the weight the rated season's line gives it), as one column.  A weight of -1 on it means the group is
+  left out at a season's first game; 0 means it counts as today.  Groups: his own box rates; the box-score prior; the
+  box-score prior of the other end; his role (share of team possessions, share of games started, garbage-time share);
+  his body (height, weight); teammates' and opponents' priors with him on the court; the same with him on the bench;
+  his team's shots by zone, free throws, offensive rebounds and turnovers with him on the court; the same with him off
+  it; and on defense the two inputs of experiment 143.
+- **then single inputs**: every input of the line on both ends, the own-box ones again, beside whatever is in.
+
+**The steps.**  Forward, one column at a time: the passing candidate with the largest gain at a tenth plus a quarter
+is added.  A candidate passes if, beside the columns already in, the test is better at a tenth and at a quarter in
+each of 1997-2006, 2007-2016 and 2017-2026, and better than its shuffled copy over the 30 seasons at both shares.
+At most eight columns in all.  Every candidate's row at every step is kept.
+
+**The final set has to clear**, before it goes to the owner:
+1. the three shares it was fitted on, a tenth, a quarter and a half: better in every era at the first two, no worse
+   at a half by z +2;
+2. the three shares it never saw, 0.05, 0.15 and 0.35: better over the 30 seasons at z -2 or beyond and in at least
+   two eras at each;
+3. exactly 0 at three quarters and on a finished season;
+4. the same steps on shuffled copies alone find nothing of its size; and chosen on the even seasons it is better on
+   the odd ones, and the reverse, at a tenth and at a quarter;
+5. every column kept is described from its built weight and the players it moves in 2026-27, and a column that only
+   stands in for another input is replaced by that input or dropped, as fouls were.
+
+Then today's 2026-27 top 20 as published, with the two-point pair, and with the final set, in points.  Nothing is
+built; the build is the owner's next decision.
