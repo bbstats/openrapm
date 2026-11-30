@@ -14617,7 +14617,11 @@ shot, held out by game, standard errors about 0.0002 for the ranges and 0.00013 
 | 2014-15 | STATS | 205,570 | 35.3% | 0.00363 | 0.00476 | 0.00057 | -0.00003 | 0.00167 | 0.00084 | 68.3% | 58.7% |
 | 2015-16 | STATS | 208,049 | 36.5% | 0.00351 | 0.00455 | 0.00093 | -0.00003 | 0.00156 | 0.00065 | no log | no log |
 | 2016-17 | STATS | 210,115 | 37.6% | 0.00358 | 0.00504 | 0.00046 | -0.00002 | 0.00175 | 0.00085 | no log | no log |
+| 2017-18 | Second Spectrum | 211,707 | 39.3% | 0.00400 | 0.00585 | 0.00037 | -0.00002 | 0.00166 | 0.00087 | no log | no counts |
 | 2018-19 | Second Spectrum | 219,458 | 40.8% | 0.00431 | 0.00649 | 0.00041 | -0.00002 | 0.00207 | 0.00108 | no log | no counts |
+| 2019-20 | Second Spectrum | 188,116 | 43.1% | 0.00385 | 0.00606 | 0.00032 | -0.00005 | 0.00227 | 0.00119 | no log | no counts |
+| 2020-21 | Second Spectrum | 190,983 | 43.3% | 0.00306 | 0.00479 | 0.00039 | -0.00000 | 0.00221 | 0.00113 | no log | no counts |
+| 2021-22 | Second Spectrum | 216,722 | 43.4% | 0.00412 | 0.00651 | 0.00057 | -0.00003 | 0.00197 | 0.00093 | no log | no counts |
 | 2023-24 | Hawk-Eye | 218,702 | 42.2% | 0.00422 | 0.00671 | 0.00040 | -0.00002 | 0.00155 | 0.00096 | no log | no counts |
 | 2024-25 | Hawk-Eye | 219,527 | 40.2% | 0.00287 | 0.00458 | 0.00053 | -0.00001 | 0.00180 | 0.00103 | no log | no log |
 | 2025-26 | Hawk-Eye | 219,159 | 41.3% | 0.00285 | 0.00469 | 0.00026 | -0.00001 | 0.00158 | 0.00105 | no log | no log |
@@ -14633,6 +14637,10 @@ ranges the league serves changed with the 2024-25 season, as its closest-defende
 tracking counts for 2024-03-09**, seven games: every answer has no rows, asked again on 2026-11-29 with no filter at
 all, while 2024-03-10 answers 174 players.  `season/base.py` now reads such a date as one with no counts; its shots
 stay on the prior and out of every score (1.1% of 2023-24's attempts sit in shooter-quarters with no counts).
+
+**The third night, 2026-11-29 9:30 PM to 2026-11-30 9:30 AM**: 2017-18 and 2019-20 to 2022-23 complete, their rows in
+the table above (2022-23's when its run ends); three more failed requests, asked again, ten in all in about 74,000;
+the morning job published at 6:18 AM.  1,577 requests are left, all of 2026-27 so far, for the night of 2026-11-30.
 
 **Waits on the owner.**  The playoffs; dribbles and touch per quarter; and which player a blocked shot's defender is.
 
