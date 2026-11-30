@@ -15023,3 +15023,77 @@ at a quarter in each of 1997-2006, 2007-2016 and 2017-2026.  Every candidate's r
 quarter in every era and no worse at a half by z +2; check 2 is better at both unseen shares over the 30 seasons at
 z -2 or beyond and in at least two eras each; and check 3 is exact.  A full change to how a season in progress is
 rated, and anything published, waits for the owner's word after check 4's table.
+
+**The result, 2026-11-30: all three checks pass; a candidate, nothing built** (the `early` agent; `early/early_read.py`,
+`rate_2027.py`, `table_2027.py`; tables in `outputs/direct/early/`: `steps.csv` every candidate at every step,
+`checks.csv`, `weights.csv`, `table_2027.csv`).  Forward steps kept four offense inputs: made twos, fouls, missed
+twos, turnovers.  No defense input passed at any step; made threes passed alone and failed beside the others
+(2017-2026 only); made free throws failed 1997-2006.
+
+| share of the season | change against today's line | standard error | z | better of 30 | 1997-2006 | 2007-2016 | 2017-2026 | shuffled copies |
+|---|---|---|---|---|---|---|---|---|
+| a tenth | -0.955 | 0.152 | -6.27 | 28 | -0.877 | -0.884 | -1.105 | -0.009 |
+| 0.15, never fitted | -0.735 | 0.133 | -5.51 | 28 | -0.662 | -0.690 | -0.853 | +0.023 |
+| a quarter | -0.578 | 0.098 | -5.87 | 27 | -0.559 | -0.517 | -0.657 | +0.031 |
+| 0.35, never fitted | -0.409 | 0.081 | -5.05 | 26 | -0.426 | -0.404 | -0.398 | +0.004 |
+| a half | -0.275 | 0.052 | -5.32 | 25 | -0.236 | -0.399 | -0.190 | -0.001 |
+| three quarters | 0.000 | 0 | | | 0.000 | 0.000 | 0.000 | 0.000 |
+
+Made twos alone: -0.419 at a tenth (z -4.18), -0.154 at a quarter (z -2.11), -0.273 at 0.15, -0.123 at 0.35.  The
+line's own three-quarter folds and 2026 rated both ways through the build's code are unchanged to the last byte.
+
+**The weights**, per standard deviation of the input; "share of the line's own" is the input's whole weight in the
+line at that point of 2027's season over its weight today.
+
+| offense input | the line's weight | the early weight | range over 30 seasons | at a tenth | at a quarter | at a half |
+|---|---|---|---|---|---|---|
+| twos made | +0.544 | -1.069 | -1.157 to -0.902 | -70% | -31% | 35% |
+| twos missed | -0.391 | +0.745 | +0.576 to +0.836 | -65% | -27% | 37% |
+| fouls | -0.132 | +0.693 | +0.519 to +0.733 | -355% | -250% | -75% |
+| turnovers | -0.261 | +0.252 | +0.114 to +0.347 | 16% | 36% | 68% |
+
+Early in a season the line's own columns on made twos, missed twos and fouls change sign.  The box-score prior still
+reads the same stats: among the 333 players of 2027 with 250 offensive possessions, offense rating and made twos per
+100 correlate +0.43 with the early columns against +0.52 as shipped, so made twos count less, not against a player.
+**Why fouls change sign is not explained**; the made and missed twos together say an early two-point percentage is
+trusted too much.
+
+**2026-27 on 2026-11-30**, 24.0% of the season, the fade 0.680.  Rebuilt from the package's functions at the morning
+job's settings, the published table comes back for all 484 players (the lead's own check: 9e-16).  With the early
+columns: 377 of 484 players move by more than 0.1; the 333 regulars' median move is 0.233, the largest 1.171; the
+offense's spread goes from 1.729 to 1.602; defense moves 0.024 at most; each team's total moves 0.011 at most.
+
+| player | total as published | total with the early columns | moved |
+|---|---|---|---|
+| Wembanyama | 10.20 | 9.03 | -1.17 |
+| Doncic | 7.10 | 7.05 | -0.05 |
+| Antetokounmpo | 6.12 | 5.07 | -1.05 |
+| Flagg | 5.66 | 5.39 | -0.27 |
+| Curry | 5.52 | 5.01 | -0.52 |
+| Towns | 4.87 | 4.54 | -0.33 |
+| Jokic | 4.77 | 4.41 | -0.36 |
+| Sengun | 4.71 | 4.54 | -0.17 |
+| Gilgeous-Alexander | 4.12 | 3.57 | -0.55 |
+| Adebayo | 4.06 | 3.49 | -0.57 |
+| Daniels | 3.92 | 3.76 | -0.16 |
+| Clingan | 3.55 | 3.36 | -0.19 |
+| George | 3.44 | 3.74 | +0.30 |
+| Tatum | 3.37 | 3.16 | -0.21 |
+| Sharpe | 3.36 | 3.22 | -0.14 |
+| Mitchell | 3.31 | 3.02 | -0.29 |
+| Murray | 3.20 | 3.06 | -0.14 |
+| Nurkic, 80 possessions | 3.07 | 3.62 | +0.55 |
+| Coward | 3.03 | 3.10 | +0.07 |
+| Avdija | 2.99 | 2.73 | -0.26 |
+
+LaMelo Ball, 2.39 to 3.12, comes into the top 20 and Avdija leaves it.  Lowered most: Wembanyama, Antetokounmpo,
+Anthony Davis -0.82, Robert Williams -0.80, Zion Williamson -0.79, Jarrett Allen -0.77, at 7.7 to 14.8 made twos per
+100 against the league's 5.5.  Raised most: Adem Bona +1.09, Essengue +0.87, Emanuel Sharp +0.82, Carter Bryant +0.79,
+GG Jackson +0.76, LaMelo Ball +0.73.
+
+**What stands in the way of switching it on.**  A read from saved sums gives the sign by era and overstates the size:
+the fade's read gave 0.207 and its full build 0.133.  The four inputs were picked on the 30 seasons they are scored
+on, though every weight is fitted without the rated season.  Nothing was fitted below a tenth of a season, where the
+fade runs 0.87 to 1.  Nurkic on 80 possessions moves 0.55.  The package applies one set of weights to every share;
+the morning job and the Detail view's Box score column would need the change.  The year-over-year test reads 0 by
+construction.
