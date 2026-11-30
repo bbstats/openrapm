@@ -38,6 +38,9 @@ from openrapm.data.config import load_config, resolve
 from openrapm.data.seasons import share_played
 from openrapm.settings import PRODUCT
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from early_extra import gap as missed_gap, tier_of  # noqa: E402
+
 sys.stdout.reconfigure(encoding="utf-8")
 pd.set_option("display.width", 250)
 pd.set_option("display.max_rows", 300)
@@ -102,10 +105,37 @@ def main() -> int:
     else:
         early = {(side, name): w for (side, name), w in zip(found["inputs"], found["early_weights"])}
     original_inputs = second_prior.season_second_priors
+    extras = found.get("extras", [])
+    ACTIVE = {"on": False}
 
     def keep_inputs(*a, **k):
         values, inputs = original_inputs(*a, **k)
         LOG["inputs"] = inputs
+        if extras and ACTIVE["on"]:
+            # ext2_read.py's tier and gap columns: per player, so added to Box Adj's value and moved so each team's
+            # total is held, the projection the line itself uses (hold_team_totals with an anchor of 0); the tiers
+            # read the role inputs before the season's centering, as the tests' inputs are
+            stints, types = a[0], a[6]
+            g = fade(share_played(args.season, cfg))
+            kept = []
+            for side in ("O", "D"):
+                ids = inputs[side].index.to_numpy(dtype=np.int64)
+                tiers = tier_of(stints, ids).to_numpy()
+                total = np.zeros(len(ids))
+                for e in (e for e in extras if e["side"] == side):
+                    if e["kind"] == "tier":
+                        x = types.reindex(ids)[e["input"]].fillna(0.0).to_numpy() * (tiers == e["tier"])
+                        name = f"{side} {e['input']} tier {e['tier'] + 1}"
+                    else:
+                        x = missed_gap(stints, side, ids).to_numpy()
+                        name = f"{side} missed-games gap"
+                    piece = g * e["weight"] * x
+                    total += piece
+                    kept.append(pd.DataFrame({"player_id": ids, "column": name, "piece": piece}))
+                moved = second_prior.hold_team_totals(pd.Series(total, index=ids), pd.Series(0.0, index=ids),
+                                                      second_prior.team_possessions(stints, side))
+                values[side] = {pid: v + float(moved.get(pid, 0.0)) for pid, v in values[side].items()}
+            LOG["extras"] = pd.concat(kept, ignore_index=True)
         return values, inputs
     second_prior.season_second_priors = keep_inputs
     print(f"early columns: {early}; share played {share_played(args.season, cfg):.4f}, fade "
@@ -117,8 +147,11 @@ def main() -> int:
             tables[arm] = pd.read_parquet(path)
             continue
         LOG.clear()
+        ACTIVE["on"] = arm != "shipped"
         tables[arm] = rate(cfg, settings, args.season, chosen)
         tables[arm].to_parquet(path, index=False)
+        if "extras" in LOG:
+            LOG["extras"].to_parquet(out / f"extras_{args.season}_{arm}.parquet", index=False)
         pd.concat([frame.assign(side=side) for side, frame in LOG["inputs"].items()]).reset_index().to_parquet(
             out / f"inputs_{args.season}.parquet", index=False)
         line = LOG["line"]

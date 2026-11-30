@@ -79,7 +79,15 @@ GROUPS = {
 }
 
 
-def names(second: bool = False, third: bool = False) -> list:
+# --fourth (the pass registered at the end of "The rest of Box Adj's line offered an early column"): the two role inputs
+# split into five tiers by offensive possessions in the fit games, each tier shuffled among its own players, and the
+# missed-games gap with its shuffled copy (early_extra.py); written to sums4_<tag>
+SPLIT = ["team_possession_share", "garbage_time_share"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from early_extra import TIER_NAMES, gap as missed_gap, tier_of  # noqa: E402
+
+
+def names(second: bool = False, third: bool = False, fourth: bool = False) -> list:
     today = list(second_prior.INPUT_SETS[INPUT_SET])
     per_side = [*today, *[f"shuffled_{n}" for n in OWN_BOX]]
     if second:
@@ -87,6 +95,10 @@ def names(second: bool = False, third: bool = False) -> list:
     if third:
         per_side = [*today, *[f"shuffledall_{n}" for n in today], *[f"group_{g}" for g in GROUPS],
                     *[f"shuffledgroup_{g}" for g in GROUPS]]
+    if fourth:
+        per_side = [*today, *[f"shuffledall_{n}" for n in today],
+                    *[f"{kind}_{n}@{t}" for n in SPLIT for kind in ("tier", "shuffledtier") for t in TIER_NAMES],
+                    "gap", "shuffledgap"]
     return ["O:fitted", "D:fitted", *[f"O:{c}" for c in per_side], *[f"D:{c}" for c in per_side]]
 
 
@@ -97,8 +109,11 @@ def main() -> int:
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--second", action="store_true", help="the role and body shuffles and a second shuffle too")
     parser.add_argument("--third", action="store_true", help="every input shuffled, the groups and their shuffles")
+    parser.add_argument("--fourth", action="store_true", help="every input shuffled, the role tiers and the gap")
     args = parser.parse_args()
     prefix, names_file = ("sums2_", "names2.json") if args.second else ("sums_", "names.json")
+    if args.fourth:
+        prefix, names_file = "sums4_", "names4.json"
     if args.third:
         prefix, names_file = "sums3_", "names3.json"
         line_weights = json.loads((resolve(load_config(), "outputs") / "direct" / "early" / "line_weights.json")
@@ -111,7 +126,8 @@ def main() -> int:
     shipped = json.loads((outputs / "second_prior" / LINE / "run.json").read_text())
     assert shipped["inputs"] == today, "the line's run.json names other inputs"
     scale = shipped["type_scale"]
-    (out / names_file).write_text(json.dumps(dict(names=names(args.second, args.third), today=today, own_box=OWN_BOX,
+    (out / names_file).write_text(json.dumps(dict(names=names(args.second, args.third, args.fourth), today=today,
+                                                  own_box=OWN_BOX, split=SPLIT, tiers=TIER_NAMES,
                                                   role=ROLE, groups=GROUPS), indent=0))
     within = pd.read_csv(outputs / "direct" / "looks_held" / "within.csv").set_index("season")
     seasons = SEASONS if not args.seasons else [int(s) for s in args.seasons.split(",")]
@@ -147,6 +163,27 @@ def main() -> int:
                 mixed = np.column_stack([rng.permutation(frame[c].to_numpy()) for c in OWN_BOX])
                 extra[side] = pd.concat([frame, pd.DataFrame(mixed, index=frame.index,
                                                              columns=[f"shuffled_{c}" for c in OWN_BOX])], axis=1)
+            if args.fourth:
+                rng_all, rng_tier = np.random.default_rng([season, 2614]), np.random.default_rng([season, 2616])
+                for side in ("O", "D"):
+                    frame = inputs[side][today].astype(float)
+                    ids = frame.index.to_numpy(dtype=np.int64)
+                    mixed = pd.DataFrame(np.column_stack([rng_all.permutation(frame[c].to_numpy()) for c in today]),
+                                         index=frame.index, columns=[f"shuffledall_{c}" for c in today])
+                    tier = tier_of(fit_stints, ids).to_numpy()
+                    cols = {}
+                    for n in SPLIT:
+                        values = frame[n].to_numpy()
+                        for kind in ("tier", "shuffledtier"):
+                            for k, t in enumerate(TIER_NAMES):
+                                inside = tier == k
+                                column = np.zeros(len(values))
+                                column[inside] = (values[inside] if kind == "tier"
+                                                  else rng_tier.permutation(values[inside]))
+                                cols[f"{kind}_{n}@{t}"] = column
+                    g_values = missed_gap(fit_stints, side, ids).to_numpy()
+                    cols["gap"], cols["shuffledgap"] = g_values, rng_tier.permutation(g_values)
+                    extra[side] = pd.concat([frame, mixed, pd.DataFrame(cols, index=frame.index)], axis=1)
             if args.third:
                 rng_all, rng_group = np.random.default_rng([season, 2614]), np.random.default_rng([season, 2615])
                 weights = line_weights[str(season)]

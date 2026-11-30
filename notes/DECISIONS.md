@@ -15209,3 +15209,26 @@ score is blind, the criterion is split.  So:
 3. the final set is the pair, turnovers, teammates' offense on the court and whichever role columns survive 1 and 2;
    it has to clear the same conditions as before, and its 2026-27 table is reported for players under 150
    possessions beside the pair's.
+
+**The pass's result, 2026-11-30** (`early/early_extra.py`, `ext2_read.py`, `ext2_null.py`, `ext2_table.py`;
+`outputs/direct/early/ext2_*.csv`).
+- **No offense tier of share of possessions is kept**: each ties its own copy shuffled inside the tier (31 to 90:
+  -0.237 against -0.237), a copy that still knows how much the player has played.
+- **The missed-games gap passes on offense** beside the pair: -0.527 at a tenth (eras -0.682, -0.317, -0.582,
+  shuffled +0.005) and -0.409 at a quarter (shuffled +0.007); its weight is above 0 in all 30 seasons.  It gives a
+  player who has missed games credit for the share he plays when he is available: before team totals are held,
+  Banchero +2.61, Haliburton and Edwards +2.32, Jalen Williams +2.29, Kawhi Leonard +2.02.  On defense it reads
+  +0.016: nothing.
+- **The plain share-of-possessions column still passes beside the gap** (-0.397, -0.415) and is left out: it is the
+  column that lifts players who hardly play, where the test cannot see.
+- **The defense's garbage-time share passes for players ranked 151 to 300 and 301 and beyond** (-0.523 at a tenth for
+  the last tier) and is the reason the set chosen by the steps still raises 94 of the 104 players under 150
+  possessions, by a median of 0.85: Fleming +1.43 and Nnaji +1.43 from that column alone.  Not checked: whether its
+  gain is garbage-time minutes in the games scored.  Out.
+- **Teammates' offense on the court** no longer passes on defense (+0.015 in 2017-2026).  **Turnovers** pass, small
+  (-0.048 at a tenth).
+- The set the steps ended with (the pair, the gap, the two garbage-time tiers, turnovers) reads -1.860 at a tenth and
+  -1.202 at a quarter and clears the five conditions by the numbers; it is not the candidate, for the reason above.
+
+**The candidate to put to the owner** is the two-point pair with the offense's missed-games gap, with or without
+turnovers; its own table is the next thing read.
