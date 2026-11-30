@@ -15232,3 +15232,65 @@ score is blind, the criterion is split.  So:
 
 **The candidate to put to the owner** is the two-point pair with the offense's missed-games gap, with or without
 turnovers; its own table is the next thing read.
+
+**The candidate's own table, 2026-11-30** (`early/ext3_read.py`, `ext3_table.py`, `rate_2027.py --weights
+weights_gap_2027.json`; `outputs/direct/early/ext3_*.csv`; the lead's top 20 from `rated_2027_gap.parquet`).  From the
+sums on disk, nothing rebuilt.  Shuffled copies, shuffled among all of a season's players, read 0.000 to +0.016.
+
+| the pair and the missed-games gap | change against today's line | z | better of 30 | 1997-2006 | 2007-2016 | 2017-2026 | beyond the pair |
+|---|---|---|---|---|---|---|---|
+| a twentieth, never fitted | -1.153 | -9.29 | 30 | -0.867 | -1.207 | -1.386 | -0.408 |
+| a tenth | -1.154 | -7.45 | 27 | -1.267 | -0.951 | -1.243 | -0.527 |
+| 0.15, never fitted | -1.002 | -7.23 | 25 | -0.947 | -0.915 | -1.143 | -0.539 |
+| a quarter | -0.739 | -6.56 | 24 | -0.785 | -0.671 | -0.762 | -0.409 |
+| 0.35, never fitted | -0.548 | -6.37 | 25 | -0.582 | -0.506 | -0.555 | -0.303 |
+| a half | -0.368 | -6.82 | 25 | -0.328 | -0.454 | -0.322 | -0.221 |
+| three quarters and a finished season | 0.000 | | | 0.000 | 0.000 | 0.000 | 0.000 |
+
+Beyond the pair it is better in every era at every share.  With the gap's weight fitted on the even seasons and scored
+on the odd ones it beats the pair by 0.427 at a tenth and 0.493 at a quarter, the reverse 0.606 and 0.326, every era.
+Turnovers add 0.03 to 0.11 a share: left out as too small to carry.
+
+**The gap in numbers.**  Its weight is +8.06 a unit of share, +7.63 to +10.14 over the 30 seasons, against the line's
++2.06 on share of team possessions.  A player at 0.60 of his team's possessions when he plays who has missed half its
+games gets back about 1.62 points at a tenth of a season and 1.25 at a quarter, 3.4 and 2.6 times what the line's
+share weight takes from him; that it also restores what the box-score prior takes for a short share is inferred, not
+measured.  2026-27: Banchero, 2 of 19 games, 0.697 in his games against 0.080 of all, +1.94 once team totals are held;
+Edwards +1.75; Haliburton +1.61; Jalen Williams +1.51; Kawhi Leonard +1.35; two reserves who have appeared in 7 of 20
+games, +0.25 and +0.32.
+
+**2026-27 on 2026-11-30, in points.**
+
+| player | offensive possessions | published | the pair | the pair and the gap | moved |
+|---|---|---|---|---|---|
+| Wembanyama | 1,246 | 10.20 | 8.93 | 8.97 | -1.24 |
+| Doncic | 1,352 | 7.10 | 6.70 | 6.77 | -0.33 |
+| Antetokounmpo | 1,225 | 6.12 | 4.75 | 4.84 | -1.28 |
+| Flagg | 1,244 | 5.66 | 5.34 | 5.29 | -0.37 |
+| Curry | 547 | 5.52 | 5.24 | 5.98 | +0.46 |
+| Towns | 1,235 | 4.87 | 4.22 | 4.20 | -0.67 |
+| Jokic | 1,372 | 4.77 | 4.23 | 4.19 | -0.58 |
+| Sengun | 1,188 | 4.71 | 4.26 | 4.36 | -0.35 |
+| Gilgeous-Alexander | 1,260 | 4.12 | 3.66 | 3.51 | -0.60 |
+| Adebayo | 1,310 | 4.06 | 3.66 | 3.59 | -0.47 |
+| Daniels | 1,185 | 3.92 | 3.95 | 3.80 | -0.12 |
+| Clingan | 1,087 | 3.55 | 3.20 | 3.08 | -0.48 |
+| George | 1,014 | 3.44 | 3.49 | 3.64 | +0.20 |
+| Tatum | 1,261 | 3.37 | 3.20 | 3.31 | -0.06 |
+| Sharpe | 928 | 3.36 | 3.03 | 2.88 | -0.49 |
+| Mitchell | 1,315 | 3.31 | 2.86 | 2.68 | -0.62 |
+| Murray | 1,336 | 3.20 | 3.18 | 3.12 | -0.08 |
+| Nurkic | 80 | 3.07 | 3.34 | 4.40 | +1.34 |
+| Coward | 1,199 | 3.03 | 3.11 | 2.93 | -0.10 |
+| Avdija | 1,188 | 2.99 | 2.59 | 2.68 | -0.31 |
+
+With the pair and the gap, Edwards (3.61 on 282 possessions), Holmgren (3.20 on 186) and Caruso (3.17) come into the
+top 20 and Sharpe, Mitchell and Avdija leave it; Nurkic stands sixth on 80 possessions.  381 of 484 players move by
+more than 0.1; the regulars' median move is 0.251.  Players under 150 offensive possessions: median +0.222 against the
+pair's +0.096, 90th percentile 0.769, the five largest all players back from missed games (Leonard +1.94, Nurkic
++1.34, Strawther +1.33, Banchero +1.22, Sheppard +0.92).
+
+**Left out for the record**, each passing the numbers: the plain share of team possessions and the defense's
+garbage-time share for the deep bench, which raise players who hardly play; fouls, a stand-in; turnovers and two late
+picks, too small or noise.  **Still true of every number here**: read from saved sums, which overstated the fade's
+gain by a third; and the year-over-year test cannot see a change that is 0 on finished seasons.
