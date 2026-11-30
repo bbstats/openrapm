@@ -68,8 +68,9 @@ def load(season: int) -> pd.DataFrame:
     return shots.reset_index(drop=True)
 
 
-def price(shots: pd.DataFrame) -> pd.DataFrame:
-    """The three prices of every two, each from a model fitted on the other four fifths of the season's games."""
+def price(shots: pd.DataFrame, shooter: bool = True) -> pd.DataFrame:
+    """The three prices of every two, each from a model fitted on the other four fifths of the season's games.
+    `shooter=False` leaves the shooter and his twos that quarter out of every price (the offense's second reading)."""
     base = pd.DataFrame({
         "spot": shots.spot.astype("category").cat.codes.to_numpy(),
         "context": shots.context.astype("category").cat.codes.to_numpy(),
@@ -77,6 +78,10 @@ def price(shots: pd.DataFrame) -> pd.DataFrame:
         "twos_this_quarter": shots.twos_this_quarter.to_numpy(),
         "shooter": shots.shooter.astype("category").cat.codes.to_numpy(),
     })
+    categories = ["spot", "context", "shooter"]
+    if not shooter:
+        base = base.drop(columns=["shooter", "twos_this_quarter"])
+        categories = ["spot", "context"]
     extra = {"pbp": pd.DataFrame(index=base.index),
              "counts": shots[CHANCES].reset_index(drop=True),
              "true": pd.DataFrame({"def_dist": shots.def_dist.to_numpy()})}
@@ -90,13 +95,14 @@ def price(shots: pd.DataFrame) -> pd.DataFrame:
             model = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=200,
                                        subsample=0.8, subsample_freq=1, colsample_bytree=0.9, n_jobs=3, verbose=-1,
                                        cat_smooth=50)
-            model.fit(features.iloc[fit_rows], made[fit_rows], categorical_feature=["spot", "context", "shooter"])
+            model.fit(features.iloc[fit_rows], made[fit_rows], categorical_feature=categories)
             p[score_rows] = model.predict_proba(features.iloc[score_rows])[:, 1]
         out[name] = np.clip(p, 1e-6, 1 - 1e-6)
         loss = -(made * np.log(out[name]) + (1 - made) * np.log(1 - out[name])).mean()
-        print(f"  {name:7s} held-out log loss on twos {loss:.5f}; mean price {out[name].mean():.4f}, "
-              f"made {made.mean():.4f}", flush=True)
-    return pd.DataFrame(out, index=shots.index)
+        print(f"  {name:7s} {'with' if shooter else 'without'} the shooter: held-out log loss on twos {loss:.5f}; "
+              f"mean price {out[name].mean():.4f}, made {made.mean():.4f}", flush=True)
+    suffix = "" if shooter else "_no_shooter"
+    return pd.DataFrame({f"{name}{suffix}": values for name, values in out.items()}, index=shots.index)
 
 
 def halves(shots: pd.DataFrame, unit: str) -> np.ndarray:
@@ -119,10 +125,12 @@ def pieces(shots: pd.DataFrame) -> dict:
     }
 
 
-def unit_halves(shots: pd.DataFrame, unit: str, group: list, minimum: int = 0) -> pd.DataFrame:
-    """One row per unit: the mean of every piece in half A and in half B, and the unit's shots."""
+def unit_halves(shots: pd.DataFrame, unit: str, group: list, minimum: int = 0, half_unit: str | None = None) -> pd.DataFrame:
+    """One row per unit: the mean of every piece in half A and in half B, and the unit's shots.  The halves are the
+    unit's own alternating games, or `half_unit`'s: teammates must share their halves, or one player's half A holds
+    shots of a teammate's half B and their shared luck reads as a negative repeat."""
     frame = pd.DataFrame(pieces(shots))
-    frame["half"] = halves(shots, unit)
+    frame["half"] = halves(shots, half_unit or unit)
     for column in group + [unit]:
         frame[column] = shots[column].to_numpy()
     means = frame.groupby(group + [unit, "half"]).mean().unstack("half")
@@ -187,7 +195,7 @@ def main() -> None:
     for season in SEASONS:
         shots = load(season)
         print(f"{season}: {len(shots)} logged twos with counts, {shots.game_id.nunique()} games", flush=True)
-        shots = pd.concat([shots, price(shots)], axis=1)
+        shots = pd.concat([shots, price(shots), price(shots, shooter=False)], axis=1)
         parts.append(shots)
     shots = pd.concat(parts, ignore_index=True)
     shots[["season", "game_id", "action_number", "made", "spot", "shooter", "off_team", "def_team", *PRICES]].to_parquet(
@@ -205,11 +213,22 @@ def main() -> None:
             summary.insert(0, "side", side)
             summary.insert(0, "zone", zone)
             team_rows.append(summary.reset_index(names="number"))
+        # The offense again with the shooter left out of every price.  With him in, a team's own shooters' makes in
+        # one half set their prices in the other, so its two halves' surprises are opposite by construction.
+        plain = part.drop(columns=list(PRICES)).rename(columns={f"{name}_no_shooter": name for name in PRICES})
+        table = unit_halves(plain, "off_team", ["season"])
+        value_columns = [c for c in table.columns if "|" in c]
+        centered = table.copy()
+        centered[value_columns] = table[value_columns] - table.groupby("season")[value_columns].transform("mean")
+        summary = summarize(centered, np.arange(len(centered)))
+        summary.insert(0, "side", "offense, the shooter left out of the price")
+        summary.insert(0, "zone", zone)
+        team_rows.append(summary.reset_index(names="number"))
         # every defender on the floor, his team-season's mean taken out of each half
         long = part.melt(id_vars=[c for c in part.columns if c not in ("d1", "d2", "d3", "d4", "d5")],
                          value_vars=["d1", "d2", "d3", "d4", "d5"], value_name="defender").drop(columns="variable")
         long = long[long.defender > 0].reset_index(drop=True)
-        table = unit_halves(long, "defender", ["season", "def_team"], minimum=600)
+        table = unit_halves(long, "defender", ["season", "def_team"], minimum=600, half_unit="def_team")
         value_columns = [c for c in table.columns if "|" in c]
         centered = table.copy()
         centered[value_columns] = table[value_columns] - table.groupby(["season", "def_team"])[value_columns].transform("mean")

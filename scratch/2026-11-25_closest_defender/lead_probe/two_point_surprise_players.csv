@@ -1,0 +1,43 @@
+number,zone,side,value,standard_error,units
+"repeating variance: surprise, play-by-play price",all twos,"defenders on the floor, within team",0.22579444346204544,0.10963396957972991,506
+"repeating variance: surprise, counts price",all twos,"defenders on the floor, within team",0.2384149337706011,0.10595758862787617,506
+"repeating variance: surprise, true-distance price",all twos,"defenders on the floor, within team",0.2421258091327553,0.10907264693011649,506
+"repeating variance: the look, true distance",all twos,"defenders on the floor, within team",0.009891892729604676,0.0026001146724980756,506
+"repeating variance: the look, counts",all twos,"defenders on the floor, within team",0.003444706443077243,0.0018021247608056888,506
+"overlap: the look and what is left, true distance",all twos,"defenders on the floor, within team",-0.02622325840031448,0.022761197853407147,506
+taken away by the true-distance price,all twos,"defenders on the floor, within team",-0.016331365670709863,0.022737872147519152,506
+taken away by the counts price,all twos,"defenders on the floor, within team",-0.012620490308555665,0.023068806817653453,506
+"share of the play-by-play repeating variance taken away, true distance",all twos,"defenders on the floor, within team",-0.07232846575099647,1.3954921195214787,506
+"share taken away, counts",all twos,"defenders on the floor, within team",-0.055893715164328596,1.3241822263182448,506
+counts take away this share of what true distance does,all twos,"defenders on the floor, within team",0.7727761757971279,20.14503851928854,506
+one half's variance of the play-by-play surprise,all twos,"defenders on the floor, within team",1.6296434657537857,0.1125056735491664,506
+share of one half's play-by-play surprise that repeats,all twos,"defenders on the floor, within team",0.13855450483925638,0.06640628561021411,506
+"counts look against true look, repeating covariance over true look's",all twos,"defenders on the floor, within team",0.5270288821941824,0.14344685527626333,506
+"repeating variance: surprise, play-by-play price",rim,"defenders on the floor, within team",0.16346374188365778,0.11874854822694482,135
+"repeating variance: surprise, counts price",rim,"defenders on the floor, within team",0.12517621404838444,0.10405190736577866,135
+"repeating variance: surprise, true-distance price",rim,"defenders on the floor, within team",0.13580941556887718,0.1089039167325268,135
+"repeating variance: the look, true distance",rim,"defenders on the floor, within team",0.0015835868054770758,0.0029356286758491987,135
+"repeating variance: the look, counts",rim,"defenders on the floor, within team",0.0035026038454452737,0.0017955932440416144,135
+"overlap: the look and what is left, true distance",rim,"defenders on the floor, within team",0.026070739509303515,0.023150912557281095,135
+taken away by the true-distance price,rim,"defenders on the floor, within team",0.027654326314780597,0.023128037908285524,135
+taken away by the counts price,rim,"defenders on the floor, within team",0.03828752783527334,0.022818966007135434,135
+"share of the play-by-play repeating variance taken away, true distance",rim,"defenders on the floor, within team",0.1691771275764814,3.3054115245743168,135
+"share taken away, counts",rim,"defenders on the floor, within team",0.2342264247353628,6.4085820944073095,135
+counts take away this share of what true distance does,rim,"defenders on the floor, within team",1.3845040880569035,51.51752097132729,135
+one half's variance of the play-by-play surprise,rim,"defenders on the floor, within team",0.6995229843101259,0.11165842310290017,135
+share of one half's play-by-play surprise that repeats,rim,"defenders on the floor, within team",0.23367887195996392,0.15363511978452907,135
+"counts look against true look, repeating covariance over true look's",rim,"defenders on the floor, within team",2.144821101082389,24.74593654477785,135
+"repeating variance: surprise, play-by-play price",other twos,"defenders on the floor, within team",0.0754269586139118,0.0798548269052885,270
+"repeating variance: surprise, counts price",other twos,"defenders on the floor, within team",0.0677386956805463,0.07934212962707347,270
+"repeating variance: surprise, true-distance price",other twos,"defenders on the floor, within team",0.07586321688743881,0.07994354212692782,270
+"repeating variance: the look, true distance",other twos,"defenders on the floor, within team",0.004538654291505263,0.0010969095518162909,270
+"repeating variance: the look, counts",other twos,"defenders on the floor, within team",-0.000133865321135005,0.0020445062395934074,270
+"overlap: the look and what is left, true distance",other twos,"defenders on the floor, within team",-0.0049749125650323,0.014030914208139756,270
+taken away by the true-distance price,other twos,"defenders on the floor, within team",-0.0004362582735270154,0.013891312158509883,270
+taken away by the counts price,other twos,"defenders on the floor, within team",0.007688262933365497,0.015626366834195896,270
+"share of the play-by-play repeating variance taken away, true distance",other twos,"defenders on the floor, within team",-0.005783850781523513,3.5104117340606846,270
+"share taken away, counts",other twos,"defenders on the floor, within team",0.10192990774981969,2.660205680805829,270
+counts take away this share of what true distance does,other twos,"defenders on the floor, within team",-17.623191123020387,38.61014328308066,270
+one half's variance of the play-by-play surprise,other twos,"defenders on the floor, within team",1.1132374394340068,0.08584439125043293,270
+share of one half's play-by-play surprise that repeats,other twos,"defenders on the floor, within team",0.06775460107796989,0.07199079268867095,270
+"counts look against true look, repeating covariance over true look's",other twos,"defenders on the floor, within team",0.4952703076684157,0.2267587277151072,270

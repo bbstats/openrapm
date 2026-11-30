@@ -14754,3 +14754,37 @@ takes away at least a third of that repeating variance; and (3) the counts price
 the true-distance price does.  If (1) holds and (2) fails, a defense's real two-point defense is not the distance at
 the release, and a two's surprise has to be kept at whatever share held-back games give it.  If (1) fails there is
 little to protect and twos can be priced from the play-by-play alone.
+
+**The result, 2026-11-29: (1) holds, (2) fails.  The plan of pricing twos does not stand.**  296,238 twos, 60
+team-seasons; "repeats" is the standard deviation of the part of a team's surprise that shows up in both halves, in
+points of two-point percentage; standard errors in the columns beside.
+
+| side | twos | repeats, play-by-play price | share of one half's surprise that repeats | taken away by the true-distance price | standard error | taken away by the counts price | standard error |
+|---|---|---|---|---|---|---|---|
+| defense | all | 1.20 | 66% | 16% | 8 | 12% | 7 |
+| defense | rim | 2.23 | 72% | 22% | 6 | 16% | 5 |
+| defense | other twos | 0.71 | 29% | 3% | 29 | 2% | 27 |
+| offense, no shooter in the price | all | 1.78 | 76% | 23% | 4 | 22% | 4 |
+| offense, no shooter in the price | rim | 2.34 | 68% | 34% | 5 | 27% | 4 |
+| offense, no shooter in the price | other twos | 1.89 | 76% | 6% | 4 | 10% | 5 |
+
+- **Defense.**  The repeating variance under the play-by-play price is 1.45 squared points with a standard error of
+  0.37, so (1) holds; the true-distance price takes away 16% of it, 22% at the rim, so (2) fails; the counts price
+  takes away three quarters of what the true distance does.  Two thirds of a team's half-season surprise on twos is
+  real, against about 6% on opponent threes (October: 0.42 points real beside 1.72 of chance a half).  A defense's
+  real work on twos is mostly not how close the defender stands at the release, so a two's make-or-miss surprise is
+  not luck to be priced away: the targets' twos stay as scored.
+- **The look itself is a clean, small piece.**  True-distance price less play-by-play price repeats at 0.35 points
+  across defenses, 0.58 at the rim, measured with almost no noise, and the counts' version covers 84% of it.
+- **Offense.**  The registered reading was broken by its own design: with the shooter in the price a team's makes in
+  one half set its shooters' prices in the other, so the halves' surprises are opposite by construction (-0.45).
+  Read again with the shooter left out of every price, added after the first result: offenses' twos repeat at 1.78
+  points, and the looks, by distance, are 23% of that, 34% at the rim; the counts cover nearly all of it (22%, 27%).
+- **Defenders on the floor, within a team.**  The first table gave each player his own halves, so one player's half A
+  held shots of a teammate's half B and shared luck read as a negative repeat; with the team's halves, 506
+  player-seasons with 600 twos a half repeat at 0.48 points (variance 0.23, standard error 0.11), 14% of one half's
+  surprise, and the distance takes away nothing that can be measured.
+- **What it leaves of the owner's thought.**  The tracked seasons do not make the twos' targets cleaner, so they give
+  no reason to weigh those seasons more or to score held-back games on priced twos.  What they do give is the look as
+  an input: a team's twos by defender-distance range with a player on and off the court, on offense above all, the
+  kind of input Box Adj already reads by zone.

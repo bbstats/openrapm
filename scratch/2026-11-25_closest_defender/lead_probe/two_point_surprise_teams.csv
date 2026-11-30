@@ -1,0 +1,127 @@
+number,zone,side,value,standard_error,units
+"repeating variance: surprise, play-by-play price",all twos,defense,1.4513663274990858,0.3726177373796885,60
+"repeating variance: surprise, counts price",all twos,defense,1.2773537686992975,0.33675321251424634,60
+"repeating variance: surprise, true-distance price",all twos,defense,1.2159993571832541,0.3389259885057958,60
+"repeating variance: the look, true distance",all twos,defense,0.12079462286261652,0.022175653062953358,60
+"repeating variance: the look, counts",all twos,defense,0.08298607173062666,0.016326898409954955,60
+"overlap: the look and what is left, true distance",all twos,defense,0.11457234745321532,0.12409840123080546,60
+taken away by the true-distance price,all twos,defense,0.23536697031583165,0.12275423158329152,60
+taken away by the counts price,all twos,defense,0.17401255879978828,0.10572225380197821,60
+"share of the play-by-play repeating variance taken away, true distance",all twos,defense,0.16216923726031526,0.08331593779148026,60
+"share taken away, counts",all twos,defense,0.11989568415827663,0.06983877322617993,60
+counts take away this share of what true distance does,all twos,defense,0.7393244624183513,0.7671272679971252,60
+one half's variance of the play-by-play surprise,all twos,defense,2.1916911880702696,0.3727458300686688,60
+share of one half's play-by-play surprise that repeats,all twos,defense,0.6622129684141215,0.07660795566934256,60
+"counts look against true look, repeating covariance over true look's",all twos,defense,0.8431415689175936,0.04214896098149705,60
+"repeating variance: surprise, play-by-play price",all twos,offense,-0.45165925903528714,0.07838581230805167,60
+"repeating variance: surprise, counts price",all twos,offense,-0.44808149393595287,0.07571172806950029,60
+"repeating variance: surprise, true-distance price",all twos,offense,-0.46263066668730796,0.07658673317958484,60
+"repeating variance: the look, true distance",all twos,offense,-0.014882322372332484,0.0032123931883565006,60
+"repeating variance: the look, counts",all twos,offense,-0.00837933823314229,0.002299195714635488,60
+"overlap: the look and what is left, true distance",all twos,offense,0.025853730024353247,0.026462786560246396,60
+taken away by the true-distance price,all twos,offense,0.010971407652020815,0.025484503211293818,60
+taken away by the counts price,all twos,offense,-0.0035777650993342736,0.021761687290307575,60
+"share of the play-by-play repeating variance taken away, true distance",all twos,offense,-0.02429133784493864,0.06009277511118034,60
+"share taken away, counts",all twos,offense,0.00792138105831403,0.05006526370491907,60
+counts take away this share of what true distance does,all twos,offense,-0.3260990032282036,511.20813475073754,60
+one half's variance of the play-by-play surprise,all twos,offense,0.5354574545656057,0.07987504791833984,60
+share of one half's play-by-play surprise that repeats,all twos,offense,-0.8435016735394962,0.04347557227947932,60
+"counts look against true look, repeating covariance over true look's",all twos,offense,0.5669183666033929,0.0875381967203224,60
+"repeating variance: surprise, play-by-play price",all twos,"offense, the shooter left out of the price",3.1701466825830527,0.7750354060005038,60
+"repeating variance: surprise, counts price",all twos,"offense, the shooter left out of the price",2.4675815767947653,0.5829313612315988,60
+"repeating variance: surprise, true-distance price",all twos,"offense, the shooter left out of the price",2.451082798014838,0.6006196790875142,60
+"repeating variance: the look, true distance",all twos,"offense, the shooter left out of the price",0.10273649360397476,0.021588058279676452,60
+"repeating variance: the look, counts",all twos,"offense, the shooter left out of the price",0.11803486835822957,0.023787234721786225,60
+"overlap: the look and what is left, true distance",all twos,"offense, the shooter left out of the price",0.6163273909642409,0.19968089479992213,60
+taken away by the true-distance price,all twos,"offense, the shooter left out of the price",0.7190638845682145,0.2148655938046417,60
+taken away by the counts price,all twos,"offense, the shooter left out of the price",0.7025651057882873,0.23531310945952325,60
+"share of the play-by-play repeating variance taken away, true distance",all twos,"offense, the shooter left out of the price",0.22682353738355013,0.0381920139115679,60
+"share taken away, counts",all twos,"offense, the shooter left out of the price",0.22161911612740692,0.04115718984250495,60
+counts take away this share of what true distance does,all twos,"offense, the shooter left out of the price",0.9770551975505843,0.1471954921819919,60
+one half's variance of the play-by-play surprise,all twos,"offense, the shooter left out of the price",4.156981908533791,0.7532213251242839,60
+share of one half's play-by-play surprise that repeats,all twos,"offense, the shooter left out of the price",0.7626077650410547,0.060113434912542174,60
+"counts look against true look, repeating covariance over true look's",all twos,"offense, the shooter left out of the price",0.9075464768253083,0.08779363547589636,60
+"repeating variance: surprise, play-by-play price",rim,defense,4.972255999172756,1.3263770553250533,60
+"repeating variance: surprise, counts price",rim,defense,4.177202245737295,1.1319978297866817,60
+"repeating variance: surprise, true-distance price",rim,defense,3.9047923099376414,1.095873122360456,60
+"repeating variance: the look, true distance",rim,defense,0.33257031159619344,0.06543689842063026,60
+"repeating variance: the look, counts",rim,defense,0.21767822887032554,0.04482901376320997,60
+"overlap: the look and what is left, true distance",rim,defense,0.7348933776389215,0.36833091493789416,60
+taken away by the true-distance price,rim,defense,1.0674636892351144,0.37919330554045927,60
+taken away by the counts price,rim,defense,0.7950537534354609,0.30943922402398366,60
+"share of the play-by-play repeating variance taken away, true distance",rim,defense,0.21468397633040423,0.061437026528568826,60
+"share taken away, counts",rim,defense,0.15989799269541544,0.051457029261602484,60
+counts take away this share of what true distance does,rim,defense,0.7448063680790422,0.6032990616277727,60
+one half's variance of the play-by-play surprise,rim,defense,6.9001167165606425,1.3067809580254435,60
+share of one half's play-by-play surprise that repeats,rim,defense,0.7206046221274895,0.07210376818855019,60
+"counts look against true look, repeating covariance over true look's",rim,defense,0.7996243675319012,0.0557036149750103,60
+"repeating variance: surprise, play-by-play price",rim,offense,-1.0900967840607099,0.24486743705676095,60
+"repeating variance: surprise, counts price",rim,offense,-1.0035840652250754,0.22605594530076015,60
+"repeating variance: surprise, true-distance price",rim,offense,-1.0293242529454827,0.22190009224874271,60
+"repeating variance: the look, true distance",rim,offense,-0.024176098029447205,0.009903038046454118,60
+"repeating variance: the look, counts",rim,offense,-0.004358717425711405,0.00701369675166898,60
+"overlap: the look and what is left, true distance",rim,offense,-0.036596433085779805,0.08145811955644294,60
+taken away by the true-distance price,rim,offense,-0.06077253111522718,0.08130442077368741,60
+taken away by the counts price,rim,offense,-0.0865127188356345,0.05921706547150503,60
+"share of the play-by-play repeating variance taken away, true distance",rim,offense,0.055749665537810286,0.07458765687045261,60
+"share taken away, counts",rim,offense,0.07936242001684174,0.05371925887539045,60
+counts take away this share of what true distance does,rim,offense,1.4235497065541483,19.001794610536297,60
+one half's variance of the play-by-play surprise,rim,offense,1.5058140700081393,0.26515193280575794,60
+share of one half's play-by-play surprise that repeats,rim,offense,-0.7239252214284447,0.062329390741051094,60
+"counts look against true look, repeating covariance over true look's",rim,offense,0.41396818766070115,0.4652467978677096,60
+"repeating variance: surprise, play-by-play price",rim,"offense, the shooter left out of the price",5.485180441842057,1.2225313087358889,60
+"repeating variance: surprise, counts price",rim,"offense, the shooter left out of the price",4.017294083723868,0.9117977361901946,60
+"repeating variance: surprise, true-distance price",rim,"offense, the shooter left out of the price",3.6431802425693447,0.8438471542699227,60
+"repeating variance: the look, true distance",rim,"offense, the shooter left out of the price",0.33336570161311585,0.06737928945437395,60
+"repeating variance: the look, counts",rim,"offense, the shooter left out of the price",0.24811021526400012,0.048226060642456436,60
+"overlap: the look and what is left, true distance",rim,"offense, the shooter left out of the price",1.5086344976595982,0.43540922266268367,60
+taken away by the true-distance price,rim,"offense, the shooter left out of the price",1.8420001992727122,0.48490061100071546,60
+taken away by the counts price,rim,"offense, the shooter left out of the price",1.4678863581181885,0.40765703511451107,60
+"share of the play-by-play repeating variance taken away, true distance",rim,"offense, the shooter left out of the price",0.3358139661589918,0.04901427826395186,60
+"share taken away, counts",rim,"offense, the shooter left out of the price",0.2676094931938532,0.04418104098305767,60
+counts take away this share of what true distance does,rim,"offense, the shooter left out of the price",0.7968980452324396,0.07773960595873469,60
+one half's variance of the play-by-play surprise,rim,"offense, the shooter left out of the price",8.10303836465995,1.2554245678585112,60
+share of one half's play-by-play surprise that repeats,rim,"offense, the shooter left out of the price",0.676928850018131,0.06912366030746431,60
+"counts look against true look, repeating covariance over true look's",rim,"offense, the shooter left out of the price",0.7944916963986739,0.054295376377803385,60
+"repeating variance: surprise, play-by-play price",other twos,defense,0.5014539836065665,0.22866095610182044,60
+"repeating variance: surprise, counts price",other twos,defense,0.4912387731815345,0.2295306253431317,60
+"repeating variance: surprise, true-distance price",other twos,defense,0.4838377214312456,0.22847031268709483,60
+"repeating variance: the look, true distance",other twos,defense,0.047393860478258325,0.00985557417796328,60
+"repeating variance: the look, counts",other twos,defense,0.030261227567795774,0.007689827857037223,60
+"overlap: the look and what is left, true distance",other twos,defense,-0.029777598302937403,0.062148983442435156,60
+taken away by the true-distance price,other twos,defense,0.017616262175320863,0.058592426645741456,60
+taken away by the counts price,other twos,defense,0.010215210425031929,0.0468569324389192,60
+"share of the play-by-play repeating variance taken away, true distance",other twos,defense,0.03513036639697398,0.29004258342635747,60
+"share taken away, counts",other twos,defense,0.020371182120365077,0.26909150168582485,60
+counts take away this share of what true distance does,other twos,defense,0.5798738871712932,34.63436133071612,60
+one half's variance of the play-by-play surprise,other twos,defense,1.7153766425898382,0.20687103648294294,60
+share of one half's play-by-play surprise that repeats,other twos,defense,0.29232879308038273,0.119418373286882,60
+"counts look against true look, repeating covariance over true look's",other twos,defense,0.7832055270813053,0.07181176024238763,60
+"repeating variance: surprise, play-by-play price",other twos,offense,-0.4232066182237344,0.07835796491424266,60
+"repeating variance: surprise, counts price",other twos,offense,-0.43254128752407095,0.0891742002852007,60
+"repeating variance: surprise, true-distance price",other twos,offense,-0.4358438248072927,0.09111035622299415,60
+"repeating variance: the look, true distance",other twos,offense,0.0019641273942650546,0.005069270939023138,60
+"repeating variance: the look, counts",other twos,offense,0.0009483799879823201,0.0035922320060934516,60
+"overlap: the look and what is left, true distance",other twos,offense,0.010673079189293153,0.03220575029998279,60
+taken away by the true-distance price,other twos,offense,0.012637206583558325,0.03003252252483929,60
+taken away by the counts price,other twos,offense,0.009334669300336551,0.030054505935961075,60
+"share of the play-by-play repeating variance taken away, true distance",other twos,offense,-0.029860607181897803,0.07395782567403894,60
+"share taken away, counts",other twos,offense,-0.022057002179019895,0.07323454498512377,60
+counts take away this share of what true distance does,other twos,offense,0.7386655617770347,46.846099167975005,60
+one half's variance of the play-by-play surprise,other twos,offense,0.6744241227222987,0.0732899733280201,60
+share of one half's play-by-play surprise that repeats,other twos,offense,-0.6275081272530256,0.07464075249889959,60
+"counts look against true look, repeating covariance over true look's",other twos,offense,1.660460119611829,40.08141848840463,60
+"repeating variance: surprise, play-by-play price",other twos,"offense, the shooter left out of the price",3.565678778644853,0.9959541329356361,60
+"repeating variance: surprise, counts price",other twos,"offense, the shooter left out of the price",3.2070933945306805,0.8659402985749352,60
+"repeating variance: surprise, true-distance price",other twos,"offense, the shooter left out of the price",3.3616490123686273,0.9638150540150007,60
+"repeating variance: the look, true distance",other twos,"offense, the shooter left out of the price",0.06172279643976147,0.012627505469005557,60
+"repeating variance: the look, counts",other twos,"offense, the shooter left out of the price",0.11349666453372324,0.020852537504680597,60
+"overlap: the look and what is left, true distance",other twos,"offense, the shooter left out of the price",0.14230696983646543,0.1357927334609637,60
+taken away by the true-distance price,other twos,"offense, the shooter left out of the price",0.20402976627622582,0.13776533213750183,60
+taken away by the counts price,other twos,"offense, the shooter left out of the price",0.3585853841141726,0.19577998705136435,60
+"share of the play-by-play repeating variance taken away, true distance",other twos,"offense, the shooter left out of the price",0.05722045617181701,0.04184784552905639,60
+"share taken away, counts",other twos,"offense, the shooter left out of the price",0.10056581267549122,0.044727922492007716,60
+counts take away this share of what true distance does,other twos,"offense, the shooter left out of the price",1.757515046254092,27.944084594314692,60
+one half's variance of the play-by-play surprise,other twos,"offense, the shooter left out of the price",4.703281071382559,1.0018822039194757,60
+share of one half's play-by-play surprise that repeats,other twos,"offense, the shooter left out of the price",0.7581258114341654,0.06147496176589969,60
+"counts look against true look, repeating covariance over true look's",other twos,"offense, the shooter left out of the price",0.8605941640214801,0.18773586715277796,60
