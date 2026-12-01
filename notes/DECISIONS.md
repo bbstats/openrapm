@@ -15452,6 +15452,10 @@ minutes a set: `early_off_cutNN`, the shipped rating; `early_on_cutNN`, `--early
 rating's on the rest of the season, season by season, below 0 better; the standard error and z are over the 30
 seasons.
 
+In the experiments table this is experiment 146: rows 146-both-10 and 146-both-25, 146-gap-10 and 146-gap-25,
+146-twos-10 and 146-twos-25, each arm at a tenth and at a quarter (`scripts/checks/101_log_run.py --tag=early_cutNN
+--system=on|gap|pair --wowy-ref=off`); no year-over-year reading, since no finished season moves.
+
 **Both fixes against the shipped rating, the shipped stage, every stint.**
 
 | share of the season | change | standard error | z | seasons better | 1997-2006 | 2007-2016 | 2017-2026 | before step 4 | games a regular missed |
