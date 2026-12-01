@@ -485,9 +485,14 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
     the three-system consensus and the new columns; the hover lines of the two game-results headers, which are mine.
 12. **The closest-defender read, 2026-11-26 and 27** (the section near the top): which counts to pull for the other 12
     seasons, the playoffs, and the defender on a blocked shot.
-13. **Box Adj early in a season**: ruled 2026-12-01, the missed-games gap alone, on.  Still his: a Changelog row for
-    it, in his words; whether to refit the Power page's weights on ratings with the gap (check 166); the side checkout
-    `A:/code/spmm_early` and its branch `early-season-weights`, merged and without junctions, to remove or keep.
+13. **Box Adj early in a season**: ruled 2026-12-01, the input `missed_games_gap` alone, on.  The Changelog row is
+    his, word for word (2026-12-01): "Prior adjustment for players missing many games early in-season."  It is in
+    `docs/changelog.html` on this branch, dated 2026-12-02, and goes to main alone right after the 6 AM update of
+    12-02 has published: a checkout of origin/main, that one row, `scripts/publish_check.sh` there, the push.  Still
+    his: the push of the code and the notes to GitHub's main; whether to refit the Power page's weights on ratings
+    with the input (check 166); the side checkout `A:/code/spmm_early` and its branch `early-season-weights`, merged
+    and without junctions, to remove or keep.  He reads the input by its name in the code: on 2026-12-01 "missed-games
+    credit", a label of mine, cost three messages before he could word the row.
 14. **Shell scripts' line endings.**  The repository sets no rule and git here converts on checkout, so a fresh
     checkout holds `scripts/daily_update.sh` with Windows line endings, which bash will not run; the main folder's
     copy is sound only because git has not rewritten it.  One line in a `.gitattributes`, `*.sh text eol=lf`, closes
