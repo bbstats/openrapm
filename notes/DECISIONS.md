@@ -15475,7 +15475,7 @@ better in every era, so not worse.  3: at three quarters all 30 seasons' player 
 
 **The size against the read.**  The read, from saved sums, had -1.154, -0.739 and -0.368 at a tenth, a quarter and a
 half.  The build's shipped stage has 39%, 33% and 39% of that; before step 4 it has more than the read, -1.462,
--0.964 and -0.455.  Step 4 takes two thirds of the gain back.
+-0.964 and -0.455.  Step 4 takes two thirds to three quarters of the gain back.
 
 **Each fix alone, the shipped stage.**
 
@@ -15500,8 +15500,8 @@ conditions on its own at both shares: every era better, z -4.56 and -4.24, 19 an
 more seasons and with a smaller standard error than both fixes.  Both fixes against the gap alone: -0.060 at a
 tenth, standard error 0.084, better in each era by 0.03 to 0.12; +0.034 at a quarter, standard error 0.054, worse in
 2007-2016 and 2017-2026.  Not better in each era at both shares: this build does not support the two-point pair.
-The pair's own effect on the shipped rating is between about -0.2 and +0.1 at either share, two standard errors
-either way; it is not shown to be nothing.
+The pair's own effect on the shipped rating is between -0.23 and +0.11 at a tenth and between -0.07 and +0.14 at a
+quarter, two standard errors either way; it is not shown to be nothing.
 
 A reading, not a measurement: step 4 multiplies the prior's part of every rating down, and a prior that trusts a
 hot start on twos too much is one of the things that makes that part too wide early.  Before step 4 the pair removes

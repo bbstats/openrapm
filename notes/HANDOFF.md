@@ -31,6 +31,44 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
+## BUILT 2026-11-30 and 12-01, in the package switched OFF, waiting on the owner: Box Adj early in a season
+
+- **The owner's choice** (2026-11-30, through the question tool): "Both fixes, switched off (Recommended)": add both to
+  the package switched off, prove nothing changes while off, run the early-season tests through the real build with a
+  noise control, dry-run the morning job, bring the 2026-27 table.  "Nothing is switched on or published without your
+  word."  DECISIONS.md, "The two early-season fixes built into the package, switched off" and the three sections under
+  it, holds every number.
+- **What it is.**  Box Adj's line is fitted on folds that rate a season from three quarters of its games.  With
+  `PriorSettings.early_columns` naming `outputs/early_columns/<TAG>/`, a season in progress short of three quarters
+  is rated on its line plus early columns, an input times 1 - share / 0.75 (`src/openrapm/early_columns.py`): the
+  offense's made twos and missed twos, and its missed-games gap, a player's share of his team's possessions in the
+  games he has played less his share of all of them.  A finished season never reads them.  `""`, shipped, reads none.
+- **Nothing changes while off**: seven tables IDENTICAL-BYTES before and after, the standard errors' folds and a
+  season-so-far fold set the same file by file; 1,174 tests pass; the morning job's dry run passed with the new code
+  (`PUBLISH=0`, 2026-11-30 10:45 PM).  The code has been in the main folder since 10:43 PM that night.
+- **The tests through the real build** (each season of 1997-2026 rated from its season so far, scored on the rest,
+  the shipped step 4): both fixes -0.45 at a tenth of a season (z -3.8) and -0.24 at a quarter (z -2.7), better in
+  every era, better at every share from 0.05 to a half, and the same rating to the byte at three quarters.  That is
+  about 40% of what the read from saved sums promised: step 4 takes most of the gain back.  **The missed-games gap
+  alone**: -0.39 (z -4.6) and -0.28 (z -4.2), every era.  **The two-point pair alone**: -0.12 (z -1.3) and +0.01.
+  Both against the gap alone: -0.06 and +0.03.  This build does not support the two-point pair; it moves the top of
+  2026-27 by more than a point (Wembanyama 10.20 to 8.91, Antetokounmpo 6.12 to 4.77) for nothing the shipped test
+  can see.  The gap alone leaves the top where it is and raises players back from missed games (Banchero +1.89,
+  Edwards +1.75, Haliburton +1.59), Nurkic to 4.13 on 80 possessions.
+- **To switch one on** (only on the owner's word): `early_columns: str = "rd143_so_far"` and `early_columns_set` in
+  `src/openrapm/settings.py`, the pinned line in `tests/test_settings.py`, PIPELINE.md's paragraph, then the morning
+  job does the rest: its build, its standard errors' folds (they read the setting from the saved boosters) and the
+  site.  The Detail view shows the change in the Box score column; Box Adj does not move.
+- **Where the work was done**: a side checkout, `A:/code/spmm_early`, branch `early-season-weights`, no junctions,
+  its commands run as `PYTHONPATH=A:/code/spmm_early/src OPENRAPM_CONFIG=A:/code/spmm/outputs/early_build/config_side.yaml`
+  with the main folder's `.venv`.  Scripts: `scratch/2026-11-30_early_build/` (`night.sh` runs everything, one process
+  at below-normal priority, never from 5:15 AM to 9:30 PM; `guard.sh` holds that rule).  Fold sets under
+  `outputs/within/`: `early_off_cutNN`, `early_on_cutNN`, `early_pair_cutNN`, `early_gap_cutNN`, `early_noise_cutNN`;
+  the 2026-27 builds `season_ratings_early_tbl_{off,on,pair,gap}.parquet`.  The side checkout and its branch can go
+  once the owner has ruled; it has no junctions.
+- **The owner was at the machine** on 2026-11-30 at 3:10 PM with two runs going: "pause what your'e doing, its eating
+  my cpui".  By day, ask before a long run or keep it to one process at low priority; the heavy runs go overnight.
+
 ## Read 2026-11-26 to 30, nothing built: a proxy for the closest defender and his distance, then which shot stats settle faster
 
 - **The owner's question** (2026-11-25): without tracking, who the closest defender was on each shot and how far away
@@ -67,15 +105,13 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `shared/floor_<season>_RS.parquet` the ten on the floor at every play-by-play row (`shared/floor_log.py`, 40 s).
 - **Rerun, no requests**: `.venv/Scripts/python scratch/2026-11-25_closest_defender/season/season_run.py 2015` (or
   `2026`), about 10 minutes; the lead's checks, `lead_probe/season_check.py` and `season_check_2026.py`.
-- **The pull of every regular season since 2013-14 is all but finished** (the owner, 2026-11-27, through the question
-  tool: "Distance, defender, dribbles, touch (Recommended)").  On disk for 2013-14 to 2025-26: range counts per quarter,
-  the defender's categories per quarter in 2013-14 to 2016-17, 2024-25 and 2025-26 only, dribble and touch counts per
-  game.  Left on 2026-11-30 at 9:30 AM: 1,577 requests, all of 2026-27 so far, which the sleeping process asks from
-  9:30 PM that night (`nohup bash scratch/2026-11-25_closest_defender/season_pull/run_pull.sh > /dev/null 2>&1 &`
-  started it on 2026-11-27; it asks only from 9:30 PM to 9:30 AM, never from 5:55 to 6:25 AM, survives the session,
-  stops on a file named `STOP` in `season_pull/`, and writes `DONE` or `FAILED` there).  Ten requests failed in about
-  74,000, each asked again.  Then: `shared/floor_log.py 2027 RS`, `season/check_season.py 2027`, the row into
-  DECISIONS.md's table.
+- **The pull of every regular season since 2013-14 is finished** (the owner, 2026-11-27, through the question tool:
+  "Distance, defender, dribbles, touch (Recommended)"; it ended 2026-11-30 at 10:26 PM, `season_pull/DONE`).  On disk
+  for 2013-14 to 2025-26 and for 2026-27 through 38 game dates: range counts per quarter, the defender's categories
+  per quarter in 2013-14 to 2016-17 and from 2024-25, dribble and touch counts per game: 76,077 answers, none left to
+  ask.  Ten requests failed in 75,511, each asked again.  Nothing of the pull is running.  A later date of 2026-27
+  needs `season_pull/pull_seasons.py` run again (`plan` says what is missing); `season/check_season.py 2027
+  --partial` scores the dates on disk.
 - **Every scored season shows the same thing** (DECISIONS.md, "The closest-defender read over two whole seasons", the
   table of 2013-14 to 2025-26): the range chances gain a make model 0.0029 to 0.0043 a shot, the placebos read zero,
   dribbles and touch add 0.0014 to 0.0023 on top.  The league serves no tracking counts for 2024-03-09.
@@ -92,17 +128,15 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   and his touch time (8 of 8 seasons; another shooter's dribbles and touch gain nothing); where he shoots plus the
   play-by-play's own shot clock does half of that for every season since 1997; the defender's distance range, the
   tracked shot clock, threes and team stats do not pass.
-- **IN PROGRESS, 2026-11-30: the screen of those two-point looks** on the within-season test through Box Adj's line
-  (the owner, through the question tool: "Test it in the prior (Recommended)"; no full build, nothing published).  The
-  `screen` agent's work is in `scratch/2026-11-25_closest_defender/screen/`; its brief asks for every candidate beside
-  its shuffled copy by era, the play-by-play looks for 1997 on and the dribble and touch looks for 2014 on, and the
-  gain by share of the season played and by the player's possessions.  If the session ended before it reported, read
-  that folder, then run the read again from its scripts.
+- **The screen of those two-point looks, done 2026-11-30: they do not pass** as inputs of Box Adj's line on the
+  within-season test (DECISIONS.md, "The two-point looks on the within-season test: they do not pass";
+  `scratch/2026-11-25_closest_defender/screen/`).  What the screen did find, that early in a season the line trusts a
+  hot start on twos and a share of possessions made small by missed games, became the build in the section above.
 - **Not pulled, the owner's call later**: the playoffs (581 dates); dribbles and touch per quarter (32 requests a date
   in place of 8); the shot-clock counts (the tracked shot clock added nothing at its best); a daily pull of the season
   in progress, which any input adopted from these counts would need in the morning job.
-- **Waits on the owner**: the screen's verdict; which player a blocked shot's defender is, the closest at the release
-  or the blocker; the shot-quality model itself.
+- **Waits on the owner**: which player a blocked shot's defender is, the closest at the release or the blocker; the
+  shot-quality model itself.
 
 ## PUBLISHED 2026-11-26, main 473c6b0: the ratings' standard errors (the owner: "publish")
 
@@ -437,6 +471,12 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
     the three-system consensus and the new columns; the hover lines of the two game-results headers, which are mine.
 12. **The closest-defender read, 2026-11-26 and 27** (the section near the top): which counts to pull for the other 12
     seasons, the playoffs, and the defender on a blocked shot.
+13. **Box Adj early in a season, 2026-12-01** (the section near the top): both fixes, the missed-games gap alone, or
+    neither.  Nothing is switched on.
+14. **Shell scripts' line endings.**  The repository sets no rule and git here converts on checkout, so a fresh
+    checkout holds `scripts/daily_update.sh` with Windows line endings, which bash will not run; the main folder's
+    copy is sound only because git has not rewritten it.  One line in a `.gitattributes`, `*.sh text eol=lf`, closes
+    it.
 
 ## What ships
 
