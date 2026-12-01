@@ -356,8 +356,8 @@ def _add_setting_options(parser) -> None:
                              "line alone (default, shipped)")
     parser.add_argument("--early-columns-set", choices=EARLY_COLUMN_SETS, default=PRODUCT.prior.early_columns_set,
                         help="which early columns, a key of early_columns.SETS: twos_and_missed_games, the offense's "
-                             "made and missed twos and its missed-games gap; twos, the two-point columns alone "
-                             "(default %(default)s)")
+                             "made and missed twos and its missed-games gap; twos, the two-point columns alone; "
+                             "missed_games, the gap alone (default %(default)s)")
 
 
 def _add_folds_tag(parser) -> None:

@@ -211,7 +211,7 @@ class PriorSettings:
     # sums under outputs/early_columns/<tag>/ (`openrapm early-columns`).  A finished season never reads them
     early_columns: str = ""
     # which early columns, a key of early_columns.SETS: the offense's made and missed twos and its missed-games gap
-    # (the candidate of 2026-11-30), or "twos", the two-point columns alone
+    # (the candidate of 2026-11-30), or "twos", the two-point columns alone, or "missed_games", the gap alone
     early_columns_set: str = "twos_and_missed_games"
 
 
@@ -231,7 +231,8 @@ SECOND_PRIOR_INPUTS = ("context", "context_and_types", "context_and_types_centre
 # what the line's target adds back to a swap's residual, `openrapm second-prior --target` (second_prior.py, experiment
 # 130)
 SECOND_PRIOR_TARGETS = ("whole_rating", "prior_part", "rating")
-EARLY_COLUMN_SETS = ("twos_and_missed_games", "twos")    # PriorSettings.early_columns_set, early_columns.SETS' keys
+# PriorSettings.early_columns_set, early_columns.SETS' keys
+EARLY_COLUMN_SETS = ("twos_and_missed_games", "twos", "missed_games")
 
 
 @dataclass(frozen=True)

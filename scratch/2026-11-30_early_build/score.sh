@@ -13,6 +13,7 @@ for cut in "$@"; do
   systems="off=early_off_cut$cut,on=early_on_cut$cut"
   from="off:rd143,on:rd143"
   if [ -d $W/early_pair_cut$cut ]; then systems="$systems,pair=early_pair_cut$cut"; from="$from,pair:rd143"; fi
+  if [ -d $W/early_gap_cut$cut ]; then systems="$systems,gap=early_gap_cut$cut"; from="$from,gap:rd143"; fi
   if [ -d $W/early_noise_cut$cut ]; then systems="$systems,noise=early_noise_cut$cut"; from="$from,noise:noise_rd143"; fi
   $PY -u scripts/checks/151_wowy.py --systems=$systems --ref=off --step4-from=$from --tag=early_cut$cut \
     > $L/score_cut$cut.log 2>&1

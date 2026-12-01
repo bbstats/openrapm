@@ -15419,3 +15419,18 @@ checkout (`core.autocrlf` true), so a fresh checkout holds every shell script wi
 will not run: `scripts/daily_update.sh` in `A:/code/spmm_early` and in `A:/code/spmm_site` is so.  The main folder's
 copies are sound only because git has not rewritten them.  A `.gitattributes` line, `*.sh text eol=lf`, would close
 it; the owner's call.
+
+### A third arm, the missed-games gap alone: registered before its result (2026-12-01, 3:40 AM)
+
+The test's two shares of the rule are scored (the result is in the next section, written after this one).  Both fixes
+pass.  The two-point pair alone, read beside the rule, is a tie once step 4 has shrunk the ratings: -0.12 at a tenth,
+z -1.3, and +0.01 at a quarter, where both fixes read -0.45 and -0.24.  What both fixes add over the pair, -0.33 and
+-0.26, is the gap beside the pair; whether the pair adds anything beside the gap was not built.
+
+So one more arm, by the same command as the others: `--early-columns-set missed_games`, the offense's missed-games
+gap alone, its weight fitted alone beside the line; each season of 1997-2026 at a tenth and at a quarter
+(`early_gap_cut10`, `early_gap_cut25`), scored with the rest (`scratch/2026-11-30_early_build/gap_arm.sh`).
+
+Read two ways, set before it is built.  The gap against off, by the rule's three conditions.  Both fixes against the
+gap alone, season by season: if both are not better than the gap alone in each era at either share, this build does
+not support the two-point pair, and the owner is told so in those words.  No set is chosen here; the choice is his.

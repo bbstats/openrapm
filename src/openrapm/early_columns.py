@@ -67,8 +67,9 @@ TWOS = ("twos_made_per100", "twos_missed_per100")
 SETS = {
     # the candidate of 2026-11-30: the offense's made and missed twos, and the offense's missed-games gap
     "twos_and_missed_games": EarlySet({"O": TWOS, "D": ()}, ("O",)),
-    # the two-point columns alone, to say what each of the two adds
+    # the two-point columns alone, and the missed-games gap alone, to say what each of the two adds
     "twos": EarlySet({"O": TWOS, "D": ()}, ()),
+    "missed_games": EarlySet({"O": (), "D": ()}, ("O",)),
 }
 
 

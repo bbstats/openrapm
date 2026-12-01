@@ -161,6 +161,8 @@ def test_the_early_weights_are_recovered_beside_the_line():
     assert weights["O"][ec.GAP] == pytest.approx(6.0, abs=0.05)
     twos = sp.season_early_weights(grams, so_far, 2005, set(seasons), 1, 1e-4, 0, INPUT_SET, 8.0, "twos")
     assert list(twos["O"]) == ["twos_made_per100", "twos_missed_per100"]
+    gap = sp.season_early_weights(grams, so_far, 2005, set(seasons), 1, 1e-4, 0, INPUT_SET, 8.0, "missed_games")
+    assert list(gap["O"]) == [ec.GAP] and gap["D"] == {} and gap["O"][ec.GAP] == pytest.approx(6.0, abs=0.05)
 
 
 def test_the_early_weights_never_read_the_rated_season_or_its_neighbors():
