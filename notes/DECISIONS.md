@@ -15434,3 +15434,9 @@ gap alone, its weight fitted alone beside the line; each season of 1997-2026 at 
 Read two ways, set before it is built.  The gap against off, by the rule's three conditions.  Both fixes against the
 gap alone, season by season: if both are not better than the gap alone in each era at either share, this build does
 not support the two-point pair, and the owner is told so in those words.  No set is chosen here; the choice is his.
+
+**The gap alone at the other shares, registered before their result (2026-12-01, 4:00 AM).**  The third arm at a
+tenth and a quarter is in (the next section): the gap alone passes the rule's three conditions at both, and both
+fixes against it read -0.06 at a tenth and +0.03 at a quarter.  So the gap alone is built at 0.05, 0.15, 0.35, a
+half and three quarters as well, by the same command, and read by the rule's conditions 2 and 3: not worse than
+off at z +2 in any era, and every rating equal to off's at three quarters (`gap_rest.sh`).
