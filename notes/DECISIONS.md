@@ -15440,3 +15440,128 @@ tenth and a quarter is in (the next section): the gap alone passes the rule's th
 fixes against it read -0.06 at a tenth and +0.03 at a quarter.  So the gap alone is built at 0.05, 0.15, 0.35, a
 half and three quarters as well, by the same command, and read by the rule's conditions 2 and 3: not worse than
 off at z +2 in any era, and every rating equal to off's at three quarters (`gap_rest.sh`).
+
+### The build, part 2: the tests through the real build (2026-12-01; `night.sh`, `gap_arm.sh`, `outputs/csv/wowy_early_cutNN*.csv`, `wowy_early_arms.csv`, logs in `outputs/early_build/logs/`; the verdict is the owner's)
+
+Every arm is `openrapm folds --models rd143 --base season_ratings_rd143_step3 --seasons 1997-2026 --cut 0.NN
+--hold-prior-scale season_ratings_rd143_step3 --blend-through 0.75 --blend-from 0.25`, one fold a season, about 8
+minutes a set: `early_off_cutNN`, the shipped rating; `early_on_cutNN`, `--early-columns rd143_so_far`;
+`early_pair_cutNN`, `--early-columns-set twos`; `early_gap_cutNN`, `--early-columns-set missed_games`;
+`early_noise_cutNN`, the shipped rating from `noise_rd143`.  Scored by `scripts/checks/151_wowy.py --ref=off
+--step4-from=...:rd143`, the noise control with its own step 4.  The change is the arm's error less the shipped
+rating's on the rest of the season, season by season, below 0 better; the standard error and z are over the 30
+seasons.
+
+**Both fixes against the shipped rating, the shipped stage, every stint.**
+
+| share of the season | change | standard error | z | seasons better | 1997-2006 | 2007-2016 | 2017-2026 | before step 4 | games a regular missed |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.05, never fitted | -0.458 | 0.094 | -4.85 | 24 of 30 | -0.439 | -0.452 | -0.485 | -1.430 | -0.453 |
+| a tenth | -0.449 | 0.118 | -3.79 | 20 of 30 | -0.705 | -0.268 | -0.373 | -1.462 | -0.371 |
+| 0.15, never fitted | -0.375 | 0.104 | -3.60 | 22 of 30 | -0.477 | -0.283 | -0.364 | -1.264 | -0.263 |
+| a quarter | -0.245 | 0.091 | -2.70 | 21 of 30 | -0.392 | -0.167 | -0.175 | -0.964 | -0.170 |
+| 0.35, never fitted | -0.185 | 0.065 | -2.86 | 22 of 30 | -0.292 | -0.149 | -0.115 | -0.747 | -0.182 |
+| a half | -0.142 | 0.036 | -3.90 | 24 of 30 | -0.151 | -0.212 | -0.063 | -0.455 | -0.124 |
+| three quarters | 0 | | | | 0 | 0 | 0 | 0 | 0 |
+
+The noise control against the shipped rating: -0.020 at a tenth (standard error 0.011) and -0.021 at a quarter
+(0.014).
+
+**The rule.**  1: at a tenth and at a quarter both fixes are better in each of the three eras, the 30-season z is
+-3.79 and -2.70, and the change is 22 and 11 times the noise control's: passes.  Inside an era the z is not past 2
+everywhere: at a tenth -4.4, -1.2 and -1.7, at a quarter -2.3, -1.1 and -1.2.  2: at 0.05, 0.15, 0.35 and a half
+better in every era, so not worse.  3: at three quarters all 30 seasons' player tables are equal, on against off
+(`DataFrame.equals`), the fade 0 in every one, the share played 0.7504 to 0.7628.
+
+**The size against the read.**  The read, from saved sums, had -1.154, -0.739 and -0.368 at a tenth, a quarter and a
+half.  The build's shipped stage has 39%, 33% and 39% of that; before step 4 it has more than the read, -1.462,
+-0.964 and -0.455.  Step 4 takes two thirds of the gain back.
+
+**Each fix alone, the shipped stage.**
+
+| share | arm | against | change | standard error | z | seasons better | 1997-2006 | 2007-2016 | 2017-2026 |
+|---|---|---|---|---|---|---|---|---|---|
+| a tenth | both fixes | shipped | -0.449 | 0.118 | -3.79 | 20 of 30 | -0.705 | -0.268 | -0.373 |
+| a tenth | the gap alone | shipped | -0.388 | 0.085 | -4.56 | 25 of 30 | -0.586 | -0.235 | -0.343 |
+| a tenth | the pair alone | shipped | -0.121 | 0.095 | -1.28 | 18 of 30 | -0.218 | -0.104 | -0.040 |
+| a tenth | both fixes | the gap alone | -0.060 | 0.084 | -0.72 | 18 of 30 | -0.119 | -0.032 | -0.030 |
+| a tenth | both fixes | the pair alone | -0.328 | 0.075 | -4.40 | 24 of 30 | -0.486 | -0.164 | -0.334 |
+| a quarter | both fixes | shipped | -0.245 | 0.091 | -2.70 | 21 of 30 | -0.392 | -0.167 | -0.175 |
+| a quarter | the gap alone | shipped | -0.279 | 0.066 | -4.24 | 22 of 30 | -0.370 | -0.216 | -0.251 |
+| a quarter | the pair alone | shipped | +0.012 | 0.061 | +0.19 | 16 of 30 | -0.067 | +0.009 | +0.093 |
+| a quarter | both fixes | the gap alone | +0.034 | 0.054 | +0.63 | 15 of 30 | -0.022 | +0.049 | +0.076 |
+| a quarter | both fixes | the pair alone | -0.256 | 0.057 | -4.48 | 22 of 30 | -0.325 | -0.175 | -0.268 |
+
+Before step 4 the two are worth about the same: the pair alone -0.837 and -0.480, the gap alone -0.788 and -0.567,
+and the pair beside the gap -0.674 and -0.397, z -6.0 and -5.8.
+
+**What the third arm says**, by the two readings registered for it.  The gap alone passes the rule's three
+conditions on its own at both shares: every era better, z -4.56 and -4.24, 19 and 13 times the noise control, in
+more seasons and with a smaller standard error than both fixes.  Both fixes against the gap alone: -0.060 at a
+tenth, standard error 0.084, better in each era by 0.03 to 0.12; +0.034 at a quarter, standard error 0.054, worse in
+2007-2016 and 2017-2026.  Not better in each era at both shares: this build does not support the two-point pair.
+The pair's own effect on the shipped rating is between about -0.2 and +0.1 at either share, two standard errors
+either way; it is not shown to be nothing.
+
+A reading, not a measurement: step 4 multiplies the prior's part of every rating down, and a prior that trusts a
+hot start on twos too much is one of the things that makes that part too wide early.  Before step 4 the pair removes
+some of it and is paid for it; after step 4 has shrunk the same part there is little left for the pair to add that
+this test can see.  The gap is another kind of error, a player placed too low because he missed games, which no
+multiplier on the whole prior can mend, and it survives step 4 at half its size.
+
+**2026-27 on the data of 2026-11-30, four ways** (`table_2027.py`, `table_arms_2027.py`; each built by `openrapm
+build --seasons 2027` one after the other; 24.0% of the season played, the fade 0.680; the gap's weight alone
++8.114, beside the pair +7.554; `outputs/early_build/table_arms_2027.csv`).
+
+| player | offensive possessions | published | the gap alone | both fixes |
+|---|---|---|---|---|
+| Wembanyama | 1,246 | 10.20 | 10.16 | 8.91 |
+| Doncic | 1,352 | 7.08 | 7.13 | 6.72 |
+| Antetokounmpo | 1,225 | 6.12 | 6.13 | 4.77 |
+| Flagg | 1,244 | 5.66 | 5.60 | 5.28 |
+| Curry | 547 | 5.52 | 6.25 | 5.92 |
+| Towns | 1,235 | 4.87 | 4.81 | 4.17 |
+| Jokic | 1,372 | 4.77 | 4.71 | 4.17 |
+| Sengun | 1,188 | 4.71 | 4.80 | 4.33 |
+| Gilgeous-Alexander | 1,260 | 4.12 | 3.97 | 3.50 |
+| Adebayo | 1,310 | 4.06 | 3.97 | 3.57 |
+| Daniels | 1,185 | 3.93 | 3.78 | 3.81 |
+| Clingan | 1,087 | 3.54 | 3.39 | 3.06 |
+| George | 1,014 | 3.43 | 3.60 | 3.62 |
+| Tatum | 1,261 | 3.37 | 3.49 | 3.29 |
+| Sharpe | 928 | 3.36 | 3.18 | 2.87 |
+| Mitchell | 1,315 | 3.30 | 3.11 | 2.67 |
+| Murray | 1,336 | 3.19 | 3.13 | 3.11 |
+| Coward | 1,199 | 3.04 | 2.86 | 2.95 |
+| Nurkic | 80 | 3.04 | 4.13 | 4.32 |
+| Avdija | 1,188 | 2.99 | 3.08 | 2.66 |
+
+The gap alone: Edwards (3.99 on 282 possessions) and Cunningham (3.09) come into the top 20, Coward and Avdija
+leave; 306 of 484 players move by more than 0.1, 39 by more than 0.5 and 12 by more than a point, every one of the
+12 upward: Banchero +1.89, Edwards +1.75, Haliburton +1.59, Jalen Williams +1.56, Holmgren +1.51, Ingram +1.48,
+Leonard +1.43, Jaren Jackson Jr. +1.27, Morant +1.23, Nurkic +1.10, Markkanen +1.09, Duren +1.02.  Their
+teammates give it back, team totals held: the largest fall is 0.30.  Median size among the 333 players of 250 or
+more possessions 0.142.  Under 150 offensive possessions, more than a point: Banchero (145 possessions, 0.06 to
+1.95), Leonard (117, -0.10 to 1.33), Nurkic (80, 3.04 to 4.13), Duren (80, 0.75 to 1.77).
+
+Both fixes: Caruso, Edwards and Holmgren come in, Mitchell, Sharpe and Avdija leave; 378 move by more than 0.1,
+117 by more than 0.5, 15 by more than a point, among them Wembanyama -1.30, Antetokounmpo -1.35 and Bassey -1.22;
+the 20 highest as published fall by 0.33 on average, 0.38 of it the pair's.  Median size among the regulars 0.264.
+Under 150 possessions, more than a point: Leonard +1.88, Strawther +1.30, Nurkic +1.28, Banchero +1.07.  By
+offensive possessions, the mean move: the 30 who have played most -0.235, the next 60 -0.124, the next 60 +0.022,
+the next 150 +0.105, the other 184 +0.303.  The standard deviation among the regulars 1.962 to 1.820.  Defense
+moves by 0.026 at most.  In the Detail view the movement is in the Box score column, 1.90 at most; Box Adj 0.000;
+the games' part 0.088.
+
+**The morning job's rating half with both fixes on** (`candidate_morning.sh`, 11:16 to 11:26 PM, under the name
+`early_site`, the published files copied first): the build says "24.0% of the season played, so the early columns
+count 0.680 of their weights: O twos_made_per100 -1.132, twos_missed_per100 +0.720, missed_games_gap +7.554"; the
+standard errors' folds read the setting from the saved boosters and their rebuild of the season so far gives back
+the build's rows within 0.14 on offense and 0.13 on defense, the shipped rating's 0.14 and 0.15; the standard
+errors' medians 0.629 offense, 0.517 defense, 0.835 total against the shipped 0.690, 0.517, 0.868; the site's four
+files written to `outputs/early_build/site_on`; the three WOSA leaders the same.  The test suite at the end of the
+night, the side checkout's code on the data folder: 1,174 passed.
+
+**Where it stands.**  The code is in the package, off.  Nothing is switched on and nothing is published.  The
+owner's choice: both fixes, the missed-games gap alone, or neither.  Switching either on is one line,
+`PriorSettings.early_columns = "rd143_so_far"` and the set's name, with the pinned test and PIPELINE.md.
