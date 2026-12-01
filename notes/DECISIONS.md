@@ -14626,6 +14626,12 @@ shot, held out by game, standard errors about 0.0002 for the ranges and 0.00013 
 | 2023-24 | Hawk-Eye | 218,702 | 42.2% | 0.00422 | 0.00671 | 0.00040 | -0.00002 | 0.00155 | 0.00096 | no log | no counts |
 | 2024-25 | Hawk-Eye | 219,527 | 40.2% | 0.00287 | 0.00458 | 0.00053 | -0.00001 | 0.00180 | 0.00103 | no log | no log |
 | 2025-26 | Hawk-Eye | 219,159 | 41.3% | 0.00285 | 0.00469 | 0.00026 | -0.00001 | 0.00158 | 0.00105 | no log | no log |
+| 2026-27, 38 game dates | Hawk-Eye | 50,079 | 40.9% | 0.00236 | 0.00422 | -0.00009 | -0.00009 | 0.00172 | 0.00093 | no log | no log |
+
+**The pull ended 2026-11-30 at 10:26 PM**: 76,077 answers on disk, none left to ask; ten requests failed in 75,511 and
+each was asked again.  2026-27's row was scored on 2026-12-01 with `check_season.py 2027 --partial`: the stints held
+a 39th game date the pull had left out, which puts 3.9% of the attempts without a range where a finished season has
+about 0.5%; the range gain's standard error is 0.00033 on a quarter of a season.
 
 So the gain is there under each of the three tracking providers, and a second season with a complete log scores
 within two points of the first.  2013-14's same-attempts placebo is 0.00012 with a standard error of 0.00004, small
@@ -15498,6 +15504,25 @@ half.  The build's shipped stage has 39%, 33% and 39% of that; before step 4 it 
 
 Before step 4 the two are worth about the same: the pair alone -0.837 and -0.480, the gap alone -0.788 and -0.567,
 and the pair beside the gap -0.674 and -0.397, z -6.0 and -5.8.
+
+**The gap alone at every share** (`gap_rest.sh`, 4:03 to 4:56 AM), the shipped stage.
+
+| share of the season | the gap alone against shipped | standard error | z | seasons better | 1997-2006 | 2007-2016 | 2017-2026 | both fixes against the gap alone | its standard error | its z |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0.05, never fitted | -0.286 | 0.070 | -4.11 | 23 of 30 | -0.369 | -0.123 | -0.366 | -0.172 | 0.077 | -2.25 |
+| a tenth | -0.388 | 0.085 | -4.56 | 25 of 30 | -0.586 | -0.235 | -0.343 | -0.060 | 0.084 | -0.72 |
+| 0.15, never fitted | -0.385 | 0.080 | -4.82 | 24 of 30 | -0.488 | -0.274 | -0.394 | +0.011 | 0.077 | +0.14 |
+| a quarter | -0.279 | 0.066 | -4.24 | 22 of 30 | -0.370 | -0.216 | -0.251 | +0.034 | 0.054 | +0.63 |
+| 0.35, never fitted | -0.207 | 0.048 | -4.31 | 25 of 30 | -0.288 | -0.114 | -0.218 | +0.021 | 0.047 | +0.45 |
+| a half | -0.157 | 0.031 | -5.15 | 26 of 30 | -0.180 | -0.142 | -0.149 | +0.015 | 0.026 | +0.58 |
+| three quarters | 0 | | | | 0 | 0 | 0 | 0 | | |
+
+The gap alone is better than the shipped rating at every share in every era, z -4.1 to -5.1, and at three quarters
+all 30 seasons' player tables equal the shipped rating's.  The pair beside the gap is worth -0.17 at 0.05, z -2.2,
+better in each era; -0.06 at a tenth; and from 0.15 on it reads +0.01 to +0.03, within one standard error of
+nothing.  So what the pair adds on the shipped stage is confined to about the first tenth of a season, the first two
+or three weeks, where its fade to three quarters keeps it at work for four months.  A faster fade for the pair alone
+is a design nobody has built or tested.
 
 **What the third arm says**, by the two readings registered for it.  The gap alone passes the rule's three
 conditions on its own at both shares: every era better, z -4.56 and -4.24, 19 and 13 times the noise control, in

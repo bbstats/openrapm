@@ -50,8 +50,10 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   the shipped step 4): both fixes -0.45 at a tenth of a season (z -3.8) and -0.24 at a quarter (z -2.7), better in
   every era, better at every share from 0.05 to a half, and the same rating to the byte at three quarters.  That is
   about 40% of what the read from saved sums promised: step 4 takes most of the gain back.  **The missed-games gap
-  alone**: -0.39 (z -4.6) and -0.28 (z -4.2), every era.  **The two-point pair alone**: -0.12 (z -1.3) and +0.01.
-  Both against the gap alone: -0.06 and +0.03.  This build does not support the two-point pair; it moves the top of
+  alone**: -0.39 (z -4.6) and -0.28 (z -4.2), every era, and better at every share from 0.05 to a half (z -4.1 to
+  -5.1).  **The two-point pair alone**: -0.12 (z -1.3) and +0.01.  Both against the gap alone: -0.17 at 0.05 (z -2.2),
+  -0.06 at a tenth, +0.01 to +0.03 from 0.15 on.  This build does not support the two-point pair past the first two
+  or three weeks of a season; a faster fade for it is a lead, not built.  It moves the top of
   2026-27 by more than a point (Wembanyama 10.20 to 8.91, Antetokounmpo 6.12 to 4.77) for nothing the shipped test
   can see.  The gap alone leaves the top where it is and raises players back from missed games (Banchero +1.89,
   Edwards +1.75, Haliburton +1.59), Nurkic to 4.13 on 80 possessions.
