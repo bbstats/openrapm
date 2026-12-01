@@ -15594,3 +15594,38 @@ night, the side checkout's code on the data folder: 1,174 passed.
 **Where it stands.**  The code is in the package, off.  Nothing is switched on and nothing is published.  The
 owner's choice: both fixes, the missed-games gap alone, or neither.  Switching either on is one line,
 `PriorSettings.early_columns = "rd143_so_far"` and the set's name, with the pinned test and PIPELINE.md.
+
+### Experiment 146 adopted: the missed-games gap alone (the owner, 2026-12-01, through the question tool: "Credit only (Recommended)")
+
+The question put to him gave the three arms' results and one example each way: with the gap alone Banchero, 2 of 19
+games played, goes from 0.06 to 1.95 and Wembanyama stays at 10.2; with both fixes Wembanyama drops to 8.9.  The
+option he chose, word for word: "I switch on the missed-games credit alone.  Tomorrow's 6 AM update publishes 2026-27
+with it: twelve players back from missed games rise by 1.0 to 1.9 points, their teammates give back up to 0.3, and the
+top of the table stays where it is.  Finished seasons do not change."
+
+**Switched on** (commit f739b0a, the main folder): `PriorSettings.early_columns = "rd143_so_far"` and
+`early_columns_set = "missed_games"`; the pinned lines in `tests/test_settings.py`, `test_early_columns.py` and
+`test_cli.py`; PIPELINE.md's paragraph.  The two-point columns stay in the package as the sets
+`twos_and_missed_games` and `twos`, not shipped.  Nothing was published by hand: the morning job publishes the season
+in progress, and the 6 AM update of 2026-12-02 is the first with the gap in it.
+
+**Checked with the setting on** (2026-12-01, 8:07 to 8:17 AM, one process at below-normal priority; logs
+`outputs/early_build/logs/adopt_*.log`).  The test suite: 1,174 passed.  A finished season: `openrapm rate --seasons
+2026`, step 3, equal to last night's build by the code before any change, all 582 rows (`DataFrame.equals`).  The
+season in progress by the plain command the morning job runs, under another name (`openrapm build --seasons 2027
+--name early_adopt --save-models early_adopt`): "24.6% of the season played, so the early columns count 0.673 of their
+weights: O missed_games_gap +8.114"; its standard errors' folds read the setting from the saved boosters and rebuild
+the season so far within 0.14 on offense and 0.10 on defense of the build's rows, inside the 0.5 they are held to.
+
+**2026-27 as the next update will have it, against this morning's published rows on the same data**: 304 of 484
+players move by more than 0.1, 37 by more than 0.5 and 11 by more than a point, all 11 upward: Banchero +1.87, Edwards
++1.73, Haliburton +1.58, Jalen Williams +1.56, Holmgren +1.51, Ingram +1.46, Leonard +1.41, Jaren Jackson Jr. +1.25,
+Morant +1.21, Nurkic +1.08, Markkanen +1.07; Duren +0.99 and Strawther +0.98 next.  The largest fall is 0.32; defense
+moves by 0.024 at most.  The ten highest: Wembanyama 10.10, Doncic 6.75, Curry 6.25, Antetokounmpo 6.13, Flagg 5.38,
+Sengun 5.06, Towns 4.81, Jokic 4.65, Nurkic 4.07 on 80 possessions, Edwards 4.05 on 282.
+
+**Left for later, none of it started.**  The two-point pair with a faster fade, since what it added beside the gap
+was confined to a season's first tenth: a read for before next season.  The Power page's weights were fitted on
+ratings without the gap (check 166, "refit again when the build changes"); the gap moves a team's players against
+each other and holds its total, so the page's team numbers move only through who played the last ten games; a refit
+is the owner's call.  A Changelog row, in the owner's words.

@@ -31,8 +31,20 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## BUILT 2026-11-30 and 12-01, in the package switched OFF, waiting on the owner: Box Adj early in a season
+## ADOPTED 2026-12-01, the 6 AM update of 12-02 publishes it: Box Adj's missed-games gap early in a season
 
+- **The owner's ruling** (2026-12-01, through the question tool, on the results below): "Credit only (Recommended)".
+  Switched on in commit f739b0a: `PriorSettings.early_columns = "rd143_so_far"`, `early_columns_set = "missed_games"`.
+  With it on: 1,174 tests pass, 2026 comes out equal to the build before any change, and 2026-27 runs through the
+  build and its standard errors' folds.  Nothing was published by hand.  **First thing next session: read
+  `outputs/daily/last.txt`; the morning of 2026-12-02 must say "published".**  If it failed because of this, the old
+  code is `git revert f739b0a` away, or the setting back to `""`; tell the owner first.
+- 2026-27 with the gap on, against the morning of 12-01 on the same data: 11 players up by more than a point, all
+  back from missed games (Banchero +1.87, Edwards +1.73, Haliburton +1.58), the largest fall 0.32, the top of the
+  table where it was (Wembanyama 10.10).
+- Not shipped, still in the package: the two-point columns (`twos_and_missed_games`, `twos`).  A faster fade for them
+  is a lead for before next season.
+- What follows is the build as it was handed to the owner.
 - **The owner's choice** (2026-11-30, through the question tool): "Both fixes, switched off (Recommended)": add both to
   the package switched off, prove nothing changes while off, run the early-season tests through the real build with a
   noise control, dry-run the morning job, bring the 2026-27 table.  "Nothing is switched on or published without your
@@ -473,8 +485,9 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
     the three-system consensus and the new columns; the hover lines of the two game-results headers, which are mine.
 12. **The closest-defender read, 2026-11-26 and 27** (the section near the top): which counts to pull for the other 12
     seasons, the playoffs, and the defender on a blocked shot.
-13. **Box Adj early in a season, 2026-12-01** (the section near the top): both fixes, the missed-games gap alone, or
-    neither.  Nothing is switched on.
+13. **Box Adj early in a season**: ruled 2026-12-01, the missed-games gap alone, on.  Still his: a Changelog row for
+    it, in his words; whether to refit the Power page's weights on ratings with the gap (check 166); the side checkout
+    `A:/code/spmm_early` and its branch `early-season-weights`, merged and without junctions, to remove or keep.
 14. **Shell scripts' line endings.**  The repository sets no rule and git here converts on checkout, so a fresh
     checkout holds `scripts/daily_update.sh` with Windows line endings, which bash will not run; the main folder's
     copy is sound only because git has not rewritten it.  One line in a `.gitattributes`, `*.sh text eol=lf`, closes
@@ -486,9 +499,9 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
 |---|---|---|---|
 | step 1 | the label | `rapm.py` | one RAPM per player over every finished season but the rated one; penalties 40,000 / 40,000 / 0; the defensive label un-shrunk |
 | step 2 | box-score prior | `box_prior.py` | LightGBM `lgb1_tune2`, linear leaves; inputs `hustle_no_three_pct_self_creation`, 18 a side; five player folds; 10 bags; part-season rows at a quarter, a half and three quarters |
-| between 2 and 3 | Box Adj | `second_prior.py`, `rating_line.py` | line `noage142_line` on `context_types_no_age_team_zones_centred`, 56 inputs an end, none of them his age, weights fitted on the within-season test through the ridge, team totals held, penalty 0.0001, each training season counted half for every 8 seasons from the rated one; the Detail view's Box score column learned first (`box_first`) |
+| between 2 and 3 | Box Adj | `second_prior.py`, `rating_line.py`, `early_columns.py` | line `rd143_line` on `context_types_no_age_team_zones_defence_only_centred`, 58 inputs an end, none of them his age, weights fitted on the within-season test through the ridge, team totals held, penalty 0.0001, each training season counted half for every 8 seasons from the rated one; the Detail view's Box score column learned first (`box_first`); since 2026-12-01 a season in progress short of three quarters also reads the offense's missed-games gap, fading to nothing at three quarters (`early_columns` `rd143_so_far`, set `missed_games`) |
 | step 3 | the rating | `prior_rapm.py` | RAPM pulled toward the prior, penalty 13,037; the season in progress holds its prior scales at the 8 nearest finished seasons' mean through a quarter of its season, then a straight line to its own at three quarters |
-| step 4 | the shrink | `prior_shrink.py` | both parts multiplied, 8 nearest fold seasons, folds `noage142_early,noage142_within`, read to a full season with `noage142_k10`; two layers, the within layer times 0.7663 on offense and 0.9968 on defense; defense factor 0.8682 before 2017, 0.8704 from 2017 |
+| step 4 | the shrink | `prior_shrink.py` | both parts multiplied, 8 nearest fold seasons, folds `rd143_early,rd143_within`, read to a full season with `rd143_k10`; two layers, the within layer times 0.7663 on offense and 0.9968 on defense; defense factor 0.8682 before 2017, 0.8704 from 2017 |
 | step 5 | swap adjustment | `swap_adjust.py` | off: applied share 0 |
 | | WOSA | `wins.py` | wins over the 150 most-started players' average, from the regular-season rating alone, 30 rating points a win |
 | | Power | `power_forecast.py`, `data/power_files.py` | Power at its multipliers plus the last-10 stats; weights at five points of the season in `params/power_forecast.json`, refitted 2026-11-09 by check 166 |
