@@ -245,14 +245,16 @@ def test_the_game_by_game_priors_flags_are_gone():
         cli.build_parser().parse_args(["game-rates", "train", "--tag", "net1"])
 
 
-def test_the_early_columns_are_off_unless_asked_and_reach_the_prior():
-    """Box Adj's early columns (early_columns.py): on rate and build alike, off as shipped."""
+def test_the_early_columns_are_the_shipped_ones_unless_asked_and_reach_the_prior():
+    """Box Adj's early columns (early_columns.py): on rate and build alike; an empty tag turns them off."""
+    shipped = PRODUCT.prior
     for command in ("rate", "build"):
         assert cli.chosen_settings(_parse(command)) == PRODUCT
         chosen = cli.chosen_settings(_parse(command, "--early-columns", "so_far", "--early-columns-set", "twos"))
         assert (chosen.prior.early_columns, chosen.prior.early_columns_set) == ("so_far", "twos")
-        assert replace(chosen, prior=replace(chosen.prior, early_columns="",
-                                             early_columns_set="twos_and_missed_games")) == PRODUCT
+        assert replace(chosen, prior=replace(chosen.prior, early_columns=shipped.early_columns,
+                                             early_columns_set=shipped.early_columns_set)) == PRODUCT
+        assert cli.chosen_settings(_parse(command, "--early-columns", "")).prior.early_columns == ""
     with pytest.raises(SystemExit):
         _parse("rate", "--early-columns-set", "threes")
 

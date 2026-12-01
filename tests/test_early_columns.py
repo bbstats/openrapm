@@ -245,9 +245,11 @@ def test_a_season_so_far_is_rated_on_its_line_and_the_gap():
         sp.season_second_priors(stints, answers, box, wide, 5, "held")
 
 
-def test_the_shipped_settings_leave_the_early_columns_off():
-    assert PRODUCT.prior.early_columns == "" and TEST.prior.early_columns == ""
-    assert PRODUCT.prior.early_columns_set == "twos_and_missed_games"
+def test_the_shipped_setting_reads_the_missed_games_gap_alone():
+    # experiment 146, adopted 2026-12-01: one early column, on the offense end
+    assert PRODUCT.prior.early_columns == "rd143_so_far" == TEST.prior.early_columns
+    assert PRODUCT.prior.early_columns_set == "missed_games" == TEST.prior.early_columns_set
+    assert ec.SETS["missed_games"] == ec.EarlySet({"O": (), "D": ()}, ("O",))
     assert tuple(ec.SETS) == EARLY_COLUMN_SETS
     assert ec.FULL_SHARE == PRODUCT.ridge.held_scale_through      # both end where the line's own folds rate a season
 
@@ -256,19 +258,20 @@ def test_a_finished_season_never_reads_the_early_columns():
     from openrapm.commands import build
     seasons = list(range(2001, 2011))
     grams, so_far = _league(seasons)
-    prior = replace(PRODUCT.prior, second_prior_inputs=INPUT_SET, early_columns="some_tag")
+    prior = replace(PRODUCT.prior, second_prior_inputs=INPUT_SET, early_columns="some_tag",
+                    early_columns_set="twos_and_missed_games")
     settings = replace(PRODUCT, prior=prior)
     on = build.SecondPriorLines(grams, set(seasons), None, so_far)
     off = build.SecondPriorLines(grams, set(seasons), None)
     assert build.early_weights(2011, on, settings, 1.0) is None          # a finished season
     assert build.early_weights(2011, on, settings, 0.75) is None         # a season in progress from three quarters on
-    assert build.early_weights(2011, off, settings, 0.10) is None        # the shipped setting, whatever the share
+    assert build.early_weights(2011, off, settings, 0.10) is None        # no sums loaded, whatever the share
     assert set(build.early_weights(2011, on, settings, 0.10)["O"]) == {"twos_made_per100", "twos_missed_per100", ec.GAP}
 
 
-def test_the_shipped_setting_loads_no_season_so_far_sums():
+def test_an_empty_setting_loads_no_season_so_far_sums():
     from openrapm.commands import build
-    assert build.season_so_far_sums({"_root": ".", "paths": {}}, PRODUCT.prior) is None
+    assert build.season_so_far_sums({"_root": ".", "paths": {}}, replace(PRODUCT.prior, early_columns="")) is None
 
 
 def test_the_season_so_far_sums_read_back_and_other_inputs_are_refused(tmp_path):

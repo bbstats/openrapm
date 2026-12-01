@@ -181,7 +181,7 @@ class SecondPriorLines:
     trainable: set
     type_scale: dict | None = None          # with the line on step 5's numbers too (second_prior.type_scale)
     # with PriorSettings.early_columns, {season: [(share, RatingSums), ...]}, the season-so-far sums the early columns'
-    # weights are fitted on (data.second_prior_files.load_early_sums); None when off, as shipped
+    # weights are fitted on (data.second_prior_files.load_early_sums); None when the setting is ""
     early: dict | None = None
 
 
@@ -526,7 +526,7 @@ def rate_table(cfg: dict, settings, seasons, keep_models: bool = False) -> tuple
 
 def season_so_far_sums(cfg: dict, prior) -> dict | None:
     """The sums the early columns' weights are fitted on, {season: [(share, RatingSums), ...]}, when
-    settings.PriorSettings.early_columns names them; None when it is "", as shipped."""
+    settings.PriorSettings.early_columns names them, as shipped; None when it is ""."""
     if not prior.early_columns:
         return None
     return load_early_sums(cfg, prior.early_columns, second_prior.INPUT_SETS[prior.second_prior_inputs])

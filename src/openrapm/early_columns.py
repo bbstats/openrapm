@@ -34,9 +34,13 @@ half of a season together: `openrapm early-columns` writes each fold's sums over
 `rating_line.beside_held` solves the early weights with the line's own weights held as they were fitted.  The line is
 not refitted: at three quarters, where it was fitted, every early column is 0 and the rating is the shipped one.
 
-`SETS` names the early columns a build may read (settings.PriorSettings.early_columns_set).  Both columns of the
-shipped set are on the offense end: the same columns on the defense end, and the plain share of possessions, did not
-pass or raised players who hardly play (the same sections).
+`SETS` names the early columns a build may read (settings.PriorSettings.early_columns_set).  The shipped set is
+`missed_games`, the offense's missed-games gap alone (experiment 146, adopted 2026-12-01).  Rated through the real
+build, each season of 1997-2026 from its season so far and scored on the rest of it, the gap alone was better than
+the rating without it at every share from 0.05 to a half in every era, and the two-point columns added beside it
+only in a season's first tenth: step 4's shrink already takes most of a hot start back (notes/DECISIONS.md, "The
+build, part 2").  The same columns on the defense end, and the plain share of possessions, did not pass or raised
+players who hardly play.
 """
 from __future__ import annotations
 
@@ -67,8 +71,9 @@ TWOS = ("twos_made_per100", "twos_missed_per100")
 SETS = {
     # the candidate of 2026-11-30: the offense's made and missed twos, and the offense's missed-games gap
     "twos_and_missed_games": EarlySet({"O": TWOS, "D": ()}, ("O",)),
-    # the two-point columns alone, and the missed-games gap alone, to say what each of the two adds
+    # the two-point columns alone
     "twos": EarlySet({"O": TWOS, "D": ()}, ()),
+    # the missed-games gap alone: shipped since 2026-12-01
     "missed_games": EarlySet({"O": (), "D": ()}, ("O",)),
 }
 

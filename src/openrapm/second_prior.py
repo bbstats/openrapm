@@ -182,10 +182,10 @@ Example: a defender on the court for 30% of his team's possessions in the last f
 overtime with the margin within 5, and for 20% of all its possessions in the games he played, over 150 such team
 possessions, reads (0.30 - 0.20) x 150 / (150 + 50) = +0.075.
 
-Early in a season (early_columns.py; settings.PriorSettings.early_columns, off as shipped): a season in progress short
-of three quarters reads the line with early weights laid on it, fitted beside the line on season-so-far folds
-(`season_early_weights`), and one more input after the line's own, the missed-games gap (`season_second_priors`'
-`missed_games_gap`).  A finished season never does.
+Early in a season (early_columns.py; settings.PriorSettings.early_columns, the missed-games gap alone since
+2026-12-01): a season in progress short of three quarters reads the line with early weights laid on it, fitted
+beside the line on season-so-far folds (`season_early_weights`), and one more input after the line's own, the
+missed-games gap (`season_second_priors`' `missed_games_gap`).  A finished season never does.
 """
 from __future__ import annotations
 

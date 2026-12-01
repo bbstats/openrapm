@@ -353,7 +353,7 @@ def _add_setting_options(parser) -> None:
                         help="Box Adj early in a season: a season in progress short of three quarters of its games is "
                              "rated on its line plus the early columns, their weights fitted on "
                              "outputs/early_columns/<TAG>/, which `openrapm early-columns` writes.  Empty: off, the "
-                             "line alone (default, shipped)")
+                             "line alone (default %(default)s, shipped)")
     parser.add_argument("--early-columns-set", choices=EARLY_COLUMN_SETS, default=PRODUCT.prior.early_columns_set,
                         help="which early columns, a key of early_columns.SETS: twos_and_missed_games, the offense's "
                              "made and missed twos and its missed-games gap; twos, the two-point columns alone; "

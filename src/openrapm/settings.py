@@ -205,14 +205,18 @@ class PriorSettings:
     # on the box-score prior.  True: it is his own stats' weights learned alone, and Box Adj is the rest of the same
     # prior (rating_line.first_stage; the owner's choice of 2026-11-05, published the same day)
     box_first: bool = True
-    # Box Adj early in a season (early_columns.py; notes/DECISIONS.md, "The two early-season fixes built into the
-    # package, switched off", 2026-11-30).  "": off, as shipped.  A tag: a season in progress short of three quarters
-    # is rated on its line plus the early columns of `early_columns_set`, their weights fitted on the season-so-far
-    # sums under outputs/early_columns/<tag>/ (`openrapm early-columns`).  A finished season never reads them
-    early_columns: str = ""
-    # which early columns, a key of early_columns.SETS: the offense's made and missed twos and its missed-games gap
-    # (the candidate of 2026-11-30), or "twos", the two-point columns alone, or "missed_games", the gap alone
-    early_columns_set: str = "twos_and_missed_games"
+    # Box Adj early in a season (early_columns.py): a season in progress short of three quarters is rated on its line
+    # plus the early columns of `early_columns_set`, their weights fitted on the season-so-far sums under
+    # outputs/early_columns/<tag>/ (`openrapm early-columns`).  A finished season never reads them, and "" reads none.
+    # rd143_so_far since experiment 146, adopted 2026-12-01 (notes/DECISIONS.md, "The two early-season fixes built
+    # into the package, switched off" and the sections under it; the owner, through the question tool, on the tests
+    # through the real build: "Credit only (Recommended)"); "" before it
+    early_columns: str = "rd143_so_far"
+    # which early columns, a key of early_columns.SETS.  "missed_games", shipped: the offense's missed-games gap alone,
+    # better than the rating without it at every share of a season from 0.05 to a half, in every era (-0.39 at a
+    # tenth, -0.28 at a quarter).  "twos_and_missed_games" adds the offense's made and missed twos, which gained beside
+    # the gap only in a season's first tenth and moved the top of the table by more than a point; "twos" is those alone
+    early_columns_set: str = "missed_games"
 
 
 ROW_LABELS = ("career", "outside", "nearest")
