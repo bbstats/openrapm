@@ -15370,3 +15370,52 @@ without it.
 end to end.  With the setting on, 2026-27 through `openrapm build --name`, its standard errors' folds
 (`openrapm folds --in-progress`) and the site's files written to a scratch folder, none of it under the published
 name.
+
+### The build, part 1: the package gives back the read, nothing changes while off, and the morning job's dry run (2026-11-30; `scratch/2026-11-30_early_build/`, logs in `outputs/early_build/logs/`)
+
+**What was built** (commit ac14e09 on `early-season-weights`): `src/openrapm/early_columns.py`;
+`rating_line.every_weight` and `beside_held`; `second_prior.season_early_weights` and `season_second_priors`'
+`missed_games_gap`; `openrapm early-columns` (`commands/early_columns.py`); the settings
+`PriorSettings.early_columns`, "" as shipped, and `early_columns_set`; `--early-columns` and `--early-columns-set`
+on `rate`, `build` and `folds`; `tests/test_early_columns.py`, 20 tests.  The sums:
+`openrapm early-columns --folds looks_cut10_held,looks_cut25_held,looks_cut50_held --tag rd143_so_far`, 4 minutes,
+`outputs/early_columns/rd143_so_far/`.
+
+**The package gives back the read** (`check_sums.py`, `check_weights.py`).  Its sums against the read's on the 90
+season-and-share files: largest relative gap 3.0e-16; the within layer the same to the last digit.  The three early
+weights for every season 1997-2026 as the tests rate it: largest relative gap 1.1e-14; the gap's weight +7.632 to
++10.141, the read's +7.63 to +10.14.
+
+**2026-27's weights as the product fits them**, on every finished season: made twos -1.132 and missed twos +0.721 a
+standard deviation, the missed-games gap +7.554 a unit of share.  The read had -1.078, +0.688 and +8.057: it held
+2027's line as fitted on 1997-2026 and fitted the early weights on 1997-2025.  The two-point pair alone: -1.203 and
++0.799.
+
+**Nothing changes while off** (`identity.sh before` on the main folder at 4d9e572, `identity.sh after` on the side
+checkout, `compare_identity.py`).  IDENTICAL-BYTES for all seven tables: 2026-27 alone as the morning job rates it,
+step 3, step 4 and final; 1999, 2012, 2026 and 2026-27 in one run, the same three; 2012 at the test setting, step 3.
+The standard errors' folds of 2026-27, 95 files, and the season-so-far folds of 1999, 2012 and 2026 at a quarter, 20
+files: no file differs, the seconds each fold took aside.  The test suite: 1,165 passed in the side checkout, where
+the tests that need the data folder are skipped, and 1,174 passed, 1 skipped, in the main folder.
+
+**The code went into the main folder at 10:43 PM**, a fast-forward from 4d9e572 to eaed6de, the setting "".  The
+morning job's own scripts were not in the change and kept their line endings.
+
+**The morning job's dry run, the new code switched off** (`PUBLISH=0 bash scripts/daily_update.sh`, 10:45 to 11:03
+PM, before midnight so that "yesterday" was still 2026-11-29): "built, not published".  Every row of 1997-2026 the
+same in the three tables.  2026-27: possessions the same; ratings moved by 0.005 at the median and 0.078 at most, six
+players by more than 0.05.  The cause is the data, not the code: the league's season-to-date dashboards, pulled again
+at 10:47 PM, had caught up with the games' own hustle box scores (the largest gap between the two on offensive box
+outs fell from 3.26 to 2.55, on screen assists from 5.44 to 2.01), and the hustle counts are inputs of the box-score
+prior.  This morning's published 2026-27 rows against the 9:58 PM build by the new code on the data as it was:
+largest gap 0.0.
+
+**The schedule.**  At about 3:10 PM, with two runs going, the owner: "pause what your'e doing, its eating my cpui".
+Everything was stopped at once, and through the question tool he chose "Tonight at 9:30 PM (Recommended)": one
+process at a time at low priority, no new step from 5:15 AM (`night.sh`, `guard.sh`).
+
+**Found on the way, not part of this build.**  The repository sets no line-ending rule and git here converts on
+checkout (`core.autocrlf` true), so a fresh checkout holds every shell script with Windows line endings, which bash
+will not run: `scripts/daily_update.sh` in `A:/code/spmm_early` and in `A:/code/spmm_site` is so.  The main folder's
+copies are sound only because git has not rewritten them.  A `.gitattributes` line, `*.sh text eol=lf`, would close
+it; the owner's call.
