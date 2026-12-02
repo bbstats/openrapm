@@ -31,14 +31,20 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## ADOPTED 2026-12-01, the 6 AM update of 12-02 publishes it: Box Adj's missed-games gap early in a season
+## PUBLISHED 2026-12-02: Box Adj's input `missed_games_gap` early in a season (experiment 146)
 
 - **The owner's ruling** (2026-12-01, through the question tool, on the results below): "Credit only (Recommended)".
   Switched on in commit f739b0a: `PriorSettings.early_columns = "rd143_so_far"`, `early_columns_set = "missed_games"`.
   With it on: 1,174 tests pass, 2026 comes out equal to the build before any change, and 2026-27 runs through the
-  build and its standard errors' folds.  Nothing was published by hand.  **First thing next session: read
-  `outputs/daily/last.txt`; the morning of 2026-12-02 must say "published".**  If it failed because of this, the old
-  code is `git revert f739b0a` away, or the setting back to `""`; tell the owner first.
+  build and its standard errors' folds.
+- **Published by the morning job of 2026-12-02**, site commit 3eac584 at 6:19 AM; its build says "25.2% of the season
+  played, so the early columns count 0.664 of their weights: O missed_games_gap +8.114".  Against the table published
+  2026-11-30: Banchero 0.06 to 1.89, Edwards 2.24 to 4.02, Haliburton 0.90 to 2.46, Wembanyama 10.20 to 10.13.
+  The Changelog row, the owner's words: "Prior adjustment for players missing many games early in-season.", main
+  f40bae5 the same morning, alone, after `scripts/publish_check.sh` passed on that commit.  If a morning ever fails
+  because of this input, `git revert f739b0a` or the setting back to `""`, and tell the owner first.
+- **Not on GitHub's main yet**: the code and notes of the branch `bugfix-pass-2026-10-22` since the last push; the site
+  runs from the morning job, which builds from this working tree.  The push waits on the owner's word.
 - 2026-27 with the gap on, against the morning of 12-01 on the same data: 11 players up by more than a point, all
   back from missed games (Banchero +1.87, Edwards +1.73, Haliburton +1.58), the largest fall 0.32, the top of the
   table where it was (Wembanyama 10.10).
@@ -485,13 +491,13 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
     the three-system consensus and the new columns; the hover lines of the two game-results headers, which are mine.
 12. **The closest-defender read, 2026-11-26 and 27** (the section near the top): which counts to pull for the other 12
     seasons, the playoffs, and the defender on a blocked shot.
-13. **Box Adj early in a season**: ruled 2026-12-01, the input `missed_games_gap` alone, on.  The Changelog row is
-    his, word for word (2026-12-01): "Prior adjustment for players missing many games early in-season."  It is in
-    `docs/changelog.html` on this branch, dated 2026-12-02, and goes to main alone right after the 6 AM update of
-    12-02 has published: a checkout of origin/main, that one row, `scripts/publish_check.sh` there, the push.  Still
-    his: the push of the code and the notes to GitHub's main; whether to refit the Power page's weights on ratings
-    with the input (check 166); the side checkout `A:/code/spmm_early` and its branch `early-season-weights`, merged
-    and without junctions, to remove or keep.  He reads the input by its name in the code: on 2026-12-01 "missed-games
+13. **Box Adj early in a season**: ruled 2026-12-01, the input `missed_games_gap` alone, on; published 2026-12-02
+    (3eac584) with its Changelog row in his words (f40bae5).  Still his: the push of the code and the notes to
+    GitHub's main; whether to refit the Power page's weights on ratings with the input (check 166); the side checkout
+    `A:/code/spmm_early` and its branch `early-season-weights`, merged and without junctions, to remove or keep.
+    `scripts/publish_check.sh` in a fresh checkout needs the main folder's Python: its `PY` line points at the
+    checkout's own `.venv`, which a checkout does not have (2026-12-02, run with that line changed in an untracked
+    copy).  He reads the input by its name in the code: on 2026-12-01 "missed-games
     credit", a label of mine, cost three messages before he could word the row.
 14. **Shell scripts' line endings.**  The repository sets no rule and git here converts on checkout, so a fresh
     checkout holds `scripts/daily_update.sh` with Windows line endings, which bash will not run; the main folder's
