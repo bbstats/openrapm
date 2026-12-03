@@ -114,22 +114,38 @@ RATINGS_FIELDS = {"season": "s", "player_name": "n", "rating_off": "o", "rating_
 MIN_POSSESSIONS_SHOWN = 60
 
 
+def wosa_minimum(possessions: pd.Series) -> float:
+    """The offensive possessions a player needs for the site to show his WOSA: the median of every player in the
+    season's ratings table, those under `MIN_POSSESSIONS_SHOWN` with them (the owner, 2026-12-03: "find the median poss
+    played player, among ALL players, if your poss is < that, your WOSA gets a dash on the site").  The table keeps
+    every WOSA; the site's files write null under this and the pages a dash.
+
+    Example: on 2026-12-03 the median of 2027's 488 players is 630, so Stephen Curry, at 547, has none."""
+    return float(possessions.median())
+
+
+def wosa_cell(value, possessions, minimum: float) -> float | None:
+    """A WOSA as the site's files write it: two decimals, None for a player under the season's `wosa_minimum`."""
+    return round(float(value), 2) if possessions >= minimum else None
+
+
 def ratings_rows(table: pd.DataFrame) -> list[dict]:
     """One row per player-season with 60 or more offensive possessions (`MIN_POSSESSIONS_SHOWN`), ratings at two
     decimals, by season and then best total first.
 
     Example: {"s": 2026, "n": "Victor Wembanyama", "o": 2.16, "d": 5.3, "t": 7.45, "p": 5398, "id": 1641705,
     "w": 12.63}.
-    A missing name is written "".
+    A missing name is written "", and a WOSA under the season's `wosa_minimum` null.
     """
     missing = [column for column in RATINGS_FIELDS if column not in table.columns]
     if missing:
         raise SystemExit(f"the ratings table lacks {missing}; `openrapm build` writes them all")
     short = table[list(RATINGS_FIELDS)].rename(columns=RATINGS_FIELDS)
     short["n"] = short["n"].fillna("").astype(str)
+    short["least"] = short.groupby("s").p.transform(wosa_minimum)
     short = short[short.p >= MIN_POSSESSIONS_SHOWN].sort_values(["s", "t"], ascending=[True, False])
     return [dict(s=int(r.s), n=r.n, o=round(float(r.o), 2), d=round(float(r.d), 2), t=round(float(r.t), 2),
-                 p=int(r.p), id=int(r.id), w=round(float(r.w), 2))
+                 p=int(r.p), id=int(r.id), w=wosa_cell(r.w, r.p, r.least))
             for r in short.itertuples(index=False)]
 
 
@@ -276,7 +292,8 @@ def check(ok: bool, what: str) -> None:
 #      defense, total, teams], ...]}}     each side's list holds OPENRAPM_PIECES in order, at two decimals; teams
 #      are the box scores' abbreviations in the order he joined them, "SAC/IND"; then his wins over starter average,
 #      his regular-season minutes, and per side, offense, defense and total, [his regular-season rating over the
-#      starter average, his leverage, his wins over starter average] (WOSA_PARTS, wins.py says how they multiply)
+#      starter average, his leverage, his wins over starter average] (WOSA_PARTS, wins.py says how they multiply).
+#      A player under the season's median possessions has null for each of those wins (`wosa_minimum`)
 # Rows are the ratings.json rows (possessions above 0), best total first.
 #
 # Example (2026): Victor Wembanyama's offense, 3.01 = 2.11 + 0.26 + 0.86 - 0.32 + 0.11; his total, 9.37 = 3.89 + 2.70
@@ -510,7 +527,9 @@ def openrapm_rows(rows: pd.DataFrame, pieces: pd.DataFrame, names: np.ndarray, t
     """One season's rows in OPENRAPM_FIELDS order, best total first, players under 60 possessions left out (as
     ratings.json leaves them): name, NBA id, possessions (whole, as ratings.json writes them), each side's pieces at
     two decimals, then his teams ({player_id: "SAC/IND"}; "" for a player it lacks), then his wins over starter average
-    at two decimals, his regular-season minutes, whole, and each side's WOSA_PARTS at two decimals.  With `errors`,
+    at two decimals, his regular-season minutes, whole, and each side's WOSA_PARTS at two decimals; under the season's
+    `wosa_minimum` every WOSA in the row is None, and its other parts stay.  `rows` must be the whole season's, since
+    that minimum is the median of them all.  With `errors`,
     {player_id: (se_off, se_def, se_total)}, each row ends with its `ERRORS_FIELD` (`error_cell`)."""
     teams = teams or {}
     wosa = {"wo": ("above_off", "leverage_off", "wosa_off"), "wd": ("above_def", "leverage_def", "wosa_def")}
@@ -520,11 +539,17 @@ def openrapm_rows(rows: pd.DataFrame, pieces: pd.DataFrame, names: np.ndarray, t
                           **{column: rows[column].to_numpy() for parts in wosa.values() for column in parts},
                           leverage=rows.leverage.to_numpy())
     wosa["wt"] = ("above_total", "leverage", "w")
+    least = wosa_minimum(rows.poss_season)
+
+    def parts(row: dict, field: str) -> list:
+        above, leverage, wins = wosa[field]
+        return [round(float(row[above]), 2), round(float(row[leverage]), 2), wosa_cell(row[wins], row["p"], least)]
+
     frame = frame[frame.p >= MIN_POSSESSIONS_SHOWN].sort_values("total_rating", ascending=False)
     return [[r["n"], int(r["player_id"]), int(r["p"]),
              *([round(float(r[f"{side}_{piece}"]), 2) for piece in OPENRAPM_PIECES] for side in OPENRAPM_SIDES),
-             teams.get(int(r["player_id"]), ""), round(float(r["w"]), 2), int(round(float(r["m"]))),
-             *([round(float(r[column]), 2) for column in wosa[field]] for field in ("wo", "wd", "wt")),
+             teams.get(int(r["player_id"]), ""), wosa_cell(r["w"], r["p"], least), int(round(float(r["m"]))),
+             *(parts(r, field) for field in ("wo", "wd", "wt")),
              *([] if errors is None else [error_cell(errors, r["player_id"])])]
             for r in frame.to_dict("records")]
 
