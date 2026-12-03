@@ -297,15 +297,15 @@
     const key = season + ":" + side;
     if (!poolCache.has(key)) {
       const pool = data.rows[season].filter(r => r.p >= poolMin(season)).map(r => onSide(r, side)), out = {};
-      for (const k of pctKeys()) out[k] = pool.map(r => r[k]).sort((a, b) => a - b);
+      for (const k of pctKeys()) out[k] = pool.map(r => r[k]).filter(v => v !== null).sort((a, b) => a - b);
       poolCache.set(key, out);
     }
     return poolCache.get(key);
   }
-  // the share of the pool below v, ties counted half
+  // the share of the pool below v, ties counted half; none for a WOSA the file leaves out
   function pctIn(vals, v) {
     const n = vals.length;
-    if (!n) return null;
+    if (!n || v === null) return null;
     let lo = 0, hi = n;
     while (lo < hi) { const m = (lo + hi) >> 1; if (vals[m] < v) lo = m + 1; else hi = m; }
     const below = lo;
@@ -336,7 +336,7 @@
     for (const k of pctKeys()) x[k] = q ? q[k] : null;
     return x;
   }
-  // high to low or low to high, a missing percentile always last; ties go to the higher total
+  // high to low or low to high, a missing percentile or WOSA always last; ties go to the higher total
   const byKey = (k, dir) => (a, b) => (a[k] === null) - (b[k] === null) || (a[k] - b[k]) * dir || b.rt - a.rt;
 
   // an address: a place (season, team, player) and the two buttons as they are now, in the order old links have:
@@ -438,7 +438,8 @@
       rows = careers.get(state.player).map(([s]) => {
         const them = data.rows[s].map(r => shownRow(r, state.side, s)).sort(byKey(rk, -1));
         const i = them.findIndex(r => r.id === state.player);
-        return Object.assign(them[i], { rank: i + 1, s: +s });
+        const unranked = (rk === "w" || rk === "ws") && them[i][rk] === null;      // sorted on a WOSA he does not have
+        return Object.assign(them[i], { rank: unranked ? "\u2014" : i + 1, s: +s });
       });
       rows.sort((a, b) => (a[k] === null) - (b[k] === null) || (a[k] - b[k]) * dir || b.s - a.s);
     }
@@ -448,6 +449,8 @@
       `<a href="${esc(addr(at, one || c !== state.team ? c : "", null))}">${esc(c)}</a>`).join("/");
     const cols = columns(), bold = detail ? ["a", "ws"] : [SIDE_FIELD[state.side]];
     const latest = String(data.meta.seasons[0]);      // a player's latest-season row is marked: meta.seasons runs latest first
+    // a WOSA is null, and a dash here, for a player under the season's median possessions, every player of it counted
+    // (the owner, 2026-12-03; openrapm site, wosa_minimum)
     // a detail cell as written: leverage without a sign, the rest signed at two decimals
     const detailCell = (key, v) => key === "wl" ? v.toFixed(2) : fmt(v);
     // a standard error as written: no sign, a dash without one; the same with the percentiles on, which it has none of
@@ -460,7 +463,8 @@
       return `<tr${one && String(p.s) === latest ? ' class="now"' : ""}><td class="rank">${p.rank}</td>${first}<td class="team">${links}</td>` + cols.map(([key]) =>
         `<td${bold.includes(key) ? ' class="total"' : ""}${p.c ? shade(p.c[key]) : ""}>${key === "p" ? whole.format(p.p)
           : ERROR_KEYS.includes(key) ? errorCell(p[key])
-          : state.pct ? (p[key] === null ? "—" : Math.round(p[key]))
+          : p[key] === null ? "—"
+          : state.pct ? Math.round(p[key])
           : detail ? detailCell(key, p[key]) : fmt1(p[key])}</td>`).join("") + `</tr>`;
     }).join("");
 

@@ -31,6 +31,21 @@ def test_ratings_rows_keep_players_with_possessions_best_first_at_two_decimals()
     assert rows[2]["n"] == ""                       # a missing name is written empty
 
 
+def test_a_wosa_is_shown_from_the_seasons_median_player_up_counting_every_player():
+    """The owner, 2026-12-03: "find the median poss played player, among ALL players, if your poss is < that, your WOSA
+    gets a dash on the site".  2026's five players' median is 300, the two under the page's 60 counted; of the three
+    shown alone it would be 400.  2025 keeps its own median, and a player at the median keeps his WOSA."""
+    table = pd.DataFrame({"season": [2025, 2026, 2026, 2026, 2026, 2026], "player_name": "Player",
+                          "rating_off": 1.0, "rating_def": 0.0, "rating_total": [1.0, 5.0, 4.0, 3.0, 2.0, 1.0],
+                          "poss_season": [100.0, 5000.0, 400.0, 300.0, 59.0, 0.0],
+                          "player_id": [1, 1, 2, 3, 4, 5], "wosa": [0.1, 9.0, 0.5, 0.456, 0.3, 0.2]})
+    assert [(row["s"], row["id"], row["w"]) for row in site.ratings_rows(table)] == \
+        [(2025, 1, 0.1), (2026, 1, 9.0), (2026, 2, 0.5), (2026, 3, 0.46)]
+    lower = table.assign(poss_season=[100.0, 5000.0, 400.0, 300.0, 299.0, 60.0])
+    assert [row["w"] for row in site.ratings_rows(lower)] == [0.1, 9.0, 0.5, 0.46, None, None]
+    assert site.wosa_minimum(pd.Series([10.0, 20.0, 30.0, 40.0])) == 25.0
+
+
 def test_ratings_document_counts_every_player_of_the_table():
     meta = site.ratings_document(_table(), "2026-10-09")["meta"]
     assert meta == {"seasons": [2025, 2026], "default_season": 2026, "built": "2026-10-09", "n_players": 2}
@@ -452,8 +467,12 @@ def test_the_openrapm_file_adds_up_and_carries_ratings_jsons_ratings(openrapm_si
         assert name == f"Player {player_id}" and possessions == published[player_id]["p"] and team == "BOS"
         assert wosa == published[player_id]["w"] and minutes == round(by_id.minutes_rs[player_id])
         mine = by_id.loc[player_id]
-        assert wosa_sides == [[round(mine.above_off, 2), round(mine.leverage_off, 2), round(mine.wosa_off, 2)],
-                              [round(mine.above_def, 2), round(mine.leverage_def, 2), round(mine.wosa_def, 2)],
+        shown = mine.poss_season >= final.poss_season.median()         # under the median no WOSA, total or side
+        assert (wosa is not None) == shown
+        assert wosa_sides == [[round(mine.above_off, 2), round(mine.leverage_off, 2),
+                               round(mine.wosa_off, 2) if shown else None],
+                              [round(mine.above_def, 2), round(mine.leverage_def, 2),
+                               round(mine.wosa_def, 2) if shown else None],
                               [round(mine.above_off + mine.above_def, 2), round(mine.leverage, 2), wosa]]
         for pieces, rating in ((off, "o"), (deff, "d"), (total, "t")):
             assert len(pieces) == 6 and pieces[-1] == published[player_id][rating]
@@ -540,6 +559,13 @@ def test_openrapm_rows_drop_players_without_possessions_and_sort_by_total():
     assert [row[8] for row in got] == [1000, 2000]                                             # whole minutes
     assert got[1][9:] == [[5.55, 1.06, 4.0], [1.0, 1.05, 0.5], [6.55, 1.05, 4.57]]
     assert got[0][3] == [0.33] * 6 and got[0][5] == [0.33] * 5 + [3.46]
+    # under the season's median possessions every WOSA is missing, total and sides, and the rest of the row is not
+    short = site.openrapm_rows(rows.assign(poss_season=[1000.7, 600.0, 500.2]), pieces,
+                               np.array(["A", "B", "C"], dtype=object))
+    lacks = next(row for row in short if row[0] == "C")
+    assert lacks[7] is None and [side[-1] for side in lacks[9:]] == [None] * 3
+    assert lacks[8:] == [1000, [-1.0, 0.91, None], [-0.5, 0.89, None], [-1.5, 0.9, None]]
+    assert all(row[7] is not None for row in short if row[0] != "C")
     assert got[1][4] == [0.11] * 6 and got[1][5] == [0.11] * 5 + [1.23]
 
 

@@ -39,7 +39,7 @@ def test_on_each_side_and_in_total_the_five_pieces_add_up_to_the_rating(decompos
     for season, rows in decomposition["rows"].items():
         for name, player_id, possessions, *sides, team, wosa in (row[:8] for row in rows):
             assert len(sides) == 3 and all(len(pieces) == len(OPENRAPM_PIECES) for pieces in sides)
-            assert isinstance(team, str) and isinstance(wosa, (int, float))
+            assert isinstance(team, str) and (wosa is None or isinstance(wosa, (int, float)))
             for pieces in sides:
                 worst = max(worst, abs(sum(pieces[:-1]) - pieces[-1]))
     assert worst <= ROUNDING, f"a row's five pieces miss its rating by {worst:.3f}"
@@ -83,4 +83,18 @@ def test_each_sides_wosa_inputs_are_three_numbers_and_the_total_is_the_published
         for row in rows:
             assert all(len(row[side]) == len(WOSA_PARTS) for side in sides), (season, row[0])
             assert row[sides[2]][-1] == row[wins] and row[minutes] >= 0, (season, row[0])
+            assert len({row[side][-1] is None for side in sides}) == 1, (season, row[0])     # all three or none
             assert abs(row[sides[0]][0] + row[sides[1]][0] - row[sides[2]][0]) <= 0.0101, (season, row[0])
+
+
+def test_a_wosa_is_there_from_one_possession_count_up_in_every_season(decomposition):
+    """The owner, 2026-12-03: none under the season's median player.  The file lacks the players under 60 possessions
+    that median counts, so this checks what it can: every WOSA is at or above one count, every null under it, and at
+    most half the players shown lack one."""
+    fields = decomposition["meta"]["fields"]
+    possessions, wins = fields.index("p"), fields.index("w")
+    for season, rows in decomposition["rows"].items():
+        have = [row[possessions] for row in rows if row[wins] is not None]
+        lack = [row[possessions] for row in rows if row[wins] is None]
+        assert lack and max(lack) < min(have), season
+        assert len(lack) <= len(rows) / 2, season

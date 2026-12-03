@@ -264,7 +264,8 @@ in place of yesterday's, and publishes the site's data files (`PIPELINE.md`, "Th
 **WOSA**, wins over starter average. How many regular-season wins a player added to his team over an average starter,
 offense, defense and pace together (`wins.py`). No rating moves. A +9.0 player against a bar of +0.8, over 5,300
 possessions at each end at an average weight: 8.2 x 5,300 / 100 / 30 = 14.5 wins. It reads each rating from the
-regular season alone, so it stops changing when the regular season ends.
+regular season alone, so it stops changing when the regular season ends. The site shows it from the season's median
+player up, by offensive possessions, every player counted; a player under that has a dash.
 
 **Starter average.** The bar WOSA is read against: the mean rating of the season's 150 players with the most
 regular-season games started, minutes breaking ties. It sits above zero, since ratings are centered on the average

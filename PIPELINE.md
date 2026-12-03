@@ -423,6 +423,9 @@ them that a peak season comes back down the year after, so the misses come from 
 - **Writes:** columns at the end of the final table, `wosa_off, wosa_def, wosa_pace, wosa, pace_effect, leverage,
   starts_rs, minutes_rs` among them, and `outputs/csv/wins_NAME_seasons.csv`, each season's starter average and win
   model. Step 3's and step 4's tables are untouched.
+- **Who the site shows it for:** players with at least the median offensive possessions of every player in the season's
+  table, those under the site's 60 counted (the owner, 2026-12-03). The site's files hold null for the rest, total and
+  sides, and the page a dash; the table keeps every value (`commands/site.py`, `wosa_minimum`).
 - **The bar:** the mean rating of the 150 players with the most regular-season starts, minutes breaking ties. A
   start is being in a game's opening stint.
 - **The win model:** P = Phi((lead kept x margin + home edge x share left) / spread), fitted on each finished season.
