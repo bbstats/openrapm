@@ -79,10 +79,10 @@
   td.team a:first-child { margin-left: -8px; padding-left: 8px; }
   td.team a:last-child { margin-right: -8px; padding-right: 8px; }
   td.name .tm { display: none; }
-  /* a season's ~ opens the similarity page on that player-season */
-  td.season a.sim { display: inline-block; margin: -9px -8px -9px 2px; padding: 9px 12px 9px 10px; color: var(--ink);
-                    font-size: 17px; line-height: 1; font-weight: 900; }
-  td.season a.sim:hover, td.season a.sim:focus-visible { color: var(--accent); text-decoration: none; }
+  /* a player's similar seasons, under his own */
+  #similar h2 { font-size: 18px; margin: 28px 0 8px; }
+  #similar th { cursor: default; }
+  #similar th.his, #similar td.his { text-align: left; }
   .dl { color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
   .dl a { color: inherit; }
   @media (max-width: 600px) {
@@ -117,7 +117,6 @@
   <nav class="site">
     <a href="./" aria-current="page">Ratings</a>
     <a href="power.html" hidden>Power</a>
-    <a href="similarity.html">~ Similarity</a>
     <a href="bias.html">Bias</a>
     <a href="about.html">About</a>
     <a href="changelog.html">Changelog</a>
@@ -142,6 +141,17 @@
     <table id="table"><thead></thead><tbody><tr><td class="msg" colspan="99">Loading&hellip;</td></tr></tbody></table>
   </div>
   <p class="dl">Download CSV: <a href="#" id="csv-view">this view</a> &middot; <a href="#" id="csv-all">all seasons</a></p>
+  <section id="similar" hidden>
+    <h2>Most similar player-seasons</h2>
+    <div class="scroll">
+      <table><thead><tr><th class="rank">#</th><th class="his">His season</th><th class="name">Player</th><th class="his">Season</th>
+        <th title="Gap between the two seasons' standardized inputs, smaller is more alike">Distance</th>
+        <th title="Points per 100 possessions added on offense, vs. an average player">Offense</th>
+        <th title="Points per 100 possessions saved on defense, vs. an average player">Defense</th>
+        <th title="Offense plus defense, points per 100 possessions">Total</th>
+        <th title="Offensive possessions played, regular season and playoffs">Poss.</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
   <footer><a href="https://github.com/bbstats/openrapm">github.com/bbstats/openrapm</a><br>Ratings by Nathan Walker. Use them with credit and a link to openrapm.com. No bulk copying or scraping.</footer>
 </main>
 <script>
@@ -204,18 +214,34 @@
   // a wider screen writes less
   const phone = matchMedia("(max-width: 600px)");
   phone.addEventListener("change", () => { if (data) render(); });
-  // the similarity page's player-seasons, "id:season": a season's ~ shows only where that page has it (1,000 or more
-  // offensive possessions, Finals over).  Only a player's own seasons show the ~, so the file is asked for the first
-  // time one is drawn, and never holds up a table; without it the seasons go without their ~
-  let similar = new Set(), similarAsked = false;
+  // a player's most similar player-seasons, under his own: the 10 seasons of other players nearest any of his, the
+  // same player as often as he is near (the owner, 2026-12-07; openrapm site --similarity).  The pool names each
+  // player-season, nearest.json each player's list by pool row.  Only a player's page shows them, so the two files
+  // are asked for the first time one is drawn, and never hold up a table; a player under 1,000 offensive possessions
+  // every season has no list, and the table is left off
+  let similar = null, similarAsked = false;
   function askSimilar() {
     if (similarAsked) return;
     similarAsked = true;
-    fetch("data/similarity/player_seasons.json").then(r => r.json()).then(pool => {
-      const f = pool.meta.fields, id = f.indexOf("id"), s = f.indexOf("s");
-      similar = new Set(pool.rows.map(r => r[id] + ":" + r[s]));
+    const get = name => fetch("data/similarity/" + name).then(r => r.json());
+    Promise.all([get("player_seasons.json"), get("nearest.json")]).then(([pool, nearest]) => {
+      const f = pool.meta.fields;
+      similar = { pool: pool.rows.map(r => Object.fromEntries(f.map((name, j) => [name, r[j]]))), lists: nearest.rows };
       if (state.player !== null) render();
     }, () => {});
+  }
+  const similarSection = $("similar"), similarBody = similarSection.querySelector("tbody");
+  function drawSimilar(one) {
+    const list = one && similar && similar.lists[state.player];
+    similarSection.hidden = !list;
+    if (!list) return;
+    similarBody.innerHTML = list.map(([his, k, near], i) => {
+      const m = similar.pool[k];
+      return `<tr><td class="rank">${i + 1}</td><td class="his">${his}</td>` +
+        `<td class="name"><a href="${esc(addr(String(m.s), "", m.id))}" title="${esc(m.n)}">${esc(m.n)}</a></td>` +
+        `<td class="his">${m.s}</td><td>${near.toFixed(2)}</td><td>${fmt1(m.o)}</td><td>${fmt1(m.d)}</td>` +
+        `<td class="total">${fmt1(m.t)}</td><td>${whole.format(m.p)}</td></tr>`;
+    }).join("");
   }
   // a date as the Power and Bias pages write it: Nov 8, 2026
   const day = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -457,7 +483,7 @@
     const errorCell = v => v === null ? "\u2014" : v.toFixed(detail ? 2 : 1);
     tbody.innerHTML = rows.map(p => {
       const links = teams(p.tm, one ? String(p.s) : state.season);
-      const first = one ? `<td class="season">${p.s}${similar.has(p.id + ":" + p.s) ? ` <a class="sim" href="similarity.html#player=${p.id}&amp;season=${p.s}" title="Similarity" aria-label="Similarity, ${p.s}">~</a>` : ""}</td>`
+      const first = one ? `<td class="season">${p.s}</td>`
         : `<td class="name"><a href="${esc(addr(state.season, state.team, p.id))}" title="${esc(p.n)}">${esc(p.n)}</a>` +
           (phone.matches ? `<span class="tm">${links}</span>` : "") + `</td>`;
       return `<tr${one && String(p.s) === latest ? ' class="now"' : ""}><td class="rank">${p.rank}</td>${first}<td class="team">${links}</td>` + cols.map(([key]) =>
@@ -486,6 +512,7 @@
     $("rookies").setAttribute("aria-pressed", !!state.rookies);
     $("colors").setAttribute("aria-pressed", !!state.colors);
     $("rookies").hidden = one;
+    drawSimilar(one);
     document.querySelectorAll("[data-side]").forEach(b => b.setAttribute("aria-pressed", b.dataset.side === state.side));
     writeAddress();
   }

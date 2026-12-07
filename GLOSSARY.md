@@ -250,8 +250,9 @@ one standard deviation of each box-score stat and of on-court and off-court plus
 consensus's standard deviation, so a row shows where the two disagree about who is good and not that one is spread
 wider. The page prints both multipliers.
 
-**Similarity.** For each player-season with 1,000 or more offensive possessions, the 50 nearest player-seasons of other
-players by the straight-line distance between their standardized inputs (`similarity.py`).
+**Similarity.** For each player with a season of 1,000 or more offensive possessions, the 10 player-seasons of other
+players nearest any of his seasons by the straight-line distance between their standardized inputs, shown under his
+seasons on his page (`similarity.py`).
 
 **Power.** Each team as it has played lately: its players' current ratings times their shares of its possessions
 over its last 10 games, the latest five counted double and blowout possessions half, shifted so the average team

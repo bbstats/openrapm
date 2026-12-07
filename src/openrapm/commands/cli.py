@@ -711,7 +711,7 @@ def _add_site(commands) -> None:
                     "writes docs/data/decompose_openrapm.json and ratings_list.json (every published rating split "
                     "into box score, Box Adj, on court, off court and team SOS, which solves step 3 again for every "
                     "season; run it after every `openrapm build`); --similarity also writes "
-                    "docs/data/similarity/ (each player-season's nearest player-seasons of other players, by the "
+                    "docs/data/similarity/ (each player's nearest player-seasons of other players, by the "
                     "distance between their standardized inputs); --power also writes docs/data/power.json.  The "
                     "pages' wording is not changed.")
     site.add_argument("--ratings", metavar="FILE",
@@ -726,7 +726,7 @@ def _add_site(commands) -> None:
     site.add_argument("--openrapm-decomposition", action="store_true",
                       help="also the Detail view's file and the ratings page's list (rerun after every build)")
     site.add_argument("--similarity", action="store_true",
-                      help="also the similarity page's files: each player-season's nearest player-seasons")
+                      help="also the similar seasons' files: each player's nearest player-seasons of other players")
     site.add_argument("--power", action="store_true",
                       help="also the power ratings page's file: the latest season's ratings times each player's "
                            "share of his team's possessions over its last 10 games")

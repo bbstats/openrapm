@@ -10,8 +10,8 @@
                                      published rating split into pieces that add up to it; and, cut from it,
                                      docs/data/ratings_list.json, the ratings alone with each player's teams, which
                                      is all the page needs to draw its list
-    openrapm site --similarity       also docs/data/similarity/, the similarity page: each player-season's nearest
-                                     player-seasons of other players
+    openrapm site --similarity       also docs/data/similarity/, a player's similar seasons: the nearest
+                                     player-seasons of other players to any of his seasons
     openrapm site --power            also docs/data/power.json, the power ratings page: each team's current ratings
                                      times its players' shares of its possessions over its last 10 games
 
@@ -62,7 +62,15 @@ from ..features import FEATURE_SETS, meaning
 from ..power_forecast import WEIGHTS_FILE, flat_shares, last_ten_stats, stats_parts, weights_at
 from ..prior_shrink import team_split
 from ..settings import PRODUCT
-from ..similarity import closest, distances, own_season_ranks, player_seasons, similarity_inputs, standardise
+from ..similarity import (
+    career_nearest,
+    closest,
+    distances,
+    own_season_ranks,
+    player_seasons,
+    similarity_inputs,
+    standardise,
+)
 
 RATINGS_TABLE = "season_ratings_product.parquet"
 SITE_FOLDER = "docs"
@@ -110,7 +118,7 @@ def run_site(cfg: dict, ratings=None, out_dir=None, built: str | None = None, bi
 RATINGS_FIELDS = {"season": "s", "player_name": "n", "rating_off": "o", "rating_def": "d", "rating_total": "t",
                   "poss_season": "p", "player_id": "id", "wosa": "w"}
 # The owner, 2026-10-24: "i want to have a 60 possession minimum, site-wide".  A player-season with fewer offensive
-# possessions is rated as before and left off every page and download; the similarity page asks 1,000.
+# possessions is rated as before and left off every page and download; similar seasons ask 1,000.
 MIN_POSSESSIONS_SHOWN = 60
 
 
@@ -743,27 +751,29 @@ def write_openrapm_decomposition(cfg: dict, ratings_path: Path, data_dir: Path, 
           f"{list_path.stat().st_size / 1e6:.2f} MB", flush=True)
 
 
-# ===================================================================================== the similarity page
+# ===================================================================================== similar seasons
 # Which other player-seasons a player-season is most like: the nearest player-seasons of other players, by the
-# distance between their standardized inputs (similarity.py says how).  The owner's design, 2026-10-12.
+# distance between their standardized inputs (similarity.py says how).  The owner's design, 2026-10-12, first shown on
+# a Similarity page of its own.  From 2026-12-07 a player's page shows, under his seasons, the 10 player-seasons of
+# other players nearest any of his seasons, the same player as often as he is near (the owner: "repeats allowed. so -
+# just like the similarity tab, with 'seasons' toggled on. and then just the top 10"); the Similarity page is gone and
+# its old address opens the player's page.
 #
-# The files, in docs/data/similarity/; the page loads the first once, and a season's file when one of its
-# player-seasons is picked:
+# The files, in docs/data/similarity/; the ratings page loads both the first time it draws a player's page:
 #     player_seasons.json   {"meta": ..., "rows": [[id, name, season, possessions, offense, defense, total], ...]}:
-#                           the pool in its order (season, then id), so a row's position is how the lists name it
-#     <season>.json         {"meta": {"season", "first", "fields"}, "rows": one entry per row of that season, in pool
-#                           order from row `first`: [its seasons list, their distances, its players list, their
-#                           distances]}; distances at two decimals
+#                           the pool in its order (season, then id), so a row's position is how nearest.json names it
+#     nearest.json          {"meta": {"built", "matches", "fields"}, "rows": {player id: [[his season, the match's
+#                           pool row, distance], ...]}}: each pooled player's matches, nearest first; distances at two
+#                           decimals
 SIMILARITY_MIN_POSSESSIONS = 1000         # the ratings page's default minimum (docs/index.html)
-SIMILARITY_MATCHES = 50                   # each list's length (the owner, 2026-10-12)
-SIMILARITY_DEFAULT = (1627780, 2022)      # Gary Payton II, 2021-22: the page's opening view (the owner, 2026-10-12)
-# the similarity page's inputs: the box-score prior's lists before experiment 76 added the hustle counts, which are
-# missing before 2017 and so cannot place a 1998 season beside a 2020 one; the page is unchanged by that adoption
+SIMILARITY_MATCHES = 10                   # a player's page shows his 10 nearest (the owner, 2026-12-07)
+SIMILARITY_DEFAULT = (1627780, 2022)      # Gary Payton II, 2021-22: the console report's player (the owner, 2026-10-12)
+# the inputs: the box-score prior's lists before experiment 76 added the hustle counts, which are missing before 2017
+# and so cannot place a 1998 season beside a 2020 one; the lists are unchanged by that adoption
 SIMILARITY_FEATURE_SET = "no_career_counts"
 SIMILARITY_FOLDER = "similarity"
 SIMILARITY_FIELDS = ["id", "n", "s", "p", "o", "d", "t"]
-SIMILARITY_LIST_FIELDS = ["k", "d", "pk", "pd"]
-SIMILARITY_SHOWN = 20                     # the console report's list length
+SIMILARITY_NEAREST_FIELDS = ["s", "k", "d"]
 # The owner, 2026-11-18: "let's just turn similarity on when the median poss played = 500".  A season in progress joins
 # the pool once the median of the players the pages show (`MIN_POSSESSIONS_SHOWN` or more) has 500 offensive
 # possessions, the ratings page's rule for the season it opens on at 250 (`default_season`).  Its players need
@@ -815,7 +825,7 @@ def similarity_frames(cfg: dict, ratings_path: Path) -> tuple[pd.DataFrame, pd.D
     The pool holds every finished season (`trainable_panel`) and each season in progress whose median player shown has
     500 offensive possessions (`similarity_in_progress`); nothing is fitted on it, the inputs are only standardized
     on the pool.  Stops when the panel's possessions differ from the ratings table's (one of them rebuilt since the
-    other) or when the opening player-season is not in the pool.
+    other).
     """
     table = pd.read_parquet(ratings_path)
     current = similarity_in_progress(cfg, table)
@@ -837,29 +847,24 @@ def similarity_frames(cfg: dict, ratings_path: Path) -> tuple[pd.DataFrame, pd.D
         if not np.array_equal(inputs[f"poss_{side}"].to_numpy(), rows[f"poss_{side}"].to_numpy(float)):
             raise SystemExit(f"the season panel's possessions differ from {ratings_path.name}'s (poss_{side}): "
                              f"rebuild the older of the two")
-    if not ((rows.player_id == SIMILARITY_DEFAULT[0]) & (rows.season == SIMILARITY_DEFAULT[1])).any():
-        raise SystemExit(f"the opening player-season {SIMILARITY_DEFAULT} is not in the pool")
     return rows, inputs
 
 
-def similarity_documents(rows: pd.DataFrame, lists: dict, built: str) -> tuple[dict, dict]:
-    """player_seasons.json's document, and {season: its file's document} (the shapes are above)."""
-    meta = dict(built=built, seasons=sorted(int(s) for s in rows.season.unique()),
-                min_possessions=SIMILARITY_MIN_POSSESSIONS, matches=SIMILARITY_MATCHES,
-                default=list(SIMILARITY_DEFAULT), fields=SIMILARITY_FIELDS)
+def similarity_documents(rows: pd.DataFrame, nearest: dict, built: str) -> tuple[dict, dict]:
+    """player_seasons.json's document and nearest.json's (the shapes are above); `nearest` is
+    similarity.career_nearest's."""
     pool = [[int(r.player_id), str(r.player_name), int(r.season), int(round(r.poss_off)),
              round(float(r.rating_off), 2), round(float(r.rating_def), 2), round(float(r.rating_total), 2)]
             for r in rows.itertuples(index=False)]
-    seasons = {}
-    for season, positions in rows.groupby("season").indices.items():
-        if not np.array_equal(positions, np.arange(positions[0], positions[0] + len(positions))):
-            raise ValueError(f"the pool's {season} rows are not together; the pool must be in season order")
-        entries = [[lists["seasons"][i].tolist(), np.round(lists["season_distances"][i], 2).tolist(),
-                    lists["players"][i].tolist(), np.round(lists["player_distances"][i], 2).tolist()]
-                   for i in positions]
-        seasons[int(season)] = dict(meta=dict(season=int(season), first=int(positions[0]),
-                                              fields=SIMILARITY_LIST_FIELDS), rows=entries)
-    return dict(meta=meta, rows=pool), seasons
+    keys = list(zip(rows.season.astype(int), rows.player_id.astype(int)))
+    if keys != sorted(keys):
+        raise ValueError("the pool must be in season, then player order")
+    seasons = rows.season.astype(int).to_numpy()
+    lists = {str(int(player)): [[int(seasons[row]), int(match), round(near, 2)] for row, match, near in found]
+             for player, found in nearest.items()}
+    return (dict(meta=dict(built=built, seasons=sorted(set(seasons.tolist())),
+                           min_possessions=SIMILARITY_MIN_POSSESSIONS, fields=SIMILARITY_FIELDS), rows=pool),
+            dict(meta=dict(built=built, matches=SIMILARITY_MATCHES, fields=SIMILARITY_NEAREST_FIELDS), rows=lists))
 
 
 def _write_compact(path: Path, document: dict) -> None:
@@ -868,54 +873,52 @@ def _write_compact(path: Path, document: dict) -> None:
 
 
 def write_similarity_files(data_dir: Path, documents: tuple) -> None:
-    """player_seasons.json and one file per season in `data_dir`; a season file left from an earlier pool is
-    removed."""
-    pool, seasons = documents
+    """player_seasons.json and nearest.json in `data_dir`; the season files the Similarity page read (<season>.json,
+    up to 2026-12-07) are removed."""
+    pool, nearest = documents
     data_dir.mkdir(parents=True, exist_ok=True)
     for stale in data_dir.glob("[0-9][0-9][0-9][0-9].json"):
-        if int(stale.stem) not in seasons:
-            stale.unlink()
+        stale.unlink()
     _write_compact(data_dir / "player_seasons.json", pool)
-    for season, document in seasons.items():
-        _write_compact(data_dir / f"{season}.json", document)
+    _write_compact(data_dir / "nearest.json", nearest)
 
 
-def _shown_lists(rows: pd.DataFrame, lists: dict) -> list[str]:
-    """The opening player-season's two lists, the first SIMILARITY_SHOWN of each."""
-    at = int(np.flatnonzero((rows.player_id == SIMILARITY_DEFAULT[0]) & (rows.season == SIMILARITY_DEFAULT[1]))[0])
-    lines = []
-    for key, label in (("seasons", "player-seasons"), ("players", "players")):
-        lines.append(f"\n=== {rows.player_name[at]} {rows.season[at]}: the {SIMILARITY_SHOWN} nearest {label}")
-        pairs = zip(lists[key][at][:SIMILARITY_SHOWN], lists[f"{key[:-1]}_distances"][at][:SIMILARITY_SHOWN])
-        lines.extend(f"  {rank:>2}. {rows.player_name[row]:<26} {rows.season[row]}  distance {distance:.2f}  "
-                     f"offense {rows.rating_off[row]:+.2f}  defense {rows.rating_def[row]:+.2f}"
-                     for rank, (row, distance) in enumerate(pairs, start=1))
+def _shown_list(rows: pd.DataFrame, nearest: dict) -> list[str]:
+    """The console report's player's list, as his page shows it."""
+    player = SIMILARITY_DEFAULT[0]
+    if player not in nearest:
+        return []
+    name = rows.player_name[rows.player_id == player].iloc[-1]
+    lines = [f"\n=== {name}: the {SIMILARITY_MATCHES} nearest player-seasons to any of his seasons"]
+    lines.extend(f"  {rank:>2}. {rows.season[row]} ~ {rows.player_name[match]:<26} {rows.season[match]}  "
+                 f"distance {near:.2f}  offense {rows.rating_off[match]:+.2f}  defense {rows.rating_def[match]:+.2f}"
+                 for rank, (row, match, near) in enumerate(nearest[player], start=1))
     return lines
 
 
-def similarity_summary(rows: pd.DataFrame, inputs: pd.DataFrame, lists: dict, ranks: np.ndarray) -> list[str]:
-    """The console report: the inputs, how high each player's own other seasons rank, and the opening
-    player-season's two lists."""
+def similarity_summary(rows: pd.DataFrame, inputs: pd.DataFrame, nearest: dict, ranks: np.ndarray) -> list[str]:
+    """The console report: the inputs, how high each player's own other seasons rank, and one player's list."""
     ranked = ranks[~np.isnan(ranks)]
     lines = [f"  inputs: {', '.join(inputs.columns)}",
              f"  his nearest other season among every row: mean 1/rank {np.mean(1.0 / ranked):.3f}, median rank "
              f"{np.median(ranked):.0f}, first in {np.mean(ranked == 1):.0%} of {len(ranked):,} player-seasons"]
-    return lines + _shown_lists(rows, lists)
+    return lines + _shown_list(rows, nearest)
 
 
 def write_similarity(cfg: dict, ratings_path: Path, data_dir: Path, built: str) -> None:
-    """The similarity page's files in `data_dir`."""
+    """The similar seasons' files in `data_dir`."""
     started = time.time()
     rows, inputs = similarity_frames(cfg, ratings_path)
     print(f"similarity: {len(rows):,} player-seasons of {rows.player_id.nunique():,} players, "
           f"{len(inputs.columns)} inputs", flush=True)
     distance, players = partial(distances, standardise(inputs)), rows.player_id.to_numpy()
     lists = closest(distance, players, SIMILARITY_MATCHES)
+    nearest = career_nearest(lists["seasons"], lists["season_distances"], players, SIMILARITY_MATCHES)
     ranks = own_season_ranks(distance, players)
-    write_similarity_files(data_dir, similarity_documents(rows, lists, built))
-    print("\n".join(similarity_summary(rows, inputs, lists, ranks)))
+    write_similarity_files(data_dir, similarity_documents(rows, nearest, built))
+    print("\n".join(similarity_summary(rows, inputs, nearest, ranks)))
     size = sum(path.stat().st_size for path in data_dir.glob("*.json"))
-    print(f"wrote {data_dir}: player_seasons.json and {rows.season.nunique()} season files, {size / 1e6:.1f} MB "
+    print(f"wrote {data_dir}: player_seasons.json and nearest.json, {size / 1e6:.1f} MB "
           f"({time.time() - started:.0f}s)", flush=True)
 
 

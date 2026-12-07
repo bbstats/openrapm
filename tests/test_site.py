@@ -281,7 +281,6 @@ def small_similarity(tmp_path, monkeypatch):
     cfg, panel = _similarity_world(tmp_path)
     monkeypatch.setattr(site, "trainable_panel", lambda cfg: panel)
     monkeypatch.setattr(site, "SIMILARITY_MATCHES", 3)
-    monkeypatch.setattr(site, "SIMILARITY_SHOWN", 3)
     monkeypatch.setattr(site, "SIMILARITY_DEFAULT", (102, 2025))
     return cfg, tmp_path / "site" / "data" / "similarity"
 
@@ -293,20 +292,18 @@ def _files(folder):
 def test_the_similarity_files_hold_the_pool_and_lists_without_the_players_own_seasons(small_similarity):
     cfg, folder = small_similarity
     assert site.run_site(cfg, out_dir=folder.parents[1], built="2026-10-12", similarity=True) == 0
-    assert sorted(_files(folder)) == ["2024.json", "2025.json", "2026.json", "player_seasons.json"]
+    assert sorted(_files(folder)) == ["nearest.json", "player_seasons.json"]
     pool = json.loads((folder / "player_seasons.json").read_text(encoding="utf-8"))
-    assert pool["meta"]["default"] == [102, 2025] and pool["meta"]["fields"] == site.SIMILARITY_FIELDS
+    assert pool["meta"]["fields"] == site.SIMILARITY_FIELDS
     assert [row[2] for row in pool["rows"]] == [2024] * 4 + [2025] * 4 + [2026] * 4          # season, then id
-    players = [row[0] for row in pool["rows"]]
-    for season in (2024, 2025, 2026):
-        document = json.loads((folder / f"{season}.json").read_text(encoding="utf-8"))
-        first = document["meta"]["first"]
-        assert pool["rows"][first][2] == season and len(document["rows"]) == 4
-        for offset, (seasons, near, others, other_near) in enumerate(document["rows"]):
-            own = players[first + offset]
-            assert len(seasons) == len(others) == 3 and own not in [players[i] for i in seasons + others]
-            assert near == sorted(near) and len({players[i] for i in others}) == 3
-    assert pool["meta"]["built"] == "2026-10-12"
+    nearest = json.loads((folder / "nearest.json").read_text(encoding="utf-8"))
+    assert nearest["meta"]["fields"] == site.SIMILARITY_NEAREST_FIELDS and nearest["meta"]["matches"] == 3
+    assert sorted(nearest["rows"]) == ["101", "102", "103", "104"]
+    for player, found in nearest["rows"].items():
+        assert len(found) == 3 and [near for _, _, near in found] == sorted(near for _, _, near in found)
+        assert all(pool["rows"][match][0] != int(player) and season in (2024, 2025, 2026)
+                   for season, match, _ in found)
+    assert pool["meta"]["built"] == nearest["meta"]["built"] == "2026-10-12"
 
 
 def test_a_season_in_progress_joins_the_similarity_pool_at_its_own_floor(tmp_path, monkeypatch):
@@ -335,7 +332,7 @@ def test_a_season_is_ready_for_similarity_at_a_median_of_500_shown():
     assert site.similarity_ready(table.assign(poss_season=[40, 300, 499, 900, 2000, 2100])) == {2026}
 
 
-def test_a_rebuild_writes_the_same_bytes_and_drops_a_season_no_longer_in_the_pool(small_similarity):
+def test_a_rebuild_writes_the_same_bytes_and_drops_the_old_season_files(small_similarity):
     cfg, folder = small_similarity
     site.run_site(cfg, out_dir=folder.parents[1], built="2026-10-12", similarity=True)
     fresh = _files(folder)
@@ -348,8 +345,8 @@ def test_every_page_carries_the_same_tabs_with_its_own_marked():
     import re
     from pathlib import Path
     docs = Path(__file__).resolve().parents[1] / "docs"
-    tabs = ["./", "power.html", "similarity.html", "bias.html", "about.html", "changelog.html"]
-    pages = ("about.html", "index.html", "power.html", "similarity.html", "bias.html", "changelog.html")
+    tabs = ["./", "power.html", "bias.html", "about.html", "changelog.html"]
+    pages = ("about.html", "index.html", "power.html", "bias.html", "changelog.html")
     navs = {page: (docs / page).read_text(encoding="utf-8") for page in pages}
     for page, text in navs.items():
         nav = re.search(r'<nav class="site">(.*?)</nav>', text, re.S).group(1)

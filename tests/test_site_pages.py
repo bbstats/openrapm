@@ -23,11 +23,10 @@ def _fold(name: str) -> str:
     return re.sub(r"[-\s]+", " ", re.sub("['‘’.]", "", plain)).strip()
 
 
-def test_find_and_the_similarity_box_reduce_a_name_the_same_forgiving_way():
+def test_find_reduces_a_name_the_forgiving_way():
     """A phone's keyboard leaves a space after a suggested word and turns ' into a curly mark, and nobody types the
     hyphen in Gilgeous-Alexander: each of those showed an empty table."""
-    for page in ("index.html", "similarity.html"):
-        assert FOLD in _page(page), page
+    assert FOLD in _page("index.html")
     for typed, name in (("Jokic ", "Nikola Jokić"), ("gilgeous alexander", "Shai Gilgeous-Alexander"),
                         ("DeAaron", "De'Aaron Fox"), ("de’aaron fox", "De'Aaron Fox"),
                         ("pj wash", "P.J. Washington"), ("royce oneale", "Royce O'Neale"),
@@ -46,7 +45,7 @@ def test_the_power_tab_is_drawn_from_the_first_paint_once_a_browser_has_been_tol
     assert remembered < applied < script.index('document.addEventListener("DOMContentLoaded"')
     assert 'localStorage.setItem("power", ready ? "1" : "0")' in script and "tab.hidden = !ready;" in script
     assert ':root[data-power="1"] nav.site a[href="power.html"][hidden] { display: inline !important; }' in style
-    for page in ("about.html", "index.html", "similarity.html", "bias.html", "changelog.html"):
+    for page in ("about.html", "index.html", "bias.html", "changelog.html"):
         assert '<a href="power.html" hidden>Power</a>' in _page(page), page      # still hidden until told
 
 
@@ -89,7 +88,7 @@ def test_the_tab_bars_two_buttons_and_a_phones_headers_are_forty_pixel_targets()
 # ------------------------------------------------------------------ the ratings page's two files
 def test_the_ratings_page_opens_on_the_list_file_and_asks_for_the_detail_file_only_when_detail_is_shown():
     """The page read the Detail file for everything, 1.0 MB compressed before its first row was drawn; the list file
-    is 0.3 MB.  The Similarity pool, which only a player's own seasons read, waits for one to be drawn."""
+    is 0.3 MB.  The similar seasons' two files, which only a player's page reads, wait for one to be drawn."""
     page = _page("index.html")
     load = page[page.index("async function load() {"):page.index("let detailed = null;")]
     assert 'fetch("data/ratings_list.json")' in load and "decompose_openrapm" not in load
@@ -98,7 +97,8 @@ def test_the_ratings_page_opens_on_the_list_file_and_asks_for_the_detail_file_on
     waits = render.index("if (detail && !data.detail) {")
     assert waits < render.index("loadDetail().then(render") < render.index("let rows;")
     assert render.index("if (one) askSimilar();") < render.index("let rows;")
-    assert page.count('fetch("data/similarity/player_seasons.json")') == 1
+    assert page.count('fetch("data/similarity/" + name)') == 1
+    assert 'Promise.all([get("player_seasons.json"), get("nearest.json")])' in page
     assert 'for (const reached of ["pointerenter", "focus"])' in page          # on its way before the click
 
 
@@ -138,17 +138,19 @@ def test_the_committed_list_file_carries_the_detail_files_ratings():
     assert set(in_progress) <= {str(listed["meta"]["seasons"][0])}             # only the latest can be in progress
 
 
-def test_a_similarity_file_that_fails_to_load_says_so_in_the_table():
-    """Every redraw goes through one function that catches: a season's file that failed left the old table up and the
-    failure in the console."""
-    page = _page("similarity.html")
-    assert "async function draw() {" in page and "async function render()" not in page
-    catcher = page[page.index("const render = () => draw().catch(() => {"):]
-    assert "Could not load the data." in catcher[:200]
+def test_a_players_page_shows_his_similar_seasons_under_his_own_and_the_old_page_sends_its_links_there():
+    """The owner, 2026-12-07: the Similarity tab's lists moved under a player's seasons, his 10 nearest player-seasons
+    of other players over his whole career; the tab is gone, and its old address opens the player's page."""
+    page = _page("index.html")
+    assert page.index('<table id="table">') < page.index('<section id="similar" hidden>') < page.index("<footer>")
+    assert "drawSimilar(one);" in page and "similarity.html" not in page
+    old = _page("similarity.html")
+    assert '<nav class="site">' not in old and 'location.replace("./"' in old
+    assert 'to.set("season", h.get("season"))' in old and 'to.set("player", h.get("player"))' in old
 
 
 # each page of the site, and its address after https://openrapm.com/
-PAGES = {"index.html": "", "power.html": "power.html", "similarity.html": "similarity.html", "bias.html": "bias.html",
+PAGES = {"index.html": "", "power.html": "power.html", "bias.html": "bias.html",
          "about.html": "about.html", "changelog.html": "changelog.html"}
 SITE = "https://openrapm.com/"
 PNG_START = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
