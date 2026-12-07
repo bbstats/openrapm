@@ -54,7 +54,7 @@ one process.
 | `openrapm data dashboards FIRST LAST` | `data/raw/dashboards/` | the season panel, which stops without them: the tracking files from 2014; and the hustle inputs of the season in progress, season to date |
 | `openrapm data tracking-games FIRST LAST` | `data/raw/dashboards/tracking/games/` | no shipped input; experiment 62 tried them |
 | `openrapm data matchup-games FIRST LAST` | `data/raw/dashboards/matchups/games/` | no shipped input; experiment 120 tried them |
-| `openrapm data panel` | `outputs/season_panel.parquet`, with `--so-far` `outputs/season_panel_so_far.parquet` | the box-score prior, Box Adj, Similarity |
+| `openrapm data panel` | `outputs/season_panel.parquet`, with `--so-far` `outputs/season_panel_so_far.parquet` | the box-score prior, Box Adj, similar seasons |
 | `openrapm data public-ratings` | `data/public_ratings/` | the Bias page |
 | `openrapm data in-progress SEASON` | nothing: exit 0 while the season's Finals are not over, 3 once they are | the morning job |
 | `openrapm data check-games SEASON` | nothing: exit 1 naming any game of the log without stints or with the wrong points | the morning job |
@@ -114,7 +114,7 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
 
 ### The season panel
 
-- **For:** the box-score prior, Box Adj and the Similarity page read it.
+- **For:** the box-score prior, Box Adj and a player's similar seasons read it.
 - **Reads:** the stints, the box scores, the play-by-play counts, the hustle box scores, the roles table
   (`data/cache/roles_RSPO.parquet`: share of team possessions, starts, age, per player-season) and the bio table
   (`data/cache/bio.parquet`: height, weight, draft pick). Its first run builds both tables, fetching the bio feed, one
@@ -463,21 +463,23 @@ them that a peak season comes back down the year after, so the misses come from 
 - **Code:** `src/openrapm/power_forecast.py`, `data/power_files.py`, `commands/site.py`, `docs/power.html`; checks 159
   to 166 hold every number.
 
-## The Similarity page (`similarity.py`)
+## Similar seasons, on a player's page (`similarity.py`)
 
-- **For:** for each player-season, the most similar player-seasons of other players (the owner's design,
-  2026-10-12).
+- **For:** under a player's seasons on the ratings page, the 10 player-seasons of other players most similar to any
+  of his seasons, the same player as often as he is near (the owner's design, 2026-10-12, shown on a Similarity page
+  of its own until 2026-12-07; the owner then: "repeats allowed... and then just the top 10").
 - **Reads:** the ratings table, each player-season's final rating and the season's games' part, `u_off` and `u_def`,
   and the season panel's inputs of the `no_career_counts` set, both sides.
-- **Writes:** `docs/data/similarity/player_seasons.json` and one file per season, each player-season's two lists.
+- **Writes:** `docs/data/similarity/player_seasons.json`, the pool, and `nearest.json`, each pooled player's 10.
 - **How:** the pool is every player-season with 1,000 or more offensive possessions in a season whose Finals are
-  over. Each of the 34 inputs is standardized on the pool, and two player-seasons are as similar as the straight-line
-  distance between their standardized inputs is small. Every season of the picked player is left out of his lists:
-  the 50 nearest player-seasons, and the 50 nearest players, each at his nearest season.
+  over. Each of the 31 inputs is standardized on the pool, and two player-seasons are as similar as the straight-line
+  distance between their standardized inputs is small. Every season of the player is left out of his list. A
+  season in progress joins once its median player shown has 500 offensive possessions.
 - **Command:** `python -m openrapm site --similarity`, about half a minute. The inputs include the final ratings, so
   the files are rebuilt after every ratings build; the morning job does it on a morning a finished season's rating
   changed.
-- **Code:** `src/openrapm/similarity.py`, `commands/site.py`, `docs/similarity.html`.
+- **Code:** `src/openrapm/similarity.py`, `commands/site.py`, `docs/index.html`; `docs/similarity.html` sends old
+  links to the player's page.
 
 ## The Bias page (`bias.py`)
 
@@ -605,7 +607,7 @@ The model layer, `src/openrapm/`, is handed data and returns numbers:
 | `rating_error.py` | the ratings' standard errors |
 | `power_forecast.py` | the Power page's one rating |
 | `bias.py`, `consensus.py` | the Bias page; the consensus check |
-| `similarity.py`, `decomposition.py` | the Similarity page; the Detail view |
+| `similarity.py`, `decomposition.py` | similar seasons; the Detail view |
 | `trade_set.py`, `player_types.py` | the trade set; player types for the older checks |
 | `simulate.py` | the simulated league of the tutorial and the tests |
 
