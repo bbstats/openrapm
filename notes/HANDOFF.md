@@ -90,7 +90,10 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     among the perimeter defenders (8 of 9 seasons, 3.1 from the shuffled copies).  It stands beside steals,
     assignment, the box score and the shots charged to him, has no three-point part among the perimeter defenders,
     reads 0 on the offense end, and last season's trait gives +0.247 and +0.190 in 8 of 8 seasons
-    (`49_perimeter_joint.py`).  Top fifth of perimeter defenders +0.41 against the middle fifth.  By time it reads 0.
+    (`49_perimeter_joint.py`).  Top fifth of perimeter defenders +0.41 against the middle fifth.  By time it reads
+    -0.002 over all players and +0.107 among the perimeter defenders (7 of 9 seasons, 1.3 from the shuffled
+    copies): not established.  The weakest fit among the perimeter defenders, every rival beside it and the ratings
+    at their own width, is +0.164 in 6 of 9 seasons, under 2 standard errors.
   - The screen: turnovers forced at the event alone -0.021 (z -1.31, 6 of 9), a tie; with assignment -0.085
     (z -3.00, 7 of 9, -3.20 against shuffled), the one go of 46 lists, about half of what experiment 143's two
     inputs gave over the same seasons.
@@ -113,8 +116,9 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`).
 - **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, ten
   tabs, all written and read back ("Matchup results" is `46_sheet_results.py` with the names of
-  `45_names_results.py`; a sentence merged across columns needs its row height set by hand, as that tab and "Read
-  me" have it): "Read me" (`38_sheet_readme.py`), "Test cases" (`24_sheet_tables.py`), "Stoppers
+  `45_names_results.py`; a sentence merged across columns needs its row height set by hand, as that tab, "Read
+  me", "Stoppers vs ratings", "2026 names" and "Who guards whom" have it; the other five tabs were not checked past
+  their first two rows): "Read me" (`38_sheet_readme.py`), "Test cases" (`24_sheet_tables.py`), "Stoppers
   vs ratings" (`37_sheet_head.py`, `28_sheet_verdicts.py`), "2026 names" (`35_names_2026.py`), "Playoffs, 30
   seasons", "Steals and blocks", "Who rates well", "How the game changes", "Who guards whom"
   (`40_sheet_who_guards.py`, from `25_matchup_counting.py` and `39_measure_reliability.py`).  Each script writes JSON

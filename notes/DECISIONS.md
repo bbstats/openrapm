@@ -17162,7 +17162,9 @@ promised size (experiment 146: screened -1.15, built -0.45).
   his attackers score or shoot against him.
 - The ratings miss two separate things among the perimeter defenders, each in 8 or 9 of 9 seasons with the other
   beside it: who he guards (assignment +0.28) and the turnovers he forces on the ball (+0.25).  By that fit a
-  perimeter defender 1 standard deviation high in both is rated about 0.5 too low on defense.
+  perimeter defender 1 standard deviation high in both is rated about 0.5 too low on defense with the width free
+  (+0.283 and +0.248) and about 0.4 with the ratings at their own width (+0.202 and +0.169, 8 of 9 seasons each;
+  added 3:09 PM from `perimeter_joint.csv`).
 - The second one runs against the narrative.  The narrative has the ratings paying too much for steals and too
   little for the stopper without them.  The held-back games say the ratings pay too little for taking the ball too,
   beyond the steals they count.
