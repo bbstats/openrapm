@@ -15743,3 +15743,20 @@ trait alone is reported as that.
 *Seen before this note*: the reads that need no matchup games (his own height, the settings' description, the
 isolation tables, the public metrics by role) and the matchup reads of 2026 alone, run to test the scripts, one season
 of nine (`outputs/wing_defense/matchup_lean_2026.log`, `mechanism_2026.log`).  No nine-season matchup result existed.
+
+**Added 2026-12-08, 10:05 AM, before any nine-season matchup result: the tail read.**  Read 1 fits a line over every
+player, and most of that line's spread is among players nobody calls a stopper; the claim is about the few who take
+the assignment every night.  So beside read 1, a flag in place of the line: among the defenders who guard the small
+or the middle, the top fifth and the top tenth of the fold's possessions by each of the two traits (the self-creation
+of the attackers guarded and the top-creator share, padded), the count of flagged defenders on the floor in place of
+the summed trait, the group levels beside it as in "perimeter and big"; the shuffled copies flag the same shares of
+the same group by the donated trait.  The top fifth's flag is also free to differ in read 3's and read 4's settings.
+Read 1's rule stays on the line.  The tail read is reported beside it: a flag that is positive beyond 2 standard
+errors, in 7 or more of the nine seasons, in both width runs and beyond 2 against its shuffled copies is reported as
+"an under-rating of the heaviest assignments only", and the candidate fix is then the same input; short of that its
+bound is the flag's lean plus 2 standard errors, in points per 100 for one flagged defender on the floor.
+
+*Checked before the run*: a planted under-rating of 0.5 points per 100 a standard deviation comes back through the
+2026 read at 0.95 to 0.98 of its size with the right sign, planted on every held-back stint and in each of the three
+settings alone, where it lands in the setting's difference and not outside it (`17_planted.py`; the fold's trait
+correlates 0.97 to 0.99 with the whole season's).
