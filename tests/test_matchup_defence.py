@@ -1,0 +1,206 @@
+"""Box Adj's two matchup inputs on the defense end alone (experiment 147; the owner, 2026-12-08: "Test both inputs
+(Recommended)"): how much more his own man creates than the average attacker of the fives he defended against, and the
+turnovers his attackers committed against him over what their rates against everyone else expect.
+
+Team 10 (players 1, 2, 3, 8, 9) and team 20 (players 4, 5, 6, 11, 12) play game G1; player 11 has no self-creation
+value (no offense row), so he is left out of every average.
+"""
+import numpy as np
+import pandas as pd
+import pytest
+
+from openrapm import second_prior as sp
+from openrapm.data import matchups
+from openrapm.data.matchups import guarded_self_creation, matchup_defence_inputs, matchup_pairs, turnovers_forced
+from openrapm.settings import PRODUCT, SECOND_PRIOR_INPUTS
+from openrapm.swap_test import DEF, OFF
+
+SHIPPED = "context_types_no_age_team_zones_defence_only_centred"
+MATCHUPS = "context_types_no_age_team_zones_defence_only_matchups_centred"
+GUARDED, TURNOVERS = sp.MATCHUP_DEFENCE
+G1, G2 = "0022300001", "0022300002"
+TEN, TWENTY = (1, 2, 3, 8, 9), (4, 5, 6, 11, 12)
+CREATION = pd.Series({1: 20.0, 2: 10.0, 3: 5.0, 8: 3.0, 9: 2.0, 4: 18.0, 5: 12.0, 6: 3.0, 12: 7.0})
+# (attacking team, attacker, defender, matchup possessions, turnovers) of game G1
+PAIRS = [(10, 1, 4, 30.0, 3), (10, 2, 4, 10.0, 0), (10, 2, 5, 20.0, 1), (10, 3, 6, 25.0, 2),
+         (20, 4, 1, 40.0, 2), (20, 11, 1, 10.0, 1)]
+
+
+def _pairs(rows=PAIRS, game=G1) -> pd.DataFrame:
+    return pd.DataFrame([(game, *row) for row in rows],
+                        columns=["game_id", "attacker_team_id", "attacker_id", "defender_id", "matchup_possessions",
+                                 "matchup_turnovers"])
+
+
+def _stints(rows: list) -> pd.DataFrame:
+    """Stint rows from (game, offensive five, defensive five, possessions)."""
+    return pd.DataFrame([{"game_id": game, "poss": float(poss), **dict(zip(OFF, five_o)), **dict(zip(DEF, five_d))}
+                         for game, five_o, five_d, poss in rows])
+
+
+def _write_game(folder, game: str, rows) -> None:
+    """One game's matchup box score as the league's answer is cached, the columns read here among others."""
+    pd.DataFrame({"gameId": game, "teamId": [row[0] for row in rows], "personIdOff": [row[1] for row in rows],
+                  "personIdDef": [row[2] for row in rows], "partialPossessions": [row[3] for row in rows],
+                  "matchupTurnovers": [row[4] for row in rows],
+                  "playerPoints": 0}).to_parquet(folder / f"{game}.parquet")
+
+
+def _cfg(tmp_path, monkeypatch) -> dict:
+    monkeypatch.setattr(matchups, "in_progress", lambda cfg: (2027,))
+    return {"_root": str(tmp_path), "paths": {"raw": str(tmp_path / "raw")}}
+
+
+def test_the_list_is_the_shipped_one_and_the_two():
+    assert sp.INPUT_SETS[MATCHUPS] == [*sp.INPUT_SETS[SHIPPED], "attackers_guarded_self_creation_over_faced_per100",
+                                       "matchup_turnovers_forced_per100"]
+    assert MATCHUPS in sp.CENTRED_SETS and MATCHUPS in SECOND_PRIOR_INPUTS
+    assert sp.reads_matchup_defence(MATCHUPS) and sp.reads_defence_only(MATCHUPS)
+    assert not sp.reads_matchup_defence(SHIPPED) and not sp.reads_matchup_defence(None)
+    assert PRODUCT.prior.second_prior_inputs == SHIPPED, "off by default: the shipped line reads neither"
+    # both count as his own stats, as experiment 143's two do: the Detail view's Box score column would carry them
+    own = [sp.INPUT_SETS[MATCHUPS][at] for at in sp.box_score_positions(MATCHUPS)]
+    assert own[-2:] == sp.MATCHUP_DEFENCE
+
+
+def test_guarded_is_the_weighted_average_of_his_attackers():
+    guarded = guarded_self_creation(_pairs(), CREATION)
+    assert guarded[4] == pytest.approx((30 * 20.0 + 10 * 10.0) / 40)       # 17.5
+    assert guarded[5] == pytest.approx(10.0) and guarded[6] == pytest.approx(5.0)
+    assert guarded[1] == pytest.approx(18.0), "attacker 11 has no value: his 10 possessions are left out"
+    only_unknown = _pairs([(20, 11, 1, 10.0, 1)])
+    assert 1 not in guarded_self_creation(only_unknown, CREATION).index, "no pair left, no value"
+    # the docstring's example
+    example = _pairs([(10, 1, 4, 300.0, 0), (10, 2, 4, 100.0, 0)])
+    assert guarded_self_creation(example, pd.Series({1: 12.0, 2: 4.0}))[4] == pytest.approx(10.0)
+
+
+def test_faced_is_the_average_attacker_of_the_fives_he_defended_against():
+    # the docstring's example: 60 possessions against a five averaging 9.0 and 40 against one averaging 6.5
+    nine = pd.Series({1: 9.0, 2: 9.0, 3: 9.0, 8: 9.0, 9: 9.0, 21: 6.5, 22: 6.5, 23: 6.5, 24: 6.5, 25: 6.5})
+    faced = sp.faced_self_creation(_stints([(G1, TEN, TWENTY, 60), (G1, (21, 22, 23, 24, 25), TWENTY, 40)]), nine)
+    assert faced[4] == pytest.approx(8.0) and set(faced.index) == set(TWENTY)
+    # team 20's five holds 11, who has no value: the mean of the other four, (18 + 12 + 3 + 7) / 4
+    both = _stints([(G1, TEN, TWENTY, 50), (G1, TWENTY, TEN, 50)])
+    faced = sp.faced_self_creation(both, CREATION)
+    assert faced[4] == pytest.approx((20 + 10 + 5 + 3 + 2) / 5) and faced[1] == pytest.approx(10.0)
+    # a five with no value at all is left out, and so is a defender with no row left
+    unknown = _stints([(G1, (31, 32, 33, 34, 35), TWENTY, 80), (G1, TEN, TWENTY, 20)])
+    assert sp.faced_self_creation(unknown, CREATION)[4] == pytest.approx(8.0)
+    assert sp.faced_self_creation(unknown.iloc[:1], CREATION).empty
+
+
+def test_turnovers_forced_are_over_the_attackers_rates_against_everyone_else():
+    """The docstring's pair: attacker 1 has 5 turnovers on 40 matchup possessions against defender 4 and 8 on 110
+    against defender 5; attacker 2's 57 on 850 against defender 6 put the league at 70 / 1000 = 0.07."""
+    pairs = _pairs([(10, 1, 4, 40.0, 5), (10, 1, 5, 110.0, 8), (10, 2, 6, 850.0, 57)])
+    over = {4: 5 - 40 * (8 + 50 * 0.07) / (110 + 50),       # +2.125
+            5: 8 - 110 * (5 + 50 * 0.07) / (40 + 50),       # his rate against everyone else is the 5 on 40
+            6: 57 - 850 * 0.07}                             # no one else guarded him: the league's rate
+    assert over[4] == pytest.approx(2.125) and over[6] == pytest.approx(-2.5)
+    # one game each, so no defender has two halves: the pad is FALLBACK_PAD (50), toward the three's own average
+    season = sum(over.values()) / 1000.0
+    forced = turnovers_forced(pairs)
+    for defender, weight in ((4, 40.0), (5, 110.0), (6, 850.0)):
+        assert forced[defender] == pytest.approx(100.0 * (over[defender] + 50.0 * season) / (weight + 50.0))
+    assert list(forced.index) == [4, 5, 6] and forced.index.name == "player_id"
+    assert 100 * over[4] / 40 == pytest.approx(5.3125), "the docstring's +5.3 per 100 unpadded"
+
+
+def test_the_inputs_come_from_the_stints_games_and_read_no_other_game(tmp_path, monkeypatch):
+    cfg = _cfg(tmp_path, monkeypatch)
+    folder = matchups.matchup_folder(cfg, 2024)
+    folder.mkdir(parents=True)
+    _write_game(folder, G1, PAIRS)
+    # a second game where defender 4 guards the weakest creator and forces six turnovers
+    _write_game(folder, G2, [(10, 9, 4, 50.0, 6), (20, 4, 1, 40.0, 0)])
+    # a game the league answered with no pairs: the five columns alone, no rows
+    pd.DataFrame(columns=["gameId", "teamId", "personIdOff", "personIdDef",
+                          "partialPossessions"]).to_parquet(folder / "0022300003.parquet")
+    offence = pd.DataFrame({"player_id": CREATION.index, "self_creation_per100": CREATION.to_numpy()})
+    one = _stints([(G1, TEN, TWENTY, 50), (G1, TWENTY, TEN, 50)])
+    out = matchup_defence_inputs(cfg, 2024, one, offence)
+    assert list(out.columns) == sp.MATCHUP_DEFENCE and out.index.name == "player_id"
+    # defender 4: his attackers average 17.5, the five he defended against (20 + 10 + 5 + 3 + 2) / 5 = 8.0
+    assert out.loc[4, GUARDED] == pytest.approx(17.5 - 8.0)
+    assert out.loc[1, GUARDED] == pytest.approx(18.0 - 10.0)
+    assert out.loc[4, TURNOVERS] == pytest.approx(turnovers_forced(_pairs())[4])
+    pairs, read = matchup_pairs(cfg, 2024, [G1], turnovers=True)
+    assert read == {G1} and pairs.matchup_turnovers.tolist() == [3, 0, 1, 2, 2, 1]
+    # the second game changes his numbers only when its stints are handed in
+    two = pd.concat([one, _stints([(G2, TEN, TWENTY, 50), (G2, TWENTY, TEN, 50)])], ignore_index=True)
+    with_second = matchup_defence_inputs(cfg, 2024, two, offence)
+    assert with_second.loc[4, GUARDED] == pytest.approx((30 * 20.0 + 10 * 10.0 + 50 * 2.0) / 90 - 8.0)
+    assert with_second.loc[4, TURNOVERS] != pytest.approx(out.loc[4, TURNOVERS])
+    # the game with no pairs is read and adds no pair; its stints still count among the fives he defended against
+    empty = pd.concat([one, _stints([("0022300003", (1, 1, 1, 1, 1), TWENTY, 50)])], ignore_index=True)
+    assert matchup_defence_inputs(cfg, 2024, empty, offence).loc[4, GUARDED] == pytest.approx(17.5 - (8.0 + 20.0) / 2)
+
+
+def test_a_season_before_the_matchup_box_scores_has_no_rows_and_a_missing_folder_stops_the_run(tmp_path, monkeypatch):
+    cfg = _cfg(tmp_path, monkeypatch)
+    offence = pd.DataFrame({"player_id": CREATION.index, "self_creation_per100": CREATION.to_numpy()})
+    stints = _stints([(G1, TEN, TWENTY, 50)])
+    before = matchup_defence_inputs(cfg, 2017, stints, offence)
+    assert before.empty and list(before.columns) == sp.MATCHUP_DEFENCE
+    with pytest.raises(FileNotFoundError, match="openrapm data matchup-games"):
+        matchup_defence_inputs(cfg, 2024, stints, offence)
+    # a file with pairs and no turnovers is not the league's answer
+    folder = matchups.matchup_folder(cfg, 2025)
+    folder.mkdir(parents=True)
+    pd.DataFrame({"gameId": G1, "teamId": [10], "personIdOff": [1], "personIdDef": [4],
+                  "partialPossessions": [12.5]}).to_parquet(folder / f"{G1}.parquet")
+    with pytest.raises(ValueError, match="matchupTurnovers"):
+        matchup_defence_inputs(cfg, 2025, stints, offence)
+
+
+def test_self_creation_is_built_from_the_raw_rates_when_the_rows_lack_it(tmp_path, monkeypatch):
+    """The season panel holds the raw rates, a fold's players file the number: both give the same inputs."""
+    from openrapm.features import CREATION as CREATION_NAME
+    from openrapm.features import UNCENTRED_RATES, add_features
+    cfg = _cfg(tmp_path, monkeypatch)
+    folder = matchups.matchup_folder(cfg, 2024)
+    folder.mkdir(parents=True)
+    _write_game(folder, G1, PAIRS)
+    rng = np.random.default_rng(147)
+    ids = [*TEN, *(player for player in TWENTY if player != 11)]
+    raw = pd.DataFrame(rng.uniform(1.0, 8.0, size=(len(ids), len(UNCENTRED_RATES))), columns=UNCENTRED_RATES)
+    raw.insert(0, "player_id", ids)
+    built = add_features(raw.copy(), CREATION_NAME)[["player_id", *CREATION_NAME]]
+    stints = _stints([(G1, TEN, TWENTY, 50), (G1, TWENTY, TEN, 50)])
+    from_raw = matchup_defence_inputs(cfg, 2024, stints, raw)
+    from_built = matchup_defence_inputs(cfg, 2024, stints, built)
+    pd.testing.assert_frame_equal(from_raw, from_built)
+    assert "self_creation_per100" not in raw.columns, "the rows handed in are left as they were"
+
+
+def test_offense_end_reads_zero_and_defense_end_the_numbers():
+    rng = np.random.default_rng(147)
+    index = pd.Index([3, 5, 8, 13], name="player_id")
+    context = pd.DataFrame(rng.normal(size=(4, len(sp.CONTEXT))), index=index, columns=sp.CONTEXT)
+    types = pd.DataFrame(rng.normal(size=(4, len(sp.TYPES))), index=index, columns=sp.TYPES)
+    box = {side: dict(zip(index, rng.normal(size=4))) for side in ("O", "D")}
+    names = [*sp.ALL_TEAM_RATES, *sp.ZONE_RATES]
+    rates = {side: pd.DataFrame(rng.normal(size=(4, len(names))), index=index, columns=names) for side in ("O", "D")}
+    defence_only = pd.DataFrame({"off_rebound_share": [0.10, 0.02, 0.05, 0.07],
+                                 "close_game_share_over_share": [0.03, -0.01, 0.0, 0.01]}, index=index)
+    numbers = pd.DataFrame({GUARDED: [2.5, -1.0, np.nan], TURNOVERS: [0.4, -0.2, 0.1]},
+                           index=pd.Index([3, 5, 8], name="player_id"))
+    new = sp.side_inputs(box, context, types, MATCHUPS, rates, defence_only, numbers)
+    shipped = sp.side_inputs(box, context, types, SHIPPED, rates, defence_only)
+    for side in ("O", "D"):
+        assert list(new[side].columns) == sp.INPUT_SETS[MATCHUPS]
+        assert new[side][sp.INPUT_SETS[SHIPPED]].equals(shipped[side])      # every other input as shipped
+    assert (new["O"][sp.MATCHUP_DEFENCE] == 0.0).all().all()
+    assert new["D"].loc[3, GUARDED] == pytest.approx(2.5) and new["D"].loc[5, TURNOVERS] == pytest.approx(-0.2)
+    # player 8 has turnovers and no guarded value, player 13 neither: each at the mean of those who have one
+    assert new["D"].loc[8, GUARDED] == pytest.approx(0.75) and new["D"].loc[13, GUARDED] == pytest.approx(0.75)
+    assert new["D"].loc[13, TURNOVERS] == pytest.approx(0.1)
+    with pytest.raises(ValueError, match="none were given"):
+        sp.side_inputs(box, context, types, MATCHUPS, rates, defence_only)
+    # a season before the matchup box scores: no rows, so everyone reads 0 on both ends
+    nobody = pd.DataFrame(columns=sp.MATCHUP_DEFENCE, index=pd.Index([], dtype=np.int64, name="player_id"),
+                          dtype=float)
+    before = sp.side_inputs(box, context, types, MATCHUPS, rates, defence_only, nobody)
+    assert (before["D"][sp.MATCHUP_DEFENCE] == 0.0).all().all()
+    assert before["D"][sp.INPUT_SETS[SHIPPED]].equals(shipped["D"])

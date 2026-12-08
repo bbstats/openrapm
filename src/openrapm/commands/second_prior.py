@@ -45,6 +45,7 @@ from .. import prior_rapm, prior_shrink, rating_line, second_prior, swap_adjust,
 from ..data.config import resolve
 from ..data.designs import DesignCache
 from ..data.legacy_names import translate_frame
+from ..data.matchups import matchup_defence_inputs
 from ..data.panel import fit_designs, trainable_panel
 from ..data.second_prior_files import (
     grams_directory,
@@ -93,9 +94,11 @@ def fold_answers(players: pd.DataFrame, saved: dict, share: float = 1.0) -> tupl
 
 
 def fold_grams(fold, directory: Path, stints: pd.DataFrame, saved: dict, factors: tuple, n_folds: int,
-               scale: dict | None = None, input_set: str | None = None, target: str = "whole_rating"):
-    """One fold: ({side: PairGrams}, its players' inputs in one frame, the prior check's largest gap, swaps used)."""
-    inputs, gap, fit_stints, held_ids = fold_inputs(fold, directory, stints, saved, scale, input_set)
+               scale: dict | None = None, input_set: str | None = None, target: str = "whole_rating",
+               cfg: dict | None = None):
+    """One fold: ({side: PairGrams}, its players' inputs in one frame, the prior check's largest gap, swaps used).
+    `cfg` as in `fold_inputs`."""
+    inputs, gap, fit_stints, held_ids = fold_inputs(fold, directory, stints, saved, scale, input_set, cfg=cfg)
     game = stints.game_id.astype(str)
     held = swap_test.prepare(stints[game.isin(held_ids).to_numpy()].reset_index(drop=True), fold.season)
     table = prior_shrink.shrink_fold(fold.rows, fold.season, factors)
@@ -112,9 +115,10 @@ def inputs_frame(inputs: dict, fold) -> pd.DataFrame:
 
 
 def fold_inputs(fold, directory: Path, stints: pd.DataFrame, saved: dict, scale: dict | None, input_set: str | None,
-                share: float = 1.0):
+                share: float = 1.0, cfg: dict | None = None):
     """One fold's line inputs: ({"O", "D"}: from its fit games, the prior check's largest gap, the fit games' stint
-    rows, the held-back game ids).  `share` as in `fold_answers`."""
+    rows, the held-back game ids).  `share` as in `fold_answers`.  `cfg` is needed by a set that reads the matchup
+    inputs (second_prior.MATCHUP_DEFENCE): the fit games' matchup box scores are read with it."""
     fit_ids, held_ids = fold_games(directory, fold)
     players = fold_players(directory, fold.stem)
     answers, gap = fold_answers(players, saved, share)
@@ -126,8 +130,14 @@ def fold_inputs(fold, directory: Path, stints: pd.DataFrame, saved: dict, scale:
     team_rates = second_prior.team_rate_numbers(fit_stints) if second_prior.reads_team_rates(input_set) else None
     defence_only = (second_prior.defence_only_numbers(fit_stints, players[players.side == "D"])
                     if second_prior.reads_defence_only(input_set) else None)
-    return (second_prior.side_inputs(box, context, types, input_set, team_rates, defence_only), gap, fit_stints,
-            held_ids)
+    matchup_defence = None
+    if second_prior.reads_matchup_defence(input_set):
+        if cfg is None:
+            raise ValueError(f"the line's inputs {input_set!r} read {second_prior.MATCHUP_DEFENCE}: the config the "
+                             "matchup box scores are found with is missing")
+        matchup_defence = matchup_defence_inputs(cfg, fold.season, fit_stints, players[players.side == "O"])
+    return (second_prior.side_inputs(box, context, types, input_set, team_rates, defence_only, matchup_defence), gap,
+            fit_stints, held_ids)
 
 
 @dataclass
@@ -189,7 +199,7 @@ def check_fit_designs(fold, designs: dict, penalty: float, targets: Targets = TE
 def fold_rating_sums(fold, directory: Path, stints: pd.DataFrame, saved: dict, season: RatingSeason,
                      scale: dict | None, input_set: str | None, check: bool):
     """One fold: (its rating_line.RatingSums, its players' inputs in one frame, the prior check's largest gap)."""
-    inputs, gap, fit_stints, _ = fold_inputs(fold, directory, stints, saved, scale, input_set)
+    inputs, gap, fit_stints, _ = fold_inputs(fold, directory, stints, saved, scale, input_set, cfg=season.cfg)
     fit_ids, _ = fold_games(directory, fold)
     designs = fit_designs(fold.season, season.cfg, season.whole, fit_ids)
     if check:
@@ -287,7 +297,7 @@ def run_second_prior(cfg: dict, models: str, folds_tag: str, tag: str, seasons=N
         parts, frames, used = [], [], {"offense": 0, "defense": 0}
         for fold in (fold for fold in folds if fold.season == season):
             grams, frame, gap, n = fold_grams(fold, where[fold.stem], stints, saved, factors, n_folds, scale, inputs,
-                                              target)
+                                              target, cfg)
             if not gap < PRIOR_TOLERANCE:
                 raise SystemExit(f"{fold.stem}: the boosters of {models} give priors {gap:.1e} from the fold's own; "
                                  "these folds were rated with other boosters")

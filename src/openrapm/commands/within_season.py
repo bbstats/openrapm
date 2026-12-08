@@ -92,6 +92,7 @@ from ..data import legacy_names
 from ..data.careers import careers_before
 from ..data.config import resolve
 from ..data.designs import DesignCache
+from ..data.matchups import matchup_defence_inputs
 from ..data.panel import (
     DEFENCE_ALL,
     OFFENCE,
@@ -411,6 +412,9 @@ class ContextInputs:
     input_set: str | None = None     # PriorSettings.second_prior_inputs; None reads it from type_scale
     # the line carries the early weights and reads the missed-games gap too (early_columns.extended_line)
     missed_games_gap: bool = False
+    # with a line that reads them, the matchup inputs of the same games as `stints`
+    # (data/matchups.matchup_defence_inputs)
+    matchup_defence: pd.DataFrame | None = None
 
 
 def rate_world(world: SeasonWorld, saved: dict, prior_panel: pd.DataFrame | None = None,
@@ -441,7 +445,8 @@ def rate_world(world: SeasonWorld, saved: dict, prior_panel: pd.DataFrame | None
         prior, _ = second_prior.season_second_priors(context.stints, answers, box, context.coefficients,
                                                      context.n_folds, context.team_totals, types, context.input_set,
                                                      panel[(panel.side == "D") & (panel.possessions > 0)],
-                                                     missed_games_gap=context.missed_games_gap)
+                                                     missed_games_gap=context.missed_games_gap,
+                                                     matchup_defence=context.matchup_defence)
     designs = {target: world.designs[target] for target in settings.targets.distinct()}
     table = prior_rapm.rate_season_blended(designs, prior, settings, world.season, scale, held_weight)
     world.checks["ridge: possessions are the fit games' possessions"] = bool(np.isclose(
@@ -667,6 +672,11 @@ class SeasonRun:
                 world.checks["second prior: stint rows only from fit games"] = set(stints.game_id.astype(str)) <= fit
             context = ContextInputs(self.line, stints, self.context_panel, self.line_folds, self.line_team_totals,
                                     self.line_type_scale, self.line_input_set)
+            if second_prior.reads_matchup_defence(self.line_input_set):
+                # from the same games as the stint rows and the offense rows `rate_world` reads step 5's numbers from
+                panel = world.panel if self.prior_panel is None else self.prior_panel
+                context = replace(context, matchup_defence=matchup_defence_inputs(
+                    self.cfg, self.season, stints, panel[(panel.side == "O") & (panel.possessions > 0)]))
             share = self.early_share(fit_ids)
             if self.early is not None and early_columns.fade(share) > 0.0:
                 names = list(second_prior.INPUT_SETS[self.line_input_set])

@@ -75,7 +75,7 @@ def fold_early_sums(fold, directory: Path, told: float, stints: pd.DataFrame, sa
                     scale: dict | None, input_set: str):
     """One season-so-far fold: (its rating_line.RatingSums over each end's line inputs and gap, the prior check's
     largest gap, the ridge check's)."""
-    inputs, gap, fit_stints, _ = fold_inputs(fold, directory, stints, saved, scale, input_set, told)
+    inputs, gap, fit_stints, _ = fold_inputs(fold, directory, stints, saved, scale, input_set, told, season.cfg)
     if not gap < PRIOR_TOLERANCE:
         raise SystemExit(f"{fold.stem} in {directory.name}: the boosters give priors {gap:.1e} from the fold's own; "
                          "these folds were rated with other boosters than the line's")

@@ -42,6 +42,7 @@ import pandas as pd
 from .. import box_prior, early_columns, prior_rapm, prior_shrink, rapm, second_prior, swap_adjust, swap_test
 from ..data.config import booster_params, resolve
 from ..data.designs import DesignCache
+from ..data.matchups import matchup_defence_inputs
 from ..data.panel import (
     in_progress_panel,
     panel_and_trainable_seasons,
@@ -222,11 +223,16 @@ def rated_second_prior(cfg: dict, season: int, panel: pd.DataFrame, priors: dict
              second_prior.standardised_types(panel[(panel.side == "O") & (panel.season == season)], lines.type_scale))
     box = {side: priors[side].values for side in SIDES}
     stints = season_lineup_rows(cfg, season, phases)
+    # the matchup inputs from the same games as the stint rows, his offense rows with possessions as the folds' are
+    offence = panel[(panel.side == "O") & (panel.season == season) & (panel.possessions > 0)]
+    matchup_defence = (matchup_defence_inputs(cfg, season, stints, offence)
+                       if second_prior.reads_matchup_defence(prior.second_prior_inputs) else None)
     values, inputs = second_prior.season_second_priors(stints, answers, box, coefficients,
                                                        prior.second_prior_folds, prior.second_prior_team_totals,
                                                        types, prior.second_prior_inputs,
                                                        panel[(panel.side == "D") & (panel.season == season)],
-                                                       missed_games_gap=early is not None)
+                                                       missed_games_gap=early is not None,
+                                                       matchup_defence=matchup_defence)
     first_stage = (second_prior.season_first_stage(lines.grams, season, lines.trainable, settings.exclude_neighbours,
                                                    prior.second_prior_folds, prior.second_prior_penalty,
                                                    prior.second_prior_nearest, prior.second_prior_inputs,

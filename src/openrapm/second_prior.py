@@ -182,6 +182,19 @@ Example: a defender on the court for 30% of his team's possessions in the last f
 overtime with the margin within 5, and for 20% of all its possessions in the games he played, over 150 such team
 possessions, reads (0.30 - 0.20) x 150 / (150 + 50) = +0.075.
 
+Two matchup inputs on the defense end alone (`INPUT_SETS`
+"context_types_no_age_team_zones_defence_only_matchups_centred", experiment 147; the owner, 2026-12-08, on the wing
+defense study's matchup read: "Test both inputs (Recommended)"): the list above plus `MATCHUP_DEFENCE`, from the
+league's per-game matchup box scores of the games the rating reads (data/matchups.matchup_defence_inputs, which the
+commands hand in): how much more his own man creates than the average attacker of the fives he defended against
+(`GUARDED_OVER_FACED`, the second half of it `faced_self_creation`), and the turnovers his attackers committed against
+him over what their rates against everyone else expect (`TURNOVERS_FORCED`).  As the two above, both read 0 on the
+offense end and a defender without a value stands at the mean; the matchup box scores start in 2018, so a season
+before reads 0 for everyone and only the seasons from 2018 on fit their weights.
+
+Example: a defender whose attackers average 11.0 self-created shots per 100 while the fives he defended against
+average 8.5 reads +2.5 on the first.
+
 Early in a season (early_columns.py; settings.PriorSettings.early_columns, the missed-games gap alone since
 2026-12-01): a season in progress short of three quarters reads the line with early weights laid on it, fitted
 beside the line on season-so-far folds (`season_early_weights`), and one more input after the line's own, the
@@ -210,7 +223,8 @@ __all__ = ["CONTEXT", "BOX", "INPUTS", "OTHER_BOX", "TYPES", "INPUT_SETS", "type
            "reads_types", "adjustments", "TEAM_RATES", "TEAM_TAKEN", "TEAM_PROFILE_RATES", "ALL_TEAM_RATES",
            "reads_team_rates", "team_rate_numbers", "with_team_rates", "LINE_TARGETS", "box_score_positions",
            "season_first_stage", "season_weight", "DEFENCE_ONLY", "CLOSE_GAME_SHARE", "reads_defence_only",
-           "close_game_shares", "defence_only_numbers", "season_early_weights"]
+           "close_game_shares", "defence_only_numbers", "season_early_weights", "MATCHUP_DEFENCE",
+           "GUARDED_OVER_FACED", "TURNOVERS_FORCED", "reads_matchup_defence", "faced_self_creation"]
 
 CONTEXT = ["teammates_offence_on", "teammates_defence_on", "opponents_offence_on", "opponents_defence_on",
            "teammates_offence_bench", "teammates_defence_bench", "opponents_offence_bench", "opponents_defence_bench"]
@@ -254,11 +268,18 @@ DEFENCE_ONLY = ["off_rebound_share", CLOSE_GAME_SHARE]
 CLOSE_GAME_PAD = 50.0             # team possessions in close games, of the padding toward no difference
 INPUT_SETS["context_types_no_age_team_zones_defence_only_centred"] = [
     *INPUT_SETS["context_types_no_age_team_zones_centred"], *DEFENCE_ONLY]
+# experiment 147: two matchup inputs read on the defense end alone (module docstring)
+GUARDED_OVER_FACED = "attackers_guarded_self_creation_over_faced_per100"
+TURNOVERS_FORCED = "matchup_turnovers_forced_per100"
+MATCHUP_DEFENCE = [GUARDED_OVER_FACED, TURNOVERS_FORCED]
+INPUT_SETS["context_types_no_age_team_zones_defence_only_matchups_centred"] = [
+    *INPUT_SETS["context_types_no_age_team_zones_defence_only_centred"], *MATCHUP_DEFENCE]
 # applied on inputs centered on the season's average (`centred`)
 CENTRED_SETS = {"own_teammates_opponents", "context_and_types_centred", "context_types_team_rates_centred",
                 "context_types_team_profile_centred", "context_types_team_rates_zones_centred",
                 "context_types_team_zones_centred", "context_types_no_age_team_zones_centred",
-                "context_types_no_age_team_zones_defence_only_centred"}
+                "context_types_no_age_team_zones_defence_only_centred",
+                "context_types_no_age_team_zones_defence_only_matchups_centred"}
 SIDE_KEYS = {"offense": "O", "defense": "D"}      # swap_adjust's side names -> the priors' side keys
 LINE_TARGETS = SECOND_PRIOR_TARGETS               # what the line's target adds back to a swap (module docstring)
 
@@ -326,14 +347,42 @@ def defence_only_numbers(stints: pd.DataFrame, rows: pd.DataFrame) -> pd.DataFra
     return out[DEFENCE_ONLY]
 
 
-def with_defence_only(frame: pd.DataFrame, numbers: pd.DataFrame, side: str) -> pd.DataFrame:
-    """`frame` with `DEFENCE_ONLY` after its own columns: `numbers` on defense, a player missing one at its mean over
-    the players of `frame` who have it; 0 for everyone on offense, a column the line weighs 0."""
+def with_defence_only(frame: pd.DataFrame, numbers: pd.DataFrame, side: str, names=None) -> pd.DataFrame:
+    """`frame` with `names` (`DEFENCE_ONLY` when not given) after its own columns: `numbers` on defense, a player
+    missing one at its mean over the players of `frame` who have it, and at 0 when nobody has it; 0 for everyone on
+    offense, a column the line weighs 0."""
+    names = DEFENCE_ONLY if names is None else list(names)
     if side == "O":
-        return frame.assign(**{name: 0.0 for name in DEFENCE_ONLY})
-    out = frame.join(numbers[DEFENCE_ONLY], how="left")
-    out[DEFENCE_ONLY] = out[DEFENCE_ONLY].fillna(out[DEFENCE_ONLY].mean()).fillna(0.0)
+        return frame.assign(**{name: 0.0 for name in names})
+    out = frame.join(numbers[names], how="left")
+    out[names] = out[names].fillna(out[names].mean()).fillna(0.0)
     return out
+
+
+def reads_matchup_defence(input_set: str | None) -> bool:
+    """Whether the line on `input_set` reads `MATCHUP_DEFENCE`, so its inputs need
+    data/matchups.matchup_defence_inputs."""
+    return input_set is not None and bool(set(MATCHUP_DEFENCE) & set(INPUT_SETS[input_set]))
+
+
+def faced_self_creation(stints: pd.DataFrame, creation: pd.Series) -> pd.Series:
+    """player_id -> over his defensive possessions in `stints`, the self-creation of the average attacker of the five
+    he defended against: each stint row's mean of its offensive five's `creation` (player_id -> self-created shots per
+    100, features.CREATION; an attacker without one is left out of his five's mean), weighted by the row's possessions.
+    A row whose five has no value at all is left out, and so is a defender with no row left.
+
+    Example: 60 possessions against a five averaging 9.0 and 40 against one averaging 6.5: (60 x 9.0 + 40 x 6.5) /
+    100 = 8.0."""
+    values = creation.reindex(stints[OFF].to_numpy(dtype=np.int64).ravel()).to_numpy(float).reshape(-1, 5)
+    known = np.isfinite(values)
+    count = known.sum(axis=1)
+    five = np.where(known, values, 0.0).sum(axis=1) / np.where(count > 0, count, 1)
+    poss = stints.poss.to_numpy(float)
+    keep = (count > 0) & (poss > 0)
+    sums = (pd.DataFrame({"player_id": stints[DEF].to_numpy(dtype=np.int64)[keep].ravel(),
+                          "top": np.repeat(five[keep] * poss[keep], 5), "bottom": np.repeat(poss[keep], 5)})
+            .groupby("player_id")[["top", "bottom"]].sum())
+    return sums.top / sums.bottom
 
 
 # ------------------------------------------------------------------------------- every booster's answer
@@ -685,13 +734,15 @@ def centred(frame: pd.DataFrame, possessions: pd.Series) -> pd.DataFrame:
 
 def side_inputs(box: dict, context: pd.DataFrame, types: pd.DataFrame | None = None,
                 input_set: str | None = None, team_rates: dict | None = None,
-                defence_only: pd.DataFrame | None = None) -> dict:
+                defence_only: pd.DataFrame | None = None, matchup_defence: pd.DataFrame | None = None) -> dict:
     """{"O", "D"}: `line_inputs` for each side, `box` {"O", "D"}: player_id -> box-score prior (raw sign); with
     `input_set` "own_teammates_opponents", `three_inputs` instead; with a set that reads team rates, the ones it names
     from `team_rate_numbers`' answer.  A set that reads step 5's numbers (`reads_types`) with no `types` given is
     refused: without them `line_inputs` would hand back the eight context numbers alone, and a line fitted on them would
-    pass for the set it names.  So is a set that reads the team rates with no `team_rates` given, and one that reads
-    `DEFENCE_ONLY` with no `defence_only` (`defence_only_numbers`)."""
+    pass for the set it names.  So is a set that reads the team rates with no `team_rates` given, one that reads
+    `DEFENCE_ONLY` with no `defence_only` (`defence_only_numbers`), and one that reads `MATCHUP_DEFENCE` with no
+    `matchup_defence` (data/matchups.matchup_defence_inputs; a frame without rows for a season before the matchup box
+    scores)."""
     if types is None and reads_types(input_set):
         raise ValueError(f"the line's inputs {input_set!r} read step 5's numbers and none were given: their "
                          "standardisation (`type_scale`) is missing")
@@ -699,6 +750,8 @@ def side_inputs(box: dict, context: pd.DataFrame, types: pd.DataFrame | None = N
         raise ValueError(f"the line's inputs {input_set!r} read the team's rates and none were given")
     if defence_only is None and reads_defence_only(input_set):
         raise ValueError(f"the line's inputs {input_set!r} read {DEFENCE_ONLY} and none were given")
+    if matchup_defence is None and reads_matchup_defence(input_set):
+        raise ValueError(f"the line's inputs {input_set!r} read {MATCHUP_DEFENCE} and none were given")
     if input_set == "own_teammates_opponents":
         return {side: three_inputs(pd.Series(box[side], dtype=float), context, side) for side in ("O", "D")}
     other = {"O": "D", "D": "O"}
@@ -708,7 +761,10 @@ def side_inputs(box: dict, context: pd.DataFrame, types: pd.DataFrame | None = N
         inputs = {side: with_team_rates(frame, team_rates[side]) for side, frame in inputs.items()}
     if reads_defence_only(input_set):
         inputs = {side: with_defence_only(frame, defence_only, side) for side, frame in inputs.items()}
-    if reads_team_rates(input_set) or reads_defence_only(input_set):
+    if reads_matchup_defence(input_set):
+        inputs = {side: with_defence_only(frame, matchup_defence, side, MATCHUP_DEFENCE)
+                  for side, frame in inputs.items()}
+    if reads_team_rates(input_set) or reads_defence_only(input_set) or reads_matchup_defence(input_set):
         return {side: frame[INPUT_SETS[input_set]] for side, frame in inputs.items()}
     return inputs
 
@@ -939,7 +995,8 @@ def season_second_priors(stints: pd.DataFrame, answers: dict, box: dict, coeffic
                          n_folds: int, team_totals: str = "held",
                          types: pd.DataFrame | None = None, input_set: str | None = None,
                          defence_rows: pd.DataFrame | None = None,
-                         missed_games_gap: bool = False) -> tuple[dict, dict]:
+                         missed_games_gap: bool = False,
+                         matchup_defence: pd.DataFrame | None = None) -> tuple[dict, dict]:
     """({"O", "D"}: {player_id: second prior}, {"O", "D"}: the inputs it came from) for one rated season.
 
     `answers` is {"O", "D"}: `booster_answers` for the players the context reads; `box` {"O", "D"}: {player_id:
@@ -947,10 +1004,12 @@ def season_second_priors(stints: pd.DataFrame, answers: dict, box: dict, coeffic
     `season_coefficients`; `team_totals` one of `TEAM_TOTALS`, each team's total read on `stints`' possessions;
     `types`, with the line on `INPUT_SETS["context_and_types"]`, `standardised_types` of the same games; `input_set`
     the line's inputs, read from `types` when not given; a set of `CENTRED_SETS` is centered on the season (`centred`);
-    `defence_rows`, with a set that reads `DEFENCE_ONLY`, the season's defense rows of the same games.  With
-    `missed_games_gap`, each end's inputs end with the player's missed-games gap on `stints` (early_columns.with_gap),
-    and `coefficients` must carry its weight in a last column (early_columns.extended_line): a season in progress
-    short of three quarters with the early columns on, and no other.
+    `defence_rows`, with a set that reads `DEFENCE_ONLY`, the season's defense rows of the same games;
+    `matchup_defence`, with a set that reads `MATCHUP_DEFENCE`, data/matchups.matchup_defence_inputs of the same
+    games.  With `missed_games_gap`, each end's inputs end with the player's missed-games gap on `stints`
+    (early_columns.with_gap), and `coefficients` must carry its weight in a last column
+    (early_columns.extended_line): a season in progress short of three quarters with the early columns on, and no
+    other.
     """
     if team_totals not in TEAM_TOTALS:
         raise ValueError(f"team totals are one of {TEAM_TOTALS}, not {team_totals!r}")
@@ -962,7 +1021,7 @@ def season_second_priors(stints: pd.DataFrame, answers: dict, box: dict, coeffic
         if defence_rows is None:
             raise ValueError(f"the line's inputs {input_set!r} read {DEFENCE_ONLY}: the defense rows are missing")
         defence_only = defence_only_numbers(stints, defence_rows)
-    inputs = side_inputs(box, context, types, input_set, team_rates, defence_only)
+    inputs = side_inputs(box, context, types, input_set, team_rates, defence_only, matchup_defence)
     if missed_games_gap:
         inputs = {side: early_columns.with_gap(frame, stints, side) for side, frame in inputs.items()}
     if input_set in CENTRED_SETS:

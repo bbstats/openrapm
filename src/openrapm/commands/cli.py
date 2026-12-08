@@ -337,7 +337,10 @@ def _add_setting_options(parser) -> None:
                              "on both ends, the eight context numbers, his box rates, role and body, his team's shots "
                              "by zone with him on and off the court, and on defense his offensive rebound share and "
                              "close-game share; context_types_no_age_team_zones_centred is the same without those "
-                             "two.  "
+                             "two; context_types_no_age_team_zones_defence_only_matchups_centred is the shipped list "
+                             "with two more on defense from the matchup box scores, 2018 on: how much more his own "
+                             "man creates than the average attacker he faced, and the turnovers his attackers "
+                             "committed against him over what their rates expect.  "
                              "Must match what `openrapm second-prior --inputs` fitted (default %(default)s)")
     parser.add_argument("--second-prior-nearest", type=int, default=PRODUCT.prior.second_prior_nearest, metavar="K",
                         help="0: each season's line is fitted on every season the setting allows.  K: on only the K "
@@ -703,6 +706,10 @@ def _add_second_prior(commands) -> None:
                              "both ends, the eight context numbers, his box rates, role and body, his team's shots by "
                              "zone with him on and off the court, and on defense his offensive rebound share and "
                              "close-game share; context_types_no_age_team_zones_centred is the same without those two; "
+                             "context_types_no_age_team_zones_defence_only_matchups_centred is the shipped list with "
+                             "two more on defense from the matchup box scores, 2018 on: how much more his own man "
+                             "creates than the average attacker he faced, and the turnovers his attackers committed "
+                             "against him over what their rates expect; "
                              "context_types_team_zones_centred is that with his age; "
                              "context_types_team_rates_zones_centred adds the team's twos and threes to that "
                              "(default %(default)s)")

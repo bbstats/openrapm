@@ -45,6 +45,27 @@ Missing for a player without pairs in the fit games, and for every season before
 Example: a defender who spent 300 matchup possessions on 6-foot-3 guards and 100 on 6-foot-9 forwards reads
 (300 x 75 + 100 x 81) / 400 = 76.5 inches; padded by k = 30 toward his bin's 78.4, (400 x 76.5 + 30 x 78.4) / 430 =
 76.6.
+
+Box Adj's two matchup inputs on the defense end (second_prior.MATCHUP_DEFENCE, experiment 147; the owner, 2026-12-08,
+on the wing defense study's matchup read: "Test both inputs (Recommended)"), one value per defender, from the games a
+rating reads alone (`matchup_defence_inputs`); they are not panel columns, so the box-score prior never sees them:
+
+    attackers_guarded_self_creation_over_faced_per100
+        sum of w x the attacker's self-creation / sum of w over his pairs as defender, unpadded
+        (`guarded_self_creation`), less the self-creation of the average attacker of the fives he defended against
+        (second_prior.faced_self_creation, from the stints of the same games): how much more his own man creates than
+        the average man of those fives
+    matchup_turnovers_forced_per100
+        100 x the sum over his pairs of (the pair's turnovers - w x the attacker's turnover rate against everyone
+        else) / the sum of w, padded as the inputs above (`turnovers_forced`).  The attacker's rate against everyone
+        else is (his turnovers - those against this defender + 50 x the league's rate) / (his matchup possessions -
+        those against this defender + 50), over the same games.  The league credits a turnover to the defender matched
+        with the attacker when it happens
+
+Example: a defender whose attackers average 11.0 self-created shots per 100 while the fives he defended against
+average 8.5 reads +2.5.  A pair with 40 matchup possessions and 5 turnovers, the attacker at 8 turnovers on 110 matchup
+possessions against everyone else and the league at 0.07 a possession: his rate is (8 + 3.5) / (110 + 50) = 0.072, so
+the pair is 5 - 40 x 0.072 = +2.1 turnovers over what his rate expects.
 """
 from __future__ import annotations
 
@@ -53,20 +74,27 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 from ..box_rates import MIN_BIN_PLAYERS, bin_of, possession_bins, shrink, split_half_k
 from ..design import AWAY_SLOTS, HOME_SLOTS
-from ..features import MATCHUP_GAME_INPUTS
+from ..features import CREATION, MATCHUP_GAME_INPUTS, add_features
+from ..second_prior import GUARDED_OVER_FACED, MATCHUP_DEFENCE, TURNOVERS_FORCED, faced_self_creation
 from .dashboards import MATCHUP_GAMES_FIRST
 from .ingest import raw_dir
 from .seasons import in_progress
 
-__all__ = ["PAIR_COLUMNS", "FALLBACK_PAD", "matchup_folder", "matchup_pairs", "top_creators", "shared_floor",
-           "padded_average", "matchup_inputs"]
+__all__ = ["PAIR_COLUMNS", "TURNOVER_COLUMN", "FALLBACK_PAD", "ATTACKER_PAD", "matchup_folder", "matchup_pairs",
+           "top_creators", "shared_floor", "padded_average", "matchup_inputs", "guarded_self_creation",
+           "turnovers_forced", "matchup_defence_inputs"]
 
 # the matchup box score's columns read here, under the names used here; the game id comes from the file's name
 PAIR_COLUMNS = {"teamId": "attacker_team_id", "personIdOff": "attacker_id", "personIdDef": "defender_id",
                 "partialPossessions": "matchup_possessions"}
+# a pair's turnovers, read beside `PAIR_COLUMNS` for Box Adj's turnover input alone (`turnovers_forced`)
+TURNOVER_COLUMN = {"matchupTurnovers": "matchup_turnovers"}
+# matchup possessions at the league's rate in an attacker's turnover rate against everyone else (`turnovers_forced`)
+ATTACKER_PAD = 50.0
 # the pad k, in matchup possessions, of a season too short for split_half_k (fewer than three players with 20 in each
 # half: a season so far of a few games); the light pad of data/dashboard_rates.FIXED_PAD
 FALLBACK_PAD = 50.0
@@ -95,9 +123,35 @@ def _season_pairs(folder: str) -> pd.DataFrame:
     return out[keep].astype({**dict.fromkeys(IDS, np.int64), "game_id": str}).reset_index(drop=True)
 
 
-def matchup_pairs(cfg: dict, season: int, game_ids) -> tuple:
+@lru_cache(maxsize=2)
+def _season_pairs_with_turnovers(folder: str) -> pd.DataFrame:
+    """`_season_pairs` with each pair's turnovers (`matchup_turnovers`): a read of its own, so the panel's read stays
+    as it is.  A game the league answered with no pairs is a file without the turnovers' column and adds nothing; a
+    game with pairs and no such column stops the run; a pair whose turnovers are missing is left out."""
+    columns = {**PAIR_COLUMNS, **TURNOVER_COLUMN}
+    frames = []
+    for path in sorted(Path(folder).glob("*.parquet")):
+        with pq.ParquetFile(path) as file:
+            if not file.metadata.num_rows:
+                continue
+            absent = [column for column in columns if column not in file.schema_arrow.names]
+            if absent:
+                raise ValueError(f"{path} holds pairs without {absent}, which every matchup box score with pairs "
+                                 f"carries: the file is not the league's answer as `openrapm data matchup-games` "
+                                 f"caches it")
+            frames.append(file.read(columns=list(columns)).to_pandas().assign(game_id=path.stem))
+    raw = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=[*columns, "game_id"])
+    out = raw.rename(columns=columns)[["game_id", *columns.values()]]
+    out = out.assign(**{column: pd.to_numeric(out[column], errors="coerce") for column in columns.values()})
+    keep = (out[list(IDS)].notna().all(axis=1) & (out["matchup_possessions"] > 0)
+            & out["matchup_turnovers"].notna())
+    return out[keep].astype({**dict.fromkeys(IDS, np.int64), "game_id": str}).reset_index(drop=True)
+
+
+def matchup_pairs(cfg: dict, season: int, game_ids, turnovers: bool = False) -> tuple:
     """(the pairs of the games `game_ids`: game_id, attacker_team_id, attacker_id, defender_id, matchup_possessions;
-    the game ids read), or (None, set()) for a season before `MATCHUP_GAMES_FIRST` or without per-game files.
+    the game ids read), or (None, set()) for a season before `MATCHUP_GAMES_FIRST` or without per-game files.  With
+    `turnovers`, each pair's matchup_turnovers too (`TURNOVER_COLUMN`).
 
     A within-season fold hands its fit games, so the held-back games never enter (notes/WITHIN_SEASON_LEDGER.md).  A
     game of `game_ids` with no file stops the run, naming the command that fetches it; a game the league answered with
@@ -116,7 +170,7 @@ def matchup_pairs(cfg: dict, season: int, game_ids) -> tuple:
         raise FileNotFoundError(f"{len(missing)} games of {season} have no matchup box score (first {missing[0]}); "
                                 f"`openrapm data matchup-games` fetches them")
     read = wanted & on_disk
-    pairs = _season_pairs(str(folder))
+    pairs = _season_pairs_with_turnovers(str(folder)) if turnovers else _season_pairs(str(folder))
     return pairs[pairs["game_id"].isin(read)].reset_index(drop=True), read
 
 
@@ -280,3 +334,84 @@ def matchup_inputs(pairs: pd.DataFrame, partners: pd.DataFrame, stints: pd.DataF
         if stints is not None and games is not None:
             out[on_floor] = _shared_floor_share(pairs, tops, on_top, stints, games, ids, pad)
     return out
+
+
+# --------------------------------------------------------------------- Box Adj's two inputs on the defense end
+def guarded_self_creation(pairs: pd.DataFrame, creation: pd.Series) -> pd.Series:
+    """player_id -> the self-creation of the attackers he guarded: sum of w x the attacker's self-creation / sum of w
+    over his pairs as defender, unpadded.  `creation` is player_id -> self-created shots per 100 (features.CREATION);
+    a pair whose attacker has none is left out, and a defender with no pair left is not in the answer.
+
+    Example: 300 matchup possessions on an attacker at 12.0 and 100 on one at 4.0: (300 x 12 + 100 x 4) / 400 = 10.0.
+    """
+    value = pairs["attacker_id"].map(creation).to_numpy(dtype=float)
+    keep = np.isfinite(value)
+    weight = pairs["matchup_possessions"].to_numpy(dtype=float)[keep]
+    sums = (pd.DataFrame({"player_id": pairs["defender_id"].to_numpy()[keep], "top": weight * value[keep],
+                          "bottom": weight}).groupby("player_id")[["top", "bottom"]].sum())
+    return sums["top"] / sums["bottom"]
+
+
+def turnovers_forced(pairs: pd.DataFrame) -> pd.Series:
+    """player_id -> the turnovers his attackers committed against him over what each attacker's rate against everyone
+    else expects, per 100 matchup possessions, padded as `padded_average` pads (the module docstring).  `pairs` carry
+    matchup_turnovers (`matchup_pairs` with `turnovers`); the league's rate is theirs, turnovers over matchup
+    possessions.  One value per defender of `pairs`.
+
+    Example: the module docstring's pair, +2.1 turnovers over 40 matchup possessions, reads +5.3 per 100 unpadded.
+    """
+    poss = pairs["matchup_possessions"].to_numpy(dtype=float)
+    frame = pd.DataFrame({"turnovers": pairs["matchup_turnovers"].to_numpy(dtype=float), "poss": poss})
+    league = frame["turnovers"].sum() / frame["poss"].sum()
+    attacker, defender = pairs["attacker_id"].to_numpy(), pairs["defender_id"].to_numpy()
+    # the attacker's totals over these games less his totals against this defender
+    rest = frame.groupby(attacker).transform("sum") - frame.groupby([attacker, defender]).transform("sum")
+    rate = (rest["turnovers"] + ATTACKER_PAD * league) / (rest["poss"] + ATTACKER_PAD)
+    over = frame["turnovers"] - frame["poss"] * rate
+    per_game = (pd.DataFrame({"player": defender, "game_id": pairs["game_id"].to_numpy(),
+                              "counts": over.to_numpy(dtype=float), "weight": poss})
+                .groupby(["player", "game_id"], as_index=False)[["counts", "weight"]].sum()
+                .sort_values(["player", "game_id"], kind="stable"))
+    ids = np.unique(per_game["player"].to_numpy())
+    padded = padded_average(np.searchsorted(ids, per_game["player"].to_numpy()),
+                            pd.factorize(per_game["game_id"], sort=True)[0],
+                            per_game["counts"].to_numpy(dtype=float), per_game["weight"].to_numpy(dtype=float),
+                            len(ids))
+    return pd.Series(100.0 * padded, index=pd.Index(ids.astype(np.int64), name="player_id"))
+
+
+def matchup_defence_inputs(cfg: dict, season: int, stints: pd.DataFrame, offence_rows: pd.DataFrame) -> pd.DataFrame:
+    """player_id -> second_prior.MATCHUP_DEFENCE (the module docstring) from the games of `stints` alone.
+
+    `stints` are the stint rows Box Adj reads (swap_test.season_rows: one row per stint and end, o1-o5 the offensive
+    five, d1-d5 the defensive one, poss): a within-season fold hands its fit games' rows, so a held-back game's pairs
+    are never read.  `offence_rows` are the same games' offense rows, of the season panel or of a fold's players file;
+    the panel holds the raw rates self-creation is made of and a players file the number itself, so it is built when
+    missing (features.add_features), as second_prior.defence_only_numbers builds the rebound share.
+
+    No row for a player without pairs; no rows at all for a season before `MATCHUP_GAMES_FIRST`.  A season from then
+    on without its folder of per-game files stops the run: read as no pairs, every player would stand at 0 and the
+    line would pass for one that read the inputs.  The fives he defended against are read from the stints of the games
+    whose matchup file was read, every game but one of the season in progress the league has not processed yet.
+
+    Example: the fit games of a 2024 fold give about 570 defenders a value of each.
+    """
+    out = pd.DataFrame(columns=MATCHUP_DEFENCE, index=pd.Index([], dtype=np.int64, name="player_id"), dtype=float)
+    if int(season) < MATCHUP_GAMES_FIRST:
+        return out
+    game = stints["game_id"].astype(str)
+    pairs, read = matchup_pairs(cfg, season, set(game), turnovers=True)
+    if pairs is None:
+        raise FileNotFoundError(f"{season}: no per-game matchup box scores under {matchup_folder(cfg, season)}; "
+                                f"`openrapm data matchup-games` fetches them")
+    if not len(pairs):
+        return out
+    rows = offence_rows.drop_duplicates("player_id")
+    if CREATION[0] not in rows.columns:
+        rows = add_features(rows.copy(), CREATION)
+    creation = rows.set_index("player_id")[CREATION[0]].astype(float)
+    faced = faced_self_creation(stints[game.isin(read).to_numpy()], creation)
+    out = pd.DataFrame({GUARDED_OVER_FACED: guarded_self_creation(pairs, creation) - faced,
+                        TURNOVERS_FORCED: turnovers_forced(pairs)})
+    out.index.name = "player_id"
+    return out[MATCHUP_DEFENCE]
