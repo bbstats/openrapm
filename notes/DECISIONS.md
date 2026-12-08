@@ -16851,3 +16851,332 @@ records no switch and no help, so an attacker hunting a switch scores on a defen
 defender's trait holds the help behind him: a guard in front of a rim protector takes shots away that the big man
 took away.  The lean reads within a team (team levels are out); the screen does not.  Game totals only: nothing by
 quarter, by clock or by possession.
+
+### The wing defense problem: what his attackers do against him, an addition before any lean (2026-12-08, 2:18 PM; `41_matchup_results.py describe`, `44_event_credit.py`)
+
+The eight traits are built for every fold and described.  No lean is fitted and no screen is built as this is
+written.  The description changes how the registered read has to be read and adds a second set of traits.
+
+**1. Over all players the traits are position** (`outputs/wing_defense/results_describe.log`; 3,324 regular
+seasons of 2018-2026, 1,000 or more defensive possessions, each column standardized within its season):
+
+| trait | odd against even games | one season and the next | pad, matchup possessions | with blocks | with height | with assignment | with the published defense rating |
+|---|---|---|---|---|---|---|---|
+| `matchup_shots_taken_away_per100` | 0.94 | 0.92 | 85 to 107 | -0.70 | -0.65 | +0.36 | -0.49 |
+| `matchup_points_taken_away_per100` | 0.87 | 0.86 | 215 to 267 | -0.59 | -0.56 | +0.36 | -0.34 |
+| `matchup_turnovers_forced_per100` | 0.63 | 0.65 | 816 to 1,095 | +0.43 | +0.29 | -0.07 | +0.47 |
+| `matchup_free_throws_taken_away_per100` | 0.70 | 0.71 | 484 to 758 | -0.30 | -0.20 | +0.16 | -0.07 |
+| `matchup_threes_taken_away_per100` | 0.86 | 0.83 | 228 to 290 | -0.61 | -0.59 | +0.28 | -0.50 |
+| `matchup_assists_taken_away_per100` | 0.77 | 0.80 | 407 to 644 | -0.58 | -0.59 | +0.28 | -0.37 |
+| `matchup_shot_making_taken_away_per100` | 0.40 | 0.54 | 2,100 to 3,377 | +0.55 | +0.45 | -0.12 | +0.58 |
+| `matchup_team_points_taken_away_per100`, the control | 0.52 | 0.45 | 1,058 to 1,838 | +0.29 | +0.21 | +0.04 | +0.60 |
+
+Shots and points taken away stand at 0.95 with each other and are as repeatable as a role.  A regular has about
+3,800 matchup possessions a season, so no pad is near the cap and none of the eight is noise.  But the big men are
+the players whose attackers shoot the most "against them".
+
+**2. Why: a possession is credited by time and a count at the moment of the event** (`44_event_credit.py`,
+`outputs/wing_defense/event_credit.log`, written 2:17 PM; means of the nine seasons, every season alike):
+
+| rows by the pair's matchup possessions in the game | share of all matchup possessions | field goal attempts per 100 | points per 100 | turnovers per 100 | `teamPoints` per 100 |
+|---|---|---|---|---|---|
+| under 1 | 0.017 | 37.6 | 43.3 | 4.43 | 153.8 |
+| 1 to 3 | 0.112 | 27.4 | 33.0 | 3.40 | 130.2 |
+| 3 to 6 | 0.194 | 23.6 | 28.8 | 2.99 | 121.6 |
+| 6 to 12 | 0.257 | 18.4 | 22.5 | 2.51 | 108.9 |
+| 12 or more | 0.421 | 15.4 | 18.5 | 2.26 | 99.1 |
+
+Counts split by time would give every row the same rate.  The defender with the most of an attacker's matchup
+possessions in a game has 37.7% of them and is charged with 28.2% of his shots, 27.4% of his points and 31.2% of his
+turnovers (23,000 attacker-games a season of 20 or more matchup possessions).  Regulars who guard the big are
+charged with 23.7 shots per 100 of their own matchup possessions, perimeter regulars with 17.5; `teamPoints` is the
+same for both, 109.9 and 110.6, as a result of the whole floor should be.  So a row's shots are the shots taken on
+that defender at the moment of the shot.  A helper who picks the attacker up at the rim is charged with the shot and
+the defender who was beaten is not, so the traits as registered reward a defender whose attacker shoots on someone
+else.  They are close to "shots defended as the nearest defender", turned over.  The league's release has the
+pressure scores computed 60 times a second and the pairing chosen to maximize them; a pairing that follows the
+positions through a possession is what would credit the counts this way.
+
+That also qualifies reading C of `11_mechanism.py` ("2.68 fewer shots against a stopper than against another
+regular"): fewer shots charged to the stopper, which is fewer shots by his attacker or more of them taken on a
+helper.  The rows cannot say which.
+
+**What is added.**  The owner's read is unchanged: what his attackers do against him less what the same attackers do
+against everyone else.  Added is the version of it that the crediting cannot bend.
+- **By time** (suffix `_by_time`): each attacker's whole game, the sum of his rows, is spread over his defenders by
+  the matchup possessions each spent on him, and the same eight traits are built from those counts with the same
+  expectation and the same padding.  Example: an attacker takes 20 shots on 80 matchup possessions in a game, 48 of
+  them against one defender: 12 shots count on that defender wherever they were taken.  The price: the other
+  defenders' time on the attacker in that game dilutes it, and it holds the whole team's game against that attacker
+  (the lean takes team levels out).
+- The first set is called **at the event** from here on.
+- **Six primaries**: points, shots and turnovers, at the event and by time.  One of six passing 2 standard errors
+  alone by chance is about 1 in 5, so a primary is found only when all four registered margins hold.
+- **For the wing-defense question the read is the line among the perimeter defenders**: the fit "perimeter and big"
+  of the registration, the trait standardized among the defenders who guard the small or the middle, the groups'
+  levels free.  It gets its own shuffled copies and the same four margins.  The lean over all players is reported as
+  registered and is expected, before the fit, to repeat the study's "big men are rated too low" (+0.47 against the
+  average player) with the sign turned for the traits at the event.
+- The screen takes both sets.  The control stays `matchup_team_points_taken_away_per100` at the event, which is the
+  opponents' scoring with him on the floor against what the attackers he was on usually score.
+
+### The wing defense problem: what his attackers do against him, results (2026-12-08, logs written 2:19 to 2:46 PM; entry written 2:51 PM; 2018-2026, 100 shuffled copies on the registered fits)
+
+`41_matchup_results.py` (sixteen traits for every fold, `outputs/wing_defense/results_traits/`, and their
+description, `results_describe.log`), `42_results_lean.py` (`results_lean.csv`, `results_lean_seasons.csv`,
+`results_verdicts.csv`; 825 s) and `43_results_screen.py` (`results_screen.csv`, `results_screen_seasons.csv`).
+Three scripts were written after the lean was read: `47_results_tables.py` prints tables of the lean's file,
+`48_turnover_reads.py` describes the one finding from whole-season files (`turnover_reads.csv`), and
+`49_perimeter_joint.py` attacks it with further held-back fits, the real fits only (`perimeter_joint.csv`).  Nothing
+is built, no rating changes, nothing is pushed.  Every lean below is on the defense rating's own target, in points
+per 100 for one defender one standard deviation higher, the width-free run unless a line says otherwise.  Positive:
+the held-back games say better than rated.
+
+**The result in four lines.**
+1. Of the six primaries one is found by the registered rule, over all players and among the perimeter defenders:
+   `matchup_turnovers_forced_per100` at the event, under-rated by 0.19 and by 0.22.
+2. Points and shots taken away are not something the ratings miss.  At the event they read over-rated over all
+   players, and that is the big men again through the crediting of the 2:18 PM entry.  By time points read 0.  Among
+   the perimeter defenders no points or shots primary is established in either version.
+3. The by-time traits are no longer position, and they are half as repeatable as the traits at the event.
+4. The screen: no trait alone is a go.  Turnovers forced at the event with assignment is a go, the one go of 46
+   lists.
+
+**1. The by-time traits, described** (`results_describe.log`, rewritten for sixteen traits; the rows at the event
+are those of the 2:18 PM entry; 3,324 regular seasons):
+
+| trait, by time | odd against even games | one season and the next | pad, matchup possessions | with blocks | with height | with assignment | with the published defense rating | with its version at the event |
+|---|---|---|---|---|---|---|---|---|
+| points taken away | 0.49 | 0.35 | 743 to 1,893 | -0.06 | -0.06 | -0.07 | +0.13 | +0.35 |
+| shots taken away | 0.50 | 0.36 | 1,041 to 2,369 | -0.22 | -0.14 | -0.08 | -0.13 | +0.37 |
+| turnovers forced | 0.56 | 0.41 | 773 to 2,129 | +0.03 | -0.05 | +0.12 | +0.15 | +0.50 |
+| free throws taken away | 0.50 | 0.34 | 436 to 2,242 | -0.03 | -0.01 | -0.07 | +0.08 | +0.49 |
+| threes taken away | 0.71 | 0.39 | 457 to 818 | -0.12 | -0.11 | +0.03 | -0.12 | +0.46 |
+| assists taken away | 0.54 | 0.38 | 870 to 1,714 | -0.02 | -0.02 | -0.06 | +0.12 | +0.43 |
+| shot making taken away | 0.41 | 0.32 | 1,113 to 4,815 | +0.14 | +0.05 | -0.01 | +0.30 | +0.53 |
+| team points taken away | 0.56 | 0.36 | 700 to 1,488 | +0.11 | +0.04 | +0.03 | +0.36 | +0.83 |
+
+By time a trait stands near 0 with blocks, height and assignment, so it is neither position nor the role.  The
+price registered at 2:18 PM shows: a regular has about 3,800 matchup possessions, so his padded value keeps 62 to 84%
+of what he showed for points, shots and turnovers, and one season says about 0.35 to 0.41 of the next.
+
+**2. The registered verdicts** (`results_verdicts.csv`).  "Against shuffled" is the distance from the 100 shuffled
+copies in their standard deviations.
+
+| primary | among | width free | standard error | seasons above 0 of 9 | against shuffled | own width | seasons above 0 of 9 | against shuffled | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| points taken away, at the event | all players | -0.233 | 0.049 | 0 | -3.7 | -0.253 | 0 | -3.9 | over-rated |
+| shots taken away, at the event | all players | -0.354 | 0.061 | 0 | -4.9 | -0.389 | 0 | -5.4 | over-rated |
+| turnovers forced, at the event | all players | +0.190 | 0.038 | 8 | +3.1 | +0.200 | 9 | +3.4 | **under-rated** |
+| points taken away, by time | all players | -0.035 | 0.035 | 3 | -0.6 | -0.024 | 4 | -0.4 | not established |
+| shots taken away, by time | all players | -0.140 | 0.029 | 0 | -2.5 | -0.165 | 0 | -2.9 | over-rated |
+| turnovers forced, by time | all players | -0.002 | 0.050 | 4 | -0.1 | +0.011 | 4 | +0.2 | not established |
+| points taken away, at the event | perimeter defenders | -0.048 | 0.052 | 4 | -0.7 | -0.058 | 5 | -0.9 | not established |
+| shots taken away, at the event | perimeter defenders | -0.100 | 0.061 | 3 | -1.6 | -0.103 | 3 | -1.6 | not established |
+| turnovers forced, at the event | perimeter defenders | +0.223 | 0.068 | 8 | +3.1 | +0.199 | 8 | +3.0 | **under-rated** |
+| points taken away, by time | perimeter defenders | -0.019 | 0.042 | 4 | -0.2 | -0.036 | 4 | -0.5 | not established |
+| shots taken away, by time | perimeter defenders | -0.111 | 0.036 | 1 | -1.5 | -0.126 | 0 | -1.8 | not established |
+| turnovers forced, by time | perimeter defenders | +0.107 | 0.044 | 7 | +1.3 | +0.109 | 8 | +1.4 | not established |
+
+Among the big men, width free: shots at the event -0.351 (0 of 9, -4.1 against shuffled), points at the event -0.269
+(0 of 9), turnovers at the event +0.071 (6 of 9), shots by time -0.172 (0 of 9, -1.9), points by time -0.032,
+turnovers by time -0.151 (4 of 9).
+
+The control, `matchup_team_points_taken_away_per100` at the event: -0.078 over all players (3 of 9; own width
++0.028), +0.011 among the perimeter defenders, -0.233 among the big men (1 of 9, -2.4 against shuffled).  The pull of
+luck the registration warned of is about nothing where the finding is and real among the big men.  Beside the
+control, turnovers forced at the event read +0.188 (0.036, 8 of 9).
+
+**3. The one finding, turnovers forced at the event, and what was done to take it away.**
+
+By season, width free.  All players: +0.278, +0.252, +0.284, +0.173, +0.197, +0.146, +0.066, +0.330, -0.020.
+Perimeter defenders: +0.205, +0.100, +0.648, +0.145, +0.292, +0.212, +0.082, +0.384, -0.061.  2025-26 is the one
+season at 0; without 2019-20 the perimeter mean is +0.170.
+
+| fit | all players | standard error | seasons above 0 | perimeter defenders | standard error | seasons above 0 |
+|---|---|---|---|---|---|---|
+| alone | +0.190 | 0.038 | 8 of 9 | +0.223 | 0.068 | 8 of 9 |
+| alone, unpadded | +0.146 | 0.028 | 8 of 9 | not fitted | | |
+| beside his steals alone | not fitted | | | +0.217 | 0.078 | 8 of 9 |
+| beside faced and assignment | +0.229 | 0.039 | 8 of 9 | +0.248 | 0.071 | 8 of 9 |
+| beside faced, assignment, starts and the box score | +0.252 | 0.046 | 9 of 9 | +0.264 | 0.076 | 8 of 9 |
+| beside the shots charged to him at the event | +0.152 | 0.032 | 8 of 9 | +0.234 | 0.074 | 8 of 9 |
+| beside all of those at once | +0.172 | 0.044 | 8 of 9 | +0.235 | 0.083 | 7 of 9 |
+| beside its by-time version | +0.236 | 0.035 | 9 of 9 | +0.227 | 0.076 | 8 of 9 |
+| last season's trait in its place, rated seasons 2019-2026 | +0.247 | 0.040 | 8 of 8 | +0.190 | 0.034 | 8 of 8 |
+| this season's, with last season's beside it | +0.102 | 0.059 | 6 of 8 | +0.194 | 0.084 | 7 of 8 |
+| last season's, with this season's beside it | +0.222 | 0.057 | 8 of 8 | +0.135 | 0.035 | 7 of 8 |
+
+The all-player rows "beside the shots charged to him" and "beside all of those" are the registered fits of the three
+primaries at the event together, where points taken away stand beside it too.  The perimeter rows are `49`'s, the
+trait standardized among the perimeter defenders and among the big men with the groups' levels free; its "alone"
+gives back the registered fit to the third decimal in both width runs.  In the own-width run the perimeter rows read
++0.199, +0.203, +0.169, +0.195, +0.193, +0.164 (0.084, 6 of 9: the one row under 2 standard errors), +0.199, and
+last season's +0.173 (0.031, 8 of 8).
+
+- **It is not his steals.**  Steals' own lean beside it is +0.015 over all players, and +0.014 and +0.044 in the
+  two perimeter fits that hold steals; beside the shots trait instead, steals read +0.099 (6 of 9).  The trait
+  carries what steals carry and more.
+- **It is not who he guards.**  Assignment beside it reads +0.283 (0.049, 9 of 9) and +0.314 with the box score
+  too.  The two stand together: among 2,160 perimeter regular seasons they correlate +0.17.
+- **It is not "the ball is near him".**  Beside the shots charged to him at the event the perimeter lean is +0.234
+  and the shots read -0.045 (5 of 9).
+- **It is not luck the rating believed.**  Luck pulls a result below 0 and this is above.  Last season's trait
+  shares no game with the rating and reads +0.247 over all players and +0.190 among the perimeter defenders, 8 of 8
+  in both.  By the registration: a repeatable skill the single-season rating misses.
+- **It is not the three-point part.**  Among the perimeter defenders the three-point part is +0.004 and the lean as
+  scored is +0.243 (8 of 9).  Over all players the three-point part is -0.081 and as scored +0.126 (7 of 9).
+- **It is not a kind of player** (the placebo): on the offense five's sum +0.039 (0.039, 5 of 9) over all players,
+  -0.021 among the perimeter defenders, +0.116 (0.076, 6 of 9) among the big men.
+- **By chance.**  Over all players the lean is 5.0 standard errors.  Among the perimeter defenders it is 3.3, which
+  alone is about 1 in 90 by chance with nine seasons and 1 in 15 for the best of six primaries; the other three
+  margins and last season's trait (5.6 standard errors, 8 of 8) take it well below that.
+
+**Where the size sits** (each fifth against the middle fifth):
+
+| fifth by turnovers forced at the event | all players | standard error | seasons above 0 | perimeter defenders | standard error | seasons above 0 |
+|---|---|---|---|---|---|---|
+| bottom | -0.318 | 0.095 | 1 of 9 | -0.214 | 0.108 | 2 of 9 |
+| second | -0.119 | 0.045 | 2 of 9 | -0.065 | 0.088 | 3 of 9 |
+| fourth | +0.188 | 0.105 | 7 of 9 | +0.092 | 0.132 | 5 of 9 |
+| top | +0.322 | 0.091 | 8 of 9 | +0.409 | 0.156 | 8 of 9 |
+
+As scored the perimeter top fifth reads +0.482 (0.211, 7 of 9) and the bottom -0.225.
+
+**What the trait is** (`48_turnover_reads.py`: whole seasons, every column less its season's mean, weighted by
+defensive possessions; 2,160 perimeter regular seasons):
+
+| beside | correlation among the perimeter regulars | among the regulars who guard the big |
+|---|---|---|
+| `lost_ball_steals_per100` (a strip) | +0.49 | +0.25 |
+| `deflections_vs_league_avg` | +0.46 | +0.34 |
+| `steals_per100` | +0.43 | +0.27 |
+| `charges_drawn_vs_league_avg` | +0.38 | +0.24 |
+| `fouls_per100` | +0.37 | +0.52 |
+| `loose_balls_recovered_vs_league_avg` | +0.26 | +0.19 |
+| `bad_pass_steals_per100` (a pass picked off) | +0.25 | +0.21 |
+| `blocks_per100` | +0.18 | +0.34 |
+| harder cover (guarded minus faced) | +0.17 | -0.11 |
+| `height_in` | -0.13 | +0.29 |
+| `games_started_share` | -0.23 | -0.20 |
+| shots taken away at the event | -0.30 | -0.54 |
+| its by-time version | +0.60 | +0.50 |
+| the published defense rating | +0.35 | +0.35 |
+| the box-score prior | +0.33 | +0.33 |
+| Box Adj | +0.17 | +0.03 |
+| the games' part | +0.13 | +0.13 |
+
+Among the perimeter regulars steals account for 18% of its spread; steals, deflections and charges drawn for 34%;
+those with fouls, blocks and height for 40%; those with the shots charged to him for 45%.  About 77% of its spread
+is repeatable (odd against even games 0.63, the two halves together), so about a third of its spread is repeatable
+and in none of those counts.  It is the on-ball end of turnover creation (the strip more than the pass picked off),
+with charges and deflections.  The shipped box-score prior already holds steals, deflections and charges drawn on
+defense (`feature_set` `hustle_no_three_pct_self_creation`), and the lean stands with steals beside it.
+
+**Why by time shows nothing.**  At the event the turnover goes to the defender on the attacker when the ball is
+lost; by time it is spread over everyone who guarded the attacker in the game.  Beside each other the lean is all at
+the event: +0.236 (9 of 9) against -0.113 (2 of 9) over all players, +0.227 against -0.018 among the perimeter
+defenders.  Last season's by-time trait reads +0.036.  The lean belongs to being the one on the ball when it is
+lost, not to time spent on attackers who lose it.  The 2025-26 names highest among 257 perimeter regulars (whole
+season, `45_names_results.py`): Elijah Harkless, Jamal Shead, Toumani Camara, Jordan Goodwin, Sidy Cissoko, Jamir
+Watkins, Dru Smith, Ronald Holland II, Terrence Shannon Jr., Franz Wagner, Matisse Thybulle, Will Richard (mean
+published defense rating +0.67, mean place 61).  Lowest: Nicolas Batum, Svi Mykhailiuk, Isaac Okoro, Julian
+Champagnie, Andrew Nembhard, DeMar DeRozan, Michael Porter Jr., Ochai Agbaji, Devin Vassell, Payton Pritchard, Jaylen
+Brown, Cooper Flagg (mean -0.55, mean place 128).
+
+**4. Points and shots taken away.**
+- *At the event, all players.*  The over-rating is the big men: shots -0.351 among them, -0.100 among the perimeter
+  defenders.  In the points split (shots -0.361, free throws +0.166 in 9 of 9, shot making +0.023, turnovers +0.157)
+  the points' lean is all in the shots.  A trait high in "shots taken away" is a player charged with few shots, and
+  the players charged with the most are the rim protectors and the helpers: the bottom fifth reads +0.696 in 9 of 9.
+  This is "big men are rated too low" with the sign turned, as the 2:18 PM entry expected before the fit.  Its
+  three-point part is +0.200 in 9 of 9, so as scored the shots' lean is -0.172 (3 of 9).  Last season's trait gives
+  the same: shots -0.273 (0 of 8).
+- *By time, all players.*  Points -0.035: nothing, with last season's at +0.005.  Shots -0.140 in 0 of 9, which the
+  rule calls over-rated.  Beside its version at the event it is -0.052 (4 of 9) and the version at the event keeps
+  -0.330 (0 of 9): what the by-time shots hold is the crediting again, through the +0.37 between the two versions.
+  It is not a second finding.
+- *Among the perimeter defenders.*  Nothing is established: points -0.048 at the event and -0.019 by time (2
+  standard errors either way: 0.10 and 0.08), shots -0.100 and -0.111.  The top fifth by points taken away by time
+  reads -0.267 (0.164, 3 of 9), the wrong side for the narrative.
+
+So "his man scores less against him, and the metrics miss it" has no support in the league's matchup rows by either
+way of counting.  A perimeter defender whose attackers score 1 standard deviation less against him than against
+everyone else is rated right to within 0.1.
+
+**5. The secondaries, descriptions without a verdict.**
+- *Free throws taken away, by time*: +0.122 over all players (0.043, 7 of 9, +2.5 against shuffled), +0.179 beside
+  who he guards, starts and the box score (8 of 9, +3.1), and it is the big men: +0.274 (0.037, 9 of 9, +3.4) against
+  +0.028 among the perimeter defenders.  Last season's reads +0.029, so it is not shown to repeat.  A line for the big
+  men, not for wings.
+- *Shot making taken away, at the event*: +0.088 (7 of 9), own width +0.140 (9 of 9), last season's +0.224 (0.031,
+  8 of 8).  It stands +0.55 with blocks: the attacker's points a shot fall when the shot is taken on a rim protector.
+  Among the perimeter defenders +0.042.
+- *Threes and assists taken away, at the event*: -0.150 and -0.276 over all players, -0.035 and -0.047 among the
+  perimeter defenders: the crediting again.
+- *Assists taken away, by time*, among the perimeter defenders: +0.119 (0.051, 7 of 9, +1.6 against shuffled), not
+  established.
+
+**6. The screen** (`results_screen.csv`; today's line 3,944.70 on the rated seasons 2018-2026; every season's
+columns give back `rd143_line`'s own sums to 3e-15; assignment alone reads -0.065 again, as at 12:50 PM).  Change in
+the within-season test's error, below 0 better:
+
+| added to Box Adj on defense | change | z | seasons better of 9 | against its shuffled copy, z | go |
+|---|---|---|---|---|---|
+| assignment | -0.065 | -2.25 | 6 | -2.36 | no |
+| turnovers forced at the event | -0.021 | -1.31 | 6 | -1.15 | no |
+| turnovers forced at the event and assignment | -0.085 | -3.00 | 7 | -3.20 | **go** |
+| turnovers forced by time | +0.005 | +0.98 | 4 | -0.89 | no |
+| turnovers forced by time and assignment | -0.059 | -2.05 | 6 | -3.03 | no |
+| points taken away at the event | +0.012 | +0.66 | 5 | +0.15 | no |
+| points taken away at the event and assignment | -0.068 | -1.93 | 7 | -2.44 | no |
+| shots taken away at the event | +0.026 | +0.86 | 6 | +0.79 | no |
+| threes taken away at the event | +0.030 | +2.70 | 1 | +2.02 | no |
+| shots taken away by time | -0.039 | -0.99 | 6 | -1.07 | no |
+| shots taken away by time and assignment | -0.089 | -1.73 | 7 | -1.84 | no |
+| the three primaries at the event | +0.042 | +1.91 | 2 | +1.47 | no |
+| the three primaries at the event and assignment | -0.036 | -1.04 | 6 | -1.51 | no |
+| the three primaries by time | -0.039 | -0.99 | 7 | -1.45 | no |
+| the three primaries by time and assignment | -0.089 | -1.72 | 7 | -2.20 | no |
+| all eight at the event | +0.063 | +1.68 | 2 | +0.95 | no |
+| all eight by time | -0.019 | -0.35 | 5 | -0.74 | no |
+| all sixteen | -0.010 | -0.14 | 4 | -0.74 | no |
+
+The other 28 lists (the remaining traits on defense, every trait on both ends, and points by time and shots at the
+event with assignment) are in the file; none is a go and none reaches 1.5 standard errors below 0.  By rated season, 2018 to 2026: assignment -0.114, -0.074, +0.072,
+-0.164, +0.026, -0.179, -0.113, +0.002, -0.038; turnovers forced at the event -0.017, -0.061, -0.058, +0.025, -0.036,
+-0.069, +0.061, -0.056, +0.026, lost in 2021, 2024 and 2026; the pair -0.131, -0.133, +0.004, -0.152, -0.019, -0.247,
+-0.059, -0.039, +0.005, lost in 2020 and 2026 by 0.004 and 0.005.  The two add: -0.065 and -0.021, the pair -0.085.  Box
+Adj's line gives the two a weight of the same sign, -0.48 and -0.32 alone.
+
+How the go reads.  It is 1 of 46 lists, a list the registration named, and it joins the two things the held-back
+games found.  It clears the seasons margin at exactly 7 with two losses under 0.006, where assignment alone misses
+the same margin at 6.  Turnovers forced alone is a tie on this test: 1.3 standard errors, 6 of 9, lost in three
+seasons.  For scale, experiment 143's two defense inputs read -0.102 on this screen and built -0.099 over 30
+seasons, -0.180 over 2017-2026 (the 12:50 PM entry); this pair reads -0.085 on 2018-2026, about half of what those
+two gave over the same seasons, and -0.026 as a mean over the 30.  A screen's number is for go or no-go, never a
+promised size (experiment 146: screened -1.15, built -0.45).
+
+**7. What it says for the wing defense question.**
+- The narrative's on-ball claim has no support here: among the perimeter defenders the ratings miss nothing in what
+  his attackers score or shoot against him.
+- The ratings miss two separate things among the perimeter defenders, each in 8 or 9 of 9 seasons with the other
+  beside it: who he guards (assignment +0.28) and the turnovers he forces on the ball (+0.25).  By that fit a
+  perimeter defender 1 standard deviation high in both is rated about 0.5 too low on defense.
+- The second one runs against the narrative.  The narrative has the ratings paying too much for steals and too
+  little for the stopper without them.  The held-back games say the ratings pay too little for taking the ball too,
+  beyond the steals they count.
+- The owner's "potentially more than 0.2 in magnitude": per standard deviation each of the two is 0.2 to 0.3, the top
+  fifth of perimeter defenders by turnovers forced is +0.41 (0.16) against the middle fifth, and the two together
+  about 0.5.  Nothing in the league's rows is larger than that for a perimeter defender.
+
+**Limits.**
+- The rows give a game's totals for a pair.  They cannot say what kind of turnover it was or who caused it: the
+  credit goes to the defender on the attacker when the ball is lost.
+- The trait at the event counts plays near him, so a helper's digs are in it.  The check available, the shots
+  charged to him beside it, leaves it at +0.234.
+- Nine seasons, 2017-18 on.  The lean reads within a team (team levels are out); the screen does not.
+- `47`, `48` and `49` were written after the lean was read.  `49`'s fits were chosen as attacks, each able only to
+  take the finding away, and have no shuffled copies.  The secondaries carry no registered verdict.
+- Nothing is built.  A build is the owner's call and would be experiment 147: two defense inputs of Box Adj that
+  exist from 2017-18, with the daily job fetching each night's matchup tables for the season in progress.

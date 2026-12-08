@@ -75,15 +75,33 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   nothing built), build the harder-cover input, look at the three-point pricing, or stop.
 - **His answer, in the tool's words:** "Read matchup results (Recommended)".  That is his word for the read
   alone: read-only, nothing built, no rating changed, nothing pushed.  Its rules are registered in
-  `DECISIONS.md`, "what his attackers do against him, registered" (2:07 PM, before any result): eight traits
-  from each fold's fit games (`41_matchup_results.py`), their lean on the held-back games on the defense
-  rating's own target (`42_results_lean.py`), and the direct screen as inputs of Box Adj
-  (`43_results_screen.py`).  The result goes under that entry, in a tenth tab of the sheet, and to him with one
-  question.
-- **If he says build.**  Register in `DECISIONS.md` before any result; the next experiment number is 147.  The
-  input: per fold, from the fit games alone, `attackers_guarded_self_creation_per100_raw` less the
+  `DECISIONS.md`, "what his attackers do against him, registered" (2:07 PM, before any result) and "an addition
+  before any lean" (2:18 PM): the traits from each fold's fit games (`41_matchup_results.py`), their lean on the
+  held-back games on the defense rating's own target (`42_results_lean.py`), and the direct screen as inputs of
+  Box Adj (`43_results_screen.py`).
+- **What the read found** (`DECISIONS.md`, "what his attackers do against him, results", 2:51 PM; the sheet's
+  tenth tab "Matchup results"):
+  - The league credits a matchup possession by time and a shot, point or turnover whole to the defender on the
+    attacker at that moment (`44_event_credit.py`).  So every trait is built twice: at the event, as the rows hold
+    it, and by time, the attacker's whole game spread over his defenders by matchup possessions.
+  - Points and shots taken away are not something the ratings miss.  At the event they repeat "big men are rated
+    too low"; by time points read -0.035; among the perimeter defenders nothing is established either way.
+  - One primary of six is found: `matchup_turnovers_forced_per100` at the event, +0.190 over all players and +0.223
+    among the perimeter defenders (8 of 9 seasons, 3.1 from the shuffled copies).  It stands beside steals,
+    assignment, the box score and the shots charged to him, has no three-point part among the perimeter defenders,
+    reads 0 on the offense end, and last season's trait gives +0.247 and +0.190 in 8 of 8 seasons
+    (`49_perimeter_joint.py`).  Top fifth of perimeter defenders +0.41 against the middle fifth.  By time it reads 0.
+  - The screen: turnovers forced at the event alone -0.021 (z -1.31, 6 of 9), a tie; with assignment -0.085
+    (z -3.00, 7 of 9, -3.20 against shuffled), the one go of 46 lists, about half of what experiment 143's two
+    inputs gave over the same seasons.
+- **The third question put to him**, through the question tool: test harder cover and turnovers forced together in
+  a real build (experiment 147), look at the three-point pricing first, or stop.  **A build still needs his word.**
+- **If he says build.**  Register in `DECISIONS.md` before any result; the next experiment number is 147.  Two
+  defense inputs of Box Adj, per fold, from the fit games alone, 0 before 2018.  (1) Assignment:
+  `attackers_guarded_self_creation_per100_raw` less the
   `self_creation_per100` of the average attacker of the opposing five over his defensive possessions
-  (`33_screen.py`, `fold_inputs`; `30_floor_or_assignment.py`, `raw_tables`), 0 before 2018.  It has to be wired into
+  (`33_screen.py`, `fold_inputs`; `30_floor_or_assignment.py`, `raw_tables`).  (2) `matchup_turnovers_forced_per100`
+  at the event (`41_matchup_results.py`, `over_expected` and `defender_traits`).  They have to be wired into
   the package's Box Adj columns per fold; the within-season test build of experiment 143 took 1 hour 12 minutes and
   its product build about 4 hours.  A season in progress needs the matchup files each morning (`fetch_driver.py`; the
   league's endpoint stalls after about 600 requests).  A screen's size is for go or no-go, never a promised size.
@@ -93,8 +111,10 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `33_screen.py` is the direct screen with the matchup candidates.  The two reviews' probes are `review/` and
   `review2/` beside them, their logs `outputs/wing_defense/review/` and `review2/`.  The matchup files of 2018-2026
   are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`).
-- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, nine
-  tabs, all written and read back: "Read me" (`38_sheet_readme.py`), "Test cases" (`24_sheet_tables.py`), "Stoppers
+- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, ten
+  tabs, all written and read back ("Matchup results" is `46_sheet_results.py` with the names of
+  `45_names_results.py`; a sentence merged across columns needs its row height set by hand, as that tab and "Read
+  me" have it): "Read me" (`38_sheet_readme.py`), "Test cases" (`24_sheet_tables.py`), "Stoppers
   vs ratings" (`37_sheet_head.py`, `28_sheet_verdicts.py`), "2026 names" (`35_names_2026.py`), "Playoffs, 30
   seasons", "Steals and blocks", "Who rates well", "How the game changes", "Who guards whom"
   (`40_sheet_who_guards.py`, from `25_matchup_counting.py` and `39_measure_reliability.py`).  Each script writes JSON

@@ -1,10 +1,10 @@
-"""The "Read me" tab of the results sheet as rows: the claim part by part with a verdict and its number, the two
+"""The "Read me" tab of the results sheet as rows: the claim part by part with a verdict and its number, the three
 things the claim does not mention, how to read the numbers, the tabs, and what the two reviews changed.
 
     .venv/Scripts/python scratch/2026-12-08_wing_defense/38_sheet_readme.py <file to write>
 
-The numbers that come from this study's last fits are read from the files (36, the second review's fifths, the screen);
-the rest are quoted from the other tabs, whose rows were checked against the logs when they were written.  Prints the
+The numbers that come from this study's last fits are read from the files (36, the second review's fifths, the two
+screens, the matchup-results read of 42); the rest are quoted from the other tabs, whose rows were checked against the logs when they were written.  Prints the
 bold rows and the rows that hold one sentence across the tab (0-based).
 """
 import importlib.util
@@ -22,6 +22,7 @@ spec = importlib.util.spec_from_file_location("head", HERE / "37_sheet_head.py")
 head = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(head)
 CREATION = head.CREATION
+TURNOVERS = "matchup_turnovers_forced_per100"
 
 
 def main() -> int:
@@ -111,7 +112,7 @@ def main() -> int:
                  f"the top creator more. The stoppers with few steals are no more under-rated than the ones with many: "
                  f"{few:.2f} against {many:.2f}.", "Steals and blocks, Stoppers vs ratings"])
     rows.append([])
-    sentence("Two things the study found that the claim does not mention", True)
+    sentence("Three things the study found that the claim does not mention", True)
     sentence(f"The rating does not know who a defender guards. Perimeter players hidden on the weakest attacker are "
              f"rated {low:.1f} to {high:.1f} too high on defense. This season's easiest covers: Morant, Ingram, Brunson, "
              "Gilgeous-Alexander, DeRozan, Curry.")
@@ -120,6 +121,16 @@ def main() -> int:
              f"season before. With a big man on the floor they make more: {abs(big_threes[0]):.2f}. The defense rating "
              "takes three quarters of that out on purpose, as luck. Whether a defender should get credit for it is a "
              "decision about how opponents' threes are counted.")
+    verdicts = pd.read_csv(wd.OUT / "results_verdicts.csv")
+    forced = verdicts[(verdicts.trait == TURNOVERS) & (verdicts.model == "among the perimeter defenders")].iloc[0]
+    lean = pd.read_csv(wd.OUT / "results_lean.csv")
+    top = lean[(lean.model == "fifths of the perimeter defenders") & (lean.what == TURNOVERS + ".perimeter.top fifth")
+               & (lean.end == "defense") & (lean.stage == "defense target") & (lean.run == head.RUN)].iloc[0]
+    sentence(f"Taking the ball is rated too low. A perimeter defender one standard deviation higher in turnovers forced "
+             f"on the attacker he is on is rated {forced['width free: mean']:.2f} too low on defense, in "
+             f"{int(forced['width free: seasons above 0'])} of 9 seasons, apart from who he guards and from his "
+             f"steals. The top fifth is about {top['mean']:.1f} too low. What his attackers score or shoot against him "
+             "adds nothing. This season's highest: Harkless, Shead, Camara, Goodwin, Cissoko, Watkins.")
     rows.append([])
     sentence("Would a fix help", True)
     sentence(f"Adding harder cover to Box Adj as a defense input improves the within-season WOWY test by "
@@ -127,6 +138,13 @@ def main() -> int:
              f"in {int(screen.seasons_better)} of {int(screen.seasons)} seasons. That is about a third of what the two "
              "defense inputs adopted in November gave over 2017 to 2026. The input can only exist from 2018 on, when "
              "the matchup tables start. Nothing is built.")
+    pair = pd.read_csv(wd.OUT / "results_screen.csv").set_index("added").loc[
+        "turnovers_forced and assignment, defense"]
+    assert bool(pair.go)
+    sentence(f"Adding turnovers forced beside harder cover takes that to {abs(float(pair.change)):.3f}: "
+             f"{abs(float(pair.z)):.1f} standard errors, better in {int(pair.seasons_better)} of {int(pair.seasons)} "
+             "seasons, the one list of 46 screened that passes. That is about half of what the two November inputs "
+             "gave over the same seasons. Nothing is built.")
     rows.append([])
     sentence("How to read the numbers", True)
     sentence("Points per 100 possessions. Too low means his team defends better with him on the floor than the ratings "
@@ -154,7 +172,9 @@ def main() -> int:
             ("Who rates well", "Who holds the top of the defensive ratings and where the stoppers stand."),
             ("How the game changes", "Pace, isolations and shot creation in the playoffs and late in close games."),
             ("Who guards whom", "Where the matchups come from: how the league pairs a defender with an attacker, how "
-                                "repeatable it is, what the tables cannot say and what has been tried with them.")):
+                                "repeatable it is, what the tables cannot say and what has been tried with them."),
+            ("Matchup results", "What attackers score, shoot and turn over against each defender, and whether the "
+                                "ratings miss it. The answer is its first five lines.")):
         wide.append(-len(rows))                    # merged from column B on
         rows.append([name, holds])
     rows.append([])
