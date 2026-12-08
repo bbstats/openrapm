@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## DONE 2026-12-08, WAITS ON THE OWNER: the wing defense study, read-only, nothing built (branch `bugfix-pass-2026-10-22`, nothing pushed)
+## IN PROGRESS 2026-12-08: experiment 147, the wing defense study's two defense inputs of Box Adj, in its test build (branch `bugfix-pass-2026-10-22`, nothing pushed)
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
@@ -98,22 +98,41 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     (z -3.00, 7 of 9, -3.20 against shuffled), the one go of 46 lists, about half of what experiment 143's two
     inputs gave over the same seasons.
 - **The third question put to him**, through the question tool: test harder cover and turnovers forced together in
-  a real build (experiment 147), look at the three-point pricing first, or stop.  **A build still needs his word.**
-- **If he says build.**  Register in `DECISIONS.md` before any result; the next experiment number is 147.  Two
-  defense inputs of Box Adj, per fold, from the fit games alone, 0 before 2018.  (1) Assignment:
-  `attackers_guarded_self_creation_per100_raw` less the
-  `self_creation_per100` of the average attacker of the opposing five over his defensive possessions
-  (`33_screen.py`, `fold_inputs`; `30_floor_or_assignment.py`, `raw_tables`).  (2) `matchup_turnovers_forced_per100`
-  at the event (`41_matchup_results.py`, `over_expected` and `defender_traits`).  They have to be wired into
-  the package's Box Adj columns per fold; the within-season test build of experiment 143 took 1 hour 12 minutes and
-  its product build about 4 hours.  A season in progress needs the matchup files each morning (`fetch_driver.py`; the
-  league's endpoint stalls after about 600 requests).  A screen's size is for go or no-go, never a promised size.
+  a real build (experiment 147), look at the three-point pricing first, or stop.  **His answer, in the tool's
+  words:** "Test both inputs (Recommended)".  That is his word for the test build, one low-priority run, and for the
+  product build tonight if and only if it wins by the rule registered beforehand; adoption and publishing stay his.
+- **Experiment 147** (`DECISIONS.md`, "Experiment 147", registered 3:28 PM before any result, with the rule and what
+  follows a win decided beforehand).  The new list `context_types_no_age_team_zones_defence_only_matchups_centred`
+  is the shipped 58 inputs an end plus `second_prior.MATCHUP_DEFENCE` on the defense end:
+  `attackers_guarded_self_creation_over_faced_per100` and `matchup_turnovers_forced_per100`, both built by
+  `data/matchups.matchup_defence_inputs` from the per-game matchup box scores of the games a rating reads, 0 before
+  2018 and on the offense end.  Off by default: the shipped setting reads neither.  The 2018-2026 matchup files are
+  copied into `data/raw/dashboards/matchups/games/`; from tomorrow the morning job's panel fills the eight matchup
+  columns of experiment 120 for those seasons again, which no shipped feature reads.
+  - Checked before the run: the package's two inputs against the values the study screened, all 108 folds of
+    2018-2026, largest gap 1.6e-14 (`47_package_inputs_check.py`); 1,184 tests pass.
+  - **The run**: `scratch/2026-12-08_wing_defense/build147.sh`, started 3:52 PM, one process at a time below normal
+    priority, about 2.5 hours: the line `wing147_line`, its check against the screen (`line147_check.py`), the full
+    build `wing147` against `rd143` with `noise_rd143` beside it and the early columns off, a drift check
+    (`drift147.py`: each fold's box-score prior against the incumbent's build of 2026-11-19, which must be equal),
+    and the year-over-year test at matched width (`matched147.py`).  Log `outputs/wing147/driver.log`, the build's
+    `outputs/wing147_chain.log`.  A step whose marker is in `outputs/wing147/done/` is skipped on a rerun: if the
+    run stopped, start it again with `nohup bash scratch/2026-12-08_wing_defense/build147.sh > /dev/null 2>&1 &`.
+    Do not edit `src/` or `scripts/experiment_chain.sh` while it runs.
+  - **Then**: read the three readings by the registered rule, record them under the registration, log row 147
+    (`scripts/checks/101_log_run.py`) and mirror it to the sheet "OpenRAPM experiments", and report to the owner
+    with the 2026 top 20 and one question.  The product build under a side name follows tonight only if the rule's
+    conditions hold; it needs new early-column sums for the new list (`openrapm early-columns --folds
+    looks_cut10_held,looks_cut25_held,looks_cut50_held --tag <tag> --line <line> --inputs <the new list>`) and
+    tenth folds.  A season in progress would need the matchup files each morning, which the morning job already
+    fetches (`openrapm data matchup-games`).
 - **Where everything is.**  Scripts `scratch/2026-12-08_wing_defense/` (git-ignored folder, committed with `git add
   -f`), outputs `outputs/wing_defense/`.  `lean.py` is the held-back read of any player trait; `23_verdicts.py`
   applies the registered rules of the first run; `36_own_target.py` refits the stopper reads on each part of the miss;
   `33_screen.py` is the direct screen with the matchup candidates.  The two reviews' probes are `review/` and
   `review2/` beside them, their logs `outputs/wing_defense/review/` and `review2/`.  The matchup files of 2018-2026
-  are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`).
+  are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`), copied for experiment 147 into
+  `data/raw/dashboards/matchups/games/`, where the package reads them.
 - **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, ten
   tabs, all written and read back ("Matchup results" is `46_sheet_results.py` with the names of
   `45_names_results.py`; a sentence merged across columns needs its row height set by hand, as that tab, "Read
