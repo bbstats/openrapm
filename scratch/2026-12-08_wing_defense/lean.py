@@ -307,7 +307,8 @@ def summarize(real: pd.DataFrame, null: pd.DataFrame | None, keys: list) -> pd.D
                 means = mine.pivot(index="draw", columns="season", values="value").mean(axis=1).to_numpy()
                 row["shuffled_mean"] = float(means.mean())
                 row["shuffled_spread"] = float(means.std(ddof=1))
-                row["against_shuffled"] = (row["mean"] - row["shuffled_mean"]) / row["shuffled_spread"]
+                row["against_shuffled"] = ((row["mean"] - row["shuffled_mean"]) / row["shuffled_spread"]
+                                           if row["shuffled_spread"] > 0 else np.nan)
         rows.append(row)
     table = pd.DataFrame(rows)
     if len(table):
