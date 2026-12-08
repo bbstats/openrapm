@@ -31,6 +31,35 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
+## IN PROGRESS 2026-12-08: the wing defense study, read-only, nothing built (branch `bugfix-pass-2026-10-22`, nothing pushed)
+
+- **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
+  research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
+  The claim, its five parts, every registered read and every result so far are in `notes/DECISIONS.md`, "The wing
+  defense problem".  His answers through the question tool: describe an assignment by
+  `attackers_guarded_self_creation_per100` ahead of `top_self_creator_guarded_share`; "investigate all threads! i don't
+  believe one way or the other."; the test cases are, for each season, the defender who guards the opponent's top
+  creator in the playoffs for each team that won a round, eight a season.
+- **Where everything is.**  Scripts `scratch/2026-12-08_wing_defense/` (git-ignored folder, committed with `git add
+  -f`), outputs `outputs/wing_defense/`.  `lean.py` is the held-back read of any player trait; `23_verdicts.py` applies
+  every registered rule to what is on disk and prints one compact table per read.
+- **The data.**  The per-game matchup files of 2018-2026 are downloaded again into `data/matchups_refetch/` by
+  `fetch_driver.py` (log `outputs/wing_defense/fetch.log`; a season is done at "<season>: finished, 0 games missing").
+  `16_after_fetch.py <download pid>` waits for each season, builds its fold traits, then runs the nine-season reads:
+  `09_matchup_lean.py`, `18_tail_lean.py`, `11_mechanism.py` (logs `matchup_lean_full.log`, `tail_lean_full.log`,
+  `mechanism_full.log`; its own log `after_fetch.log` ends "all reads done" or begins "stopped").  If either stopped,
+  start it again: both skip what is on disk.  Then `19_playoff_stoppers.py --draws=200` (the owner's test cases; a
+  season on disk under `playoff_stoppers_read/` is not read again), `21_opponent_strength.py --matchups`, and
+  `23_verdicts.py`.
+- **Done, 30 seasons, no matchup data needed** (numbers in `DECISIONS.md`): tall players, steals and blocks are not
+  over-credited on held-back regular-season games; in the playoffs a five with more steals defends better than its
+  ratings say and a five with more blocks or more height worse, inside a playoff team as well and with the opponent's
+  strength held; late in close games nothing consistent.
+- **Pending**: the nine-season verdicts on the stoppers themselves (read 1, the top-fifth and top-tenth flags, the
+  test cases, the settings, the mechanism), the audit's follow-up checks by the sign of the result, the report to the
+  owner as a Google Sheet with a plain-words first tab, and one question on what to do with the playoff result.  No
+  build without his word.
+
 ## PUBLISHED 2026-12-02: Box Adj's input `missed_games_gap` early in a season (experiment 146)
 
 - **The owner's ruling** (2026-12-01, through the question tool, on the results below): "Credit only (Recommended)".
