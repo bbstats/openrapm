@@ -194,3 +194,12 @@ def residual(y, controls, w) -> np.ndarray:
     out = np.full(len(y), np.nan)
     out[keep] = y[keep] - x[keep] @ coef
     return out
+
+
+def low_priority() -> None:
+    """Put this process below normal priority, so a daytime run stays out of the owner's way (Windows only)."""
+    try:
+        import ctypes
+        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)
+    except Exception:
+        pass

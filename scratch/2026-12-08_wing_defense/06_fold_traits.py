@@ -14,7 +14,9 @@ the fold file holds measured from the average player; the season's lowest value 
     .venv/Scripts/python scratch/2026-12-08_wing_defense/06_fold_traits.py --first=2018 --last=2026
 
 Writes outputs/wing_defense/fold_traits/<season>.parquet: repeat, fold, player_id, the eight inputs padded, the same
-eight unpadded with the suffix _raw, and matchup_possessions (his matchup possessions as a defender in the fit games).
+eight unpadded with the suffix _raw, matchup_possessions (his matchup possessions as a defender in the fit games), and
+self_creation_volume and total_creation_volume (his created shots per game in the fit games, the number the package
+ranks a team's attackers by to name its top creator).
 A season on disk is skipped; a season whose per-game files are not all on disk is skipped and named.
 """
 from __future__ import annotations
@@ -101,6 +103,11 @@ def main(argv=None) -> int:
                     frame = padded.join(raw)
                     frame["matchup_possessions"] = fit_pairs.groupby("defender_id").matchup_possessions.sum() \
                         .reindex(frame.index).fillna(0.0)
+                    # the number the package ranks a team's attackers by to name its top creator (matchups.py)
+                    played = fit_pairs.groupby("attacker_id").game_id.nunique().reindex(partners.index)
+                    per_game = partners.possessions / played / 100.0
+                    frame["self_creation_volume"] = (partners.self_creation_per100 * per_game).reindex(frame.index)
+                    frame["total_creation_volume"] = (partners.total_creation_per100 * per_game).reindex(frame.index)
                     frame.insert(0, "fold", np.int8(fold))
                     frame.insert(0, "repeat", np.int8(repeat))
                     rows.append(frame.reset_index())
