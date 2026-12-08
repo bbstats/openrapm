@@ -465,12 +465,13 @@ them that a peak season comes back down the year after, so the misses come from 
 
 ## Similar seasons, on a player's page (`similarity.py`)
 
-- **For:** under a player's seasons on the ratings page, the 10 player-seasons of other players most similar to any
-  of his seasons, the same player as often as he is near (the owner's design, 2026-10-12, shown on a Similarity page
-  of its own until 2026-12-07; the owner then: "repeats allowed... and then just the top 10").
+- **For:** under a player's seasons on the ratings page, the 10 player-seasons of other players most similar to one
+  of his seasons, his latest unless another is picked from the list beside the heading (the owner's design,
+  2026-10-12, shown on a Similarity page of its own until 2026-12-07; the owner then: "default to current season most
+  similar but a drop-down to pick other seasons").
 - **Reads:** the ratings table, each player-season's final rating and the season's games' part, `u_off` and `u_def`,
   and the season panel's inputs of the `no_career_counts` set, both sides.
-- **Writes:** `docs/data/similarity/player_seasons.json`, the pool, and `nearest.json`, each pooled player's 10.
+- **Writes:** `docs/data/similarity/player_seasons.json`, the pool, and one file per season, each player-season's 10.
 - **How:** the pool is every player-season with 1,000 or more offensive possessions in a season whose Finals are
   over. Each of the 31 inputs is standardized on the pool, and two player-seasons are as similar as the straight-line
   distance between their standardized inputs is small. Every season of the player is left out of his list. A

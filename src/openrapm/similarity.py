@@ -220,21 +220,3 @@ def own_season_ranks(distance, players, block_rows: int = 1024) -> np.ndarray:
         ranks[rows] = np.where(np.isfinite(best_own), 1.0 + nearer, np.nan)
     return ranks
 
-
-def career_nearest(seasons, season_distances, players, matches: int) -> dict:
-    """{player id: [(his row, the match's row, distance), ...]}: the `matches` nearest rows of other players to any of
-    his rows, nearest first, the same other player as often as he is near (the owner, 2026-12-07: "repeats allowed").
-    `seasons` and `season_distances` are `closest`'s lists of the same name, `players` each row's player id; a row's
-    list must hold at least `matches`, so the career's nearest are among them.  Ties go to his earlier row, then to the
-    match that comes first in the pool.
-
-    Example: his rows 4 and 9, row 4's list (7 at 1.2, 3 at 2.0) and row 9's (7 at 1.5, 2 at 1.8); with 3 matches,
-    [(4, 7, 1.2), (9, 7, 1.5), (9, 2, 1.8)]: player 7's row comes twice, near each of his seasons.
-    """
-    players = np.asarray(players)
-    pairs = {}
-    for row, player in enumerate(players.tolist()):
-        found = zip(seasons[row][:matches], season_distances[row][:matches])
-        pairs.setdefault(player, []).extend((float(near), row, int(match)) for match, near in found)
-    return {player: [(row, match, near) for near, row, match in sorted(found)[:matches]]
-            for player, found in pairs.items()}

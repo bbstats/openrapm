@@ -97,8 +97,8 @@ def test_the_ratings_page_opens_on_the_list_file_and_asks_for_the_detail_file_on
     waits = render.index("if (detail && !data.detail) {")
     assert waits < render.index("loadDetail().then(render") < render.index("let rows;")
     assert render.index("if (one) askSimilar();") < render.index("let rows;")
-    assert page.count('fetch("data/similarity/" + name)') == 1
-    assert 'Promise.all([get("player_seasons.json"), get("nearest.json")])' in page
+    assert page.count('fetch("data/similarity/player_seasons.json")') == 1
+    assert page.count("fetch(`data/similarity/${s}.json`)") == 1
     assert 'for (const reached of ["pointerenter", "focus"])' in page          # on its way before the click
 
 
@@ -139,11 +139,14 @@ def test_the_committed_list_file_carries_the_detail_files_ratings():
 
 
 def test_a_players_page_shows_his_similar_seasons_under_his_own_and_the_old_page_sends_its_links_there():
-    """The owner, 2026-12-07: the Similarity tab's lists moved under a player's seasons, his 10 nearest player-seasons
-    of other players over his whole career; the tab is gone, and its old address opens the player's page."""
+    """The owner, 2026-12-07: the Similarity tab's lists moved under a player's seasons, the 10 nearest player-seasons
+    of other players to his latest season, any other picked from a list; the tab is gone, and its old address opens the
+    player's page."""
     page = _page("index.html")
     assert page.index('<table id="table">') < page.index('<section id="similar" hidden>') < page.index("<footer>")
+    assert page.index('<section id="similar" hidden>') < page.index('<select id="sim-season" aria-label="Season">')
     assert "drawSimilar(one);" in page and "similarity.html" not in page
+    assert "season = seasons.includes(picked) ? picked : seasons[0];" in page                  # his latest
     old = _page("similarity.html")
     assert '<nav class="site">' not in old and 'location.replace("./"' in old
     assert 'to.set("season", h.get("season"))' in old and 'to.set("player", h.get("player"))' in old
