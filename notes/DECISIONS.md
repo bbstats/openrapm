@@ -17236,3 +17236,122 @@ more of its 9 seasons (the screen's own go rule), the earlier eras are as above 
 build follows tonight as he approved.  If not, the result goes to him as it stands and no product build is run.
 Adoption and publishing are his word either way.  If adopted, the morning job's fetch of each night's matchup box
 scores for the season in progress, which runs already and no model reads yet, becomes something a rating reads.
+
+### Experiment 147, the test build: result (2026-12-08, 3:52 to 6:27 PM; `scratch/2026-12-08_wing_defense/build147.sh`, `outputs/wing147/driver.log`, `outputs/wing147_chain.log`, `outputs/csv/wowy_wing147_eras.csv`; row 147; verdict the owner's)
+
+**The line.**  `wing147_line`'s sums are the screen's to 3.1e-15 over 2018-2026 and today's line's to 1.2e-16 on
+today's columns over the 30 seasons; the four new columns are 0 before 2018 (`line147_check.py`).  Its formula
+against today's line reads -0.0855 over 2018-2026, 3.00 standard errors, 7 of 9 seasons, the screen's number;
+1997-2006 +0.004 and 2007-2016 +0.007, each under one standard error.  The defense end's weights by rated season
+2018-2026, raw sign, below 0 lowering points allowed (`weights147.py`): harder cover -0.27 to -0.39 for a point of
+self-creation per 100, turnovers forced -0.41 to -0.64 for a turnover per 100 matchup possessions, the same sign in
+all nine.  Beside them in 2026's line `box_prior` goes 1.43 to 1.24, `box_prior_other_end` -0.64 to -0.83 and
+`height_in` -0.19 to -0.26.
+
+**Within-season WOWY test, check 151, against `rd143`** (below 0 is better):
+
+| system | 1997-2006 | z | 2007-2016 | z | 2017-2026 | z | all 30 | z | seasons better |
+|---|---|---|---|---|---|---|---|---|---|
+| two matchup inputs | -0.004 | -0.64 | +0.008 | +0.66 | -0.100 | -4.16 | -0.032 | -2.52 | 22 |
+| noise control | -0.031 | -3.18 | -0.010 | -0.81 | +0.004 | +0.17 | -0.012 | -1.37 | 17 |
+
+Over 2018-2026, the seasons that have the inputs (`read147.py`): -0.110, 4.49 standard errors, 8 of 9 better; by
+season 2018 -0.141, 2019 -0.161, 2020 -0.060, 2021 -0.153, 2022 -0.060, 2023 -0.242, 2024 -0.101, 2025 -0.085, 2026
++0.012.  The build read 129% of the screen's -0.085.  Over 1997-2017: +0.001, 0.2 standard errors.
+
+**The rule, applied.**  2017-2026 better by 2 standard errors or more: -0.100, 4.16, yes.  2018-2026 better in 7 or
+more of its 9 seasons: 8, yes.  1997-2006 not worse by more than the noise control's 0.031: -0.004, yes.  2007-2016
+not worse by more than its 0.010: +0.008, yes, by 0.002.  Check 63 not worse than +2: yes, below.  All hold, so the
+product build was started at 6:28 PM as registered.
+
+**Year over year, check 63, team-game error, both directions:** as built 8.6902 against 8.6900, +0.007, z +0.82,
+25 of 56; at matched width (defense multiplied 0.991 in 2017-2026, within 0.003 of 1 elsewhere) +0.002, z +0.27, 30
+of 56.  Stint level as built -0.0002, z -0.02; at matched width -0.006, z -0.68.  Not worse than +2: passes.  No
+gain.
+
+**Nothing but Box Adj differs** (`drift147.py`): the box-score prior of all 360 folds equals the incumbent's build's
+exactly, and the same games are held back.
+
+**Year over year where the inputs can act, a look after the result, not registered** (`yoy147.py`).  Of the 56
+readings only the 16 whose predicting ratings are of 2018 on can move by more than the line's other weights do.  On
+those: team-game +0.040, 1.9 standard errors over the 9 scored seasons, 6 of 16 better (+0.046, 6 of 16, at matched
+width); stint -0.026, 11 of 16 better; stint with each side rescaled -0.037, 11 of 16.  The 40 others: team-game
+-0.006, stint +0.010.  The yardstick: the noise control, a rebuild with nothing changed, reads -0.025 on the same 16
+at a nominal 2.9 standard errors, so a standard error from 9 seasons understates what a nothing does there;
+experiment 143's build read +0.016 on them.  The team-game softness is 1.6 times a nothing's size.
+
+Where it sits (`teamshift147.py`: three made-up tables, each today's ratings changed on defense in 2018-2026, and
+the fits are rough).  The new table moves whole teams' defense by a spread of 0.011 to 0.022 per 100 across the 30
+teams, the largest 0.05: the change is a new split of credit among teammates, not a move of teams, and with each
+team's move taken back out the reading is the same, +0.042.  The part of each player's move that follows harder
+cover reads +0.001 team-game, 8 of 16, and -0.026 stint, 11 of 16.  The part that follows turnovers forced reads
++0.045 team-game, 6 of 16, and 0.000 stint, 8 of 16.  The screen had read harder cover alone at -0.065 within-season,
+2.2 standard errors, 6 of 9 seasons, and turnovers forced alone at -0.021, 1.3, 6 of 9.  So harder cover carries
+the within-season gain and costs nothing year over year; turnovers forced adds about 0.02 within-season and is where
+the team-game softness sits.  Neither reading on turnovers forced is strong.  A build with harder cover alone would
+say; it is not run without the owner's word.
+
+**Who moved** (`leaders147.py`, `outputs/wing147/leaders147.log`).  Regulars of 1,000 or more possessions,
+2018-2026: defense moves a median 0.091 per 100, the ninetieth percentile 0.230, the largest 0.616; offense a median
+0.006.  1997-2017: the total a median 0.018, the largest 0.260, 134 of 6,839 by 0.1 or more.  One season's top-rated
+player changes, the two within 0.15 either way: 2020, James Harden 7.70 over Giannis Antetokounmpo 7.55, from 7.68
+and 7.69.  2026's top seven keep their order and the same 20 players are the top 20: Wembanyama 9.46 to 9.12, Jokić
+8.32 to 8.02, Gilgeous-Alexander 8.07 to 7.89; no top-20 player moves 0.5.
+
+**What the two inputs do, read from the built table.**  Across 2026's 391 regulars on defense the change correlates
++0.79 with harder cover and +0.34 with turnovers forced.  The fifteen largest rises are all guards and wings whose
+own man creates more than the average attacker they face, harder cover +0.8 to +2.5: Toumani Camara +0.58, Max Strus
++0.53, Stephon Castle +0.52, Luguentz Dort +0.51, Jaylen Wells +0.49, Nickeil Alexander-Walker +0.40, Jaden
+McDaniels +0.39, Dyson Daniels +0.31; Ausar Thompson's defense goes 3.80 to 4.10.  Twelve of the fifteen largest
+falls are big men, whose own man creates least, harder cover -0.7 to -1.3: Donovan Clingan -0.47, Ryan Kalkbrenner
+-0.41, Robert Williams III -0.36, Neemias Queta -0.35, Victor Wembanyama -0.34, Nikola Jokić -0.32.  The other three
+are Ja Morant -0.34, Gradey Dick -0.34 and DeMar DeRozan -0.30, who guard the least dangerous perimeter players.
+By height, possession-weighted, the regulars' mean move on defense: in 2026, 6-9 and over -0.13 (57% of them fall
+0.1 or more), 6-5 to 6-8 +0.04, 6-4 and under +0.06; over 2018-2026, -0.02, -0.01 and +0.04.  So over the nine
+seasons the move is inside each height group, from the easy covers to the hard ones, and not from big men to
+perimeter players; 2026, whose line weighs harder cover most (-0.38), is the season where big men give up most.  The
+study read big men as rated too low already (+0.47 on the defense target), and the group's own level in the held-back
+fit is the same before and after, +0.71.
+
+**Is the study's under-rating gone?**  (`05_extract.py --folds wing147 --out outputs/wing_defense/stints147`, then
+`lean147.py`: the study's held-back leans read again with the new build's ratings, 2018-2026, width free; a season's
+line is fitted on the seasons more than one from it, so its own held-back games are not in its weights.)
+
+| miss | trait | lean before | standard error | seasons above 0 | lean after | standard error | seasons above 0 |
+|---|---|---|---|---|---|---|---|
+| defense target | harder cover | +0.162 | 0.044 | 8 of 9 | +0.020 | 0.049 | 4 of 9 |
+| defense target | turnovers forced | +0.190 | 0.038 | 8 of 9 | +0.094 | 0.038 | 7 of 9 |
+| defense target | turnovers forced, perimeter defenders | +0.223 | 0.068 | 8 of 9 | +0.137 | 0.071 | 8 of 9 |
+| as scored | harder cover | +0.239 | 0.051 | 9 of 9 | +0.096 | 0.054 | 6 of 9 |
+| as scored | turnovers forced | +0.126 | 0.049 | 7 of 9 | +0.025 | 0.052 | 5 of 9 |
+
+The stoppers' under-rating is gone on the rating's own target and 60% gone on points as scored.  Half of the turnover
+forcers' remains on the rating's own target.
+
+**Seasons before 2018 move, and the owner was told they could not** (found 6:40 PM reading the top-rated players;
+`outputs/csv/moves147.csv`, `weights147.py --season 2015`).  The option he chose read "Seasons before 2018 cannot
+change, the matchup tables start there."  As built they do, on defense only (offense moves 0.024 at most).  Regulars
+of 1,000 or more defensive possessions, 1997-2017: 6,845 player-seasons, the median move 0.018, the ninetieth
+percentile 0.055, 123 by 0.1 or more and 121 of those in 2012-2017.  By season the median is 0.010 to 0.023 through
+2012, then 0.028 in 2013, 0.036 in 2014, 0.043 in 2015, 0.036 in 2016 and 2017; the largest is 0.21 in 2014, 0.26 in
+2015, 0.18 in 2016, 0.17 in 2017.  The largest: Ronnie Price 2015 -0.26, Charlie Villanueva 2015 +0.21, Kevin Love
+2014 +0.21, Tony Allen 2015 -0.20 (3.76 to 3.56), Ish Smith 2014 -0.19, Kevin Durant 2015 +0.19 and 2016 +0.18, Joel
+Embiid 2017 +0.17, Dirk Nowitzki 2015 +0.16.
+
+The cause.  A rated season's line is fitted on the seasons more than one from it, half-life 8, so 2015's line is
+fitted mostly on seasons of 2018 on, where the two inputs exist and the other weights move to sit beside them:
+in 2015's line `box_prior_other_end` goes -0.51 to -0.67, `box_prior` 1.66 to 1.52, `team_turnovers_on` -0.11 to
++0.20, `teammates_offence_bench` +0.01 to -0.27, `height_in` -0.28 to -0.33.  2015 has neither input, both are 0
+there, so it gets the moved weights without the inputs they were moved for.  The move follows a player's offense
+rating, correlation +0.23 over 2013-2017, since the largest moved weight is `box_prior_other_end`'s: good offensive
+players' defense rises, poor ones' falls, Tony Allen's among them.  The within-season test does not see it, 1997-2017
++0.001 at 0.2 standard errors, and the registered rule let the earlier eras move by a noise control's size, so the
+rule's result stands; the sentence shown to the owner was wrong.
+
+The repair, not built.  An input the rated season does not have is left out of that season's solve.  A season before
+2018 then solves on today's 58 columns an end, where `wing147_line`'s sums equal today's line's to 1.2e-16
+(`line147_check.py`), so it gets today's weights and today's rating, and the lines of 2018 on are untouched.  It is
+a change to `second_prior`'s line for a rated season, so it is not made while the product build runs from this
+checkout, and it wants its own run: the test build again, about 2 hours 35 minutes, and the product build, about 4
+hours.  The mirror question, whether a line of 2018 on is held back by being fitted partly on seasons without the
+inputs, is not looked at.  Both are the owner's word.

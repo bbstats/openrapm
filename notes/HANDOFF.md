@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## IN PROGRESS 2026-12-08: experiment 147, the wing defense study's two defense inputs of Box Adj, in its test build (branch `bugfix-pass-2026-10-22`, nothing pushed)
+## IN PROGRESS 2026-12-08: experiment 147, the wing defense study's two defense inputs of Box Adj: the test build passed its rule, a flaw in seasons before 2018 is found, the verdict is the owner's (branch `bugfix-pass-2026-10-22`, nothing pushed)
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
@@ -111,33 +111,48 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   columns of experiment 120 for those seasons again, which no shipped feature reads.
   - Checked before the run: the package's two inputs against the values the study screened, all 108 folds of
     2018-2026, largest gap 1.6e-14 (`47_package_inputs_check.py`); 1,184 tests pass.
-  - **The run**: `scratch/2026-12-08_wing_defense/build147.sh`, started 3:52 PM, one process at a time below normal
-    priority, about 2.5 hours: the line `wing147_line`, its check against the screen (`line147_check.py`), the full
-    build `wing147` against `rd143` with `noise_rd143` beside it and the early columns off, a drift check
-    (`drift147.py`: each fold's box-score prior against the incumbent's build of 2026-11-19, which must be equal),
-    and the year-over-year test at matched width (`matched147.py`).  Log `outputs/wing147/driver.log`, the build's
-    `outputs/wing147_chain.log`.  A step whose marker is in `outputs/wing147/done/` is skipped on a rerun: if the
-    run stopped, start it again with `nohup bash scratch/2026-12-08_wing_defense/build147.sh > /dev/null 2>&1 &`.
-    Do not edit `src/` or `scripts/experiment_chain.sh` while it runs.
-  - **The line and its check, done 4:09 PM.**  `wing147_line`'s sums are the screen's to 3.1e-15 over 2018-2026 and
-    today's line's to 1.2e-16 on today's columns over the 30 seasons.  Its own formula against today's line: -0.0855
-    over 2018-2026, 3.00 standard errors, 7 of 9 seasons, as the screen read; 2017-2026 -0.076, 2.81 standard
-    errors; 1997-2006 +0.004 and 2007-2016 +0.007, each under 1 standard error.  The defense end's weights, raw
-    sign, below 0 lowering points allowed, by rated season 2018-2026 (`weights147.py`): harder cover -0.27 to
-    -0.39, turnovers forced -0.41 to -0.64, the same sign every season.  The build started 4:09 PM.
-  - **Then**, each script written and tried beforehand: `read147.py` applies the registered rule to check 151's
-    files; `leaders147.py` gives every season's top-rated player, the 2026 top 20 and 2026's largest moves on
-    defense with each mover's two inputs; `weights147.py` the built weights; `05_extract.py --folds wing147 --out
-    outputs/wing_defense/stints147 --first=2018 --last=2026` and then `lean147.py` read the study's held-back leans
-    again on the new build's ratings, beside the incumbent's, to say whether the under-rating is gone (tried on
-    2026 with today's ratings: the study's saved values to four places).  Record the readings under the
-    registration, log row 147 (`scripts/checks/101_log_run.py`), mirror it to the sheet "OpenRAPM experiments" at
-    row 156, and report to the owner with the 2026 top 20 and one question.
-  - **The product build** under a side name follows tonight only if the rule's conditions hold:
-    `scratch/2026-12-08_wing_defense/product147.sh`, about 4 hours at four processes below normal priority: the
-    early-column sums `wing147_so_far` on the new list, the tenth folds `wing147_k10`, the full build `product147`.
-    A season in progress would need the matchup files each morning, which the morning job already fetches
-    (`openrapm data matchup-games`).
+  - **The test build, done 6:27 PM** (`scratch/2026-12-08_wing_defense/build147.sh`, 3:52 to 6:27 PM;
+    `DECISIONS.md`, "Experiment 147, the test build: result"; row 147 of `experiments/runs.csv`, row 156 of the
+    experiment sheet, verdict Pending).  Within-season against `rd143`: 2018-2026 -0.110, 4.49 standard errors, 8 of
+    9 seasons; by era 1997-2006 -0.004, 2007-2016 +0.008, 2017-2026 -0.100 at z -4.16, the noise control -0.031,
+    -0.010 and +0.004.  Every condition of the registered rule holds.  Year over year +0.007, z +0.82, 25 of 56, and
+    +0.002 at matched width: it passes and gains nothing.  On the 16 readings whose predicting ratings are of 2018
+    on, team-game +0.040 at a nominal 1.9 standard errors where the noise control reads -0.025, and stint -0.026
+    (`yoy147.py`, a look after the result).  The study's held-back leans on the new ratings (`lean147.py`): harder
+    cover +0.162 to +0.020, turnovers forced +0.190 to +0.094.  2026's top 20 are the same players, the first seven
+    in order, nobody moves 0.5; one season's top-rated player changes, 2020, Harden over Antetokounmpo by 0.15 from
+    0.01 behind.
+  - **A flaw found after the result: seasons before 2018 move** (`DECISIONS.md`, "Seasons before 2018 move, and the
+    owner was told they could not").  123 of 6,845 regulars of 1997-2017 move 0.1 or more on defense, 121 of them in
+    2012-2017, the largest 0.26 (Tony Allen 2015 -0.20), because a rated season's line is fitted on the other seasons
+    and takes the weights that moved to sit beside the two inputs without having the inputs.  The within-season test
+    does not see it (1997-2017 +0.001).  The repair, NOT built and the owner's word: an input the rated season does
+    not have is left out of that season's solve, in `second_prior`'s line for a rated season; a season before 2018
+    then gets today's weights exactly.  It wants the test build again, about 2 hours 35 minutes, and the product
+    build, about 4 hours.  Do not adopt the build as it stands without his word on this.
+  - **The product build, running since 6:28 PM** as registered: `scratch/2026-12-08_wing_defense/product147.sh`,
+    four processes below normal priority, log `outputs/wing147/product147.log`: the early-column sums
+    `wing147_so_far` (done 6:33 PM), the tenth folds `wing147_k10` (`outputs/wing147_k10.log`, about an hour), the
+    full build `product147` (`outputs/build_product147.log`, about 3 hours, to about 10:30 PM).  Markers in
+    `outputs/wing147/done/`: `so_far`, `k10`, `product147`.  If it stopped, start it again with `nohup bash
+    scratch/2026-12-08_wing_defense/product147.sh > /dev/null 2>&1 &`; it refuses between 5:30 and 7:30 AM.  Do not
+    edit `src/` or `scripts/experiment_chain.sh` while it runs.  It builds the table as it stands, with the flaw
+    above.
+  - **The question put to the owner at 7 PM**, through the question tool: which version to build for his verdict.
+    Both inputs with seasons before 2018 untouched (recommended, about 7 hours, the running build stopped since the
+    repair replaces it); harder cover alone with the same repair; both inputs as built; or leave both off.  His
+    answer is recorded below this line when it comes; without it nothing but the running build goes on.
+  - **Before any verdict**: compare every season's top-rated player and WOSA leader of the product tables with the
+    published ones (after `scratch/2026-11-19_box_adj_reads/leaders143.py`) and record it under the experiment.  An
+    adoption would follow `switch143.py` and `copy143.sh` of that folder.  A season in progress needs the matchup
+    files each morning, which the morning job already fetches (`openrapm data matchup-games`).
+  - **The result's scripts**, all in `scratch/2026-12-08_wing_defense/`: `read147.py` applies the registered rule
+    to check 151's files; `leaders147.py` gives every season's top-rated player, the 2026 top 20 and the moves
+    (`outputs/csv/leaders147.csv`, `moves147.csv`, `defense_moves147_2026.csv`); `weights147.py` the built weights,
+    `--season 2015` for a season before 2018; `05_extract.py --folds wing147 --out outputs/wing_defense/stints147
+    --first=2018 --last=2026` and then `lean147.py` the study's held-back leans on the new ratings; `yoy147.py` the
+    year-over-year test split by the predicting season; `teamshift147.py` whole teams' moves and three made-up
+    tables; `51_sheet_experiment.py` the sheet's tab "Two inputs tested".
 - **Where everything is.**  Scripts `scratch/2026-12-08_wing_defense/` (git-ignored folder, committed with `git add
   -f`), outputs `outputs/wing_defense/`.  `lean.py` is the held-back read of any player trait; `23_verdicts.py`
   applies the registered rules of the first run; `36_own_target.py` refits the stopper reads on each part of the miss;
@@ -145,8 +160,10 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `review2/` beside them, their logs `outputs/wing_defense/review/` and `review2/`.  The matchup files of 2018-2026
   are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`), copied for experiment 147 into
   `data/raw/dashboards/matchups/games/`, where the package reads them.
-- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, ten
-  tabs, all written and read back ("Matchup results" is `46_sheet_results.py` with the names of
+- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, eleven
+  tabs, the second "Two inputs tested" (`51_sheet_experiment.py`, rows and formatting in `experiment_tab.json`; a
+  season label goes in with a leading apostrophe, or the connector reads 2000-01 as a date), all written and read
+  back ("Matchup results" is `46_sheet_results.py` with the names of
   `45_names_results.py`; a sentence merged across columns needs its row height set by hand, as that tab, "Read
   me", "Stoppers vs ratings", "2026 names" and "Who guards whom" have it; the other five tabs were not checked past
   their first two rows): "Read me" (`38_sheet_readme.py`), "Test cases" (`24_sheet_tables.py`), "Stoppers

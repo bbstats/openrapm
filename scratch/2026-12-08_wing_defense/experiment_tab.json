@@ -1,0 +1,4028 @@
+{
+ "rows": [
+  [
+   "The two wing-defense inputs in a real build, December 8, 2026",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "The short answer",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "1. The pair passes the within-season WOWY test. Over 2018-2026 the error falls 0.110, which is 4.5 standard errors, and 8 of the 9 seasons are better. The quick screen had read 0.085.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2. A flaw in this build. Seasons before 2018 have no matchup tables and I said they could not change. They do, on defense: 123 of 6,845 regulars move 0.1 or more, nearly all in 2012-2017, the largest 0.26. Their test result does not change. The table near the bottom has the names, the cause and the repair.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "3. The year-over-year test does not improve. Over all 56 readings it is 0.007 worse, which is nothing. On the 16 readings that use ratings from 2018 on, the team-game error is 0.040 worse and the stint error 0.026 better. A rebuild with nothing changed reads 0.025 on those 16.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "4. The under-rating the study found is gone for harder cover: 0.16 before, 0.02 after. For turnovers forced it is halved: 0.19 before, 0.09 after.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "5. Harder cover carries the result. A rough split of each player's move puts the year-over-year softness with turnovers forced. A build with harder cover alone would settle it.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "6. Nothing is adopted or published. The full build of the pair, for every season's leaders and WOSA, was started at 6:28 PM as agreed.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "The two inputs and the two tests",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Harder cover: how much more his own man creates his own shot than the average attacker on the floor against him, per 100 possessions. In the code: attackers_guarded_self_creation_over_faced_per100.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Turnovers forced on his own man: the turnovers of the players he guarded while he guarded them, less what those players' turnover rates against everyone else predict, per 100 matchup possessions. In the code: matchup_turnovers_forced_per100.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Both come from the league's per-game matchup box scores, which start in 2017-18. Both feed Box Adj on the defense end only, and both are 0 for every earlier season.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Within-season WOWY test: ratings fitted on three quarters of a season's games are scored on the quarter held back. Year-over-year test: one season's ratings predict the seasons before and after. Below 0 is better in every table.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "The tests",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Test",
+   "Seasons or readings",
+   "Change",
+   "In standard errors",
+   "Better",
+   "Out of",
+   "Nothing-changed rebuild",
+   ""
+  ],
+  [
+   "Within-season WOWY",
+   "2018-2026, the seasons with the inputs",
+   -0.11,
+   -4.49,
+   8,
+   9,
+   0.002,
+   ""
+  ],
+  [
+   "Within-season WOWY",
+   "1997-2006",
+   -0.004,
+   -0.64,
+   7,
+   10,
+   -0.031,
+   ""
+  ],
+  [
+   "Within-season WOWY",
+   "2007-2016",
+   0.008,
+   0.66,
+   6,
+   10,
+   -0.01,
+   ""
+  ],
+  [
+   "Within-season WOWY",
+   "2017-2026",
+   -0.1,
+   -4.16,
+   9,
+   10,
+   0.004,
+   ""
+  ],
+  [
+   "Year over year, team-game error",
+   "all 56 readings",
+   0.007,
+   0.81,
+   25,
+   56,
+   0.007,
+   ""
+  ],
+  [
+   "Year over year, stint error",
+   "all 56 readings",
+   -0.0,
+   -0.02,
+   24,
+   56,
+   -0.003,
+   ""
+  ],
+  [
+   "Year over year, team-game error",
+   "the 16 readings from 2018 on",
+   0.04,
+   1.92,
+   6,
+   16,
+   -0.025,
+   ""
+  ],
+  [
+   "Year over year, stint error",
+   "the 16 readings from 2018 on",
+   -0.026,
+   -0.5,
+   11,
+   16,
+   -0.041,
+   ""
+  ],
+  [
+   "Year over year, team-game error, widths matched",
+   "all 56 readings",
+   0.002,
+   0.25,
+   30,
+   56,
+   "",
+   ""
+  ],
+  [
+   "Change is the new build's error less today's. Nothing-changed rebuild is the same reading for a rebuild of today's ratings with nothing changed, which shows how large a reading can be by chance.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Within-season WOWY by season",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Season",
+   "Change",
+   "Nothing-changed rebuild",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2017-18",
+   -0.141,
+   -0.099,
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2018-19",
+   -0.161,
+   -0.026,
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2019-20",
+   -0.06,
+   0.015,
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2020-21",
+   -0.153,
+   0.071,
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2021-22",
+   -0.06,
+   -0.111,
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2022-23",
+   -0.241,
+   0.005,
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2023-24",
+   -0.101,
+   -0.001,
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2024-25",
+   -0.084,
+   0.096,
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2025-26",
+   0.012,
+   0.071,
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Is the under-rating the study found gone?",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Miss scored on",
+   "Trait",
+   "Under-rated by, today",
+   "Standard error",
+   "Seasons above 0, of 9",
+   "Under-rated by, new build",
+   "Standard error",
+   "Seasons above 0, of 9"
+  ],
+  [
+   "The defense target",
+   "Harder cover",
+   0.162,
+   0.044,
+   8,
+   0.02,
+   0.049,
+   4
+  ],
+  [
+   "The defense target",
+   "Turnovers forced on his own man",
+   0.19,
+   0.038,
+   8,
+   0.094,
+   0.038,
+   7
+  ],
+  [
+   "The defense target",
+   "Turnovers forced, perimeter defenders only",
+   0.223,
+   0.068,
+   8,
+   0.137,
+   0.071,
+   8
+  ],
+  [
+   "Points as scored",
+   "Harder cover",
+   0.239,
+   0.051,
+   9,
+   0.096,
+   0.054,
+   6
+  ],
+  [
+   "Points as scored",
+   "Turnovers forced on his own man",
+   0.126,
+   0.049,
+   7,
+   0.025,
+   0.052,
+   5
+  ],
+  [
+   "Points as scored",
+   "Turnovers forced, perimeter defenders only",
+   0.243,
+   0.079,
+   8,
+   0.153,
+   0.083,
+   6
+  ],
+  [
+   "Under-rated by: what the held-back games say a defender one standard deviation higher in the trait is worth beyond his rating, in points per 100. A season's Box Adj weights are fitted on other seasons, so its own held-back games did not set them.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "The defense target is what the defense rating is fitted to: points allowed with opponent threes priced at the shooter's expected rate.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Which input carries what",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Input",
+   "Within-season, quick screen",
+   "Within-season, built",
+   "Year over year team-game, 16 readings",
+   "Readings better, of 16",
+   "Year over year stint, 16 readings",
+   "Readings better, of 16",
+   ""
+  ],
+  [
+   "Harder cover alone",
+   -0.065,
+   "",
+   0.001,
+   8,
+   -0.026,
+   11,
+   ""
+  ],
+  [
+   "Turnovers forced alone",
+   -0.021,
+   "",
+   0.045,
+   6,
+   -0.0,
+   8,
+   ""
+  ],
+  [
+   "The pair",
+   -0.085,
+   -0.11,
+   0.04,
+   6,
+   -0.026,
+   11,
+   ""
+  ],
+  [
+   "Quick screen is each input's own reading on the within-season WOWY test before any build. Only the pair was built.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "The year-over-year columns for one input alone come from a made-up table: today's ratings plus the part of each player's move on defense that follows that input. They are rough. A real build of harder cover alone would be exact.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2025-26 top 20",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "The same 20 players are the top 20 in both tables and the first seven keep their order. No top-20 player moves 0.5.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Player",
+   "Offense today",
+   "Offense new",
+   "Defense today",
+   "Defense new",
+   "Total today",
+   "Total new",
+   "Change"
+  ],
+  [
+   "Victor Wembanyama",
+   3.08,
+   3.08,
+   6.38,
+   6.05,
+   9.46,
+   9.12,
+   -0.34
+  ],
+  [
+   "Nikola Jokić",
+   6.45,
+   6.48,
+   1.87,
+   1.54,
+   8.32,
+   8.02,
+   -0.3
+  ],
+  [
+   "Shai Gilgeous-Alexander",
+   7.05,
+   7.07,
+   1.02,
+   0.82,
+   8.07,
+   7.89,
+   -0.18
+  ],
+  [
+   "Luka Dončić",
+   6.39,
+   6.4,
+   0.03,
+   0.13,
+   6.42,
+   6.53,
+   0.11
+  ],
+  [
+   "Kawhi Leonard",
+   5.45,
+   5.46,
+   0.81,
+   0.67,
+   6.25,
+   6.12,
+   -0.13
+  ],
+  [
+   "Giannis Antetokounmpo",
+   4.72,
+   4.73,
+   1.28,
+   1.34,
+   6.0,
+   6.07,
+   0.07
+  ],
+  [
+   "Cade Cunningham",
+   4.64,
+   4.66,
+   1.19,
+   1.23,
+   5.82,
+   5.89,
+   0.07
+  ],
+  [
+   "Jimmy Butler III",
+   3.22,
+   3.22,
+   1.73,
+   1.64,
+   4.94,
+   4.86,
+   -0.08
+  ],
+  [
+   "Bam Adebayo",
+   2.27,
+   2.28,
+   2.72,
+   2.51,
+   4.99,
+   4.78,
+   -0.21
+  ],
+  [
+   "Donovan Mitchell",
+   4.6,
+   4.61,
+   0.27,
+   0.12,
+   4.87,
+   4.73,
+   -0.14
+  ],
+  [
+   "Lauri Markkanen",
+   3.07,
+   3.06,
+   1.76,
+   1.67,
+   4.83,
+   4.73,
+   -0.1
+  ],
+  [
+   "Scottie Barnes",
+   1.82,
+   1.82,
+   2.35,
+   2.54,
+   4.17,
+   4.36,
+   0.19
+  ],
+  [
+   "Ty Jerome",
+   5.5,
+   5.5,
+   -1.43,
+   -1.34,
+   4.07,
+   4.16,
+   0.1
+  ],
+  [
+   "Ausar Thompson",
+   -0.01,
+   -0.01,
+   3.8,
+   4.1,
+   3.79,
+   4.09,
+   0.31
+  ],
+  [
+   "Donovan Clingan",
+   1.25,
+   1.25,
+   3.3,
+   2.83,
+   4.55,
+   4.07,
+   -0.47
+  ],
+  [
+   "Chet Holmgren",
+   0.92,
+   0.92,
+   3.4,
+   3.14,
+   4.32,
+   4.06,
+   -0.25
+  ],
+  [
+   "Karl-Anthony Towns",
+   2.14,
+   2.14,
+   2.07,
+   1.9,
+   4.2,
+   4.03,
+   -0.17
+  ],
+  [
+   "Alex Caruso",
+   0.74,
+   0.73,
+   3.09,
+   3.2,
+   3.83,
+   3.92,
+   0.1
+  ],
+  [
+   "Derrick White",
+   1.72,
+   1.74,
+   2.19,
+   2.17,
+   3.91,
+   3.91,
+   -0.0
+  ],
+  [
+   "Neemias Queta",
+   -0.23,
+   -0.23,
+   4.39,
+   4.04,
+   4.16,
+   3.81,
+   -0.36
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2025-26: the 15 largest rises on defense",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Regulars of 1,000 or more defensive possessions in 2025-26. The largest rises are guards and wings who take the other team's main scorer. Twelve of the fifteen largest falls are big men, whose own man creates least.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Player",
+   "Defense today",
+   "Defense new",
+   "Change",
+   "Harder cover",
+   "Turnovers forced on his own man",
+   "Defensive possessions",
+   ""
+  ],
+  [
+   "Toumani Camara",
+   0.56,
+   1.14,
+   0.58,
+   2.24,
+   1.16,
+   6045,
+   ""
+  ],
+  [
+   "Max Strus",
+   -0.94,
+   -0.41,
+   0.53,
+   1.36,
+   0.4,
+   1570,
+   ""
+  ],
+  [
+   "Stephon Castle",
+   1.31,
+   1.82,
+   0.52,
+   2.32,
+   0.23,
+   5763,
+   ""
+  ],
+  [
+   "Luguentz Dort",
+   0.39,
+   0.9,
+   0.51,
+   2.45,
+   0.51,
+   4477,
+   ""
+  ],
+  [
+   "Jaylen Wells",
+   -0.88,
+   -0.39,
+   0.49,
+   2.21,
+   0.22,
+   3787,
+   ""
+  ],
+  [
+   "Jamal Cain",
+   -1.56,
+   -1.12,
+   0.44,
+   1.14,
+   0.56,
+   1228,
+   ""
+  ],
+  [
+   "Elijah Harkless",
+   0.16,
+   0.59,
+   0.43,
+   1.47,
+   1.54,
+   1153,
+   ""
+  ],
+  [
+   "Nickeil Alexander-Walker",
+   -0.62,
+   -0.22,
+   0.4,
+   0.89,
+   0.81,
+   5950,
+   ""
+  ],
+  [
+   "Jamal Shead",
+   0.83,
+   1.22,
+   0.39,
+   1.41,
+   1.49,
+   4189,
+   ""
+  ],
+  [
+   "Jaden McDaniels",
+   0.81,
+   1.21,
+   0.39,
+   1.9,
+   0.21,
+   5685,
+   ""
+  ],
+  [
+   "Davion Mitchell",
+   0.05,
+   0.4,
+   0.35,
+   1.55,
+   0.4,
+   4247,
+   ""
+  ],
+  [
+   "Derrick Jones Jr.",
+   0.74,
+   1.08,
+   0.34,
+   1.82,
+   0.49,
+   2726,
+   ""
+  ],
+  [
+   "Kelly Oubre Jr.",
+   -0.29,
+   0.04,
+   0.32,
+   1.27,
+   0.32,
+   3960,
+   ""
+  ],
+  [
+   "Franz Wagner",
+   0.79,
+   1.11,
+   0.32,
+   0.78,
+   0.92,
+   2404,
+   ""
+  ],
+  [
+   "Dyson Daniels",
+   2.32,
+   2.63,
+   0.31,
+   2.52,
+   0.49,
+   5652,
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "2025-26: the 15 largest falls on defense",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Player",
+   "Defense today",
+   "Defense new",
+   "Change",
+   "Harder cover",
+   "Turnovers forced on his own man",
+   "Defensive possessions",
+   ""
+  ],
+  [
+   "Donovan Clingan",
+   3.3,
+   2.83,
+   -0.47,
+   -1.34,
+   -0.32,
+   4570,
+   ""
+  ],
+  [
+   "Ryan Kalkbrenner",
+   2.24,
+   1.83,
+   -0.41,
+   -1.17,
+   -0.4,
+   2993,
+   ""
+  ],
+  [
+   "Robert Williams III",
+   1.67,
+   1.31,
+   -0.36,
+   -0.96,
+   -0.38,
+   2300,
+   ""
+  ],
+  [
+   "Neemias Queta",
+   4.39,
+   4.04,
+   -0.35,
+   -1.1,
+   0.05,
+   4022,
+   ""
+  ],
+  [
+   "Ja Morant",
+   -0.44,
+   -0.78,
+   -0.34,
+   -1.51,
+   0.03,
+   1225,
+   ""
+  ],
+  [
+   "Gradey Dick",
+   -0.58,
+   -0.92,
+   -0.34,
+   -0.71,
+   -0.19,
+   2221,
+   ""
+  ],
+  [
+   "Victor Wembanyama",
+   6.38,
+   6.05,
+   -0.34,
+   -1.15,
+   0.02,
+   5324,
+   ""
+  ],
+  [
+   "Nikola Jokić",
+   1.87,
+   1.54,
+   -0.32,
+   -1.32,
+   -0.51,
+   5225,
+   ""
+  ],
+  [
+   "Mark Williams",
+   2.09,
+   1.78,
+   -0.32,
+   -1.12,
+   0.44,
+   2910,
+   ""
+  ],
+  [
+   "Jay Huff",
+   1.45,
+   1.14,
+   -0.31,
+   -1.16,
+   -0.2,
+   3581,
+   ""
+  ],
+  [
+   "Kevin Love",
+   0.05,
+   -0.25,
+   -0.3,
+   -1.04,
+   -0.53,
+   1298,
+   ""
+  ],
+  [
+   "DeMar DeRozan",
+   -1.81,
+   -2.11,
+   -0.3,
+   -1.12,
+   -0.71,
+   4956,
+   ""
+  ],
+  [
+   "Adem Bona",
+   1.67,
+   1.37,
+   -0.3,
+   -0.75,
+   0.41,
+   2740,
+   ""
+  ],
+  [
+   "Jaren Jackson Jr.",
+   3.31,
+   3.01,
+   -0.29,
+   -0.77,
+   -0.18,
+   3048,
+   ""
+  ],
+  [
+   "Kel'el Ware",
+   0.15,
+   -0.14,
+   -0.29,
+   -1.2,
+   -0.63,
+   3672,
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Mean move on defense by height",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Mean move on defense among regulars, weighted by possessions. Over the nine seasons the move is inside each height group, from the easy covers to the hard ones. 2025-26 is the season where big men give up most.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Height",
+   "Regulars, 2025-26",
+   "Mean move, 2025-26",
+   "Regulars, 2018-2026",
+   "Mean move, 2018-2026",
+   "",
+   "",
+   ""
+  ],
+  [
+   "6-9 and over",
+   108,
+   -0.13,
+   882,
+   -0.02,
+   "",
+   "",
+   ""
+  ],
+  [
+   "6-5 to 6-8",
+   178,
+   0.04,
+   1472,
+   -0.01,
+   "",
+   "",
+   ""
+  ],
+  [
+   "6-4 and under",
+   105,
+   0.06,
+   970,
+   0.03,
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Seasons before 2018: moves that should not be there",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Regulars of 1,000 or more defensive possessions, 1996-97 to 2016-17. Neither input exists in these seasons, so none of these moves has data behind it.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "The cause: a season's Box Adj weights are fitted on the other seasons, nearer ones counting more. For 2014-15 those are mostly seasons from 2018 on, where the old weights shift to make room for the two inputs. 2014-15 gets the shifted weights without the inputs. The largest shift is on the weight of a player's offense, so good offensive players' defense rises and poor ones' falls.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "The repair, not built: a season that lacks an input is fitted without it. Seasons before 2018 then keep today's weights and today's ratings exactly, and the weights of 2018 on are untouched. It needs a rebuild of about 7 hours.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Seasons",
+   "Regulars",
+   "Median move on defense",
+   "Largest move",
+   "Moved 0.1 or more",
+   "",
+   "",
+   ""
+  ],
+  [
+   "1996-97 to 2010-11",
+   4763,
+   0.015,
+   0.111,
+   2,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2011-12 to 2012-13",
+   668,
+   0.025,
+   0.155,
+   14,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2013-14 to 2014-15",
+   701,
+   0.039,
+   0.258,
+   75,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2015-16 to 2016-17",
+   713,
+   0.036,
+   0.178,
+   32,
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Player",
+   "Season",
+   "Offense today",
+   "Defense today",
+   "Defense new",
+   "Change",
+   "",
+   ""
+  ],
+  [
+   "Ronnie Price",
+   "2014-15",
+   -0.51,
+   1.16,
+   0.9,
+   -0.26,
+   "",
+   ""
+  ],
+  [
+   "Charlie Villanueva",
+   "2014-15",
+   0.84,
+   -1.89,
+   -1.68,
+   0.21,
+   "",
+   ""
+  ],
+  [
+   "Kevin Love",
+   "2013-14",
+   5.29,
+   0.61,
+   0.81,
+   0.21,
+   "",
+   ""
+  ],
+  [
+   "Tony Allen",
+   "2014-15",
+   -0.68,
+   3.76,
+   3.56,
+   -0.2,
+   "",
+   ""
+  ],
+  [
+   "Ish Smith",
+   "2013-14",
+   -1.55,
+   0.21,
+   0.02,
+   -0.19,
+   "",
+   ""
+  ],
+  [
+   "Kevin Durant",
+   "2014-15",
+   3.62,
+   0.17,
+   0.36,
+   0.19,
+   "",
+   ""
+  ],
+  [
+   "Elijah Millsap",
+   "2014-15",
+   -2.56,
+   1.08,
+   0.9,
+   -0.18,
+   "",
+   ""
+  ],
+  [
+   "Kevin Durant",
+   "2015-16",
+   5.58,
+   -0.04,
+   0.14,
+   0.18,
+   "",
+   ""
+  ],
+  [
+   "Rasual Butler",
+   "2014-15",
+   -0.94,
+   -2.12,
+   -1.95,
+   0.17,
+   "",
+   ""
+  ],
+  [
+   "Phil Pressey",
+   "2013-14",
+   -0.71,
+   -0.21,
+   -0.38,
+   -0.17,
+   "",
+   ""
+  ],
+  [
+   "Shane Larkin",
+   "2014-15",
+   -1.5,
+   -0.71,
+   -0.89,
+   -0.17,
+   "",
+   ""
+  ],
+  [
+   "Joel Embiid",
+   "2016-17",
+   0.28,
+   3.65,
+   3.82,
+   0.17,
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Top-rated player by season",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "One season changes, 2019-20: James Harden 7.70 ahead of Giannis Antetokounmpo 7.55. Today they are 7.68 and 7.69.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Season",
+   "Top-rated today",
+   "Rating today",
+   "Top-rated in the new build",
+   "Rating new",
+   "",
+   "",
+   ""
+  ],
+  [
+   "1996-97",
+   "Michael Jordan",
+   7.72,
+   "Michael Jordan",
+   7.75,
+   "",
+   "",
+   ""
+  ],
+  [
+   "1997-98",
+   "David Robinson",
+   7.09,
+   "David Robinson",
+   7.14,
+   "",
+   "",
+   ""
+  ],
+  [
+   "1998-99",
+   "David Robinson",
+   7.88,
+   "David Robinson",
+   7.91,
+   "",
+   "",
+   ""
+  ],
+  [
+   "1999-00",
+   "Shaquille O'Neal",
+   8.94,
+   "Shaquille O'Neal",
+   8.97,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2000-01",
+   "Shaquille O'Neal",
+   7.62,
+   "Shaquille O'Neal",
+   7.65,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2001-02",
+   "Tim Duncan",
+   8.8,
+   "Tim Duncan",
+   8.86,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2002-03",
+   "Kevin Garnett",
+   8.22,
+   "Kevin Garnett",
+   8.26,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2003-04",
+   "Kevin Garnett",
+   8.64,
+   "Kevin Garnett",
+   8.71,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2004-05",
+   "Manu Ginobili",
+   7.81,
+   "Manu Ginobili",
+   7.85,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2005-06",
+   "Dwyane Wade",
+   8.05,
+   "Dwyane Wade",
+   8.06,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2006-07",
+   "Tim Duncan",
+   7.07,
+   "Tim Duncan",
+   7.08,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2007-08",
+   "Chris Paul",
+   8.32,
+   "Chris Paul",
+   8.32,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2008-09",
+   "LeBron James",
+   10.91,
+   "LeBron James",
+   10.99,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2009-10",
+   "LeBron James",
+   10.11,
+   "LeBron James",
+   10.18,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2010-11",
+   "Dwight Howard",
+   6.9,
+   "Dwight Howard",
+   6.96,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2011-12",
+   "LeBron James",
+   8.18,
+   "LeBron James",
+   8.3,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2012-13",
+   "LeBron James",
+   6.97,
+   "LeBron James",
+   7.11,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2013-14",
+   "Kevin Durant",
+   6.79,
+   "Kevin Durant",
+   6.97,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2014-15",
+   "Stephen Curry",
+   8.46,
+   "Stephen Curry",
+   8.55,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2015-16",
+   "LeBron James",
+   9.14,
+   "LeBron James",
+   9.2,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2016-17",
+   "Kawhi Leonard",
+   8.76,
+   "Kawhi Leonard",
+   8.83,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2017-18",
+   "James Harden",
+   8.72,
+   "James Harden",
+   8.68,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2018-19",
+   "James Harden",
+   8.15,
+   "James Harden",
+   8.26,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2019-20",
+   "Giannis Antetokounmpo",
+   7.69,
+   "James Harden",
+   7.7,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2020-21",
+   "Nikola Jokić",
+   8.13,
+   "Nikola Jokić",
+   8.15,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2021-22",
+   "Nikola Jokić",
+   8.33,
+   "Nikola Jokić",
+   8.45,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2022-23",
+   "Nikola Jokić",
+   7.69,
+   "Nikola Jokić",
+   7.84,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2023-24",
+   "Nikola Jokić",
+   7.96,
+   "Nikola Jokić",
+   7.98,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2024-25",
+   "Nikola Jokić",
+   8.99,
+   "Nikola Jokić",
+   8.78,
+   "",
+   "",
+   ""
+  ],
+  [
+   "2025-26",
+   "Victor Wembanyama",
+   9.46,
+   "Victor Wembanyama",
+   9.12,
+   "",
+   "",
+   ""
+  ]
+ ],
+ "width": 8,
+ "requests": [
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 0,
+     "endRowIndex": 185,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "wrapStrategy": "WRAP",
+      "verticalAlignment": "TOP"
+     }
+    },
+    "fields": "userEnteredFormat.wrapStrategy,userEnteredFormat.verticalAlignment"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 0,
+     "endRowIndex": 1,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 2,
+     "endRowIndex": 3,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 10,
+     "endRowIndex": 11,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 16,
+     "endRowIndex": 17,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 17,
+     "endRowIndex": 18,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 29,
+     "endRowIndex": 30,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 30,
+     "endRowIndex": 31,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 41,
+     "endRowIndex": 42,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 42,
+     "endRowIndex": 43,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 52,
+     "endRowIndex": 53,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 53,
+     "endRowIndex": 54,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 60,
+     "endRowIndex": 61,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 62,
+     "endRowIndex": 63,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 84,
+     "endRowIndex": 85,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 86,
+     "endRowIndex": 87,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 103,
+     "endRowIndex": 104,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 104,
+     "endRowIndex": 105,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 121,
+     "endRowIndex": 122,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 123,
+     "endRowIndex": 124,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 128,
+     "endRowIndex": 129,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 132,
+     "endRowIndex": 133,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 138,
+     "endRowIndex": 139,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 152,
+     "endRowIndex": 153,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 154,
+     "endRowIndex": 155,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "textFormat": {
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat.textFormat.bold"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 0,
+     "endRowIndex": 1,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 0,
+     "endIndex": 1
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 2,
+     "endRowIndex": 3,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 2,
+     "endIndex": 3
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 3,
+     "endRowIndex": 4,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 3,
+     "endIndex": 4
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 4,
+     "endRowIndex": 5,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 4,
+     "endIndex": 5
+    },
+    "properties": {
+     "pixelSize": 67
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 5,
+     "endRowIndex": 6,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 5,
+     "endIndex": 6
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 6,
+     "endRowIndex": 7,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 6,
+     "endIndex": 7
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 7,
+     "endRowIndex": 8,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 7,
+     "endIndex": 8
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 8,
+     "endRowIndex": 9,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 8,
+     "endIndex": 9
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 10,
+     "endRowIndex": 11,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 10,
+     "endIndex": 11
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 11,
+     "endRowIndex": 12,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 11,
+     "endIndex": 12
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 12,
+     "endRowIndex": 13,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 12,
+     "endIndex": 13
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 13,
+     "endRowIndex": 14,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 13,
+     "endIndex": 14
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 14,
+     "endRowIndex": 15,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 14,
+     "endIndex": 15
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 16,
+     "endRowIndex": 17,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 16,
+     "endIndex": 17
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 27,
+     "endRowIndex": 28,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 27,
+     "endIndex": 28
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 29,
+     "endRowIndex": 30,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 29,
+     "endIndex": 30
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 41,
+     "endRowIndex": 42,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 41,
+     "endIndex": 42
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 49,
+     "endRowIndex": 50,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 49,
+     "endIndex": 50
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 50,
+     "endRowIndex": 51,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 50,
+     "endIndex": 51
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 52,
+     "endRowIndex": 53,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 52,
+     "endIndex": 53
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 57,
+     "endRowIndex": 58,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 57,
+     "endIndex": 58
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 58,
+     "endRowIndex": 59,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 58,
+     "endIndex": 59
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 60,
+     "endRowIndex": 61,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 60,
+     "endIndex": 61
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 61,
+     "endRowIndex": 62,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 61,
+     "endIndex": 62
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 84,
+     "endRowIndex": 85,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 84,
+     "endIndex": 85
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 85,
+     "endRowIndex": 86,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 85,
+     "endIndex": 86
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 103,
+     "endRowIndex": 104,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 103,
+     "endIndex": 104
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 121,
+     "endRowIndex": 122,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 121,
+     "endIndex": 122
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 122,
+     "endRowIndex": 123,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 122,
+     "endIndex": 123
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 128,
+     "endRowIndex": 129,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 128,
+     "endIndex": 129
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 129,
+     "endRowIndex": 130,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 129,
+     "endIndex": 130
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 130,
+     "endRowIndex": 131,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 130,
+     "endIndex": 131
+    },
+    "properties": {
+     "pixelSize": 67
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 131,
+     "endRowIndex": 132,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 131,
+     "endIndex": 132
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 152,
+     "endRowIndex": 153,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 152,
+     "endIndex": 153
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "mergeCells": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 153,
+     "endRowIndex": 154,
+     "startColumnIndex": 0,
+     "endColumnIndex": 8
+    },
+    "mergeType": "MERGE_ALL"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 153,
+     "endIndex": 154
+    },
+    "properties": {
+     "pixelSize": 25
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 17,
+     "endIndex": 18
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 30,
+     "endIndex": 31
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 42,
+     "endIndex": 43
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 53,
+     "endIndex": 54
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 62,
+     "endIndex": 63
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 86,
+     "endIndex": 87
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 104,
+     "endIndex": 105
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 123,
+     "endIndex": 124
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 132,
+     "endIndex": 133
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 138,
+     "endIndex": 139
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "ROWS",
+     "startIndex": 154,
+     "endIndex": 155
+    },
+    "properties": {
+     "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 18,
+     "endRowIndex": 27,
+     "startColumnIndex": 2,
+     "endColumnIndex": 4
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.000"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 18,
+     "endRowIndex": 27,
+     "startColumnIndex": 4,
+     "endColumnIndex": 6
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 18,
+     "endRowIndex": 27,
+     "startColumnIndex": 6,
+     "endColumnIndex": 7
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.000"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 31,
+     "endRowIndex": 40,
+     "startColumnIndex": 1,
+     "endColumnIndex": 3
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.000"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 43,
+     "endRowIndex": 49,
+     "startColumnIndex": 2,
+     "endColumnIndex": 4
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.000"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 43,
+     "endRowIndex": 49,
+     "startColumnIndex": 4,
+     "endColumnIndex": 5
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 43,
+     "endRowIndex": 49,
+     "startColumnIndex": 5,
+     "endColumnIndex": 7
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.000"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 43,
+     "endRowIndex": 49,
+     "startColumnIndex": 7,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 54,
+     "endRowIndex": 57,
+     "startColumnIndex": 1,
+     "endColumnIndex": 4
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.000"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 54,
+     "endRowIndex": 57,
+     "startColumnIndex": 4,
+     "endColumnIndex": 5
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 54,
+     "endRowIndex": 57,
+     "startColumnIndex": 5,
+     "endColumnIndex": 6
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.000"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 54,
+     "endRowIndex": 57,
+     "startColumnIndex": 6,
+     "endColumnIndex": 7
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 63,
+     "endRowIndex": 83,
+     "startColumnIndex": 1,
+     "endColumnIndex": 8
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.00"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 87,
+     "endRowIndex": 102,
+     "startColumnIndex": 1,
+     "endColumnIndex": 6
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.00"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 87,
+     "endRowIndex": 102,
+     "startColumnIndex": 6,
+     "endColumnIndex": 7
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 105,
+     "endRowIndex": 120,
+     "startColumnIndex": 1,
+     "endColumnIndex": 6
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.00"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 105,
+     "endRowIndex": 120,
+     "startColumnIndex": 6,
+     "endColumnIndex": 7
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 124,
+     "endRowIndex": 127,
+     "startColumnIndex": 1,
+     "endColumnIndex": 2
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 124,
+     "endRowIndex": 127,
+     "startColumnIndex": 2,
+     "endColumnIndex": 3
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.00"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 124,
+     "endRowIndex": 127,
+     "startColumnIndex": 3,
+     "endColumnIndex": 4
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 124,
+     "endRowIndex": 127,
+     "startColumnIndex": 4,
+     "endColumnIndex": 5
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.00"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 133,
+     "endRowIndex": 137,
+     "startColumnIndex": 1,
+     "endColumnIndex": 2
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 133,
+     "endRowIndex": 137,
+     "startColumnIndex": 2,
+     "endColumnIndex": 4
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.000"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 133,
+     "endRowIndex": 137,
+     "startColumnIndex": 4,
+     "endColumnIndex": 5
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 139,
+     "endRowIndex": 151,
+     "startColumnIndex": 2,
+     "endColumnIndex": 6
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.00"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 155,
+     "endRowIndex": 185,
+     "startColumnIndex": 2,
+     "endColumnIndex": 3
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.00"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 147147,
+     "startRowIndex": 155,
+     "endRowIndex": 185,
+     "startColumnIndex": 4,
+     "endColumnIndex": 5
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "numberFormat": {
+       "type": "NUMBER",
+       "pattern": "0.00"
+      }
+     }
+    },
+    "fields": "userEnteredFormat.numberFormat"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "COLUMNS",
+     "startIndex": 0,
+     "endIndex": 1
+    },
+    "properties": {
+     "pixelSize": 270
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 147147,
+     "dimension": "COLUMNS",
+     "startIndex": 1,
+     "endIndex": 8
+    },
+    "properties": {
+     "pixelSize": 120
+    },
+    "fields": "pixelSize"
+   }
+  }
+ ],
+ "bold": [
+  0,
+  2,
+  10,
+  16,
+  29,
+  41,
+  52,
+  60,
+  84,
+  103,
+  121,
+  128,
+  152
+ ],
+ "heads": [
+  17,
+  30,
+  42,
+  53,
+  62,
+  86,
+  104,
+  123,
+  132,
+  138,
+  154
+ ],
+ "wide": [
+  0,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  10,
+  11,
+  12,
+  13,
+  14,
+  16,
+  27,
+  29,
+  41,
+  49,
+  50,
+  52,
+  57,
+  58,
+  60,
+  61,
+  84,
+  85,
+  103,
+  121,
+  122,
+  128,
+  129,
+  130,
+  131,
+  152,
+  153
+ ]
+}
