@@ -43,7 +43,7 @@ from openrapm.data.ingest import game_table, load_gamelog, played_phases  # noqa
 from openrapm.data.matchups import top_creators  # noqa: E402
 
 SLOTS_H, SLOTS_A = [f"h{k}" for k in range(1, 6)], [f"a{k}" for k in range(1, 6)]
-GAMES, PAIRS = wd.OUT / "player_games", wd.OUT / "pair_games"
+GAMES, PAIRS, TOPS = wd.OUT / "player_games", wd.OUT / "pair_games", wd.OUT / "top_pairs"
 RATES = ("steals", "blocks", "fouls", "deflections", "contested_shots", "charges")
 
 
@@ -143,7 +143,9 @@ def build(season: int, cfg: dict) -> tuple:
     table["usual_top_steady"] = table.opponent_id.map(steady).fillna(False).to_numpy()
     table["usual_top_out"] = [(g, t) not in played_usual for g, t in zip(table.game_id, table.opponent_id)]
     by_pair["season"] = season
-    return table, by_pair
+    on_top = pairs[pairs.on_top == 1][["game_id", "attacker_id", "defender_id", "poss", "points", "team_points", "fga",
+                                       "fgm", "fg3a", "fta", "turnovers", "assists", "blocks", "shooting_fouls"]]
+    return table, by_pair, on_top.assign(season=season)
 
 
 def absorb(columns: np.ndarray, groups: list, w: np.ndarray, rounds: int = 500, tol: float = 1e-9) -> np.ndarray:
@@ -182,7 +184,7 @@ def fit(table: pd.DataFrame, target: str, terms: list, levels: list, weight: str
                          "mean_of_target": float(np.average(rows[target], weights=w))})
 
 
-def readings(games: pd.DataFrame, pairs: pd.DataFrame) -> None:
+def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame) -> None:
     pd.set_option("display.width", 250)
     games = games[(games.def_poss >= 10) & (games.matchup_poss > 0)].copy()
     games["player_season"] = games.player_id.astype(str) + "|" + games.season.astype(str)
@@ -210,12 +212,19 @@ def readings(games: pd.DataFrame, pairs: pd.DataFrame) -> None:
     print("\n== A. The same defender against the same game's teammates: each rate per 100 defensive possessions on his "
           "share of matchup possessions on the opposing top creator (coefficient: a share of 1 against 0)")
     out = []
+    games["share_x_stopper"] = games.share * games.stopper
     for label, part in (("everyone", games), ("guards the small or the middle", games[games.group.isin(
-            ["guards the small", "guards the middle"])]), ("stoppers", games[games.stopper == 1])):
+            ["guards the small", "guards the middle"])])):
         for rate in RATES:
             for terms in (["share"], ["share", "floor_share"]):
                 got = fit(part, f"{rate}_per100", terms, ["player_season", "team_game"], "def_poss", "player_season")
                 out.append(got[got.term == "share"].assign(who=label, beside=" + ".join(terms[1:]) or "nothing"))
+    for rate in RATES:
+        # the stoppers' own slope: the share's coefficient for them is the sum of the two terms
+        got = fit(games[games.fifth.notna()], f"{rate}_per100", ["share", "share_x_stopper", "floor_share"],
+                  ["player_season", "team_game"], "def_poss", "player_season")
+        out.append(got[got.term == "share_x_stopper"].assign(who="stoppers minus the other regulars",
+                                                             beside="share + floor_share"))
     a = pd.concat(out, ignore_index=True)
     a["at_a_share_of_0.30"] = 0.30 * a.coefficient
     print(a[["who", "target", "beside", "coefficient", "standard_error", "in_standard_errors", "at_a_share_of_0.30",
@@ -261,6 +270,40 @@ def readings(games: pd.DataFrame, pairs: pd.DataFrame) -> None:
         out.append(got)
     print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
 
+    print("\n== D. The same top creator: per 100 matchup possessions when a stopper guards him against when another "
+          "regular does (a level for every top creator's season)")
+    tops = tops[tops.poss > 0].merge(regular[["season", "player_id", "fifth", "season_share"]]
+                                     .rename(columns={"player_id": "defender_id"}), on=["season", "defender_id"])
+    tops["stopper"] = (tops.fifth == 5).astype(float)
+    tops["attacker_season"] = tops.attacker_id.astype(str) + "|" + tops.season.astype(str)
+    tops["defender_season"] = tops.defender_id.astype(str) + "|" + tops.season.astype(str)
+    out = []
+    for event in ("points", "team_points", "fga", "fta", "turnovers", "assists"):
+        tops[f"{event}_per100"] = 100.0 * tops[event] / tops.poss
+        got = fit(tops, f"{event}_per100", ["stopper"], ["attacker_season"], "poss", "defender_season")
+        out.append(got)
+    print(f"matchup possessions on top creators by regulars: {tops.poss.sum():,.0f}, by stoppers "
+          f"{tops[tops.stopper == 1].poss.sum():,.0f}")
+    print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
+
+    print("\n== E. Do stoppers take more of the assignment in the playoffs?  The share of matchup possessions on the "
+          "opposing top creator, players in both phases")
+    both = games[games.fifth.notna()].groupby(["season", "player_id", "stopper", "phase"]).apply(
+        lambda g: pd.Series({"share": g.on_top_poss.sum() / g.matchup_poss.sum(),
+                             "floor_share": g.shared.sum() / g.def_poss.sum(), "def_poss": g.def_poss.sum()}),
+        include_groups=False).unstack("phase")
+    if ("def_poss", "PO") not in both.columns:
+        return
+    both = both[(both[("def_poss", "PO")] >= 200) & (both[("def_poss", "RS")] >= 1000)]
+    for flag, part in both.groupby(level="stopper"):
+        w = part[("def_poss", "PO")]
+        diff = part[("share", "PO")] - part[("share", "RS")]
+        floor = part[("floor_share", "PO")] - part[("floor_share", "RS")]
+        print(f"  {'stoppers' if flag == 1 else 'other regulars'}: {len(part)} player-seasons; share regular season "
+              f"{np.average(part[('share', 'RS')], weights=w):.3f}, playoffs {np.average(part[('share', 'PO')], weights=w):.3f}, "
+              f"difference {np.average(diff, weights=w):+.3f} (standard error {diff.std(ddof=1) / np.sqrt(len(diff)):.3f}); "
+              f"floor share difference {np.average(floor, weights=w):+.3f}")
+
 
 def main(argv=None) -> int:
     use_utf8()
@@ -271,6 +314,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     GAMES.mkdir(parents=True, exist_ok=True)
     PAIRS.mkdir(parents=True, exist_ok=True)
+    TOPS.mkdir(parents=True, exist_ok=True)
     cfg = wd.config()
     started = time.time()
     for season in range(args.first, args.last + 1):
@@ -283,16 +327,18 @@ def main(argv=None) -> int:
         if wanted - on_disk:
             print(f"  {season}: {len(wanted - on_disk)} of {len(wanted)} games have no matchup file yet, skipped")
             continue
-        table, by_pair = build(season, cfg)
-        table.to_parquet(GAMES / f"{season}.parquet", index=False)
+        table, by_pair, on_top = build(season, cfg)
         by_pair.to_parquet(PAIRS / f"{season}.parquet", index=False)
+        on_top.to_parquet(TOPS / f"{season}.parquet", index=False)
+        table.to_parquet(GAMES / f"{season}.parquet", index=False)
         print(f"  {season}: {len(table):,} player-games ({time.time() - started:.0f}s)", flush=True)
     files = sorted(GAMES.glob("*.parquet"))
     if not files:
         return 0
     games = pd.concat([pd.read_parquet(p) for p in files], ignore_index=True)
     pairs = pd.concat([pd.read_parquet(PAIRS / p.name) for p in files], ignore_index=True)
-    readings(games, pairs)
+    tops = pd.concat([pd.read_parquet(TOPS / p.name) for p in files], ignore_index=True)
+    readings(games, pairs, tops)
     return 0
 
 
