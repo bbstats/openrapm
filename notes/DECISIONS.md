@@ -16109,3 +16109,26 @@ team with its own level there as in the playoff fit.  *Rule*: the result stands 
 stays positive and beyond 2 standard errors in each; it is about the playoffs and not about good teams meeting if the
 placebo's contrast is under half the playoffs' and within 2 standard errors of 0.  The script's first row set, all
 rows, must give 22's numbers.
+
+**Result, 11:55 AM** (`outputs/wing_defense/playoff_checks.log`, about 1 minute).  All rows gives 22's numbers to the
+last digit.  The contrast, points per 100:
+
+| rows | fit | contrast | standard error | seasons above 0 of 30 | 1997-2006 | 2007-2016 | 2017-2026 |
+|---|---|---|---|---|---|---|---|
+| all rows | inside a playoff team | +0.868 | 0.238 | 22 | +1.162 | +0.338 | +1.106 |
+| no garbage time | inside a playoff team | +0.949 | 0.248 | 24 | +1.182 | +0.513 | +1.151 |
+| margin under 15 | inside a playoff team | +1.053 | 0.249 | 24 | +1.213 | +0.623 | +1.322 |
+| placebo | inside a playoff team | -0.171 | 0.135 | 13 | -0.264 | -0.302 | +0.054 |
+| all rows | as 15 fits it | +0.623 | 0.224 | 19 | +0.696 | +0.299 | +0.873 |
+| no garbage time | as 15 fits it | +0.594 | 0.232 | 22 | +0.686 | +0.356 | +0.739 |
+| margin under 15 | as 15 fits it | +0.639 | 0.238 | 20 | +0.693 | +0.318 | +0.907 |
+| placebo | as 15 fits it | -0.284 | 0.115 | 8 | -0.305 | -0.501 | -0.047 |
+
+- The result stands against garbage time and against blowouts: the contrast grows as they are dropped, to 3.8 and 4.2
+  standard errors inside a playoff team, 24 of 30 seasons.  Each alone inside a playoff team with blowouts dropped:
+  steals +0.619, standard error 0.162, 23 of 30; blocks -0.600, 0.171, 6 of 30 above 0; height -0.738, 0.207, 9 of 30.
+- It is about the playoffs.  When two playoff teams meet in the regular season, 27.7% of its possessions, the contrast
+  has the other sign: -0.171 inside a team, within 2 standard errors of 0, and -0.284 as 15 fits it, 2.5 standard
+  errors on the other side.  Height carries it: a tall five is worth 0.32 to 0.36 more than rated in those games, 3 to
+  3.5 standard errors, 20 to 21 of 30 seasons, where in the playoffs it is worth 0.35 less.  The playoffs reverse what
+  the regular season shows against good teams.
