@@ -16147,3 +16147,26 @@ With the defense column alone in the fit 0.988.  The sizes applied ranged over t
 +0.328 for steals, -0.324 to -0.173 for blocks and -0.441 to -0.252 for height.  So the playoff result holds in
 seasons it was not fitted on, at its full size.  The offense end's slope, the same three traits of the attacking
 five, is 0.871 with a standard error of 0.442 and by era 2.291, 1.278, -0.955: not established.
+
+### The wing defense problem: is the stoppers' lean about who he guards or who he is on the floor against, registered (2026-12-08, 12:29 PM, before its result; `30_floor_or_assignment.py`)
+
+The opponent-strength read on the matchup traits finished first of the nine-season reads and its base lean is
+positive: `attackers_guarded_self_creation_per100` +0.299 a standard deviation of one player, standard error 0.049,
+8 of 9 seasons, 4.1 against shuffled; `top_self_creator_guarded_share` +0.249, 0.046, 9 of 9, 3.5.  Before that is
+called an under-rating of stoppers it has to survive the attack this section registers.  A defender's
+`attackers_guarded_self_creation_per100` is high for two reasons: his minutes come against fives that hold a lot of
+self-creation (a starter, against starters), and among the five attackers on the floor he is given the one with the
+most.  Only the second is the stopper of the narrative.  Per fold, from the fit games alone: **faced**, over his
+defensive possessions the `self_creation_per100` of the average attacker of the opposing five (stints alone, so
+1997-2026); **guarded**, `attackers_guarded_self_creation_per100_raw`; **assignment**, guarded minus faced.  Two
+rivals beside them: `games_started_share` (starters against the bench) and the box score's inputs (steals, blocks,
+fouls, defensive rebounds, height).  The same held-back lean, both width runs, 100 shuffled copies of the three
+study traits, the rivals left real.
+
+*Rule.*  With faced and assignment in one fit: the lean is **the stopper's** when assignment is positive beyond 2
+standard errors, in 7 or more of 9 seasons and beyond 2 against shuffled in both width runs; it is **the
+opposition's** when faced meets that and assignment does not; **both** when both do.  It is **starters against the
+bench** when the surviving term falls inside 2 standard errors of 0 with `games_started_share` beside it.  The offense
+end of the same fits is the placebo: a defender's assignment has no reason to make his five score more than rated, so
+an offense lean of the same size as the defense one says the trait marks who plays against whom and not how he
+defends.  Faced alone is read over all 30 seasons with its eras.
