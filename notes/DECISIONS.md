@@ -17182,3 +17182,57 @@ promised size (experiment 146: screened -1.15, built -0.45).
   take the finding away, and have no shuffled copies.  The secondaries carry no registered verdict.
 - Nothing is built.  A build is the owner's call and would be experiment 147: two defense inputs of Box Adj that
   exist from 2017-18, with the daily job fetching each night's matchup tables for the season in progress.
+
+## Experiment 147: harder cover and turnovers forced on his own man, two defense inputs of Box Adj (the owner, 2026-12-08, through the question tool, on the matchup read: "Test both inputs (Recommended)"; registered 3:28 PM before any result)
+
+**The owner's word.**  The question gave him the read's result (points and shots not missed; turnovers forced on his
+own man +0.22 among the perimeter defenders, 8 of 9 seasons; the pair's screen) and three options.  He picked "Test
+both inputs (Recommended)", described to him as: "About 3 hours to the real within-season WOWY answer: harder cover
+and turnovers forced added to Box Adj on defense, 2018 on, one low-priority run.  Seasons before 2018 cannot change,
+the matchup tables start there.  If it wins, the full build follows tonight, about 4 hours, for the year-over-year
+test and the 2026 top 20.  Nothing is published without your word."  Two things in that description were loose, and
+are corrected here before any result:
+- The build named there is the experiment chain, which gives the within-season test, the year-over-year test and
+  the 2026 top 20 together.  What follows tonight if it wins is the product build under a side name, for every
+  season's leaders and WOSA.
+- A season before 2018 reads 0 in both inputs, but its line is fitted with the seasons from 2018 among its training
+  seasons, so its other weights can move a little.  The screen's 30-season mean, -0.026, is 9/30 of -0.085, so the
+  net there was nothing.
+
+**The change.**  A new list for Box Adj's line, `context_types_no_age_team_zones_defence_only_matchups_centred`:
+today's 58 inputs an end, then two read on the defense end alone (`second_prior.MATCHUP_DEFENCE`).  Both come from
+the league's per-game matchup box scores of the games a rating reads: a fold's fit games, the whole season for a
+full rating.  Both read 0 for every player of a season before 2018 and on the offense end; a player without one
+stands at the mean of the players who have it, as the screen filled them.
+- `attackers_guarded_self_creation_over_faced_per100`, the study's "assignment": the self-creation per 100 of the
+  attackers he guarded, weighted by matchup possessions and unpadded, less the self-creation of the average attacker
+  of the fives he defended against, weighted by his defensive possessions.
+- `matchup_turnovers_forced_per100`, at the event: the turnovers his attackers committed while matched with him,
+  less what each attacker's rate against everyone else expects of those matchup possessions (the attacker's rate
+  padded by 50 matchup possessions at the league's rate), per 100 matchup possessions, padded as the package pads
+  its matchup inputs.
+
+Both are as screened (`33_screen.py`, `41_matchup_results.py`, `43_results_screen.py`): the assignment unpadded, the
+turnovers padded.  Off by default; everything else as `rd143`.  The per-game matchup files of 2018-2026, fetched
+again this morning into `data/matchups_refetch/`, are copied into `data/raw/dashboards/matchups/games/`, where the
+package reads them and where they were before 2026-11-16.  With them there a panel or fold of 2018-2026 also fills
+experiment 120's eight matchup columns, which no rating reads.
+
+**The build** (`scratch/2026-12-08_wing_defense/build147.sh`): the line `wing147_line` from `rebuilt_base`'s
+held-back games; its sums checked against the screen's over the same columns, and its formula against the screen's
+-0.085; then the chain `wing147` against `rd143` with `noise_rd143` beside it, the early columns off for it (their
+sums are written for today's 58 inputs, and a finished season never reads them); then the year-over-year test with
+each side's width matched to the incumbent's.  One low-priority run in the daytime.
+
+**The readings and the rule**, as for every build, with one difference stated now.  Check 151 by era against
+`rd143`, read beside `noise_rd143` (-0.031 in 1997-2006, z -3.18; -0.012 over the 30).  The inputs are 0 before 2018,
+so the rule here is: 2017-2026 better, and 1997-2006 and 2007-2016 not worse by more than the noise control reads
+there.  Check 63 not worse than a paired z of +2, as built and at matched width.  Every season's top-rated player in
+both tables and the 2026 top 20.  A screen's size is no promise: experiment 143's build kept 97% of its read,
+experiment 146's 39%; two thirds of -0.085 over 2018-2026 would be about -0.05 in 2017-2026.
+
+**What follows, decided now.**  If 2017-2026 is better by 2 standard errors or more, 2018-2026 is better in 7 or
+more of its 9 seasons (the screen's own go rule), the earlier eras are as above and check 63 passes, the product
+build follows tonight as he approved.  If not, the result goes to him as it stands and no product build is run.
+Adoption and publishing are his word either way.  If adopted, the morning job's fetch of each night's matchup box
+scores for the season in progress, which runs already and no model reads yet, becomes something a rating reads.
