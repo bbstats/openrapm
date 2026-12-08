@@ -163,9 +163,44 @@ def models(teams: list) -> dict:
             + ["top_on.sum_off", "top_on.sum_def", "top_on.flag"]}
 
 
+def own_numbers(data, mine: pd.DataFrame) -> pd.DataFrame:
+    """Each listed player's own held-back number: in each repeat (every game of the season held back once), weighted
+    least squares of the miss on his presence in the defending five and in the attacking five, all the season's listed
+    players at once, beside the free terms of the width-free run.  The coefficient is the mean of the three repeats;
+    the standard error is the mean of the three (the repeats hold the same games), from the fit's own residual spread
+    with a stint's variance taken as one over its possessions."""
+    players = mine.player_id.to_numpy(np.int64)
+    sizes = np.cumsum([0] + [len(f.w) for f in data.folds])
+    y, free = data.y["shipped"], data.free["shipped"]
+    coefficients, errors, possessions = [], [], np.zeros(len(players))
+    for repeat in sorted({f.repeat for f in data.folds}):
+        blocks, rows = [], []
+        for k, f in enumerate(data.folds):
+            if f.repeat != repeat:
+                continue
+            on_d = (f.stints[lean.SLOTS["d"]].to_numpy(np.int64)[:, :, None] == players).any(axis=1).astype(float)
+            on_o = (f.stints[lean.SLOTS["o"]].to_numpy(np.int64)[:, :, None] == players).any(axis=1).astype(float)
+            possessions += (on_d * f.w[:, None]).sum(axis=0)
+            blocks.append(f.project(np.column_stack([on_d, on_o])))
+            rows.append(np.arange(sizes[k], sizes[k + 1]))
+        rows = np.concatenate(rows)
+        z = np.column_stack([np.vstack(blocks), free[rows]])
+        w = data.w[rows]
+        gram = (z * w[:, None]).T @ z
+        inverse = np.linalg.pinv(gram)
+        beta = inverse @ ((z * w[:, None]).T @ y[rows])
+        spread = np.sum(w * (y[rows] - z @ beta) ** 2) / (len(rows) - z.shape[1])
+        coefficients.append(-beta[:len(players)])                          # the study's sign, defense end
+        errors.append(np.sqrt(spread * np.diag(inverse)[:len(players)]))
+    return pd.DataFrame({"season": data.season, "player_id": players,
+                         "held_back_points_better_than_rated": np.mean(coefficients, axis=0),
+                         "held_back_standard_error": np.mean(errors, axis=0),
+                         "held_back_defensive_possessions": possessions / len(coefficients)})
+
+
 def read(table: pd.DataFrame, seasons, draws: int) -> tuple:
     rng = np.random.default_rng(SEED)
-    real, control = [], []
+    real, control, own = [], [], []
     started = time.time()
     for season in seasons:
         mine = table[table.season == season]
@@ -177,6 +212,7 @@ def read(table: pd.DataFrame, seasons, draws: int) -> tuple:
         chosen = set(mine.player_id)
         columns = columns_from(lambda k, fold: np.isin(fold.ids, list(chosen)).astype(float), fixed, teams)
         real += m09.signed(data.fit(columns, models(teams)), season=season)
+        own.append(own_numbers(data, mine))
         # the seven most-used playoff defenders of each team, by their defensive possessions in the held-back stints
         used = {}
         for row in mine.itertuples():
@@ -193,7 +229,7 @@ def read(table: pd.DataFrame, seasons, draws: int) -> tuple:
             columns = columns_from(lambda k, fold: np.isin(fold.ids, list(drawn)).astype(float), fixed, teams)
             control += m09.signed(data.fit(columns, models(teams)), season=season, draw=draw)
         print(f"  {season}: read ({time.time() - started:.0f}s)", flush=True)
-    return pd.DataFrame(real), pd.DataFrame(control)
+    return pd.DataFrame(real), pd.DataFrame(control), pd.concat(own, ignore_index=True)
 
 
 def main(argv=None) -> int:
@@ -230,7 +266,17 @@ def main(argv=None) -> int:
     if args.no_read:
         return 0
     with one_thread():
-        real, control = read(table, seasons, args.draws)
+        real, control, own = read(table, seasons, args.draws)
+    table = table.merge(own, on=["season", "player_id"], how="left")
+    table.drop(columns="rotation").to_csv(wd.OUT / "playoff_stoppers.csv", index=False)
+    print("\n== each player's own held-back number (rough: one player's standard error is beside it)")
+    print(table[["season", "team", "player_name", "rating_def", "held_back_points_better_than_rated",
+                 "held_back_standard_error", "held_back_defensive_possessions"]].round(2).to_string(index=False))
+    precision = 1.0 / table.held_back_standard_error ** 2
+    pooled = np.average(table.held_back_points_better_than_rated, weights=precision)
+    print(f"their precision-weighted mean {pooled:+.3f}, standard error {1.0 / np.sqrt(precision.sum()):.3f}; plain "
+          f"mean {table.held_back_points_better_than_rated.mean():+.3f}; above 0: "
+          f"{(table.held_back_points_better_than_rated > 0).sum()} of {len(table)}")
     real.to_csv(wd.OUT / "playoff_stoppers_lean_seasons.csv", index=False)
     control.to_parquet(wd.OUT / "playoff_stoppers_lean_control.parquet", index=False)
     keys = ["stage", "run", "model", "trait", "what", "end"]

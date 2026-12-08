@@ -15766,3 +15766,41 @@ bound is the flag's lean plus 2 standard errors, in points per 100 for one flagg
 2026 read at 0.95 to 0.98 of its size with the right sign, planted on every held-back stint and in each of the three
 settings alone, where it lands in the setting's difference and not outside it (`17_planted.py`; the fold's trait
 correlates 0.97 to 0.99 with the whole season's).
+
+**The owner's answers of 2026-12-08, 10:10 AM, and the reads they add.**  Three things asked through the question
+tool.  (1) The reading of his note is right: "Yes, who he guards".  (2) Which result would settle that stoppers are
+under-rated (all held-back games; playoffs only; the top creator on the floor; the top 30 being big men):
+"investigate all threads! i don't believe one way or the other."  So no read leads; each is reported with its own
+verdict.  (3) The named test cases: "for each season, take the player who 'guards the opponents highest self creator'
+in the playoffs, for any team that made it out of the first round. so you should have 8 players for each season."
+
+*His test cases, as built* (`19_playoff_stoppers.py`): for each season 2018-2026 and each team with a game in the
+second round, the defender with the most matchup possessions on the opposing top creator over all of the team's
+playoff games, the top creator named game by game by the package's rule from whole-season self-created shots per
+game.  72 player-seasons.  For each: the creators he guarded, his share of his team's matchup time on them, his
+defensive rating with its three parts, where it stands among the season's regulars, and his own held-back number
+(rough: one player-season's standard error is near 2 points per 100).
+
+*The read on them*: read 1's fit with the count of these players on the floor in place of the summed trait, on every
+held-back stint; free to differ on playoff stints; free to differ when the attacking five holds its top creator.  The
+list brings two things the other reads do not have.  The teams are in it because they won a round, so their playoff
+results beat their ratings whoever is on the floor: each playoff team's own playoff level is free on both ends in the
+playoff fit, and the fit without those levels is printed beside it.  And the player is named from the playoff
+matchups themselves, held-back games among them, so a coach who moves the assignment off a defender who is being
+scored on leaves in the list the one who held up: the list's playoff difference can lean positive for that reason
+alone and is read as an upper bound; the regular-season stints, 94% of the possessions, do not have the problem.
+*The control*: the same fits with, for each of the eight teams, another of its seven most-used playoff defenders
+drawn at random in his place, 200 draws: what the read gives for a rotation player of a team that won a round.
+*Rule*: the list is called under-rated when its lean on every held-back stint is positive beyond 2 standard errors
+across the nine seasons, in both width runs, and beyond 2 spreads of the control; the playoff difference is reported
+with its bound and against the control, no rule.
+
+*Beside the playoff reads, added the same morning before any nine-season matchup result* (`18_tail_lean.py`
+"playoffs own-team", `20_playoff_within_team.py`): the playoff fits again with each playoff team's own playoff level
+free, which reads the difference inside a team's playoff lineups and leaves out the part that comes from teams doing
+better or worse in the playoffs than their ratings.  The same split for steals, blocks and height over the 30
+seasons; 15's result is the one being split (seen: a standard deviation of blocks 0.33 lower in the playoffs, of
+height 0.37 lower, of steals 0.22 higher).
+
+*Seen before this was written*: the 2026 list alone (eight names and their ratings: mean +1.19, better than 73% of
+the regulars), no held-back read of any list.
