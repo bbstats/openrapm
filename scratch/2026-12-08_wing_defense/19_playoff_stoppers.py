@@ -55,6 +55,7 @@ TEAMS = {1610612737: "ATL", 1610612738: "BOS", 1610612739: "CLE", 1610612740: "N
 SETTINGS = ("playoffs", "top_on", "star_on")
 FLAGS = ("flag", "wing")      # every listed player; the listed players who guard the small or the middle
 PLAIN_PENALTY = 3000.0
+READ = wd.OUT / "playoff_stoppers_read"
 ROTATION = 7
 SEED = 20261208
 ENDS = ("offense", "defense")
@@ -228,13 +229,24 @@ def own_numbers(data, mine: pd.DataFrame) -> pd.DataFrame:
 
 
 def read(table: pd.DataFrame, seasons, draws: int) -> tuple:
-    rng = np.random.default_rng(SEED)
-    real, control, own = [], [], []
+    """(real, control, own) over the seasons.  A season is read once and saved under outputs/wing_defense/
+    playoff_stoppers_read/ (real_, control_, own_<season>.parquet); a season on disk is not read again, and its
+    control draws come from the season's own random stream, so the result does not depend on which seasons a run
+    covered."""
+    READ.mkdir(parents=True, exist_ok=True)
     started = time.time()
+    done = []
     for season in seasons:
         mine = table[table.season == season]
         if mine.empty or not (lean.FOLD_TRAITS / f"{season}.parquet").exists():
             continue
+        files = {kind: READ / f"{kind}_{season}.parquet" for kind in ("real", "control", "own")}
+        done.append(files)
+        if all(path.exists() for path in files.values()):
+            print(f"  {season}: on disk", flush=True)
+            continue
+        rng = np.random.default_rng(SEED + season)
+        real, control, own = [], [], []
         data = lean.load_season(season, (), with_matchups=True)
         fixed = [m09.fixed_of(fold) for fold in data.folds]
         teams = sorted(set().union(*[playoff_teams(f) for f in data.folds]))
@@ -263,8 +275,12 @@ def read(table: pd.DataFrame, seasons, draws: int) -> tuple:
             drawn_wings = {int(rng.choice(wings[team])) for team in wings if wings[team]}
             columns = columns_from({"flag": drawn, "wing": drawn_wings}, fixed, teams)
             control += m09.signed(data.fit(columns, models(teams)), season=season, draw=draw)
+        pd.DataFrame(real).to_parquet(files["real"], index=False)
+        pd.DataFrame(control).to_parquet(files["control"], index=False)
+        pd.concat(own, ignore_index=True).to_parquet(files["own"], index=False)
         print(f"  {season}: read ({time.time() - started:.0f}s)", flush=True)
-    return pd.DataFrame(real), pd.DataFrame(control), pd.concat(own, ignore_index=True)
+    return tuple(pd.concat([pd.read_parquet(files[kind]) for files in done], ignore_index=True)
+                 for kind in ("real", "control", "own"))
 
 
 def main(argv=None) -> int:
@@ -275,6 +291,7 @@ def main(argv=None) -> int:
     parser.add_argument("--first", type=int, default=2018)
     parser.add_argument("--last", type=int, default=2026)
     parser.add_argument("--no-read", action="store_true")
+    parser.add_argument("--quiet", action="store_true", help="read and save the seasons, print no result")
     args = parser.parse_args(argv)
     pd.set_option("display.width", 320)
     pd.set_option("display.max_rows", 300)
@@ -312,6 +329,8 @@ def main(argv=None) -> int:
         return 0
     with one_thread():
         real, control, own = read(table, seasons, args.draws)
+    if args.quiet:
+        return 0
     table = table.merge(own, on=["season", "player_id"], how="left")
     table.drop(columns="rotation").to_csv(wd.OUT / "playoff_stoppers.csv", index=False)
     print("\n== each player's own held-back number (rough: one player's standard error is beside it)")
