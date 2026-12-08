@@ -16170,3 +16170,26 @@ bench** when the surviving term falls inside 2 standard errors of 0 with `games_
 end of the same fits is the placebo: a defender's assignment has no reason to make his five score more than rated, so
 an offense lean of the same size as the defense one says the trait marks who plays against whom and not how he
 defends.  Faced alone is read over all 30 seasons with its eras.
+
+### The wing defense problem: the shape of the stoppers' lean, registered (2026-12-08, 12:37 PM, before its result; `32_shape.py`)
+
+Two registered reads of the nine seasons disagree and this read is the attempt to say why, before either is
+reported.  Read 1's rule is met (the line over all players, `attackers_guarded_self_creation_per100` +0.298 a
+standard deviation, standard error 0.048, 8 of 9 seasons, 4.3 against shuffled, both width runs; the top fifth of
+perimeter defenders +0.544 with one on the floor).  The owner's 72 test cases, who stand 1.50 standard deviations
+high in that measure (`31_test_case_standing.py`), read -0.154 with a standard error of 0.270 where the line says
++0.445 for them: 2.2 standard errors apart, 2.7 for the wings among them.  Among the perimeter defenders, by
+`attackers_guarded_self_creation_per100` and by assignment (guarded minus faced, 30): a flag for each fifth of the
+group's possessions against the middle fifth; and the top fifth's flag cut in two by the player's steals, by whether
+his team played in that season's playoffs, by his published defensive rating and by his starts.  Group levels free,
+both width runs, no shuffled copies, the season-to-season standard error.
+
+*What it can say.*  **The top or the bottom**: if the top fifth is not above the middle fifth beyond 2 standard
+errors while the bottom fifth is below it, the line is the over-rating of defenders hidden on weak attackers and
+"stoppers are under-rated" is the wrong reading of it.  **Why the test cases differ**: the test cases are starters on
+teams that won a playoff round, with many steals and high ratings (mean +1.03); if the top fifth's lean is carried by
+the half with few steals, the low-rated half or the teams out of the playoffs, beyond 2 standard errors of the
+difference between the halves, that is the reason and the under-rating is of that kind of stopper only.  If no split
+separates the halves, the disagreement stays unexplained and is reported as that: a line of 9 seasons against 72
+named players, 2.2 standard errors apart.  Eight halves are read, so one of them beyond 2 by chance is expected about
+one time in three: a split counts only with the same sign in both width runs and in both measures.

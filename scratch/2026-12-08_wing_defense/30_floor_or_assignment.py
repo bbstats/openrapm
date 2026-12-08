@@ -12,11 +12,16 @@ with the most.  Only the second is the stopper of the narrative.  Per fold, from
 and two rivals for the lean: games_started_share (is it starters against the bench) and the box score's own inputs
 (steals, blocks, fouls, defensive rebounds, height: is the trait standing in for a stat the rating credits wrongly).
 
-    .venv/Scripts/python scratch/2026-12-08_wing_defense/30_floor_or_assignment.py [--draws=100] [--first=1997]
+    .venv/Scripts/python scratch/2026-12-08_wing_defense/30_floor_or_assignment.py [--draws=100]
+    .venv/Scripts/python scratch/2026-12-08_wing_defense/30_floor_or_assignment.py --faced-only --first=1997
 
-Writes outputs/wing_defense/faced/<season>.parquet (repeat, fold, player_id, faced) and
-outputs/wing_defense/floor_or_assignment/real_<season>.parquet, null_<season>.parquet; a season on disk is skipped.
---summary prints the tables from what is on disk.
+The first is 2018-2026 with every fit.  --faced-only fits faced and games_started_share alone, for any seasons, with
+its shuffled copies drawn among those seasons' players (a donor with no matchup season would hand over an empty
+guarded, so the two runs keep their own copies).
+
+Writes outputs/wing_defense/faced/<season>.parquet (repeat, fold, player_id, faced) and real_<season>.parquet,
+null_<season>.parquet under outputs/wing_defense/floor_or_assignment/ (or floor_or_assignment_all/ with
+--faced-only); a season on disk is skipped.  --summary prints the tables from what is on disk.
 """
 import argparse
 import sys
@@ -45,6 +50,7 @@ HOME = [f"h{k}" for k in range(1, 6)]
 AWAY = [f"a{k}" for k in range(1, 6)]
 FACED = wd.OUT / "faced"
 OUT = wd.OUT / "floor_or_assignment"
+OUT_ALL = wd.OUT / "floor_or_assignment_all"
 ENDS = ("offense", "defense")
 SEED = 20261208
 ERAS = (("1997-2006", 1997, 2006), ("2007-2016", 2007, 2016), ("2017-2026", 2017, 2026))
@@ -165,11 +171,12 @@ def signed(fits, **extra) -> list:
     return rows
 
 
-def run_seasons(seasons, draws: int) -> None:
+def run_seasons(seasons, draws: int, faced_only: bool) -> None:
     started = time.time()
+    out = OUT_ALL if faced_only else OUT
     FACED.mkdir(parents=True, exist_ok=True)
-    OUT.mkdir(parents=True, exist_ok=True)
-    have = {s: (lean.FOLD_TRAITS / f"{s}.parquet").exists() for s in seasons}
+    out.mkdir(parents=True, exist_ok=True)
+    have = {s: not faced_only and (lean.FOLD_TRAITS / f"{s}.parquet").exists() for s in seasons}
     tables = {s: raw_tables(s, have[s]) for s in seasons}
     print(f"raw tables of {len(tables)} seasons ({time.time() - started:.0f}s)", flush=True)
     one = pd.concat([t.assign(season=s) for s, parts in tables.items() for _, _, t in parts[:1]])
@@ -178,7 +185,7 @@ def run_seasons(seasons, draws: int) -> None:
     careers = lean.Careers(tables, STUDY)
     permutations = careers.permutations(draws, SEED)
     for season in seasons:
-        if (OUT / f"real_{season}.parquet").exists() and (OUT / f"null_{season}.parquet").exists():
+        if (out / f"real_{season}.parquet").exists() and (out / f"null_{season}.parquet").exists():
             print(f"  {season}: on disk", flush=True)
             continue
         data = lean.load_season(season, ())
@@ -187,7 +194,7 @@ def run_seasons(seasons, draws: int) -> None:
         fitted = models(have[season])
         real = columns_from(lambda k, fold: raw[k].to_numpy(float))
         rows = signed(data.fit(real, fitted, stages=tuple(lean.STAGES)), season=season)
-        pd.DataFrame(rows).to_parquet(OUT / f"real_{season}.parquet", index=False)
+        pd.DataFrame(rows).to_parquet(out / f"real_{season}.parquet", index=False)
         players = np.unique(np.concatenate([f.ids for f in data.folds]))
         null = []
         for draw, permutation in enumerate(permutations):
@@ -199,33 +206,34 @@ def run_seasons(seasons, draws: int) -> None:
                 return values
             null += [r for r in signed(data.fit(columns_from(shuffled), fitted, stages=("shipped",)), season=season,
                                        draw=draw) if r["trait"] in STUDY]
-        pd.DataFrame(null).to_parquet(OUT / f"null_{season}.parquet", index=False)
+        pd.DataFrame(null).to_parquet(out / f"null_{season}.parquet", index=False)
         print(f"  {season}: done ({time.time() - started:.0f}s)", flush=True)
 
 
 def summary() -> None:
     pd.set_option("display.width", 260)
     pd.set_option("display.max_rows", 500)
-    real = pd.concat([pd.read_parquet(p) for p in sorted(OUT.glob("real_*.parquet"))], ignore_index=True)
-    null = pd.concat([pd.read_parquet(p) for p in sorted(OUT.glob("null_*.parquet"))], ignore_index=True)
     keys = ["stage", "run", "model", "trait", "end"]
-    print(f"seasons: {sorted(real.season.unique())}")
-    for label, lo in (("2018-2026, the seasons with matchup data", 2018), ("every season on disk", 0)):
-        part, part_null = real[real.season >= lo], null[null.season >= lo]
-        if lo == 0:
-            keep = part.model.isin(["faced alone", "starts alone", "faced beside starts", "faced beside the box score"])
-            part, part_null = part[keep], part_null[part_null.model.isin(part[keep].model.unique())]
-        table = lean.summarize(part, part_null, keys)
-        if lo == 0:
-            for name, first, last in ERAS:
-                era = part[(part.season >= first) & (part.season <= last)].groupby(keys, sort=False).value.mean()
-                table[name] = [era.get(tuple(row), np.nan) for row in table[keys].itertuples(index=False)]
-        table.to_csv(wd.OUT / f"floor_or_assignment_{'nine' if lo else 'all'}.csv", index=False)
+    for label, folder, name in (("2018-2026, the seasons with matchup data", OUT, "nine"),
+                                ("every season, faced and starts alone", OUT_ALL, "all")):
+        files = sorted(folder.glob("real_*.parquet"))
+        if not files:
+            continue
+        real = pd.concat([pd.read_parquet(p) for p in files], ignore_index=True)
+        null = pd.concat([pd.read_parquet(p) for p in sorted(folder.glob("null_*.parquet"))], ignore_index=True)
+        print(f"\n{label}: seasons {sorted(real.season.unique())}")
+        table = lean.summarize(real, null, keys)
+        if name == "all":
+            for era, first, last in ERAS:
+                means = real[(real.season >= first) & (real.season <= last)].groupby(keys, sort=False).value.mean()
+                table[era] = [means.get(tuple(row), np.nan) for row in table[keys].itertuples(index=False)]
+        table.to_csv(wd.OUT / f"floor_or_assignment_{name}.csv", index=False)
+        real.to_csv(wd.OUT / f"floor_or_assignment_{name}_seasons.csv", index=False)
         for stage in lean.STAGES:
             for end in ("defense", "offense"):
-                shown = table[(table.stage == stage) & (table.end == end)].drop(columns=["stage", "end"])
                 if stage == "prior" and end == "offense":
                     continue
+                shown = table[(table.stage == stage) & (table.end == end)].drop(columns=["stage", "end"])
                 print(f"\n== {label}: {end}, stage {stage}. Positive: the games say better than rated; points per "
                       f"100 for one player one standard deviation higher")
                 print(shown.round(3).to_string(index=False))
@@ -238,11 +246,12 @@ def main(argv=None) -> int:
     parser.add_argument("--draws", type=int, default=100)
     parser.add_argument("--first", type=int, default=2018)
     parser.add_argument("--last", type=int, default=2026)
+    parser.add_argument("--faced-only", action="store_true")
     parser.add_argument("--summary", action="store_true")
     args = parser.parse_args(argv)
     if not args.summary:
         with one_thread():
-            run_seasons(list(range(args.first, args.last + 1)), args.draws)
+            run_seasons(list(range(args.first, args.last + 1)), args.draws, args.faced_only)
     summary()
     return 0
 
