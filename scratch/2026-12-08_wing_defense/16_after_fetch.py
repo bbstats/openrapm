@@ -2,8 +2,10 @@
 
 As each season's games are down (fetch_driver.py writes "<season>: finished, 0 games missing" to
 outputs/wing_defense/fetch.log) its fold traits are built (06).  After the last season: reads 1 to 4 and 6 on the nine
-seasons (09, 100 shuffled copies), the tail read (18) and read 5 (11).  One process at a time, each at low priority;
-every step skips what is on disk, so this can be started again after a stop.
+seasons (09, 100 shuffled copies), the tail read (18) and read 5 (11) side by side, then the owner's test cases (19,
+200 control draws) and the opponent-strength read on the matchup traits (21), then the registered rules applied to all
+of it (23, outputs/wing_defense/verdicts.log).  At most four single-thread processes at once, each at low priority and
+about 1 GB; every step skips what is on disk, so this can be started again after a stop.
 
     .venv/Scripts/python scratch/2026-12-08_wing_defense/16_after_fetch.py <pid of fetch_driver.py>
 
@@ -48,6 +50,25 @@ def run(script: str, *args: str, log: str | None = None) -> None:
         raise SystemExit(code)
 
 
+def start(script: str, *args: str, log: str) -> subprocess.Popen:
+    handle = open(OUT / log, "w", encoding="utf-8")
+    return subprocess.Popen([PYTHON, "-u", str(HERE / script), *args], cwd=str(ROOT), env=ENV, stdout=handle,
+                            stderr=subprocess.STDOUT, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+
+
+def wait(running: dict) -> None:
+    """Wait for every process; stop at the end if any of them failed, having let the others finish."""
+    failed = []
+    for script, process in running.items():
+        code = process.wait()
+        say(f"{script} ended with code {code}")
+        if code:
+            failed.append(script)
+    if failed:
+        say(f"stopped: {', '.join(failed)} failed")
+        raise SystemExit(4)
+
+
 def main() -> int:
     driver = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     for season in SEASONS:
@@ -67,12 +88,17 @@ def main() -> int:
         for name in ("real_2026.parquet", "null_2026.parquet"):
             (OUT / "matchup_lean" / name).unlink(missing_ok=True)
         marker.write_text(time.strftime("%Y-%m-%d %I:%M:%S %p"), encoding="utf-8")
-    say("fold traits done; the matchup lean, nine seasons")
-    run("09_matchup_lean.py", "--draws=100", log="matchup_lean_full.log")
-    say("the tail read, nine seasons")
-    run("18_tail_lean.py", "--draws=100", log="tail_lean_full.log")
-    say("the mechanism read, nine seasons")
-    run("11_mechanism.py", log="mechanism_full.log")
+    # three single-thread processes side by side (about 1 GB each), then the two that need the mechanism's tables
+    say("fold traits done; the matchup lean, the tail read and the mechanism read, nine seasons, side by side")
+    first = {"09_matchup_lean.py": start("09_matchup_lean.py", "--draws=100", log="matchup_lean_full.log"),
+             "18_tail_lean.py": start("18_tail_lean.py", "--draws=100", log="tail_lean_full.log")}
+    wait({"11_mechanism.py": start("11_mechanism.py", log="mechanism_full.log")})
+    say("the mechanism read done; the owner's test cases and the opponent-strength read")
+    second = {"19_playoff_stoppers.py": start("19_playoff_stoppers.py", "--draws=200", log="playoff_stoppers_full.log"),
+              "21_opponent_strength.py": start("21_opponent_strength.py", "--matchups", "--draws=100",
+                                               log="opponent_strength_matchups.log")}
+    wait(first | second)
+    run("23_verdicts.py", log="verdicts.log")
     say("all reads done")
     return 0
 
