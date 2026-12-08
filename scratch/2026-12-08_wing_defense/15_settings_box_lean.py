@@ -76,9 +76,10 @@ def signed(fits: dict, **extra) -> list:
             continue
         what, end = column.split("|")
         kind, trait = model.split("::")
+        value = -value if end == "defense" else value
         rows.append(dict(**extra, stage=stage, run=run, model=kind, trait=trait,
-                         what="difference in the setting" if ".x." in what else "lean", end=end,
-                         value=-value if end == "defense" else value))
+                         what="difference in the setting" if ".x." in what else "lean", end=end, value=value,
+                         scaled=value * fits.scale[(stage, run, model, column)]))
     return rows
 
 

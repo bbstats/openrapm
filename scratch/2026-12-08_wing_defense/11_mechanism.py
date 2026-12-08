@@ -169,7 +169,10 @@ def absorb(columns: np.ndarray, groups: list, w: np.ndarray, rounds: int = 500, 
 
 def fit(table: pd.DataFrame, target: str, terms: list, levels: list, weight: str, cluster: str) -> pd.DataFrame:
     """Weighted least squares of `target` on `terms` with a level for every group of each of `levels`; standard
-    errors by `cluster`."""
+    errors by `cluster`.  Levels that cut across the clusters (a team-game level under player-season clusters) use up
+    rows the clustered formula does not count, so the variance is scaled by rows over rows less those levels (the
+    audit of 2026-12-08: on pure noise the unscaled standard error was 1.12 times too small with team-game levels;
+    the scaling takes back about half of that)."""
     rows = table.dropna(subset=[target, *terms, weight])
     rows = rows[rows[weight] > 0]
     w = rows[weight].to_numpy(float)
@@ -181,13 +184,15 @@ def fit(table: pd.DataFrame, target: str, terms: list, levels: list, weight: str
     beta = bread @ (xw.T @ y)
     scores = xw * (y - x @ beta)[:, None]
     by = pd.DataFrame(scores).groupby(pd.factorize(rows[cluster])[0]).sum().to_numpy()
-    se = np.sqrt(np.diag(bread @ (by.T @ by) @ bread))
+    crossing = sum(int(g.max()) + 1 for level, g in zip(levels, groups) if level != cluster)
+    se = np.sqrt(np.diag(bread @ (by.T @ by) @ bread) * len(rows) / max(len(rows) - crossing, 1))
     return pd.DataFrame({"target": target, "term": terms, "coefficient": beta, "standard_error": se,
                          "in_standard_errors": beta / se, "rows": len(rows),
                          "mean_of_target": float(np.average(rows[target], weights=w))})
 
 
-def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame, attackers: pd.DataFrame) -> None:
+def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame, attackers: pd.DataFrame,
+             dates: pd.Series) -> None:
     pd.set_option("display.width", 250)
     games = games[(games.def_poss >= 10) & (games.matchup_poss > 0)].copy()
     games["player_season"] = games.player_id.astype(str) + "|" + games.season.astype(str)
@@ -239,12 +244,15 @@ def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame, attac
              "mean_of_target", "rows"]].round(3).to_string(index=False))
 
     print("\n== A2. The same, with a level for every player-season and every opposing team-season instead of every "
-          "team-game (the registered form)")
+          "team-game (the registered form), and with the floor share beside it (without it a higher share also means "
+          "more of his minutes against starters)")
     out = []
     for rate in RATES:
         for term in ("share", "creation_guarded"):
-            out.append(fit(games, f"{rate}_per100", [term], ["player_season", "opponent_season"], "def_poss",
-                           "player_season"))
+            for terms in ([term], [term, "floor_share"]):
+                got = fit(games, f"{rate}_per100", terms, ["player_season", "opponent_season"], "def_poss",
+                          "player_season")
+                out.append(got[got.term == term].assign(beside=" + ".join(terms[1:]) or "nothing"))
     print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
 
     inside = games.groupby("player_season").creation_guarded.transform(lambda c: c - c.mean())
@@ -266,8 +274,13 @@ def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame, attac
     print(a3[["who", "target", "beside", "coefficient", "standard_error", "in_standard_errors", "at_3_more",
               "mean_of_target", "rows"]].round(3).to_string(index=False))
 
-    print("\n== B. The opposing team's usual top creator sat out: stoppers against their teammates that night")
+    print("\n== B. The opposing team's usual top creator sat out: stoppers against their teammates that night (only "
+          "games between his first and his last game for that team, so a trade or a lost season is not a night off)")
     steady = games[games.usual_top_steady].copy()
+    steady["date"] = steady.game_id.map(dates)
+    window = steady[~steady.usual_top_out].groupby(["season", "opponent_id"]).date.agg(["min", "max"])
+    steady = steady.join(window, on=["season", "opponent_id"])
+    steady = steady[(steady.date >= steady["min"]) & (steady.date <= steady["max"])]
     steady["out"] = steady.usual_top_out.astype(float)
     steady["stopper_x_out"] = steady.stopper * steady.out
     known = steady[steady.fifth.notna()]
@@ -292,63 +305,99 @@ def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame, attac
          "player_games": len(g)}), include_groups=False)
     print(plain.round(3).to_string())
 
-    print("\n== C. Inside the matchups, the same defender: per 100 matchup possessions on top creators against on "
-          "everyone else")
+    # A matchup possession is a share of time; a shot, a turnover or a block is credited when it happens.  So a rate
+    # per 100 matchup possessions rises with how much the attacker has the ball (the audit of 2026-12-08), which is
+    # the number the box score sees.  The rate per shot says how hard the event is to get on one chance.  Both.
+    print("\n== C. Inside the matchups, the same defender, on top creators against on everyone else: per 100 matchup "
+          "possessions (what reaches the box score), then per 100 of the attacker's shots or plays (how hard one "
+          "chance is)")
     pairs = pairs[pairs.poss > 0].copy()
     pairs["defender_season"] = pairs.defender_id.astype(str) + "|" + pairs.season.astype(str)
+    pairs["plays"] = pairs.fga + pairs.turnovers
     out = []
-    for event in ("turnovers", "blocks", "shooting_fouls", "fga", "points"):
-        pairs[f"{event}_per100"] = 100.0 * pairs[event] / pairs.poss
-        got = fit(pairs, f"{event}_per100", ["on_top"], ["defender_season"], "poss", "defender_season")
+    for event, base in (("turnovers", "poss"), ("blocks", "poss"), ("shooting_fouls", "poss"), ("fga", "poss"),
+                        ("points", "poss"), ("turnovers", "plays"), ("blocks", "fga"), ("shooting_fouls", "fga"),
+                        ("points", "fga")):
+        name = f"{event}_per100_{base}"
+        pairs[name] = 100.0 * pairs[event] / pairs[base].where(pairs[base] > 0)
+        got = fit(pairs, name, ["on_top"], ["defender_season"], base, "defender_season")
         others = pairs[pairs.on_top == 0]
-        got["on_everyone_else"] = 100.0 * others[event].sum() / others.poss.sum()
+        got["on_everyone_else"] = 100.0 * others[event].sum() / others[base].sum()
         out.append(got)
     print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
 
-    print("\n== C2. Inside the matchups, the same defender: per 100 matchup possessions for each more self-created "
-          "shot per 100 of the attacker")
+    print("\n== C2. Inside the matchups, the same defender: for each more self-created shot per 100 of the attacker, "
+          "per 100 matchup possessions and per 100 shots or plays")
     attackers = attackers[(attackers.poss > 0) & attackers.attacker_creation.notna()].copy()
     attackers["defender_season"] = attackers.defender_id.astype(str) + "|" + attackers.season.astype(str)
+    attackers["plays"] = attackers.fga + attackers.turnovers
     out = []
-    for event in ("turnovers", "blocks", "shooting_fouls", "fga", "points"):
-        attackers[f"{event}_per100"] = 100.0 * attackers[event] / attackers.poss
-        out.append(fit(attackers, f"{event}_per100", ["attacker_creation"], ["defender_season"], "poss",
-                       "defender_season"))
+    for event, base in (("turnovers", "poss"), ("blocks", "poss"), ("shooting_fouls", "poss"), ("fga", "poss"),
+                        ("points", "poss"), ("turnovers", "plays"), ("blocks", "fga"), ("points", "fga")):
+        name = f"{event}_per100_{base}"
+        attackers[name] = 100.0 * attackers[event] / attackers[base].where(attackers[base] > 0)
+        out.append(fit(attackers, name, ["attacker_creation"], ["defender_season"], base, "defender_season"))
     print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
 
-    print("\n== D. The same top creator: per 100 matchup possessions when a stopper guards him against when another "
-          "regular does (a level for every top creator's season)")
+    print("\n== D. The same top creator, a stopper on him against another regular (a level for every top creator's "
+          "season).  Per 100 matchup possessions this follows the matchup's length, a short matchup being one a "
+          "defender is switched into as the shot goes up: read it with the log of the matchup's possessions beside "
+          "it, on matchups of 10 or more, and per shot")
     tops = tops[tops.poss > 0].merge(regular[["season", "player_id", "fifth", "season_share"]]
                                      .rename(columns={"player_id": "defender_id"}), on=["season", "defender_id"])
     tops["stopper"] = (tops.fifth == 5).astype(float)
     tops["attacker_season"] = tops.attacker_id.astype(str) + "|" + tops.season.astype(str)
     tops["defender_season"] = tops.defender_id.astype(str) + "|" + tops.season.astype(str)
+    tops["log_poss"] = np.log(tops.poss)
+    tops["plays"] = tops.fga + tops.turnovers
+    tops["scoring_chances"] = tops.fga + 0.44 * tops.fta
     out = []
     for event in ("points", "team_points", "fga", "fta", "turnovers", "assists"):
         tops[f"{event}_per100"] = 100.0 * tops[event] / tops.poss
-        got = fit(tops, f"{event}_per100", ["stopper"], ["attacker_season"], "poss", "defender_season")
-        out.append(got)
+        for label, part, terms in (("as first run", tops, ["stopper"]),
+                                   ("with the log of the matchup's possessions", tops, ["stopper", "log_poss"]),
+                                   ("matchups of 10 or more", tops[tops.poss >= 10], ["stopper"])):
+            got = fit(part, f"{event}_per100", terms, ["attacker_season"], "poss", "defender_season")
+            out.append(got[got.term == "stopper"].assign(read=label))
+    for event, base in (("points", "fga"), ("points", "scoring_chances"), ("turnovers", "plays"), ("fgm", "fga")):
+        name = f"{event}_per100_{base}"
+        tops[name] = 100.0 * tops[event] / tops[base].where(tops[base] > 0)
+        got = fit(tops, name, ["stopper"], ["attacker_season"], base, "defender_season")
+        out.append(got[got.term == "stopper"].assign(read="per 100 of the base in the name"))
     print(f"matchup possessions on top creators by regulars: {tops.poss.sum():,.0f}, by stoppers "
-          f"{tops[tops.stopper == 1].poss.sum():,.0f}")
+          f"{tops[tops.stopper == 1].poss.sum():,.0f}; of them in matchups under 5 possessions: stoppers "
+          f"{tops[(tops.stopper == 1) & (tops.poss < 5)].poss.sum() / tops[tops.stopper == 1].poss.sum():.0%}, other "
+          f"regulars {tops[(tops.stopper == 0) & (tops.poss < 5)].poss.sum() / tops[tops.stopper == 0].poss.sum():.0%}")
     print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
 
-    print("\n== E. Do stoppers take more of the assignment in the playoffs?  The share of matchup possessions on the "
-          "opposing top creator, players in both phases")
-    both = games[games.fifth.notna()].groupby(["season", "player_id", "stopper", "phase"]).apply(
-        lambda g: pd.Series({"share": g.on_top_poss.sum() / g.matchup_poss.sum(),
-                             "floor_share": g.shared.sum() / g.def_poss.sum(), "def_poss": g.def_poss.sum()}),
-        include_groups=False).unstack("phase")
-    if ("def_poss", "PO") not in both.columns:
+    print("\n== E. Do stoppers take more of the assignment in the playoffs?  Stoppers named on every other regular-"
+          "season game of theirs and measured on the rest (named and measured on the same games, the top fifth falls "
+          "back by chance alone); players with 200 or more defensive possessions in the playoffs")
+    known = games[games.fifth.notna()]
+    regular_season = known[known.phase == "RS"].sort_values(["season", "player_id", "game_id"]).copy()
+    regular_season["half"] = regular_season.groupby(["season", "player_id"]).cumcount() % 2
+
+    def totals(frame: pd.DataFrame, by: list) -> pd.DataFrame:
+        t = frame.groupby(by)[["on_top_poss", "matchup_poss", "creation_x", "def_poss"]].sum()
+        return pd.DataFrame({"share": t.on_top_poss / t.matchup_poss, "creation": t.creation_x / t.matchup_poss,
+                             "def_poss": t.def_poss})
+
+    halves = totals(regular_season, ["season", "player_id", "half"]).unstack("half")
+    playoffs = totals(known[known.phase == "PO"], ["season", "player_id"])
+    if playoffs.empty:
         return
-    both = both[(both[("def_poss", "PO")] >= 200) & (both[("def_poss", "RS")] >= 1000)]
-    for flag, part in both.groupby(level="stopper"):
-        w = part[("def_poss", "PO")]
-        diff = part[("share", "PO")] - part[("share", "RS")]
-        floor = part[("floor_share", "PO")] - part[("floor_share", "RS")]
-        print(f"  {'stoppers' if flag == 1 else 'other regulars'}: {len(part)} player-seasons; share regular season "
-              f"{np.average(part[('share', 'RS')], weights=w):.3f}, playoffs {np.average(part[('share', 'PO')], weights=w):.3f}, "
-              f"difference {np.average(diff, weights=w):+.3f} (standard error {diff.std(ddof=1) / np.sqrt(len(diff)):.3f}); "
-              f"floor share difference {np.average(floor, weights=w):+.3f}")
+    for trait, word in (("creation", "the self-creation of the attackers guarded"), ("share", "the top-creator share")):
+        table = pd.DataFrame({"named_on": halves[(trait, 0)], "regular_season": halves[(trait, 1)]}) \
+            .join(playoffs[[trait, "def_poss"]].rename(columns={trait: "playoffs"}), how="inner").dropna()
+        table = table[table.def_poss >= 200]
+        ranked = table.groupby(level="season").named_on.transform(
+            lambda c: pd.qcut(c.rank(method="first"), 5, labels=False)) + 1
+        print(f"  {word}:")
+        for label, part in (("stoppers", table[ranked == 5]), ("other regulars", table[ranked < 5])):
+            diff = part.playoffs - part.regular_season
+            print(f"    {label}: {len(part)} player-seasons; regular season {part.regular_season.mean():.3f}, playoffs "
+                  f"{part.playoffs.mean():.3f}, difference {diff.mean():+.3f}, standard error "
+                  f"{diff.std(ddof=1) / np.sqrt(len(diff)):.3f}")
 
 
 def main(argv=None) -> int:
@@ -387,7 +436,10 @@ def main(argv=None) -> int:
     pairs = pd.concat([pd.read_parquet(PAIRS / p.name) for p in files], ignore_index=True)
     tops = pd.concat([pd.read_parquet(TOPS / p.name) for p in files], ignore_index=True)
     attackers = pd.concat([pd.read_parquet(ATTACKERS / p.name) for p in files], ignore_index=True)
-    readings(games, pairs, tops, attackers)
+    dates = pd.concat([game_table(load_gamelog(int(p.stem), phase, cfg))[["game_id", "game_date"]]
+                       for p in files for phase in played_phases(int(p.stem), cfg)], ignore_index=True)
+    dates = dates.assign(game_id=dates.game_id.astype(str)).drop_duplicates("game_id").set_index("game_id").game_date
+    readings(games, pairs, tops, attackers, dates)
     return 0
 
 

@@ -101,6 +101,19 @@ def lineup_sum(z: np.ndarray, where: np.ndarray) -> np.ndarray:
     return picked.sum(axis=1)
 
 
+class Fits(dict):
+    """{(stage, run, model, column): coefficient}, and beside it `.scale` with the same keys: one over the root of
+    the coefficient's own diagonal entry of the inverse cross-product matrix.  A coefficient's sampling spread is the
+    residual spread over that scale, so coefficient times scale has the same spread whatever the trait: it is the
+    number to hold against shuffled copies, whose traits are unrelated to playing time, the rating sums and position
+    and so leave more of the column free than the real trait does (the audit of 2026-12-08: the real coefficient is
+    1.2 to 1.9 times noisier than a shuffled one)."""
+
+    def __init__(self):
+        super().__init__()
+        self.scale = {}
+
+
 @dataclass
 class Fold:
     season: int
@@ -147,8 +160,9 @@ class Season:
         return float(np.sum(self.w * self.y[stage] ** 2) / self.w.sum())
 
     def fit(self, columns_of_fold: Callable, models: dict, stages=("shipped",), runs=tuple(RUNS)) -> dict:
-        """{(stage, run, model, column): coefficient}.  `columns_of_fold(k, fold)` gives {name: one value per stint},
-        the same names in every fold; a model is a list of those names, fitted with the run's free terms."""
+        """`Fits`: {(stage, run, model, column): coefficient} with each coefficient's scale beside it.
+        `columns_of_fold(k, fold)` gives {name: one value per stint}, the same names in every fold; a model is a list
+        of those names, fitted with the run's free terms."""
         names, blocks = None, []
         for k, f in enumerate(self.folds):
             columns = columns_of_fold(k, f)
@@ -158,7 +172,7 @@ class Season:
         place = {name: i for i, name in enumerate(names)}
         xw = x * self.w[:, None]
         xx = xw.T @ x
-        out = {}
+        out = Fits()
         for stage in stages:
             y, free = self.y[stage], self.free[stage]
             xy = xw.T @ y
@@ -169,9 +183,12 @@ class Season:
                 for model, columns in models.items():
                     m = [place[c] for c in columns]
                     gram = np.block([[xx[np.ix_(m, m)], xf[m]], [xf[m].T, ff]])
-                    coef = np.linalg.lstsq(gram, np.concatenate([xy[m], fy]), rcond=None)[0]
-                    for c, value in zip(columns, coef):
+                    inverse = np.linalg.pinv(gram, hermitian=True)
+                    coef = inverse @ np.concatenate([xy[m], fy])
+                    spread = np.sqrt(np.maximum(np.diag(inverse)[:len(columns)], 1e-300))
+                    for c, value, one in zip(columns, coef, spread):
                         out[(stage, run, model, c)] = float(value)
+                        out.scale[(stage, run, model, c)] = float(1.0 / one)
         return out
 
 
@@ -294,7 +311,10 @@ def across_seasons(values: pd.Series) -> dict:
 
 def summarize(real: pd.DataFrame, null: pd.DataFrame | None, keys: list) -> pd.DataFrame:
     """One row per key: the mean lean over the seasons, its standard error, the seasons above 0, and against the
-    shuffled copies (their mean, their spread, and the real mean's distance from them in their spreads)."""
+    shuffled copies (their mean, their spread, and the real mean's distance from them in their spreads).  With a
+    `scaled` column (coefficient times its scale, see `Fits`) the distance is taken on it, so the real and the
+    shuffled numbers have the same sampling spread; without one it is taken on the coefficients themselves, which
+    flatters the real one."""
     rows = []
     for key, group in real.groupby(keys, sort=False):
         key = key if isinstance(key, tuple) else (key,)
@@ -307,8 +327,10 @@ def summarize(real: pd.DataFrame, null: pd.DataFrame | None, keys: list) -> pd.D
                 means = mine.pivot(index="draw", columns="season", values="value").mean(axis=1).to_numpy()
                 row["shuffled_mean"] = float(means.mean())
                 row["shuffled_spread"] = float(means.std(ddof=1))
-                row["against_shuffled"] = ((row["mean"] - row["shuffled_mean"]) / row["shuffled_spread"]
-                                           if row["shuffled_spread"] > 0 else np.nan)
+                column = "scaled" if "scaled" in mine.columns and "scaled" in group.columns else "value"
+                scaled = mine.pivot(index="draw", columns="season", values=column).mean(axis=1).to_numpy()
+                row["against_shuffled"] = ((group[column].mean() - scaled.mean()) / scaled.std(ddof=1)
+                                           if scaled.std(ddof=1) > 0 else np.nan)
         rows.append(row)
     table = pd.DataFrame(rows)
     if len(table):

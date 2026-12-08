@@ -46,6 +46,8 @@ def with_teams(columns, fixed: list, teams: list):
     def both(k, fold):
         out = columns(k, fold)
         playoffs = fixed[k]["flags"]["playoffs"]
+        out["playoffs.time_off"] = playoffs * fold.stints.playing_time.to_numpy(float)
+        out["playoffs.time_def"] = playoffs * fold.stints.playing_time_def.to_numpy(float)
         for team in teams:
             out[f"po_def.{team}"] = playoffs * (fold.stints.team_def == team).to_numpy(float)
             out[f"po_off.{team}"] = playoffs * (fold.stints.team_off == team).to_numpy(float)
@@ -61,6 +63,8 @@ def models(teams: list) -> dict:
             + ["playoffs.sum_off", "playoffs.sum_def"]
         out[f"playoffs::{trait}"] = base
         out[f"playoffs own-team::{trait}"] = base + levels
+        # and with playing time's own slope in the playoffs (the audit of 2026-12-08, see 09)
+        out[f"playoffs own-team, time::{trait}"] = base + levels + ["playoffs.time_off", "playoffs.time_def"]
     return out
 
 

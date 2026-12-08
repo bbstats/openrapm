@@ -15804,3 +15804,52 @@ height 0.37 lower, of steals 0.22 higher).
 
 *Seen before this was written*: the 2026 list alone (eight names and their ratings: mean +1.19, better than 73% of
 the regulars), no held-back read of any list.
+
+**The audit of 2026-12-08, 10:30 AM, before any nine-season matchup result.**  An independent read of the code: a
+second session given the scripts and the registered plan, not the results and not what I expect; 50 probes on 2026
+and 2025.  *Found right*: no held-back game reaches a trait, a flag or a rating (all 232,305 held-back stints of 2026
+sit in a game their fold holds back; the stored traits equal a rebuild from the fit games to 0); every lineup sum,
+the top-creator-on flag and the shuffled copies line up with the right players; `lean.py` equals a plain weighted
+regression with team dummies to 6 decimals; the signs are as the docstrings say.  *Found wrong or weak, and what was
+done before the nine-season run*:
+1. The shuffled yardstick is too narrow.  A shuffled trait is unrelated to playing time, the rating sums and
+   position; the real trait is tied to all three, so the real coefficient is noisier than a shuffled one: 1.25 to
+   1.31 times for the two matchup traits, 1.44 for own height, 1.43 for blocks, 1.13 for steals, 1.85 for the height
+   guarded.  Fixed in `lean.py`: every coefficient carries its scale (one over the root of its diagonal entry of the
+   inverse cross-product matrix), and "against shuffled" is taken on coefficient times scale, which has the same
+   sampling spread for a real trait and a shuffled one.  The three 30-season reads already run (08, 15, 20) were run
+   again; their means and across-season standard errors do not change, their "against shuffled" does (the logs from
+   before the fix are kept as `outputs/wing_defense/*_before_audit.log`).  The settings' differences were not
+   affected: shuffled spread and game-clustered standard error agree within 7%.
+2. The line cannot see an under-rating of the top stoppers alone.  Planted on the 14 to 16 perimeter regulars a fold
+   at 2 standard deviations of the share or more, 1.00 point per 100 comes back as a lean of +0.12 to +0.14, so the
+   registered bound (lean plus 2 standard errors, times 3.8) is 1.9 times too tight for that case; and in the fold's
+   own units a 0.30 share is 3.0 standard deviations, not 3.8.  The tail read registered at 10:02 AM answers it:
+   bounds are reported from the flags and from the owner's test cases, and the line's bound with 3.0.
+3. In a setting, playing time kept one slope.  The defending five's summed share correlates +0.61 with its playing
+   time; giving playing time its own slope in the setting lowers the 2026 "top creator on" difference by 0.06 to
+   0.11, one nine-season standard error if it repeats, and moves the playoff and late differences by under 0.2 of a
+   one-season standard error.  The setting models now free both playing-time slopes in the setting (09, 18, 19, and
+   a third fit in 20); the fit as first registered is printed beside it in 09 ("as registered").  The share on the
+   shared floor joins the traits read in the settings.
+4. The mechanism read.  A rate per 100 matchup possessions rises with how much the attacker has the ball, because a
+   matchup possession is a share of time and an event is credited when it happens: per 100 possessions the same
+   defender has 0.30 more blocks on top creators, per 100 shots 1.21 fewer.  Both are now printed: per possession is
+   what reaches the box score, per shot is how hard one chance is.  The star's scoring against stoppers (reading D)
+   followed the matchup's length; it is now read with the log of the matchup's possessions beside it, on matchups of
+   10 or more, and per shot.  The registered form (A2) gains the floor share beside it.  Standard errors with
+   team-game levels were 1.12 times too small on pure noise; the variance is now scaled by rows over rows less the
+   levels that cut across the clusters, which takes back about half.  The sat-out comparison keeps only games
+   between the usual top creator's first and last game for the team, so a trade is not a night off.  The playoff
+   comparison (E) names stoppers on every other regular-season game and measures on the rest.
+5. Left as found: the prior stage inside a setting uses the shipped rating sums (at most 0.26 of a one-season
+   standard error).  And with nine seasons 2 standard errors is a two-sided chance of 0.08, not 0.05; said wherever
+   the rule is applied.
+*What the nine-season line can resolve*, from the audit's game-clustered standard error of 0.16 a season: about
+0.054 over nine, so 2 standard errors is 0.11 a standard deviation: 0.33 points per 100 at a 0.30 share if the
+under-rating follows the line, about 0.8 if only the top stoppers have it.
+
+*Seen at this point, 30 seasons, no matchup data* (`20_playoff_within_team.py`, first run): inside a playoff team's
+lineups the playoff difference is larger than between teams.  A standard deviation of steals: +0.47 in the playoffs
+against the regular season (standard error 0.12, 21 of 30 seasons, each era +0.40, +0.31, +0.69); of blocks -0.41
+(0.18, each era -0.59, -0.32, -0.33); of height -0.63 (0.20, each era -1.04, -0.10, -0.74).

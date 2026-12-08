@@ -147,6 +147,7 @@ def columns_from(flag_of_fold, fixed: list, teams: list):
             inside = keep["settings"][setting]
             out[f"{setting}.flag"] = inside
             out[f"{setting}.sum_off"], out[f"{setting}.sum_def"] = inside * keep["sum_off"], inside * keep["sum_def"]
+            out[f"{setting}.time_off"], out[f"{setting}.time_def"] = inside * keep["time_off"], inside * keep["time_def"]
         return out
     return columns
 
@@ -154,13 +155,13 @@ def columns_from(flag_of_fold, fixed: list, teams: list):
 def models(teams: list) -> dict:
     flag = [f"flag|{end}" for end in ENDS]
     levels = [f"po_{side}.{team}" for team in teams for side in ("def", "off")]
+    playoffs = flag + [f"flag.x.playoffs|{end}" for end in ENDS]
+    playoffs += ["playoffs.sum_off", "playoffs.sum_def", "playoffs.time_off", "playoffs.time_def"]
     return {"every stint::flag": flag,
-            "playoffs::flag": flag + [f"flag.x.playoffs|{end}" for end in ENDS]
-            + ["playoffs.sum_off", "playoffs.sum_def"] + levels,
-            "playoffs, no team levels::flag": flag + [f"flag.x.playoffs|{end}" for end in ENDS]
-            + ["playoffs.sum_off", "playoffs.sum_def"],
+            "playoffs::flag": playoffs + levels,
+            "playoffs, no team levels::flag": playoffs,
             "top_on::flag": flag + [f"flag.x.top_on|{end}" for end in ENDS]
-            + ["top_on.sum_off", "top_on.sum_def", "top_on.flag"]}
+            + ["top_on.sum_off", "top_on.sum_def", "top_on.time_off", "top_on.time_def", "top_on.flag"]}
 
 
 def own_numbers(data, mine: pd.DataFrame) -> pd.DataFrame:

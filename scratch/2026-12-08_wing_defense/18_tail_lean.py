@@ -94,6 +94,7 @@ def columns_from(values_of_fold, fixed: list, teams: list):
             flag = keep["settings"][setting]
             out[f"{setting}.flag"] = flag
             out[f"{setting}.sum_off"], out[f"{setting}.sum_def"] = flag * keep["sum_off"], flag * keep["sum_def"]
+            out[f"{setting}.time_off"], out[f"{setting}.time_def"] = flag * keep["time_off"], flag * keep["time_def"]
         playoffs = keep["settings"]["playoffs"]
         for team in teams:
             out[f"po_def.{team}"] = playoffs * (fold.stints.team_def == team).to_numpy(float)
@@ -111,7 +112,10 @@ def models(teams: list, with_groups: bool = True) -> dict:
     groups = [f"{g}|{end}" for g in ("small", "big") for end in ENDS]
     for setting in SETTINGS:
         # the playoffs' own level is one of the team levels fitted out of every column
-        extra = [f"{setting}.sum_off", f"{setting}.sum_def"] + ([] if setting == "playoffs" else [f"{setting}.flag"])
+        # the setting's own slopes for the rating sums and for playing time (the second after the audit, see 09)
+        extra = [f"{setting}.sum_off", f"{setting}.sum_def", f"{setting}.time_off", f"{setting}.time_def"]
+        if setting != "playoffs":
+            extra.append(f"{setting}.flag")
         shifted = groups + [f"{g}.x.{setting}|{end}" for g in ("small", "big") for end in ENDS] + extra
         versions = [(setting, shifted)]
         if setting == "playoffs":

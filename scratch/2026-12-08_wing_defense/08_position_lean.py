@@ -65,8 +65,9 @@ def signed(fits: dict, **extra) -> list:
     rows = []
     for (stage, run, model, column), value in fits.items():
         what, end = column.split("|")
-        rows.append(dict(**extra, stage=stage, run=run, model=model, what=what, end=end,
-                         value=-value if end == "defense" else value))
+        value = -value if end == "defense" else value
+        rows.append(dict(**extra, stage=stage, run=run, model=model, what=what, end=end, value=value,
+                         scaled=value * fits.scale[(stage, run, model, column)]))
     return rows
 
 

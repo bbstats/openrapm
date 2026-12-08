@@ -12,6 +12,11 @@ package pads it and unpadded (suffix _raw):
                       in overtime with the margin within 5
   top creator on      the defense's lean free to differ when the attacking five holds its team's top creator
 
+In a setting the two rating sums and the two playing-time terms have their own slopes as well (the playing-time ones
+added after the audit of 2026-12-08: the defending five's summed share correlates +0.61 with its playing time, and
+with one slope for playing time the "top creator on" difference read 0.06 to 0.11 too high on 2026); the fit as first
+registered, without them, is kept beside it ("<setting> as registered").
+
 and, for Read 6, the lean of the height of the attackers guarded as a line and as thirds.
 
 Each on two stages (the shipped rating; its prior part alone, Read 2) and in both width runs.  Positive: the games say
@@ -41,7 +46,7 @@ BASE = (SHARE, "top_self_creator_guarded_share_on_shared_floor", "attackers_guar
         "top_total_creator_guarded_share")
 TRAITS = tuple(t + suffix for t in BASE for suffix in ("", "_raw"))
 HEIGHT = "attackers_guarded_height_in"
-SETTING_TRAITS = (SHARE, SHARE + "_raw", "attackers_guarded_self_creation_per100")
+SETTING_TRAITS = (SHARE, SHARE + "_raw", "attackers_guarded_self_creation_per100", SHARE + "_on_shared_floor")
 SETTINGS = ("playoffs", "late", "top_on")
 OUT = wd.OUT / "matchup_lean"
 SEED = 20261208
@@ -82,7 +87,9 @@ def fixed_of(fold) -> dict:
     known = np.isfinite(height)
     return dict(small=small, big=big, perimeter=known & (big == 0), bigs=known & (big == 1),
                 settings=settings_of(fold), sum_off=fold.stints.rating_sum_off.to_numpy(float),
-                sum_def=fold.stints.rating_sum_def.to_numpy(float))
+                sum_def=fold.stints.rating_sum_def.to_numpy(float),
+                time_off=fold.stints.playing_time.to_numpy(float),
+                time_def=fold.stints.playing_time_def.to_numpy(float))
 
 
 def columns_from(values_of_fold, fixed: list, with_height: bool):
@@ -110,6 +117,7 @@ def columns_from(values_of_fold, fixed: list, with_height: bool):
             flag = keep["settings"][setting]
             out[f"{setting}.flag"] = flag
             out[f"{setting}.sum_off"], out[f"{setting}.sum_def"] = flag * keep["sum_off"], flag * keep["sum_def"]
+            out[f"{setting}.time_off"], out[f"{setting}.time_def"] = flag * keep["time_off"], flag * keep["time_def"]
         if with_height:
             zh = lean.standardize(fold.players[[HEIGHT, HEIGHT + "_raw"]].to_numpy(float), fold.poss)
             for end, p in lean.ENDS:
@@ -136,8 +144,9 @@ def models(with_height: bool) -> dict:
                 # the playoffs' own level is one of the team levels fitted out of every column
                 extra = [f"{setting}.sum_off", f"{setting}.sum_def"] + ([] if setting == "playoffs"
                                                                         else [f"{setting}.flag"])
-                out[f"{setting}::{trait}"] = [f"{trait}|{end}" for end in ends] \
-                    + [f"{trait}.x.{setting}|{end}" for end in ends] + extra
+                read = [f"{trait}|{end}" for end in ends] + [f"{trait}.x.{setting}|{end}" for end in ends] + extra
+                out[f"{setting}::{trait}"] = read + [f"{setting}.time_off", f"{setting}.time_def"]
+                out[f"{setting} as registered::{trait}"] = read
     if with_height:
         out["thirds::height guarded"] = groups
         out[f"everyone::{HEIGHT}"] = [f"{HEIGHT}|{end}" for end in ends]
@@ -154,8 +163,9 @@ def signed(fits: dict, **extra) -> list:
             continue
         what, end = column.split("|")
         kind, trait = model.split("::")
-        rows.append(dict(**extra, stage=stage, run=run, model=kind, trait=trait, what=what, end=end,
-                         value=-value if end == "defense" else value))
+        value = -value if end == "defense" else value
+        rows.append(dict(**extra, stage=stage, run=run, model=kind, trait=trait, what=what, end=end, value=value,
+                         scaled=value * fits.scale[(stage, run, model, column)]))
     return rows
 
 
@@ -198,7 +208,7 @@ def summary() -> None:
     print(f"seasons: {sorted(real.season.unique())}")
     defense = table[table.end == "defense"].drop(columns="end")
     for stage in lean.STAGES:
-        for kind in ("everyone", "perimeter and big", "playoffs", "late", "top_on", "thirds"):
+        for kind in dict.fromkeys(defense.model):
             part = defense[(defense.stage == stage) & (defense.model == kind)].drop(columns=["stage", "model"])
             if len(part):
                 print(f"\n== defense, stage {stage}, {kind}")
