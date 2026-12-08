@@ -35,6 +35,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--new", default="wing147")
     parser.add_argument("--today", default="rd143")
+    parser.add_argument("--out", default="147", help="the suffix of the three files written to outputs/csv")
     args = parser.parse_args()
     today = pd.read_parquet(f"outputs/season_ratings_{args.today}.parquet")[KEEP]
     new = pd.read_parquet(f"outputs/season_ratings_{args.new}.parquet")[KEEP]
@@ -43,7 +44,7 @@ def main() -> None:
     print(f"{len(today):,} player-seasons today, {len(new):,} new, {len(both):,} in both")
     for side in ("off", "def", "total"):
         both[f"change_{side}"] = both[f"rating_{side}_new"] - both[f"rating_{side}_today"]
-    both.to_csv("outputs/csv/moves147.csv", index=False)
+    both.to_csv(f"outputs/csv/moves{args.out}.csv", index=False)
     rows = []
     for season, group in both.groupby("season"):
         record = {"season": season}
@@ -53,7 +54,7 @@ def main() -> None:
             record[f"rating {side}"] = round(float(top[f"rating_total_{side}"]), 2)
         rows.append(record)
     leaders = pd.DataFrame(rows)
-    leaders.to_csv("outputs/csv/leaders147.csv", index=False)
+    leaders.to_csv(f"outputs/csv/leaders{args.out}.csv", index=False)
     changed = leaders[leaders["leader today"] != leaders["leader new"]]
     print(f"\nseasons whose top-rated player changes: {len(changed)} of {len(leaders)}")
     if len(changed):
@@ -95,8 +96,8 @@ def main() -> None:
     print(played.sort_values("change_def").head(15)[shown].round(2).to_string(index=False))
     print("\n2026 regulars: the change on defense against the two inputs")
     print(played[["change_def", GUARDED, TURNOVERS]].corr().round(3).to_string())
-    played.sort_values("change_def", ascending=False)[shown].to_csv("outputs/csv/defense_moves147_2026.csv",
-                                                                     index=False)
+    played.sort_values("change_def", ascending=False)[shown].to_csv(
+        f"outputs/csv/defense_moves{args.out}_2026.csv", index=False)
 
 
 if __name__ == "__main__":
