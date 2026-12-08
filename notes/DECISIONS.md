@@ -15948,3 +15948,43 @@ defensive rebounds -0.122 (0.033).  So in the seasons a player takes a heavier a
 and gets fewer rebounds and blocks at the rim; his strips of the dribbler do not move.  A season when a player improves
 could bring both the assignment and the steals, so this is a description; read 5's game-by-game fit is the one that
 holds the player-season fixed.
+
+### The wing defense problem: steals, blocks and height in one playoff fit, result (2026-12-08, 11:41 AM; `22_playoff_joint.py`, `outputs/wing_defense/playoff_joint.log`, 30 seasons, 100 shuffled copies, about 19 minutes beside two other processes)
+
+The playoff difference of each trait with the others in the same fit, points per 100 for one standard deviation of one
+defender, positive when the games say better than the ratings in the playoffs; width-free run.
+
+| in the fit | how | steals | standard error | blocks | standard error | height | standard error |
+|---|---|---|---|---|---|---|---|
+| each alone | as 15 fits it | +0.223 | 0.102 | -0.329 | 0.143 | -0.371 | 0.160 |
+| each alone | inside a playoff team, playing time's playoff slope | +0.459 | 0.126 | -0.461 | 0.169 | -0.667 | 0.207 |
+| steals and height | as 15 fits it | +0.165 | 0.108 | | | -0.300 | 0.174 |
+| steals and height | inside a playoff team | +0.343 | 0.156 | | | -0.435 | 0.248 |
+| blocks and height | as 15 fits it | | | -0.283 | 0.139 | -0.239 | 0.157 |
+| blocks and height | inside a playoff team | | | -0.300 | 0.174 | -0.513 | 0.209 |
+| all three | as 15 fits it | +0.112 | 0.111 | -0.302 | 0.142 | -0.209 | 0.167 |
+| all three | inside a playoff team | +0.278 | 0.147 | -0.239 | 0.166 | -0.352 | 0.244 |
+
+- The three keep their signs in every fit and none stands alone: with all three in the fit no single one is beyond 2
+  standard errors (steals 1.9 inside a playoff team, 20 of 30 seasons; blocks -1.4; height -1.4).  The games cannot
+  tell "takes the ball away" from "small and not a shot blocker"; they do tell the pair apart from its opposite.
+- *Computed after the result, so read as a description of this fit*: the three-way fit's steals difference minus its
+  blocks and height differences, season by season, is +0.87 points per 100 inside a playoff team (standard error 0.24,
+  22 of 30 seasons; by era +1.16, +0.34, +1.11) and +0.62 as 15 fits it (0.22, 19 of 30).  A defender one standard
+  deviation above average in steals and one below in blocks and height gains that much in the playoffs against his
+  rating, and his mirror image loses it.  The standard deviations in 2026: 0.48 steals per 100, 0.75 blocks per 100,
+  3.1 inches.
+- By era, all three inside a playoff team: steals +0.056, +0.300, +0.477; blocks -0.309, -0.229, -0.178; height
+  -0.796, +0.191, -0.451.  Height's sign fails in 2007-2016; steals grows over time.
+- *What it means for stoppers, a description on 2026*: the three-way coefficients applied to the regulars' 2026 stat
+  lines give a playoff shift with a standard deviation of 0.67 points per 100: guards the big -0.64 on average, the
+  middle +0.11, the small +0.54.  The ten heaviest perimeter assignments average +0.15 against +0.34 for all perimeter
+  regulars, and among perimeter regulars the shift correlates +0.07 with `attackers_guarded_self_creation_per100`.  So
+  this playoff result is about small ball thieves against tall shot blockers; it does not single out the wings who take
+  the assignment.  Whether they gain beyond it is the nine-season read's playoff setting.
+- The largest shifts of 2026, an extrapolation of a line to its ends: Dru Smith +1.67, Matisse Thybulle +1.53, Cason
+  Wallace +1.51; Victor Wembanyama -2.37, Jay Huff -1.99, Donovan Clingan -1.78, Rudy Gobert -1.38.
+- Against outlier seasons (`playoff_within_team_seasons.csv`, each alone inside a playoff team): steals mean +0.459,
+  median +0.510, the mean without the three highest and three lowest seasons +0.416; height -0.667, -0.556, -0.636;
+  blocks -0.461, -0.461, -0.468.  First 15 seasons against last 15: steals +0.289 and +0.629, height -0.696 and
+  -0.637, blocks -0.373 and -0.549.
