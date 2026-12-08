@@ -16097,3 +16097,15 @@ and the retired FiveThirtyEight pages could not be read and are quoted from sear
 - *Not measured by anyone found*: one defender's steal, block and deflection rates on stars against on others; the
   playoff change of defensive value by role; how far a box prior moves low-steal wings.  Reads 1 to 5 of this study
   are those measurements.
+
+*Three attacks on the playoff result, registered 11:54 AM before their results* (`26_playoff_checks.py`, 30 seasons,
+width free, no shuffled copies).  The playoff result so far: in one fit, inside each playoff team, a defender one
+standard deviation up in steals and one down in blocks and height gains 0.87 points per 100 in the playoffs against his
+rating, standard error 0.24.  (1) Garbage time: a playoff bench unit plays mostly in blowouts, so the held-back stints
+the pipeline flags as garbage time are dropped before the fit, 7.5% of playoff possessions in 2024.  (2) Blowouts
+whole: every stint that starts 15 or more points apart is dropped, 22% of playoff possessions in 2024.  (3) A placebo:
+regular-season stints only, with "both teams are playoff teams of that season" in the playoffs' place, each playoff
+team with its own level there as in the playoff fit.  *Rule*: the result stands against (1) and (2) if the contrast
+stays positive and beyond 2 standard errors in each; it is about the playoffs and not about good teams meeting if the
+placebo's contrast is under half the playoffs' and within 2 standard errors of 0.  The script's first row set, all
+rows, must give 22's numbers.
