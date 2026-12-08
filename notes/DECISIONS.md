@@ -15861,3 +15861,10 @@ summed offensive rating in standard deviations of the fold's held-back stints), 
 difference.  If the strength difference has the playoff difference's sign and the playoff difference falls toward 0
 beside it, the finding is about opponent strength and holds on any night; if the playoff difference stands, it is
 about the playoffs.  The same for the two matchup traits on 2018-2026 once the fold traits are built.
+
+*One more setting, added 10:45 AM before any nine-season matchup result* (09, 18, 19: "star_on"): the lean free to
+differ when the attacking five holds one of the league's 30 highest creators by self-created shots per game in the
+fit games.  Every team has a top creator, so "top creator on" covers 68% of held-back possessions and includes the
+best player of a bad offense; a top-30 creator is on for about 41%.  Read 4's rule is applied to it as to "top
+creator on".  A planted 0.5 points per 100 on those stints alone comes back in the setting's difference at 0.94 to
+0.96 and outside it at 0.00 to 0.02 (`17_planted.py`).

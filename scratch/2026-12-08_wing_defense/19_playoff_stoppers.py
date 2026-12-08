@@ -52,7 +52,7 @@ TEAMS = {1610612737: "ATL", 1610612738: "BOS", 1610612739: "CLE", 1610612740: "N
          1610612752: "NYK", 1610612753: "ORL", 1610612754: "IND", 1610612755: "PHI", 1610612756: "PHX",
          1610612757: "POR", 1610612758: "SAC", 1610612759: "SAS", 1610612760: "OKC", 1610612761: "TOR",
          1610612762: "UTA", 1610612763: "MEM", 1610612764: "WAS", 1610612765: "DET", 1610612766: "CHA"}
-SETTINGS = ("playoffs", "top_on")
+SETTINGS = ("playoffs", "top_on", "star_on")
 ROTATION = 7
 SEED = 20261208
 ENDS = ("offense", "defense")
@@ -160,8 +160,9 @@ def models(teams: list) -> dict:
     return {"every stint::flag": flag,
             "playoffs::flag": playoffs + levels,
             "playoffs, no team levels::flag": playoffs,
-            "top_on::flag": flag + [f"flag.x.top_on|{end}" for end in ENDS]
-            + ["top_on.sum_off", "top_on.sum_def", "top_on.time_off", "top_on.time_def", "top_on.flag"]}
+            **{f"{on}::flag": flag + [f"flag.x.{on}|{end}" for end in ENDS]
+               + [f"{on}.sum_off", f"{on}.sum_def", f"{on}.time_off", f"{on}.time_def", f"{on}.flag"]
+               for on in ("top_on", "star_on")}}
 
 
 def own_numbers(data, mine: pd.DataFrame) -> pd.DataFrame:

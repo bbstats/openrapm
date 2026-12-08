@@ -11,6 +11,8 @@ package pads it and unpadded (suffix _raw):
   late and close      the lean free to differ on stints that start in the last five minutes of the fourth quarter or
                       in overtime with the margin within 5
   top creator on      the defense's lean free to differ when the attacking five holds its team's top creator
+  star on             the same when the attacking five holds one of the league's 30 highest creators (self-created
+                      shots per game in the fit games): every team has a top creator, few have a star
 
 In a setting the two rating sums and the two playing-time terms have their own slopes as well (the playing-time ones
 added after the audit of 2026-12-08: the defending five's summed share correlates +0.61 with its playing time, and
@@ -47,7 +49,8 @@ BASE = (SHARE, "top_self_creator_guarded_share_on_shared_floor", "attackers_guar
 TRAITS = tuple(t + suffix for t in BASE for suffix in ("", "_raw"))
 HEIGHT = "attackers_guarded_height_in"
 SETTING_TRAITS = (SHARE, SHARE + "_raw", "attackers_guarded_self_creation_per100", SHARE + "_on_shared_floor")
-SETTINGS = ("playoffs", "late", "top_on")
+SETTINGS = ("playoffs", "late", "top_on", "star_on")
+STARS = 30
 OUT = wd.OUT / "matchup_lean"
 SEED = 20261208
 
@@ -76,7 +79,9 @@ def settings_of(fold) -> dict:
     best = np.full(codes.max() + 1, -np.inf)
     np.maximum.at(best, codes, best_here)
     top_on = ((best_here >= best[codes]) & np.isfinite(best[codes])).astype(float)
-    return {"playoffs": g.playoffs.to_numpy(float), "late": late, "top_on": top_on}
+    league = np.sort(fold.players.self_creation_volume.dropna().to_numpy(float))
+    star_on = (best_here >= league[-STARS]).astype(float) if len(league) >= STARS else np.zeros(len(g))
+    return {"playoffs": g.playoffs.to_numpy(float), "late": late, "top_on": top_on, "star_on": star_on}
 
 
 def fixed_of(fold) -> dict:
