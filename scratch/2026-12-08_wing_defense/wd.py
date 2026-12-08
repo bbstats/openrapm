@@ -200,6 +200,10 @@ def low_priority() -> None:
     """Put this process below normal priority, so a daytime run stays out of the owner's way (Windows only)."""
     try:
         import ctypes
-        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)
+        kernel32 = ctypes.windll.kernel32
+        # the handle is pointer-sized: with ctypes' default 32-bit return the call fails without a word
+        kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel32.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        kernel32.SetPriorityClass(kernel32.GetCurrentProcess(), 0x00004000)
     except Exception:
         pass
