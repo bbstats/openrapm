@@ -15988,3 +15988,112 @@ defender, positive when the games say better than the ratings in the playoffs; w
   median +0.510, the mean without the three highest and three lowest seasons +0.416; height -0.667, -0.556, -0.636;
   blocks -0.461, -0.461, -0.468.  First 15 seasons against last 15: steals +0.289 and +0.629, height -0.696 and
   -0.637, blocks -0.373 and -0.549.
+
+### The wing defense problem: the reads that need no matchup games, results (2026-12-08, logs written 9:34 to 11:08 AM; 30 seasons unless a line says otherwise)
+
+Scripts under `scratch/2026-12-08_wing_defense/`, logs under `outputs/wing_defense/`: `08_position_lean.py`
+(`position_lean.log`), `10_settings_describe.py` (`settings_describe.log`), `13_isolation.py` (`isolation.log`),
+`14_public_metrics.py` (`public_metrics.log`), `15_settings_box_lean.py` (`settings_box_lean.log`),
+`20_playoff_within_team.py` (`playoff_within_team.log`).  The three lean reads are the runs after the audit's fix of
+the shuffled yardstick.  Every lean is points per 100 for one standard deviation of one defender's trait, positive
+when the games say better than the ratings.
+
+**Part 1, who rates well.**  The top 30 defenders of each season 2018-2026, 270 spots, by who they guard:
+
+| ranked by | guards the small | guards the middle | guards the big |
+|---|---|---|---|
+| published defense | 22 | 31 | 217 |
+| the prior alone | 18 | 26 | 226 |
+| the games' part alone | 95 | 91 | 84 |
+| plain plus-minus, no box score read | 73 | 75 | 122 |
+| by chance | 90 | 90 | 90 |
+
+- Public metrics of 2025-26 by BBall Index role, the owner's file `data/external/impact_metrics_2526.csv`, 391
+  regulars, in standard deviations over the ten metrics: Anchor Big +0.60 to +1.65, Mobile Big +0.03 to +0.75, Wing
+  Stopper +0.05 to +0.25, Point of Attack -0.03 to +0.34, Helper -0.25 to -0.11, Chaser -0.63 to -0.11, Low Activity
+  -1.13 to -0.57.  Of a metric's top 30, Wing Stoppers hold 3 to 7 against 4.1 by chance, Anchor Bigs 2 to 8 against
+  1.3.  On the two metrics with no box score read, RAPM and luck-adjusted RAPM, Wing Stoppers are at +0.05 and +0.08:
+  no higher than with one.
+- The ten heaviest perimeter assignments of each season by `attackers_guarded_self_creation_per100`, 90
+  player-seasons: mean defensive rating +0.67, better than 77% of perimeter regulars and 66% of all regulars; by plain
+  plus-minus better than 64% of all regulars.  In the top 30 by the rating 7.8% of the time, by plain plus-minus
+  16.7%, by chance 8.1%.
+- Perimeter regulars by fifth of `top_self_creator_guarded_share`, lowest to highest: defensive rating -1.41, -0.93,
+  -0.60, -0.25, +0.38; steals per 100 1.42, 1.54, 1.62, 1.71, 1.82; points allowed per isolation defended 0.919,
+  0.932, 0.915, 0.909, 0.900.
+- Read: the top of every defensive metric is big men, with a box score or without one.  Guards do not crowd the top.
+  The wings with the heaviest assignments rate above the average perimeter defender and reach the top 30 as often as
+  chance; perimeter players as a whole hold 53 of the 270 spots.
+
+**Part 2, is it the box score.**  The lean on every held-back stint:
+
+| trait | width free | standard error | seasons above 0 of 30 | against shuffled | own width | standard error | against shuffled |
+|---|---|---|---|---|---|---|---|
+| steals per 100 | +0.008 | 0.030 | 14 | +0.4 | +0.047 | 0.027 | +1.4 |
+| blocks per 100 | +0.021 | 0.043 | 14 | +0.6 | +0.141 | 0.037 | +3.5 |
+| height | +0.107 | 0.048 | 22 | +1.7 | +0.164 | 0.043 | +2.8 |
+| defensive rebounds per 100 | +0.065 | 0.054 | 20 | +1.0 | +0.152 | 0.048 | +2.9 |
+| fouls per 100 | +0.056 | 0.039 | 18 | +1.2 | +0.084 | 0.037 | +1.9 |
+
+- Read 6 on his own height, by era: width free +0.160, +0.089, +0.072; own width +0.226, +0.135, +0.132.  Same sign
+  in every era and beyond 2 standard errors in both runs, 1.7 and 2.8 against shuffled.  As a flag, a player of the
+  tallest third in 2017-2026 reads +0.426, standard error 0.137, 8 of 10 seasons, 2.7 against shuffled; the prior alone
+  +0.466.
+- Read: steals and blocks are not over-credited.  Where the ratings misplace a group it is tall players, a little too
+  low.  The tilt of part 1 is in the games with no box score read and the held-back games ask for slightly more of it.
+
+**Part 5, the game itself** (`settings_describe.log`, `isolation.log`):
+
+| measure | regular season | playoffs | difference | standard error | seasons the playoffs are higher |
+|---|---|---|---|---|---|
+| assisted share of made field goals, % | 59.7 | 57.2 | -2.5 | 0.3 | 1 of 30 |
+| seconds into the possession at its first shot | 14.29 | 14.80 | +0.52 | 0.04 | 30 of 30 |
+| first shots 20 or more seconds in, % | 17.7 | 20.3 | +2.6 | 0.2 | 30 of 30 |
+| top option's share of his team's shots, % | 27.8 | 28.7 | +0.9 | 0.2 | 26 of 30 |
+| pace, possessions per 48 | 93.97 | 91.30 | -2.67 | 0.25 | 1 of 30 |
+| isolation share of plays, %, 2013-2026 | 7.3 | 9.6 | +2.3 | 0.2 | 14 of 14 |
+
+Late and close against every other regular-season shot: assisted share 53.6% against 60.1%, 0 of 30 seasons higher;
+the top option's shot share 31.3% against 27.6%, 30 of 30.  An isolation ends in a turnover 9.4% of the time, a
+pick-and-roll ball handler's play 15.6%.  So the game does slow and turn to isolations, in every season; the size is
+2 to 3 plays in 100.
+
+**Part 5, late in close games, the leans' difference** (width free; 3.0% of held-back possessions):
+
+| trait | difference late and close | standard error | seasons above 0 of 30 | against shuffled | 1997-2006 | 2007-2016 | 2017-2026 |
+|---|---|---|---|---|---|---|---|
+| steals per 100 | -0.142 | 0.125 | 12 | -1.1 | -0.572 | -0.077 | +0.223 |
+| blocks per 100 | +0.176 | 0.163 | 18 | +1.3 | +0.364 | +0.419 | -0.255 |
+| height | +0.334 | 0.181 | 20 | +1.6 | +0.526 | +0.310 | +0.166 |
+| defensive rebounds per 100 | +0.639 | 0.185 | 24 | +2.4 | +0.762 | +0.483 | +0.671 |
+| fouls per 100 | -0.073 | 0.136 | 16 | -0.3 | -0.149 | -0.171 | +0.101 |
+
+Nothing for steals, blocks or height late and close; the signs lean toward the tall.  A five's defensive rebounding
+is worth more than rated there in every era, 3.4 standard errors and 2.4 against shuffled; it is outside the claim and
+was not registered, so it is a lead and not a finding.
+
+**The published record** (a web review by a second session, 2026-12-08, generic search terms only; bball-index.com
+and the retired FiveThirtyEight pages could not be read and are quoted from search snippets):
+- *Where the claim comes from*: Shane Battier in the New York Times Magazine of 2009-02-15, who does not "block many
+  shots, steal many balls" and guards top scorers, and whose plus-minus the same article gives as strongly positive:
+  the founding example says plus-minus finds the stopper.  Later cases are Luguentz Dort, 2020 to 2026, and Mikal
+  Bridges, 2022; each rests on a quote and a few matchup counts.  Nobody found gives data for the steals-and-blocks
+  mechanism or for the playoff part.
+- *Measured elsewhere, and agreeing with what is above*: big men top defensive RAPM with no box score input, 2001-2014
+  and 2016-2021 (the Ringer, 2021-05-11: Gobert +4.43, Antetokounmpo +3.60, Embiid +3.00, Covington +2.99, Butler
+  +2.93); the author of BPM, 2025-11-24, "elite defensive bigs tend to have a higher upside defensively than any
+  wings"; isolation share 7.0% to 7.4% in the regular season against 8.6% to 10.0% in the playoffs, 2017 to 2023;
+  pace lower in the playoffs in 27 of 28 seasons, by 2.7 possessions per 48 (ESPN, 2026-04-09).
+- *Measured elsewhere, against the claim*: across players matchup difficulty rises with steals, barely with blocks,
+  and repeats year to year at 0.764 (BestBallStats, 2023-04-12, snippet); 64% of the steals of 2016-17 came off the
+  ball (squared2020.com, 2017-08-12); the defender with the most matchups against number one options in 2024-25, Dyson
+  Daniels, also led the league in steals.
+- *A box-score prior can add to the tilt*: two cases from 2016, Klay Thompson's RAPM +1.2 against RPM -1.6 and
+  DeAndre Jordan's +1.15 against +5.84 (fansided.com, 2016-02-19).
+- *Why a stopper's value is hard to see anywhere*: a defender's effect on jump-shot makes barely repeats: first half
+  to second half 0.025 on makes and 0.17 on modeled make probability, 50,916 threes of 2014-15 (arXiv 1905.00822);
+  what a defender does change is how often his man shoots (Franks, Miller, Bornn and Goldsberry, 2015, arXiv
+  1405.0231: Chris Paul's matchups shot about 80% as often as expected).
+- *Not measured by anyone found*: one defender's steal, block and deflection rates on stars against on others; the
+  playoff change of defensive value by role; how far a box prior moves low-steal wings.  Reads 1 to 5 of this study
+  are those measurements.
