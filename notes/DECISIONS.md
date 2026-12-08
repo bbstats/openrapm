@@ -15868,3 +15868,39 @@ fit games.  Every team has a top creator, so "top creator on" covers 68% of held
 best player of a bad offense; a top-30 creator is on for about 41%.  Read 4's rule is applied to it as to "top
 creator on".  A planted 0.5 points per 100 on those stints alone comes back in the setting's difference at 0.94 to
 0.96 and outside it at 0.00 to 0.02 (`17_planted.py`).
+
+### The wing defense problem: the playoffs or the opponent's strength, result (2026-12-08, 11:15 AM; `21_opponent_strength.py`, `outputs/wing_defense/opponent_strength.log`, 30 seasons, 100 shuffled copies, about 7 minutes)
+
+Points per 100 for one standard deviation of one defender's trait, positive when the games say better than the
+ratings; width-free run; "strength" is the difference for each standard deviation of the attacking five's summed
+offensive rating, "playoffs" the difference on playoff stints.
+
+| trait | fit | what | mean | standard error | seasons above 0 of 30 | against shuffled |
+|---|---|---|---|---|---|---|
+| steals per 100 | strength alone | strength | -0.038 | 0.019 | 10 | -1.7 |
+| steals per 100 | playoffs alone | playoffs | +0.223 | 0.102 | 21 | +2.5 |
+| steals per 100 | both | strength | -0.049 | 0.019 | 8 | -2.2 |
+| steals per 100 | both | playoffs | +0.261 | 0.101 | 21 | +2.9 |
+| blocks per 100 | strength alone | strength | +0.021 | 0.025 | 13 | +0.8 |
+| blocks per 100 | playoffs alone | playoffs | -0.329 | 0.143 | 12 | -2.1 |
+| blocks per 100 | both | strength | +0.031 | 0.026 | 17 | +1.2 |
+| blocks per 100 | both | playoffs | -0.349 | 0.145 | 13 | -2.2 |
+| height | strength alone | strength | +0.097 | 0.037 | 23 | +2.6 |
+| height | playoffs alone | playoffs | -0.371 | 0.160 | 12 | -1.8 |
+| height | both | strength | +0.113 | 0.037 | 22 | +3.2 |
+| height | both | playoffs | -0.461 | 0.161 | 8 | -2.2 |
+
+- The playoff difference is about the playoffs.  With the attacking five's strength held in the same fit, each
+  playoff difference stands or grows: steals +0.223 to +0.261, blocks -0.329 to -0.349, height -0.371 to -0.461.
+- Against a stronger attacking five on any night the sign is the other way: a tall five does better than its ratings
+  say, +0.10 to +0.11 for each standard deviation of the attacking five's strength in 22 to 23 of 30 seasons, and a
+  high-steal five slightly worse, -0.04 to -0.05.  So "good offenses beat big men" is not what the held-back games
+  say; the regular season says the reverse, and the playoffs are their own case.
+- By era the playoff difference of steals is recent: +0.075, +0.095 and +0.615 with strength held (standard errors
+  0.161, 0.122, 0.195; 5, 7 and 9 of 10 seasons).  Height's is -0.684, -0.138 and -0.560 (0.334, 0.266, 0.221; 3, 3
+  and 2 of 10 seasons above 0).  Blocks' is -0.438, -0.404 and -0.205, none beyond 2 standard errors in its own era.
+- At OpenRAPM's own width the strength difference of blocks is +0.076 to +0.087 (21 of 30 seasons) and of height
+  +0.135 to +0.152 (24 of 30); the playoff differences keep their signs: steals +0.199 to +0.210, blocks -0.355 to
+  -0.416, height -0.396 to -0.516.
+- What it does not say: which players.  Steals, blocks and height are a five's summed traits; the stoppers' own read
+  is the matchup traits on 2018-2026 and the owner's 72 test cases, below.
