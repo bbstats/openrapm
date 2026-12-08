@@ -10,7 +10,6 @@ from openrapm.features import BIO, CAREER, PANEL_INPUTS, ROLE, SHIPPED
 from openrapm.similarity import (
     TABLE_COLUMNS,
     TABLE_INPUTS,
-    career_nearest,
     closest,
     distances,
     own_season_ranks,
@@ -193,12 +192,3 @@ def test_a_pool_row_without_a_side_row_is_refused():
     with pytest.raises(ValueError, match="no D panel row"):
         similarity_inputs(rows, gone, SHIPPED)
 
-
-def test_a_career_list_is_the_nearest_over_all_his_seasons_with_repeats():
-    """The docstring example: his rows 4 and 9; player 7's row is near both and comes twice."""
-    seasons = {4: [7, 3], 9: [7, 2]}
-    near = {4: [1.2, 2.0], 9: [1.5, 1.8]}
-    players = np.array([30, 31, 32, 33, 1, 34, 35, 36, 37, 1])
-    lists = [seasons.get(r, [0, 0]) for r in range(10)], [near.get(r, [9.0, 9.0]) for r in range(10)]
-    assert career_nearest(*lists, players, 3)[1] == [(4, 7, 1.2), (9, 7, 1.5), (9, 2, 1.8)]
-    assert career_nearest(*lists, players, 1)[1] == [(4, 7, 1.2)]

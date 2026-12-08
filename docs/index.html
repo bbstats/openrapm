@@ -80,9 +80,10 @@
   td.team a:last-child { margin-right: -8px; padding-right: 8px; }
   td.name .tm { display: none; }
   /* a player's similar seasons, under his own */
-  #similar h2 { font-size: 18px; margin: 28px 0 8px; }
+  #similar .controls { margin: 28px 0 8px; }
+  #similar h2 { font-size: 18px; margin: 0; }
   #similar th { cursor: default; }
-  #similar th.his, #similar td.his { text-align: left; }
+  #similar th.yr, #similar td.yr { text-align: left; }
   .dl { color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
   .dl a { color: inherit; }
   @media (max-width: 600px) {
@@ -142,9 +143,9 @@
   </div>
   <p class="dl">Download CSV: <a href="#" id="csv-view">this view</a> &middot; <a href="#" id="csv-all">all seasons</a></p>
   <section id="similar" hidden>
-    <h2>Most similar player-seasons</h2>
+    <div class="controls"><h2>Most similar player-seasons</h2><select id="sim-season" aria-label="Season"></select></div>
     <div class="scroll">
-      <table><thead><tr><th class="rank">#</th><th class="his">His season</th><th class="name">Player</th><th class="his">Season</th>
+      <table><thead><tr><th class="rank">#</th><th class="name">Player</th><th class="yr">Season</th>
         <th title="Gap between the two seasons' standardized inputs, smaller is more alike">Distance</th>
         <th title="Points per 100 possessions added on offense, vs. an average player">Offense</th>
         <th title="Points per 100 possessions saved on defense, vs. an average player">Defense</th>
@@ -214,34 +215,56 @@
   // a wider screen writes less
   const phone = matchMedia("(max-width: 600px)");
   phone.addEventListener("change", () => { if (data) render(); });
-  // a player's most similar player-seasons, under his own: the 10 seasons of other players nearest any of his, the
-  // same player as often as he is near (the owner, 2026-12-07; openrapm site --similarity).  The pool names each
-  // player-season, nearest.json each player's list by pool row.  Only a player's page shows them, so the two files
-  // are asked for the first time one is drawn, and never hold up a table; a player under 1,000 offensive possessions
-  // every season has no list, and the table is left off
+  // a player's most similar player-seasons, under his own: the 10 seasons of other players nearest one of his, his
+  // latest by default, any other picked from the list beside the heading (the owner, 2026-12-07; openrapm site
+  // --similarity).  The pool names each player-season, a season's file its rows' lists by pool row.  Only a player's
+  // page shows them, so the pool is asked for the first time one is drawn and a season's file when it is shown, and
+  // neither holds up a table; a player under 1,000 offensive possessions every season has no list, and the table is
+  // left off
   let similar = null, similarAsked = false;
+  const similarFiles = {};                            // season -> its file's promise
   function askSimilar() {
     if (similarAsked) return;
     similarAsked = true;
-    const get = name => fetch("data/similarity/" + name).then(r => r.json());
-    Promise.all([get("player_seasons.json"), get("nearest.json")]).then(([pool, nearest]) => {
-      const f = pool.meta.fields;
-      similar = { pool: pool.rows.map(r => Object.fromEntries(f.map((name, j) => [name, r[j]]))), lists: nearest.rows };
+    fetch("data/similarity/player_seasons.json").then(r => r.json()).then(pool => {
+      const f = pool.meta.fields, rows = pool.rows.map(r => Object.fromEntries(f.map((name, j) => [name, r[j]])));
+      const at = new Map(), seasonsOf = new Map();
+      rows.forEach((r, i) => {
+        at.set(r.id + ":" + r.s, i);
+        if (!seasonsOf.has(r.id)) seasonsOf.set(r.id, []);
+        seasonsOf.get(r.id).unshift(r.s);               // the pool runs oldest first, the list newest first
+      });
+      similar = { pool: rows, at, seasonsOf };
       if (state.player !== null) render();
     }, () => {});
   }
-  const similarSection = $("similar"), similarBody = similarSection.querySelector("tbody");
+  const similarFile = s => similarFiles[s] || (similarFiles[s] =
+    fetch(`data/similarity/${s}.json`).then(r => r.json()).catch(e => { delete similarFiles[s]; throw e; }));
+  const similarSection = $("similar"), similarBody = similarSection.querySelector("tbody"), simSeason = $("sim-season");
+  // the season picked for each player whose page has been shown, so Back finds it as it was; his latest until one is
+  const simPicks = new Map();
+  simSeason.addEventListener("change", () => { simPicks.set(state.player, +simSeason.value); drawSimilar(true); });
   function drawSimilar(one) {
-    const list = one && similar && similar.lists[state.player];
-    similarSection.hidden = !list;
-    if (!list) return;
-    similarBody.innerHTML = list.map(([his, k, near], i) => {
-      const m = similar.pool[k];
-      return `<tr><td class="rank">${i + 1}</td><td class="his">${his}</td>` +
-        `<td class="name"><a href="${esc(addr(String(m.s), "", m.id))}" title="${esc(m.n)}">${esc(m.n)}</a></td>` +
-        `<td class="his">${m.s}</td><td>${near.toFixed(2)}</td><td>${fmt1(m.o)}</td><td>${fmt1(m.d)}</td>` +
-        `<td class="total">${fmt1(m.t)}</td><td>${whole.format(m.p)}</td></tr>`;
-    }).join("");
+    const seasons = one && similar && similar.seasonsOf.get(state.player);
+    similarSection.hidden = !seasons;
+    if (!seasons) return;
+    const player = state.player, picked = simPicks.get(player), season = seasons.includes(picked) ? picked : seasons[0];
+    if (simSeason.dataset.player !== String(player)) {
+      simSeason.replaceChildren(...seasons.map(s => option(String(s), String(s))));
+      simSeason.dataset.player = player;
+    }
+    simSeason.value = String(season);
+    similarFile(season).then(doc => {
+      if (state.player !== player || +simSeason.value !== season) return;     // another player or season since
+      const [near, gap] = doc.rows[similar.at.get(player + ":" + season) - doc.meta.first];
+      similarBody.innerHTML = near.map((k, i) => {
+        const m = similar.pool[k];
+        return `<tr><td class="rank">${i + 1}</td>` +
+          `<td class="name"><a href="${esc(addr(String(m.s), "", m.id))}" title="${esc(m.n)}">${esc(m.n)}</a></td>` +
+          `<td class="yr">${m.s}</td><td>${gap[i].toFixed(2)}</td><td>${fmt1(m.o)}</td><td>${fmt1(m.d)}</td>` +
+          `<td class="total">${fmt1(m.t)}</td><td>${whole.format(m.p)}</td></tr>`;
+      }).join("");
+    }, () => { similarBody.innerHTML = `<tr><td class="msg" colspan="99">Could not load the data.</td></tr>`; });
   }
   // a date as the Power and Bias pages write it: Nov 8, 2026
   const day = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });

@@ -223,7 +223,7 @@ runs what GitHub runs, on a clone with no data: the lint check, every test and t
       rating_error.py   a rating's standard error: the jackknife over the sets that hold back a tenth of the games
       power_forecast.py the Power page's one rating
       bias.py           the Bias page: OpenRAPM against a consensus of outside systems, stat by stat
-      similarity.py     a player's similar seasons: his nearest player-seasons of other players
+      similarity.py     a player's similar seasons: each season's nearest seasons of other players
       decomposition.py  the Detail view: which rows of a ridge fit a rating comes from
       consensus.py swap_test.py trade_set.py player_types.py simulate.py
                         the consensus check, lineup swaps, trade sets, player types, the simulated league
