@@ -60,8 +60,21 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   on the points as scored reads the three-point pricing as a rating error.  Split the miss with `add_parts` of
   `36_own_target.py` and state the rule on the target the rating is fitted to.
 - **The question put to the owner** at the end of the session, through the question tool: test the input in a real
-  build, look at the three-point pricing first, or leave the ratings as they are.  His answer is recorded under this
-  line when it comes; until then nothing is built.
+  build, look at the three-point pricing first, or leave the ratings as they are.  **He picked none of the three.
+  His answer, in his words:** "how do you know who is guarding whom here? that could open up a world of (potentially
+  more than 0.2 in magnitude) possibilities".  It is a question, not a go for a build; nothing is built.
+- **What was answered** (`DECISIONS.md`, "where 'who guards whom' comes from and how good it is", 1:54 PM; the
+  sheet's ninth tab "Who guards whom"): the league's per-game matchup tables, 11,503 games of 2018-2026, the pairing
+  from its camera tracking (its release of October 2025: the matchups that maximize total team pressure); one
+  defender for each attacker and a possession split by time in every season; one change of counting in 2024-25;
+  assignment repeats at 0.92 between halves of a season and 0.83 into the next season; game totals only, no clock,
+  no switches or help.  Every use so far was WHO he guards (check 149, experiment 120, today's screen); WHAT the
+  attacker did against him has never been looked at.
+- **The second question put to him**, through the question tool: read his matchup results (what his attackers
+  score, shoot and turn over against him less what the same attackers do against other defenders; about an hour,
+  nothing built), build the harder-cover input, look at the three-point pricing, or stop.  His answer is recorded
+  under this line when it comes.  The read is described at the end of that `DECISIONS.md` entry and must be
+  registered there before its result.
 - **If he says build.**  Register in `DECISIONS.md` before any result; the next experiment number is 147.  The
   input: per fold, from the fit games alone, `attackers_guarded_self_creation_per100_raw` less the
   `self_creation_per100` of the average attacker of the opposing five over his defensive possessions
@@ -75,11 +88,12 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `33_screen.py` is the direct screen with the matchup candidates.  The two reviews' probes are `review/` and
   `review2/` beside them, their logs `outputs/wing_defense/review/` and `review2/`.  The matchup files of 2018-2026
   are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`).
-- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, eight
+- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, nine
   tabs, all written and read back: "Read me" (`38_sheet_readme.py`), "Test cases" (`24_sheet_tables.py`), "Stoppers
   vs ratings" (`37_sheet_head.py`, `28_sheet_verdicts.py`), "2026 names" (`35_names_2026.py`), "Playoffs, 30
-  seasons", "Steals and blocks", "Who rates well", "How the game changes".  Each script writes JSON rows; the rows go
-  in through the Sheets connector.
+  seasons", "Steals and blocks", "Who rates well", "How the game changes", "Who guards whom"
+  (`40_sheet_who_guards.py`, from `25_matchup_counting.py` and `39_measure_reliability.py`).  Each script writes JSON
+  rows; the rows go in through the Sheets connector.
 - **Leads not followed, none registered**: late in close games split by whether the defense trails (steals -0.81,
   blocks +1.28, height +1.40 when trailing; the other signs when not); `games_started_share` alone +0.18 on the
   defense target, 9 of 9; a five's defensive rebounding late and close; whether the three-point part is fewer open

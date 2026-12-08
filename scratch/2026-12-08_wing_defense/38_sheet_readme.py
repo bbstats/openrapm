@@ -152,7 +152,9 @@ def main() -> int:
                                      "result was withdrawn."),
             ("Steals and blocks", "Does the assignment cost steals and blocks: eight tables."),
             ("Who rates well", "Who holds the top of the defensive ratings and where the stoppers stand."),
-            ("How the game changes", "Pace, isolations and shot creation in the playoffs and late in close games.")):
+            ("How the game changes", "Pace, isolations and shot creation in the playoffs and late in close games."),
+            ("Who guards whom", "Where the matchups come from: how the league pairs a defender with an attacker, how "
+                                "repeatable it is, what the tables cannot say and what has been tried with them.")):
         wide.append(-len(rows))                    # merged from column B on
         rows.append([name, holds])
     rows.append([])

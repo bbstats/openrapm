@@ -16628,3 +16628,114 @@ result of 11:41 AM to 11:59 AM).
 - The results sheet: "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, eight
   tabs, "Read me" first (`38_sheet_readme.py`, `37_sheet_head.py`, `28_sheet_verdicts.py`, `24_sheet_tables.py`,
   `35_names_2026.py` write its rows).
+
+### The wing defense problem: where "who guards whom" comes from and how good it is, a description (2026-12-08, logs written 1:45 to 1:52 PM; entry written 1:54 PM; no rating is scored)
+
+The owner did not pick an option of the question put to him after the study.  He answered, through the question
+tool: "how do you know who is guarding whom here? that could open up a world of (potentially more than 0.2 in
+magnitude) possibilities".  This entry answers the first half from the code, the files on disk and the league's
+pages.  The second half is his to direct: one read is proposed at the end and nothing is run.
+
+**The source.**  The league's per-game matchup box score (`BoxScoreMatchupsV3`, `openrapm data matchup-games`,
+`data/dashboards.py`; read by `data/matchups.py` and, in the study, `wd.game_matchups`): one row for each attacker
+and defender of a game, 2017-18 on, regular season and playoffs.  11,503 game files of 2018-2026 are on disk under
+`data/matchups_refetch/` (downloaded again this morning; October's copies went in the cleanup of 2026-11-16), 22 of
+them with no pair (the league answers those games with empty rosters), 2,162,641 rows in all; 335 files of 2027 under
+`data/raw/`.  A game of 2016-17 or earlier answers no table.
+
+**How the league pairs a defender with an attacker**, in its own words (official release "Intro to Defensive
+Pressure Score", nba.com/news/understanding-defensive-pressure-score, updated October 1, 2025; read through a fetch
+agent twice and a search, which agree):
+- "these systems track 29 points on each player's body", "captured 60 times per second"; "Defensive Pressure Score
+  currently utilizes only a player's center of mass coordinates".
+- "25 scores (combination of five offensive players and five defensive players) every 60th of a second", each on a
+  0-1 range, from "seven subscores with various weights": Absolute Distance; Relative Distance ("adjusted by the
+  distance the offensive player is from the basket"); Passing Lane (not while the ball is in the air or for the ball
+  handler); Basket Line ("with a penalty added for a defender being further from the basket than the offensive
+  player"); Players Between ("an offensive player who could act as a de facto screener"); Speed Difference; Movement
+  Direction; "smoothed over a short window of frames".
+- "Finally, an optimization algorithm determines the defensive matchups that maximize total team defensive
+  pressure.  These are the matchups that are used to build our Defensive Box Score."
+- Not on the page: that the pairing is one defender to one attacker, how a possession or time is credited to a
+  pair, the weights, and which seasons the rule covers.  The stats glossary (nba.com/stats/help/glossary) has no
+  entry for a partial possession; its `DEF MU%` is "The percentage of a defensive player's overall possessions where
+  they were guarding a specific offensive player".
+- So whether 2017-18 to 2024-25 were paired by this rule is not known.  Providers by the record of 2026-11-27:
+  Second Spectrum to 2022-23, Hawk-Eye from 2023-24.
+
+**What a row holds.**  `partialPossessions`, `matchupMinutesSort` (seconds), `playerPoints`, `teamPoints`,
+`matchupAssists`, `matchupTurnovers`, `matchupBlocks`, field goals and threes made and attempted, free throws,
+`shootingFouls`, and three shares of time.  `switchesOn`, `matchupPotentialAssists`, `helpBlocks`,
+`helpFieldGoalsMade` and `helpFieldGoalsAttempted` sum to 0 over every row of every season
+(`outputs/wing_defense/matchup_empty_columns.log`), so the tables say nothing of switches or help.
+
+**What the tables themselves say of the two things the release leaves out**
+(`25_matchup_counting.py`, two columns added today; `outputs/wing_defense/matchup_counting.log`).  "A possession
+played": a game's matchup possessions over its possessions from the stints, 5 when every attacker has one defender
+at a time.  "Split by time": within an attacker's game of 20 or more matchup possessions, the correlation of each
+defender's share of his matchup possessions with the defender's share of his matchup seconds.
+
+| season | games | matchup possessions a team-game | a possession played | whole-number rows | split by time | pairs a team-game | share on the attacker guarded most |
+|---|---|---|---|---|---|---|---|
+| 2018 | 1304 | 481.7 | 4.952 | 0.095 | 0.991 | 94.3 | 0.427 |
+| 2019 | 1305 | 521.1 | 5.212 | 0.096 | 0.991 | 94.8 | 0.413 |
+| 2020 | 1138 | 497.5 | 4.961 | 0.103 | 0.989 | 93.5 | 0.401 |
+| 2021 | 1165 | 492.1 | 4.975 | 0.102 | 0.989 | 93.2 | 0.396 |
+| 2022 | 1316 | 487.4 | 4.975 | 0.103 | 0.988 | 93.1 | 0.374 |
+| 2023 | 1314 | 492.5 | 4.966 | 0.103 | 0.987 | 92.4 | 0.373 |
+| 2024 | 1310 | 487.6 | 4.965 | 0.104 | 0.987 | 93.3 | 0.374 |
+| 2025 | 1314 | 454.8 | 4.602 | 0.097 | 0.969 | 92.9 | 0.346 |
+| 2026 | 1315 | 473.4 | 4.772 | 0.097 | 0.969 | 96.6 | 0.336 |
+
+One defender for each attacker and a split by time, in every season (a tenth of rows hold a whole number).  One
+change shows, in 2024-25: 4.60 and 4.77 a possession played against 4.95 to 5.21 before, the split by time 0.969
+against 0.987 to 0.991.  2018-19 counts 4% over five.  The share of a defender's game on the attacker he guarded
+most falls every season, 0.43 to 0.34: more switching or the league's pairing, the tables cannot say which.  The
+study's traits are standardized within a season, so a change of level between seasons does not enter a lean.
+
+**How repeatable a defender's cover is** (`39_measure_reliability.py`, `outputs/wing_defense/measure_reliability.log`;
+defenders with 1,000 or more defensive possessions, weighted by them; odd against even games in the order played; the
+attacker's `self_creation_per100` is his whole season's in both halves, so the halves differ only in who the
+defender was paired with).  Guarded, faced and assignment as in `30_floor_or_assignment.py`, unpadded.
+
+| season | defenders | guarded, halves | faced, halves | assignment, halves | assignment, whole season implied | assignment, this season and the next | spread of assignment |
+|---|---|---|---|---|---|---|---|
+| 2018 | 356 | 0.875 | 0.828 | 0.881 | 0.937 | 0.755 | 0.757 |
+| 2019 | 366 | 0.867 | 0.753 | 0.896 | 0.945 | 0.810 | 0.788 |
+| 2020 | 351 | 0.893 | 0.814 | 0.905 | 0.950 | 0.829 | 0.953 |
+| 2021 | 366 | 0.886 | 0.742 | 0.907 | 0.951 | 0.837 | 1.009 |
+| 2022 | 379 | 0.898 | 0.789 | 0.924 | 0.961 | 0.860 | 0.913 |
+| 2023 | 371 | 0.914 | 0.764 | 0.935 | 0.967 | 0.808 | 1.022 |
+| 2024 | 363 | 0.926 | 0.827 | 0.938 | 0.968 | 0.838 | 1.012 |
+| 2025 | 381 | 0.914 | 0.743 | 0.946 | 0.972 | 0.873 | 0.935 |
+| 2026 | 391 | 0.902 | 0.790 | 0.931 | 0.964 |  | 0.884 |
+| mean | | 0.897 | 0.783 | 0.918 | 0.957 | 0.826 | 0.919 |
+
+Assignment is a role: half a season fixes it at 0.92 and a defender keeps it into his next season at 0.83 (guarded
+0.78, faced 0.59).  Eye check, 2025-26: Dort's most matchup possessions are on Booker 191, James 157, Fox 137,
+Durant 114, Edwards 95; Daniels's on Brunson 270, Maxey 127, Harden 105, Mitchell 97, Cunningham 96.
+
+**Limits.**  (1) Game totals for a pair: no clock, so no possession, shot, quarter or stint can be tied to a
+matchup.  (2) The pairing follows positions, not the coach's call; switches and help are not recorded.  (3) By the
+record of 2026-11-27 the player guarding the shooter over the possession is the closest defender at the release on
+68% of shots (2015-16 tracking, pairing rebuilt here, not the league's rule), and 32.5% of 1,948 blocks of this
+season's files go to someone other than the shooter's matchup defender.  (4) Nothing before 2017-18.
+
+**What has been tried with these tables as inputs, all of it who he guards.**  Check 149 of 2026-10-14 (two inputs
+from the season totals; defense +0.0103 against today's list, closed).  Experiment 120 of 2026-10-29/30 (the eight
+`MATCHUP_GAME_INPUTS` in the box-score prior; all fail the input screen).  `33_screen.py` of today (assignment as a
+defense input of Box Adj: -0.065, z -2.25, 6 of 9).  **Never looked at: what the attacker did against him.**  The
+October entry set `playerPoints` and the rest aside as "outcome data (not looked at)".  The study's one look inside
+the matchups (`11_mechanism.py`, reading C and "What a stopper does") says the same top creator scores 3.75 fewer
+points per 100 matchup possessions against a stopper than against another regular, on 26.7, by 2.68 fewer shots on
+21.9, with points a shot unchanged.
+
+**Proposed to the owner, not run** (his standing rule: an idea of mine is proposed in plain words and stops).  One
+read, about an hour, nothing built: for every defender, from a fold's fit games alone, what his attackers score,
+shoot and turn over while paired with him less what the same attackers do per matchup possession against every other
+defender, per 100 matchup possessions (his rule for a proxy: J minus the J expected, never a ratio); then the lean
+of each on the held-back games on the defense rating's own target with the three-point part beside it (`lean.py`,
+`36_own_target.py`), registered before its result; then the direct screen as a defense input of Box Adj.
+
+**The sheet.**  A ninth tab, "Who guards whom" (`40_sheet_who_guards.py`, sheetId 108), and its row in "Read me"
+(`38_sheet_readme.py`), written and read back at 1:53 PM.
