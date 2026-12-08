@@ -15911,3 +15911,15 @@ If steals' playoff difference stays positive with height in the same fit, the pl
 ball away and not small players as such; if it falls to 0 and height's stands, it is size.  The same for blocks beside
 height.  Seen before: each trait's own playoff difference, above.  No rule; the three differences are reported with
 their standard errors, as 15 fits them and inside each playoff team with playing time's own playoff slope.
+
+*The owner's test cases, two additions registered 11:24 AM before any held-back read of the list beyond the 2026
+test* (`19_playoff_stoppers.py`).  Seen: the list for 2022-2026, 40 player-seasons, ratings and assignments only.  By
+his rule the opposing top creator is sometimes a center, so the list holds big men who guard one (Rudy Gobert on
+Nikola Jokić, Bam Adebayo, Draymond Green): 10 of the 40 guard the big, 24 the middle, 6 the small.  The claim is
+about wings.  (1) The read is given twice: for all listed players, by the rule registered at 10:10 AM, and for the
+listed players who guard the small or the middle in half or more of the season's folds ("wing"), whose control is
+another of the team's seven most-used playoff defenders who guards the small or the middle.  The same rule is applied
+to each; a pass by the wings alone is reported as that.  (2) Each listed player's plain plus-minus with no box score
+read (`03_plain_rapm.py`, the shipped ridge with every prior at 0, penalty 3,000) and where it stands among the
+season's regulars, beside where his published rating stands: if the box score were what holds stoppers down, they
+would stand higher by plain plus-minus than by the rating.  Description, no rule.

@@ -53,6 +53,8 @@ TEAMS = {1610612737: "ATL", 1610612738: "BOS", 1610612739: "CLE", 1610612740: "N
          1610612757: "POR", 1610612758: "SAC", 1610612759: "SAS", 1610612760: "OKC", 1610612761: "TOR",
          1610612762: "UTA", 1610612763: "MEM", 1610612764: "WAS", 1610612765: "DET", 1610612766: "CHA"}
 SETTINGS = ("playoffs", "top_on", "star_on")
+FLAGS = ("flag", "wing")      # every listed player; the listed players who guard the small or the middle
+PLAIN_PENALTY = 3000.0
 ROTATION = 7
 SEED = 20261208
 ENDS = ("offense", "defense")
@@ -103,20 +105,28 @@ def with_ratings(table: pd.DataFrame) -> pd.DataFrame:
     seasons = pd.read_parquet(wd.OUT / "player_seasons.parquet")
     groups = pd.read_parquet(wd.OUT / "regulars.parquet")[["season", "player_id", "group"]]
     seasons = seasons.merge(groups, on=["season", "player_id"], how="left")
+    # plus-minus with no box score read at all (03_plain_rapm.py), at the penalty a one-season RAPM is usually run at
+    plain = pd.read_parquet(wd.OUT / "plain_rapm.parquet")
+    plain = plain[plain.penalty == PLAIN_PENALTY][["season", "player_id", "plain_def"]]
+    seasons = seasons.merge(plain, on=["season", "player_id"], how="left")
     regulars = seasons[seasons.poss_def >= 1000].copy()
     perimeter = regulars[regulars.group.isin(["guards the small", "guards the middle"])].copy()
     regulars["better_than_share_of_regulars"] = regulars.groupby("season").rating_def.rank(pct=True)
+    regulars["plain_better_than_share_of_regulars"] = regulars.groupby("season").plain_def.rank(pct=True)
     for column, name in (("rating_def", "better_than_share_of_perimeter"), ("prior_def", "prior_share_of_perimeter"),
-                         ("u_def", "games_part_share_of_perimeter")):
+                         ("u_def", "games_part_share_of_perimeter"),
+                         ("plain_def", "plain_better_than_share_of_perimeter")):
         perimeter[name] = perimeter.groupby("season")[column].rank(pct=True)
     perimeter["assignment_rank_among_perimeter"] = perimeter.groupby("season").creation_guarded.rank(ascending=False)
     keep = ["season", "player_id", "player_name", "group", "poss_def", "height_in", "creation_guarded", "top_share",
-            "steals_per100", "blocks_per100", "rating_def", "prior_def", "box_adj_def", "u_def", "rating_off"]
+            "steals_per100", "blocks_per100", "rating_def", "prior_def", "box_adj_def", "u_def", "rating_off",
+            "plain_def"]
     out = table.merge(seasons[keep], on=["season", "player_id"], how="left")
-    out = out.merge(regulars[["season", "player_id", "better_than_share_of_regulars"]], on=["season", "player_id"],
-                    how="left")
+    out = out.merge(regulars[["season", "player_id", "better_than_share_of_regulars",
+                              "plain_better_than_share_of_regulars"]], on=["season", "player_id"], how="left")
     out = out.merge(perimeter[["season", "player_id", "better_than_share_of_perimeter", "prior_share_of_perimeter",
-                               "games_part_share_of_perimeter", "assignment_rank_among_perimeter"]],
+                               "games_part_share_of_perimeter", "plain_better_than_share_of_perimeter",
+                               "assignment_rank_among_perimeter"]],
                     on=["season", "player_id"], how="left")
     out["box_score_part_def"] = out.prior_def - out.box_adj_def
     return out
@@ -128,17 +138,19 @@ def playoff_teams(fold) -> list:
     return sorted(set(g.team_def[g.playoffs == 1]) | set(g.team_off[g.playoffs == 1]))
 
 
-def columns_from(flag_of_fold, fixed: list, teams: list):
+def columns_from(chosen: dict, fixed: list, teams: list):
+    """`chosen`: {name of FLAGS: the players it counts}."""
     def columns(k, fold):
-        flag = flag_of_fold(k, fold)                           # one value per player of the fold
         keep = fixed[k]
         g = fold.stints
         out = {}
-        for end, p in lean.ENDS:
-            count = lean.lineup_sum(flag[:, None], fold.where[p])[:, 0]
-            out[f"flag|{end}"] = count
-            for setting in SETTINGS:
-                out[f"flag.x.{setting}|{end}"] = count * keep["settings"][setting]
+        for name in FLAGS:
+            flag = np.isin(fold.ids, list(chosen[name])).astype(float)
+            for end, p in lean.ENDS:
+                count = lean.lineup_sum(flag[:, None], fold.where[p])[:, 0]
+                out[f"{name}|{end}"] = count
+                for setting in SETTINGS:
+                    out[f"{name}.x.{setting}|{end}"] = count * keep["settings"][setting]
         playoffs = keep["settings"]["playoffs"]
         for team in teams:
             out[f"po_def.{team}"] = playoffs * (g.team_def == team).to_numpy(float)
@@ -153,16 +165,31 @@ def columns_from(flag_of_fold, fixed: list, teams: list):
 
 
 def models(teams: list) -> dict:
-    flag = [f"flag|{end}" for end in ENDS]
     levels = [f"po_{side}.{team}" for team in teams for side in ("def", "off")]
-    playoffs = flag + [f"flag.x.playoffs|{end}" for end in ENDS]
-    playoffs += ["playoffs.sum_off", "playoffs.sum_def", "playoffs.time_off", "playoffs.time_def"]
-    return {"every stint::flag": flag,
-            "playoffs::flag": playoffs + levels,
-            "playoffs, no team levels::flag": playoffs,
-            **{f"{on}::flag": flag + [f"flag.x.{on}|{end}" for end in ENDS]
-               + [f"{on}.sum_off", f"{on}.sum_def", f"{on}.time_off", f"{on}.time_def", f"{on}.flag"]
-               for on in ("top_on", "star_on")}}
+    out = {}
+    for name in FLAGS:
+        flag = [f"{name}|{end}" for end in ENDS]
+        playoffs = flag + [f"{name}.x.playoffs|{end}" for end in ENDS]
+        playoffs += ["playoffs.sum_off", "playoffs.sum_def", "playoffs.time_off", "playoffs.time_def"]
+        out[f"every stint::{name}"] = flag
+        out[f"playoffs::{name}"] = playoffs + levels
+        out[f"playoffs, no team levels::{name}"] = playoffs
+        for on in ("top_on", "star_on"):
+            out[f"{on}::{name}"] = flag + [f"{name}.x.{on}|{end}" for end in ENDS] \
+                + [f"{on}.sum_off", f"{on}.sum_def", f"{on}.time_off", f"{on}.time_def", f"{on}.flag"]
+    return out
+
+
+def perimeter_players(folds: list, fixed: list) -> set:
+    """The players who guard the small or the middle in half or more of the folds that have their height guarded."""
+    inside, known = {}, {}
+    for fold, keep in zip(folds, fixed):
+        seen = keep["perimeter"] | keep["bigs"]
+        for player, yes, ok in zip(fold.ids, keep["perimeter"], seen):
+            if ok:
+                known[player] = known.get(player, 0) + 1
+                inside[player] = inside.get(player, 0) + int(yes)
+    return {player for player, n in known.items() if inside[player] >= 0.5 * n}
 
 
 def own_numbers(data, mine: pd.DataFrame) -> pd.DataFrame:
@@ -212,9 +239,11 @@ def read(table: pd.DataFrame, seasons, draws: int) -> tuple:
         fixed = [m09.fixed_of(fold) for fold in data.folds]
         teams = sorted(set().union(*[playoff_teams(f) for f in data.folds]))
         chosen = set(mine.player_id)
-        columns = columns_from(lambda k, fold: np.isin(fold.ids, list(chosen)).astype(float), fixed, teams)
+        perimeter = perimeter_players(data.folds, fixed)
+        columns = columns_from({"flag": chosen, "wing": chosen & perimeter}, fixed, teams)
         real += m09.signed(data.fit(columns, models(teams)), season=season)
-        own.append(own_numbers(data, mine))
+        own.append(own_numbers(data, mine).assign(
+            guards_small_or_middle=[p in perimeter for p in mine.player_id]))
         # the seven most-used playoff defenders of each team, by their defensive possessions in the held-back stints
         used = {}
         for row in mine.itertuples():
@@ -226,9 +255,13 @@ def read(table: pd.DataFrame, seasons, draws: int) -> tuple:
                         poss[player] = poss.get(player, 0.0) + w
             ranked = sorted(poss, key=poss.get, reverse=True)[:ROTATION]
             used[row.team_id] = [p for p in ranked if p != row.player_id]
+        # for a listed wing, the control of the "wing" flag is another of those seven who guards the small or the middle
+        wings = {row.team_id: [p for p in used[row.team_id] if p in perimeter]
+                 for row in mine.itertuples() if row.player_id in perimeter}
         for draw in range(draws):
             drawn = {int(rng.choice(used[team])) for team in used if used[team]}
-            columns = columns_from(lambda k, fold: np.isin(fold.ids, list(drawn)).astype(float), fixed, teams)
+            drawn_wings = {int(rng.choice(wings[team])) for team in wings if wings[team]}
+            columns = columns_from({"flag": drawn, "wing": drawn_wings}, fixed, teams)
             control += m09.signed(data.fit(columns, models(teams)), season=season, draw=draw)
         print(f"  {season}: read ({time.time() - started:.0f}s)", flush=True)
     return pd.DataFrame(real), pd.DataFrame(control), pd.concat(own, ignore_index=True)
@@ -254,17 +287,27 @@ def main(argv=None) -> int:
     table.drop(columns="rotation").to_csv(wd.OUT / "playoff_stoppers.csv", index=False)
     shown = ["season", "team", "player_name", "group", "last_round", "share_of_team_time_on_them", "creators_guarded",
              "assignment_rank_among_perimeter", "rating_def", "box_score_part_def", "box_adj_def", "u_def",
-             "better_than_share_of_regulars", "better_than_share_of_perimeter"]
+             "plain_def", "better_than_share_of_regulars", "plain_better_than_share_of_regulars",
+             "better_than_share_of_perimeter", "plain_better_than_share_of_perimeter"]
     print(table[shown].round(2).to_string(index=False))
     print(f"\n{len(table)} player-seasons over {table.season.nunique()} seasons, {table.player_id.nunique()} players; "
           f"teams per season {table.groupby('season').size().tolist()}")
-    rated = table[table.rating_def.notna()]
-    regular = table[table.better_than_share_of_regulars.notna()]
-    print(f"mean defensive rating {rated.rating_def.mean():+.2f} (box-score part {rated.box_score_part_def.mean():+.2f}, "
-          f"Box Adj {rated.box_adj_def.mean():+.2f}, games' part {rated.u_def.mean():+.2f}); among regulars: better than "
-          f"{regular.better_than_share_of_regulars.mean():.0%} of all on average, above the median in "
-          f"{(regular.better_than_share_of_regulars > 0.5).mean():.0%}, in the top tenth in "
-          f"{(regular.better_than_share_of_regulars > 0.9).mean():.0%}; groups: {table.group.value_counts().to_dict()}")
+    for label, part in (("all listed", table), ("guard the small or the middle",
+                                                table[table.group.isin(["guards the small", "guards the middle"])]),
+                        ("guard the big", table[table.group == "guards the big"])):
+        rated = part[part.rating_def.notna()]
+        regular = part[part.better_than_share_of_regulars.notna()]
+        if rated.empty or regular.empty:
+            continue
+        print(f"{label}, {len(part)}: mean defensive rating {rated.rating_def.mean():+.2f}, box-score part "
+              f"{rated.box_score_part_def.mean():+.2f}, Box Adj {rated.box_adj_def.mean():+.2f}, games' part "
+              f"{rated.u_def.mean():+.2f}, plain plus-minus with no box score {rated.plain_def.mean():+.2f}; among "
+              f"the season's regulars the rating is better than {regular.better_than_share_of_regulars.mean():.0%} on "
+              f"average, above the median in {(regular.better_than_share_of_regulars > 0.5).mean():.0%}, in the top "
+              f"tenth in {(regular.better_than_share_of_regulars > 0.9).mean():.0%}; the plain plus-minus is better "
+              f"than {regular.plain_better_than_share_of_regulars.mean():.0%} on average, above the median in "
+              f"{(regular.plain_better_than_share_of_regulars > 0.5).mean():.0%}, in the top tenth in "
+              f"{(regular.plain_better_than_share_of_regulars > 0.9).mean():.0%}")
     if args.no_read:
         return 0
     with one_thread():
@@ -284,8 +327,9 @@ def main(argv=None) -> int:
     keys = ["stage", "run", "model", "trait", "what", "end"]
     summary = lean.summarize(real, control, keys).rename(columns={
         "shuffled_mean": "control_mean", "shuffled_spread": "control_spread", "against_shuffled": "against_control"})
-    summary = summary[summary.what.str.startswith("flag")]
-    print("\n== the held-back read: positive means the games say he is better than his rating")
+    summary = summary[summary.what.str.startswith(FLAGS)]
+    print("\n== the held-back read: positive means the games say he is better than his rating; 'flag' is every listed "
+          "player, 'wing' the listed players who guard the small or the middle")
     print(summary[summary.end == "defense"].drop(columns=["stage", "trait", "end"]).round(3).to_string(index=False))
     print("offense end:")
     print(summary[summary.end == "offense"].drop(columns=["stage", "trait", "end"]).round(3).to_string(index=False))
