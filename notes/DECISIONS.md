@@ -15744,13 +15744,19 @@ trait alone is reported as that.
 isolation tables, the public metrics by role) and the matchup reads of 2026 alone, run to test the scripts, one season
 of nine (`outputs/wing_defense/matchup_lean_2026.log`, `mechanism_2026.log`).  No nine-season matchup result existed.
 
-**Added 2026-12-08, 10:05 AM, before any nine-season matchup result: the tail read.**  Read 1 fits a line over every
+**Added 2026-12-08, 10:02 AM, before any nine-season matchup result: the tail read.**  Read 1 fits a line over every
 player, and most of that line's spread is among players nobody calls a stopper; the claim is about the few who take
 the assignment every night.  So beside read 1, a flag in place of the line: among the defenders who guard the small
 or the middle, the top fifth and the top tenth of the fold's possessions by each of the two traits (the self-creation
 of the attackers guarded and the top-creator share, padded), the count of flagged defenders on the floor in place of
 the summed trait, the group levels beside it as in "perimeter and big"; the shuffled copies flag the same shares of
-the same group by the donated trait.  The top fifth's flag is also free to differ in read 3's and read 4's settings.
+the same group by the donated trait.  The top fifth's flag is also free to differ in read 3's and read 4's settings, and
+so is the trait as a line standardized among the perimeter defenders; in both, the group levels are free to differ in
+the setting as well (`18_tail_lean.py`).  The reason, seen in the 30-season box read before any matchup result
+(`15_settings_box_lean.py`): a tall player's lean is 0.37 lower in the playoffs than in the regular season (standard
+error 0.16), and the trait taken over all players partly sorts perimeter defenders from big men, so read 3 as first
+registered cannot tell "stoppers do better in the playoffs" from "big men do worse there".  Read 3's rule is
+applied to the perimeter line's difference; the all-player difference is reported beside it.
 Read 1's rule stays on the line.  The tail read is reported beside it: a flag that is positive beyond 2 standard
 errors, in 7 or more of the nine seasons, in both width runs and beyond 2 against its shuffled copies is reported as
 "an under-rating of the heaviest assignments only", and the candidate fix is then the same input; short of that its
