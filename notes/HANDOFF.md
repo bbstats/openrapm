@@ -54,7 +54,17 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - **Done, 30 seasons, no matchup data needed** (numbers in `DECISIONS.md`): tall players, steals and blocks are not
   over-credited on held-back regular-season games; in the playoffs a five with more steals defends better than its
   ratings say and a five with more blocks or more height worse, inside a playoff team as well and with the opponent's
-  strength held; late in close games nothing consistent.
+  strength held; late in close games nothing consistent.  The playoff result was attacked eight ways and stands: in one
+  fit the gap between a high-steal small defender and a tall shot blocker is 0.87 points per 100, standard error 0.24;
+  it grows with garbage time or blowouts dropped (`26_playoff_checks.py`), has the other sign on regular-season games
+  between playoff teams, and holds in seasons it was not fitted on at a slope of 0.98 (`27_playoff_out_of_season.py`).
+  The published literature is recorded in `DECISIONS.md` as well.
+- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`: tabs
+  "Who rates well", "How the game changes" and "Playoffs, 30 seasons" are written and checked against the files;
+  "Steals and blocks" holds its season-table part; "Test cases" comes from `24_sheet_tables.py`, "Stoppers vs
+  ratings" from `28_sheet_verdicts.py` (both write JSON rows for the sheet), "Read me" is written last.
+- **A second session's adversarial read** of the six finished conclusions was started at 12:02 PM; its probes are
+  under `scratch/2026-12-08_wing_defense/review/` and `outputs/wing_defense/review/`.
 - **Pending**: the nine-season verdicts on the stoppers themselves (read 1, the top-fifth and top-tenth flags, the
   test cases, the settings, the mechanism), the audit's follow-up checks by the sign of the result, the report to the
   owner as a Google Sheet with a plain-words first tab, and one question on what to do with the playoff result.  No
