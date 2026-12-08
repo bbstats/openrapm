@@ -23,10 +23,12 @@ HEADER = ["Season", "Team", "Player", "Guards", "Team's last round", "The top cr
 
 def main() -> int:
     table = pd.read_csv(wd.OUT / "playoff_stoppers.csv")
-    own = pd.concat([pd.read_parquet(path) for path in sorted((wd.OUT / "playoff_stoppers_read").glob("own_*.parquet"))],
-                    ignore_index=True)
-    table = table.merge(own, on=["season", "player_id"], how="left").sort_values(
-        ["season", "last_round", "team"], ascending=[False, False, True])
+    if "held_back_points_better_than_rated" not in table.columns:          # 19 writes them into the csv since noon
+        own = pd.concat([pd.read_parquet(path)
+                         for path in sorted((wd.OUT / "playoff_stoppers_read").glob("own_*.parquet"))],
+                        ignore_index=True)
+        table = table.merge(own, on=["season", "player_id"], how="left")
+    table = table.sort_values(["season", "last_round", "team"], ascending=[False, False, True])
     rows = [HEADER]
     for r in table.itertuples():
         def number(value, digits=2):

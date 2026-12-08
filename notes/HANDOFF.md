@@ -31,44 +31,59 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## IN PROGRESS 2026-12-08: the wing defense study, read-only, nothing built (branch `bugfix-pass-2026-10-22`, nothing pushed)
+## DONE 2026-12-08, WAITS ON THE OWNER: the wing defense study, read-only, nothing built (branch `bugfix-pass-2026-10-22`, nothing pushed)
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
-  The claim, its five parts, every registered read and every result so far are in `notes/DECISIONS.md`, "The wing
-  defense problem".  His answers through the question tool: describe an assignment by
-  `attackers_guarded_self_creation_per100` ahead of `top_self_creator_guarded_share`; "investigate all threads! i don't
+  His answers through the question tool: describe an assignment by `attackers_guarded_self_creation_per100` ahead of
+  `top_self_creator_guarded_share` ("self creation is i think the bigger signal"); "investigate all threads! i don't
   believe one way or the other."; the test cases are, for each season, the defender who guards the opponent's top
-  creator in the playoffs for each team that won a round, eight a season.
+  self-creator in the playoffs for each team that won a round, eight a season.
+- **What it found** (every number in `notes/DECISIONS.md`, the sections "The wing defense problem", the last one
+  "two adversarial reviews ..." with "What the study says, corrected"; 2018-2026 unless a line says 30 seasons):
+  - Stoppers are rated a little too low on defense: +0.15 to +0.23 points per 100 for each standard deviation harder
+    the cover, on the target the defense rating is fitted to, 8 or 9 of 9 seasons.  Against the average player the
+    top fifth of perimeter defenders is +0.21; the bottom two fifths are -0.50 and -0.68; big men +0.47.  The larger
+    errors are the easy covers rated too high and the big men too low.
+  - Not lost steals and blocks: the assignment adds steals, deflections and contested shots, and blocks do not fall.
+  - With a stopper on the floor opponents make fewer threes than the shooters' percentages say (+0.30 for the top
+    fifth, 9 of 9, and with last season's cover); the defense target takes three quarters of that out by design.
+    With big men on the floor they make more (30 of 30 seasons for height).  Open question for the owner, about the
+    three-point pricing.
+  - Nothing extra for the playoffs or late.  **The 30-season playoff result is withdrawn**: +0.87 as scored is +0.45
+    on the defense target and +0.16 with every opponent three at the shooter's rate.
+  - The owner's 72 test cases do not show the under-rating (-0.28 with a standard error of 0.26) and no split says
+    why.
+  - A screen of the fix (harder cover as a defense input of Box Adj, 2018 on): -0.065 on the within-season test,
+    z -2.25, 6 of 9 seasons; about a third of what experiment 143's two inputs built to.
+- **The measurement trap it added** (`DECISIONS.md`, "The measurement traps", the last one): a held-back read scored
+  on the points as scored reads the three-point pricing as a rating error.  Split the miss with `add_parts` of
+  `36_own_target.py` and state the rule on the target the rating is fitted to.
+- **The question put to the owner** at the end of the session, through the question tool: test the input in a real
+  build, look at the three-point pricing first, or leave the ratings as they are.  His answer is recorded under this
+  line when it comes; until then nothing is built.
+- **If he says build.**  Register in `DECISIONS.md` before any result; the next experiment number is 147.  The
+  input: per fold, from the fit games alone, `attackers_guarded_self_creation_per100_raw` less the
+  `self_creation_per100` of the average attacker of the opposing five over his defensive possessions
+  (`33_screen.py`, `fold_inputs`; `30_floor_or_assignment.py`, `raw_tables`), 0 before 2018.  It has to be wired into
+  the package's Box Adj columns per fold; the within-season test build of experiment 143 took 1 hour 12 minutes and
+  its product build about 4 hours.  A season in progress needs the matchup files each morning (`fetch_driver.py`; the
+  league's endpoint stalls after about 600 requests).  A screen's size is for go or no-go, never a promised size.
 - **Where everything is.**  Scripts `scratch/2026-12-08_wing_defense/` (git-ignored folder, committed with `git add
-  -f`), outputs `outputs/wing_defense/`.  `lean.py` is the held-back read of any player trait; `23_verdicts.py` applies
-  every registered rule to what is on disk and prints one compact table per read.
-- **The data.**  The per-game matchup files of 2018-2026 are downloaded again into `data/matchups_refetch/` by
-  `fetch_driver.py` (log `outputs/wing_defense/fetch.log`; a season is done at "<season>: finished, 0 games missing").
-  `16_after_fetch.py <download pid>` waits for each season, builds its fold traits, then runs the nine-season reads:
-  `09_matchup_lean.py`, `18_tail_lean.py`, `11_mechanism.py` (logs `matchup_lean_full.log`, `tail_lean_full.log`,
-  `mechanism_full.log`; its own log `after_fetch.log` ends "all reads done" or begins "stopped").  If either stopped,
-  start it again: both skip what is on disk.  Then `19_playoff_stoppers.py --draws=200` (the owner's test cases; a
-  season on disk under `playoff_stoppers_read/` is not read again), `21_opponent_strength.py --matchups`, and
-  `23_verdicts.py`.
-- **Done, 30 seasons, no matchup data needed** (numbers in `DECISIONS.md`): tall players, steals and blocks are not
-  over-credited on held-back regular-season games; in the playoffs a five with more steals defends better than its
-  ratings say and a five with more blocks or more height worse, inside a playoff team as well and with the opponent's
-  strength held; late in close games nothing consistent.  The playoff result was attacked eight ways and stands: in one
-  fit the gap between a high-steal small defender and a tall shot blocker is 0.87 points per 100, standard error 0.24;
-  it grows with garbage time or blowouts dropped (`26_playoff_checks.py`), has the other sign on regular-season games
-  between playoff teams, and holds in seasons it was not fitted on at a slope of 0.98 (`27_playoff_out_of_season.py`).
-  The published literature is recorded in `DECISIONS.md` as well.
-- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`: tabs
-  "Who rates well", "How the game changes" and "Playoffs, 30 seasons" are written and checked against the files;
-  "Steals and blocks" holds its season-table part; "Test cases" comes from `24_sheet_tables.py`, "Stoppers vs
-  ratings" from `28_sheet_verdicts.py` (both write JSON rows for the sheet), "Read me" is written last.
-- **A second session's adversarial read** of the six finished conclusions was started at 12:02 PM; its probes are
-  under `scratch/2026-12-08_wing_defense/review/` and `outputs/wing_defense/review/`.
-- **Pending**: the nine-season verdicts on the stoppers themselves (read 1, the top-fifth and top-tenth flags, the
-  test cases, the settings, the mechanism), the audit's follow-up checks by the sign of the result, the report to the
-  owner as a Google Sheet with a plain-words first tab, and one question on what to do with the playoff result.  No
-  build without his word.
+  -f`), outputs `outputs/wing_defense/`.  `lean.py` is the held-back read of any player trait; `23_verdicts.py`
+  applies the registered rules of the first run; `36_own_target.py` refits the stopper reads on each part of the miss;
+  `33_screen.py` is the direct screen with the matchup candidates.  The two reviews' probes are `review/` and
+  `review2/` beside them, their logs `outputs/wing_defense/review/` and `review2/`.  The matchup files of 2018-2026
+  are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`).
+- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, eight
+  tabs, all written and read back: "Read me" (`38_sheet_readme.py`), "Test cases" (`24_sheet_tables.py`), "Stoppers
+  vs ratings" (`37_sheet_head.py`, `28_sheet_verdicts.py`), "2026 names" (`35_names_2026.py`), "Playoffs, 30
+  seasons", "Steals and blocks", "Who rates well", "How the game changes".  Each script writes JSON rows; the rows go
+  in through the Sheets connector.
+- **Leads not followed, none registered**: late in close games split by whether the defense trails (steals -0.81,
+  blocks +1.28, height +1.40 when trailing; the other signs when not); `games_started_share` alone +0.18 on the
+  defense target, 9 of 9; a five's defensive rebounding late and close; whether the three-point part is fewer open
+  threes or the same shots missed.
 
 ## PUBLISHED 2026-12-02: Box Adj's input `missed_games_gap` early in a season (experiment 146)
 

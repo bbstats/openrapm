@@ -14,6 +14,7 @@ import wd
 
 CREATION = "attackers_guarded_self_creation_per100"
 SHARE = "top_self_creator_guarded_share"
+STARTS = "games_started_share"
 HEADER = ["What is read", "Points better than rated, ratings free to stretch", "Standard error",
           "Seasons with a plus sign", "Against shuffled players", "Points better than rated, ratings as published",
           "Standard error", "Seasons with a plus sign", "Against shuffled players", "Passes the rule",
@@ -35,7 +36,89 @@ def line(label: str, r, bound=None, against="vs_shuffled") -> list:
     return [label, number(r.get("lean_free")), number(r.get("se_free")), r.get("above0_free", ""),
             number(r.get(f"{against}_free"), 1), number(r.get("lean_own")), number(r.get("se_own")),
             r.get("above0_own", ""), number(r.get(f"{against}_own"), 1), rule(r.get("rule_met")),
-            number(bound, 2) if bound is not None else ""]
+            number(bound, 2) if bound is not None and rule(r.get("rule_met")) != "yes" else ""]
+
+HARDER = ("Harder cover than the rest of his five: the self-creation of the attackers he guards minus that of the "
+          "average attacker on the floor against him")
+FACED = "The average attacker on the floor against him, self-created shots per 100"
+
+
+def pair(table: pd.DataFrame, keys: dict, label: str, last: str = "") -> list:
+    """One sheet row from a summary csv of 30 or 32: the width free run then the own width run."""
+    out = [label]
+    for run in ("width free", "own width"):
+        part = table[table.run == run]
+        for name, value in keys.items():
+            part = part[part[name] == value]
+        if len(part) != 1:
+            return []
+        r = part.iloc[0]
+        against = r.get("against_shuffled", "")
+        out += [number(r["mean"]), number(r["standard_error"]), f"{int(r.seasons_above_0)} of {int(r.seasons)}",
+                number(against, 1)]
+    return out + [last, ""]
+
+
+def more(rows: list, heading) -> None:
+    """The reads added after the verdicts: who he guards or who he is on the floor against (30), the fifths (32),
+    and the floor part over 30 seasons."""
+    nine = pd.read_csv(wd.OUT / "floor_or_assignment_nine.csv")
+    nine = nine[nine.stage == "shipped"]
+    defense, offense = nine[nine.end == "defense"], nine[nine.end == "offense"]
+    heading("8. Every game. Is it who he guards, or who he is on the floor against? One defender one standard "
+            "deviation higher", HEADER[:9] + ["", ""])
+    picks = [(defense, "guarded alone", "guarded", f"{CREATION} before padding, alone"),
+             (defense, "faced and assignment", "assignment", HARDER),
+             (defense, "faced and assignment", "faced", FACED),
+             (defense, "faced and assignment beside starts", "assignment",
+              "Harder cover, with games_started_share beside it too"),
+             (defense, "faced and assignment beside starts and the box score", "assignment",
+              "Harder cover, with games_started_share, steals, blocks, fouls, defensive rebounds and height beside it"),
+             (defense, "faced and assignment beside starts", STARTS,
+              "games_started_share, with the two measures beside it"),
+             (offense, "faced and assignment", "assignment", "Harder cover: his team's offense with him on the floor"),
+             (offense, "faced and assignment", "faced",
+              "The average attacker on the floor against him: his team's offense with him on the floor")]
+    for table, model, trait, label in picks:
+        row = pair(table, dict(model=model, trait=trait), label)
+        if row:
+            rows.append(row)
+    shape = pd.read_csv(wd.OUT / "shape.csv")
+    shape = shape[shape.stage == "shipped"]
+    heading("9. Every game. Perimeter defenders by fifths, each against the middle fifth: one of them on the floor",
+            HEADER[:4] + [""] + HEADER[5:8] + ["", "", ""])
+    for measure, words in ((CREATION, CREATION), ("assignment", "harder cover")):
+        for end in ("defense", "offense"):
+            for fifth in ("bottom fifth", "second fifth", "fourth fifth", "top fifth"):
+                row = pair(shape[shape.end == end], dict(measure=measure, model="fifths", what=fifth),
+                           f"{fifth.capitalize()} by {words}, his team's {end}")
+                if row:
+                    rows.append(row)
+    heading("10. Every game. The top fifth cut in two, each half against the other four fifths: defense",
+            HEADER[:4] + [""] + HEADER[5:8] + ["", "", ""])
+    for measure, words in ((CREATION, CREATION), ("assignment", "harder cover")):
+        for split, halves in (("steals", ("few steals", "many steals")), ("team", ("no playoffs", "playoff team")),
+                              ("rating", ("rated low", "rated high")),
+                              ("starts", ("mostly off the bench", "starter"))):
+            for half in halves:
+                row = pair(shape[shape.end == "defense"],
+                           dict(measure=measure, model=f"top fifth by {split}", what=f"top fifth, {half}"),
+                           f"Top fifth by {words}: {half}")
+                if row:
+                    rows.append(row)
+    every = pd.read_csv(wd.OUT / "floor_or_assignment_all.csv")
+    every = every[every.stage == "shipped"]
+    heading("11. Every game, all 30 seasons 1997 to 2026. The average attacker on the floor against him, one "
+            "standard deviation higher", HEADER[:9] + ["", ""])
+    for end, model, label in (("defense", "faced alone", "His team's defense with him on the floor"),
+                              ("defense", "faced beside starts", "The same with games_started_share beside it"),
+                              ("offense", "faced alone", "His team's offense with him on the floor")):
+        row = pair(every[every.end == end], dict(model=model, trait="faced"), label)
+        if row:
+            rows.append(row)
+    eras = every[(every.end == "defense") & (every.model == "faced alone") & (every.run == "width free")].iloc[0]
+    rows.append([f"Defense by era, ratings free to stretch: 1997 to 2006 {eras['1997-2006']:+.3f}, 2007 to 2016 "
+                 f"{eras['2007-2016']:+.3f}, 2017 to 2026 {eras['2017-2026']:+.3f}"])
 
 
 def main() -> int:
@@ -123,6 +206,7 @@ def main() -> int:
     add(groups, [("Guards the small", "guards the small"), ("Guards the big", "guards the big"),
                  ("Guards the small, the prior alone", "guards the small, prior stage"),
                  ("Guards the big, the prior alone", "guards the big, prior stage")])
+    more(rows, heading)
     with open(sys.argv[1], "w", encoding="utf-8") as handle:
         json.dump(rows, handle, ensure_ascii=False)
     print(f"{len(rows)} rows; bold rows {bold}")

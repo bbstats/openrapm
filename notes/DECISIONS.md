@@ -4096,6 +4096,17 @@ prior parts added back, the same gain is one tenth the size.  *The check:* befor
 lineup results, read its gain on the swaps with the games' part left out of the target (`scratch/2026-11-03_team_rates/
 why_it_lost.py`, 2 minutes).
 
+**A held-back read on the points as scored reads the three-point pricing as a rating error (2026-12-08).** The
+defense rating is fitted to `points_with_expected_opponent_threes_late_as_scored`, which takes off three quarters of
+opponents' three-point makes over the shooters' own percentages; a lean that scores the ratings on the points as
+scored carries that part for any trait tied to opponents' three-point makes.  Taller fives give up more made threes
+than the rates predict in 30 of 30 seasons, 0.31 points per 100 for a standard deviation of one defender, so the
+wing defense study's first run read height as about right (+0.107) where the rating's own target says under-credited
+(+0.263), and its playoff contrast of +0.868 was +0.454 on the target and +0.162 with every three at the shooter's
+rate.  *The check:* split every held-back miss into the miss on the defense target, the three-point part and the
+free-throw part (`scratch/2026-12-08_wing_defense/36_own_target.py`, `add_parts`), and state the rule on the target
+the rating is fitted to.
+
 ## Standing rules
 
 **Accuracy wins, provided the testing is robust — and the model has to stay shippable as open source.** The
@@ -16332,3 +16343,288 @@ established for the playoffs or late in close games.  The rating has no input th
 owner's 72 named cases do not show the under-rating on their own and no split explains why.  The candidate fix by the
 registration is the measure as a defense input of Box Adj, screened on the within-season test (`33_screen.py`); a
 build needs the owner's word.
+
+### The wing defense problem: the stoppers' lean on the ratings' own targets, registered (2026-12-08, 12:51 PM, before its own result; `36_own_target.py`)
+
+The first reviewer of the 30-season reads (its probes are under `scratch/2026-12-08_wing_defense/review/`) found a
+fault that every lean of this study shares.  The ratings are not fitted to the points as scored: the offense
+rating's target counts each free throw at the shooter's expected rate (`points_with_expected_free_throws`), and the
+defense rating's target (`points_with_expected_opponent_threes_late_as_scored`) also takes off three quarters of the
+opponents' three-point makes over the shooters' own percentages.  The held-back miss of a lean is the points as
+scored minus the two rating sums, so a trait tied to opponents' three-point makes shows up as a lean with the
+ratings right on the target they were fitted to.  On the 30 seasons that takes the playoff contrast from +0.87 as
+scored to +0.45 on the defense target and +0.16 with every opponent three at the shooter's rate
+(`outputs/wing_defense/review/p06_summary.log`).  The stoppers' lean of read 1 (+0.298) was measured on the points as
+scored and has to be read again.
+
+*Not blind.*  This is written after a look at the second reviewer's interim log
+(`outputs/wing_defense/review2/p3_channels.log`), which splits the same miss for its own models: assignment alone
++0.239 as scored, +0.162 on the defense target, +0.094 in the three-point part.  The rule below is read 1's own
+rule moved to the defense target, not one chosen to fit that number; the fit here goes through my own columns (09,
+30, 32 and 19) and the package's designs for the targets, and stands as the check of the reviewer's split.
+
+*The split.*  A stint at a time and exactly: the miss as scored = the miss on the defense target + the three-point
+part (the offense target minus the defense target) + the free-throw part (the points as scored minus the offense
+target).  Read 1's line, the line among perimeter defenders, assignment with faced beside it, the perimeter fifths
+and the 72 test cases are each refit on every part, both width runs; 100 shuffled copies of the line and of
+assignment on the defense target, the same draws as before.
+
+*What it can say.*
+- **On the defense target**: read 1's rule as registered (positive beyond 2 standard errors, 7 or more of the 9
+  seasons, both width runs, beyond 2 against shuffled).  Met: stoppers are under-rated on the thing the defense
+  rating is fitted to, and the three-point pricing is not the reason.  Not met, with the three-point part positive
+  beyond 2 standard errors: the lean of read 1 is opponents' made threes, which the rating leaves out by design.
+- **The three-point part**: positive beyond 2 standard errors in 7 or more of 9 says opponents make fewer threes
+  than their shooters' rates with stoppers on the floor, on games the trait never saw.  That is real on held-back
+  games and outside the rating by design: whether a defender is credited for it is the owner's decision about the
+  three-point pricing, not a fault a new input would mend.  It is reported as its own number.
+- **The offense end** is read on the offense target: the defense target's miss plus the three-point part.
+- **The test cases**: their registered rule, moved to the defense target.
+
+### The wing defense problem: two adversarial reviews, the 30 seasons of the floor read, the screen and the lean on the ratings' own targets, results (2026-12-08, logs written 12:33 PM to 1:12 PM; entry written 1:24 PM)
+
+**The first review, of the 30-season reads** (a second session told to break the six conclusions; probes
+`scratch/2026-12-08_wing_defense/review/`, logs `outputs/wing_defense/review/`).  Its refits give this study's numbers
+to the last digit (the playoff contrast +0.868 with 0.238, the plain top-30 counts 73, 75, 122), so what follows is
+the same fits with one thing changed.  Each line was checked here against its log and its code.
+
+- *The fault every lean shares: how opponents' threes are priced.*  The defense ratings are fitted to
+  `points_with_expected_opponent_threes_late_as_scored`: free throws at the shooter's expected rate and three quarters
+  of each opponent three-point make over the shooter's own percentage taken off.  The leans scored them on points as
+  scored.  Taller fives give up more made threes than the shooters' rates predict in 30 of 30 seasons, 0.31 points per
+  100 for a standard deviation of one defender (standard error 0.03), so any read on height, blocks or their opposite
+  carried a three-point term.
+- *"Is it the box score", corrected* (`p06_summary.log`).  One standard deviation of one defender, every held-back
+  stint, width free:
+
+  | trait | as scored | standard error | on the defense target | standard error | seasons above 0 of 30 | every opponent three at the shooter's rate | standard error |
+  |---|---|---|---|---|---|---|---|
+  | steals per 100 | +0.008 | 0.030 | -0.076 | 0.028 | 10 | -0.154 | 0.031 |
+  | blocks per 100 | +0.021 | 0.043 | +0.139 | 0.044 | 20 | +0.222 | 0.047 |
+  | height | +0.107 | 0.048 | +0.263 | 0.038 | 27 | +0.412 | 0.038 |
+
+  "Steals and blocks are not over-credited" holds for steals inside 0.1.  It was too weak for the tall: on the target
+  the ratings are fitted to, blocks and height are under-credited at 3.2 and 7.0 standard errors.  The as-scored
+  numbers near 0 were two things canceling: tall fives defend better than rated on everything but opponents' threes
+  and give some of it back on those.
+- *The playoff contrast, corrected.*  +0.868 as scored (standard error 0.238, 22 of 30); +0.454 on the defense
+  target (0.215, 21 of 30); +0.162 with every opponent three at the shooter's rate (0.217, 16 of 30).  The
+  three-point part alone is +0.706 (0.136, 24 of 30).  On the defense target steals holds, +0.265 with 0.105; blocks
+  -0.109 with 0.174 and height -0.080 with 0.218 do not.  The contrast survives one season out (0.77 to 0.97), one
+  franchise's defense out (0.79 to 0.94), series games 1 and 2 alone (0.63) and two placebos.  It is thinner than
+  written at 11:41 AM: later rounds +0.57 with 0.32 against +1.28 in round one; neighboring seasons correlate +0.39,
+  which puts the standard error nearer 0.36; and the out-of-season slope of 0.977 (11:59 AM) is not new evidence,
+  because rebuilt from the per-season sizes its median is +0.68 with whole seasons' signs flipped at random.
+  **So the playoff result is withdrawn as a finding about defenders**: about four fifths of it is opponents'
+  three-point makes, which the defense rating leaves out by design, and what is left is 2.1 standard errors by the
+  optimistic error bar.  Whether those makes are defense or luck is a question about the three-point pricing.
+- *The playoff shift of the 2026 groups* (guards the big -0.64, the small +0.54): with every opponent three at the
+  shooter's rate each group's shift is 0.00 with a standard error near 0.2.
+- *Who rates well, corrected* (`p03_look.log`, `p05_summary.log`).  Plain plus-minus top 30, the players who guard
+  the big: 122 on the defense target at penalty 3,000 (the number written at 9:34 AM); 105 on points as scored; at
+  the pipeline's own penalty of 13,037, 106 and 95.  Chance from the pool of regulars is 94.5, not 90 (the small 90.6,
+  the middle 84.8).  The tallest third's level with no box score read is -1.035 points allowed per 100 as scored
+  (standard error 0.088, 30 of 30) and -1.272 on the defense target.  The level stands.  "Big men crowd the top of
+  plain plus-minus" does not on points as scored: 217 of the published top 30's 270 spots are big men because of the
+  box-score prior, and the held-back games say the prior is right to put them there (below).
+- *Late and close, corrected.*  "Nothing consistent" was two opposite cases canceling.  With the defense behind:
+  steals -0.813 (0.195), blocks +1.284 (0.332), height +1.401 (0.402).  Tied or ahead: +0.334 (0.163), -0.605
+  (0.226), -0.487 (0.208).  Same signs on the defense target (-0.497, +0.690, +0.770; +0.189, -0.479, -0.533).  Not
+  registered, so a lead: a defense that is behind late fouls and gambles, and the ratings do not know the score.
+- *The share on the top creator and steals* stands as a description: +0.398 (0.136) refit from scratch, +0.35 to
+  +0.42 with a trend of his own, the same team only, or season-to-season changes.  Next season's share predicts this
+  season's steals of a pass as strongly (+0.32 with 0.17), so steals may earn the assignment as much as the
+  assignment yields steals.  Either way the assignment does not cost them.
+
+**The floor read over 30 seasons** (`30_floor_or_assignment.py --faced-only --first=1997`,
+`outputs/wing_defense/floor_or_assignment_all.log`, 100 shuffled copies).  Faced, the self-creation of the average
+attacker on the floor against him, needs no matchup data:
+
+| defense, one standard deviation of one defender | free | standard error | seasons above 0 of 30 | against shuffled | own | standard error | seasons above 0 |
+|---|---|---|---|---|---|---|---|
+| faced alone | +0.144 | 0.030 | 24 | 3.8 | +0.162 | 0.028 | 27 |
+| faced, `games_started_share` beside it | +0.160 | 0.044 | 24 | 3.5 | +0.154 | 0.044 | 23 |
+| faced, the box score beside it | +0.169 | 0.031 | 26 | 4.2 | +0.147 | 0.028 | 25 |
+| `games_started_share`, faced beside it | -0.029 | 0.037 | 13 | | +0.010 | 0.039 | 14 |
+
+By era +0.090, +0.188, +0.155; the prior alone +0.220 with 0.032; the offense end +0.031 with 0.032.  A defender
+whose minutes come against stronger scoring fives is under-rated on defense in every era, and it is not starts.  As
+an input of Box Adj it adds nothing (the screen below); Box Adj already holds `opponents_offence_on`, and whether
+that is the reason was not tested.
+
+**The screen** (`33_screen.py`, `outputs/wing_defense/screen_read.log`, 12:50 PM).  Experiment 143's direct screen
+on the nine seasons with matchup data: each fold's share of the within-season test's sums over today's Box Adj
+inputs, five candidates built from the fold's fit games, and a shuffled copy of each; today's columns give
+`rd143_line`'s own sums to 1e-16 in every season.  The candidates are 0 before 2018.  Change in the test's error on
+the rated seasons 2018-2026, below 0 better (today's line 3,944.70):
+
+| added to Box Adj | change | z | seasons better of 9 | against its shuffled copy, z |
+|---|---|---|---|---|
+| `attackers_guarded_self_creation_per100`, defense | -0.018 | -1.83 | 7 | -2.71 |
+| `attackers_guarded_self_creation_per100`, both ends | -0.042 | -3.01 | 8 | -1.31 |
+| `top_self_creator_guarded_share`, defense | -0.008 | -1.54 | 6 | -1.91 |
+| `top_self_creator_guarded_share_on_shared_floor`, defense | -0.049 | -1.89 | 6 | -2.03 |
+| `top_self_creator_guarded_share_on_shared_floor`, both ends | -0.074 | -3.05 | 8 | -3.12 |
+| faced, defense | -0.004 | -0.11 | 4 | -0.22 |
+| assignment (guarded minus faced), defense | -0.065 | -2.25 | 6 | -2.27 |
+| assignment, both ends | -0.084 | -3.43 | 8 | -3.21 |
+| faced and assignment, defense | -0.070 | -1.48 | 6 | -1.62 |
+| every candidate, defense | -0.032 | -0.51 | 5 | -0.80 |
+
+Assignment on defense by season: -0.114, -0.074, +0.072, -0.164, +0.026, -0.179, -0.113, +0.002, -0.038: lost in
+2020, 2022 and 2025.  For scale, experiment 143's two defense inputs read -0.102 and built -0.099 over 30 seasons,
+-0.180 over 2017-2026.  So the measure would help the rating a little: a third to a half of what those two inputs
+gave over the same seasons, in the direction the lean says, past 2 standard errors only as assignment or on both
+ends.  Faced adds nothing, and all five together are worse than assignment alone.  A screen's number is for go or
+no-go, not a promised size; nothing is built.
+
+**The 2026 names** (`35_names_2026.py`, the sheet's tab "2026 names"): the perimeter regulars with the hardest covers
+by standing in assignment, with the published defense rating and its place among 257 perimeter regulars: Dyson
+Daniels +2.42, 5th; Luguentz Dort +0.24, 75th; Stephon Castle +1.17, 23rd; Toumani Camara +0.60, 61st; Jaylen Wells
+-0.87, 150th; Ausar Thompson +3.87, 1st; Christian Braun +0.63, 60th; Jordan Walsh +0.99, 31st; Isaac Okoro -0.43,
+120th; Jaden McDaniels +0.87, 38th; the 15 hardest average +0.98 and stand 1.9 to 2.8 standard deviations high.  The
+15 easiest covers average -0.96: Ja Morant, Brandon Ingram, Jalen Brunson, Shai Gilgeous-Alexander, DeMar DeRozan,
+Stephen Curry, Duncan Robinson, Deni Avdija, Norman Powell, Tyler Herro, LaMelo Ball, Michael Porter Jr., Cooper
+Flagg, Cam Spencer, Desmond Bane.
+
+**The second review, of the nine-season finding** (told to break "stoppers are under-rated"; probes
+`scratch/2026-12-08_wing_defense/review2/`, logs `outputs/wing_defense/review2/`; its refit gives this study's season
+values exactly, 0.239 for assignment alone and 0.544 for the tail).  Defense, width free, nine seasons:
+
+| attack | result |
+|---|---|
+| leaks and bugs | none: 0 of 34,509 held-back game-folds outside their fold; guarded rebuilt from fit games matches the file; faced is the right way round; the sign is right |
+| the defender's own offense beside it | +0.246, standard error 0.067 |
+| height guarded, height and a count of big men beside it | +0.373, 0.070 |
+| among perimeter defenders alone | +0.384, 0.062 |
+| garbage time dropped | +0.243, 0.057 |
+| last season's assignment in place of this season's | +0.227, 0.030, 8 of 8 |
+| without each season's top 10 regulars; top 30; bottom 30 | +0.252, 0.053; +0.203, 0.068; +0.207, 0.057 |
+| any one franchise dropped | +0.221 to +0.275 |
+| the error bar, games resampled; defending teams resampled | 0.057; 0.055, against 0.051 |
+| shuffled inside a team's regulars, a position and playing-time bin, or a team's position group | 4.1 to 5.0 spreads out, 0 of 100 copies as high |
+
+Two things it found change the reading:
+- *Offense and defense together* (`p6_totals.log`).  The line's total is +0.105 with 0.096.  Above the mean of
+  assignment: defense +0.250 (0.072), offense +0.046 (0.067), total +0.296 (0.069), 9 of 9.  Below it: offense
+  -0.431 (0.070), 0 of 9, which for a player below the mean is an under-rating on offense.  So the offense lean of
+  12:33 PM belongs to the defenders with easy covers, who are over-rated on defense and under-rated on offense; the
+  stoppers are not over-rated on offense.
+- *The target* (`p3_channels.log`, `p5_tail_parts.log`): the split registered at 12:51 PM, below.
+
+**The stoppers' lean on the ratings' own targets, result** (registered 12:51 PM; `36_own_target.py`,
+`outputs/wing_defense/own_target.log`, 1:12 PM, nine seasons, 100 shuffled copies, 18 minutes).  The split adds up
+to 4e-14 a season over 2,736 numbers, and my columns give the second reviewer's split to the last digit (assignment
+alone 0.239 = 0.162 + 0.094 - 0.017; guarded alone 0.280 = 0.223 + 0.079 - 0.022).  Defense; "free" and "own" are the
+two width runs; the three-point part is from the free run.
+
+| read | as scored, free | defense target, free | standard error | seasons above 0 | against shuffled | defense target, own | standard error | seasons above 0 | against shuffled | three-point part | standard error | seasons above 0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `attackers_guarded_self_creation_per100`, every player | +0.298 | +0.232 | 0.043 | 8 of 9 | 4.2 | +0.214 | 0.038 | 8 of 9 | 4.0 | +0.086 | 0.022 | 8 of 9 |
+| `top_self_creator_guarded_share`, every player | +0.240 | +0.208 | 0.039 | 9 of 9 | 3.9 | +0.196 | 0.029 | 9 of 9 | 3.8 | +0.055 | 0.033 | 5 of 9 |
+| among perimeter defenders, `attackers_guarded_self_creation_per100` | +0.441 | +0.387 | 0.065 | 9 of 9 | 5.5 | +0.294 | 0.055 | 8 of 9 | 4.6 | +0.080 | 0.037 | 6 of 9 |
+| among perimeter defenders, the share | +0.326 | +0.303 | 0.057 | 9 of 9 | 4.6 | +0.240 | 0.048 | 9 of 9 | 4.0 | +0.049 | 0.046 | 5 of 9 |
+| among big men, `attackers_guarded_self_creation_per100` | +0.200 | +0.184 | 0.058 | 8 of 9 | 2.3 | +0.175 | 0.056 | 7 of 9 | 2.1 | +0.027 | 0.051 | 6 of 9 |
+| assignment, faced beside it | +0.234 | +0.154 | 0.044 | 8 of 9 | 3.0 | +0.132 | 0.040 | 8 of 9 | 2.6 | +0.096 | 0.022 | 9 of 9 |
+| faced, assignment beside it | +0.142 | +0.166 | 0.058 | 7 of 9 | 3.3 | +0.157 | 0.055 | 7 of 9 | 3.2 | -0.011 | 0.036 | 4 of 9 |
+| assignment, faced and `games_started_share` beside it | +0.237 | +0.158 | 0.044 | 9 of 9 | 3.0 | +0.136 | 0.040 | 8 of 9 | 2.6 | +0.094 | 0.022 | 9 of 9 |
+| assignment, faced, starts and the box score beside it | +0.320 | +0.240 | 0.043 | 9 of 9 | 3.9 | +0.182 | 0.032 | 9 of 9 | 3.1 | +0.092 | 0.029 | 8 of 9 |
+| faced, assignment and starts beside it | +0.127 | +0.081 | 0.091 | 6 of 9 | 1.4 | +0.048 | 0.088 | 6 of 9 | 0.9 | +0.052 | 0.040 | 5 of 9 |
+| `games_started_share` alone | +0.102 | +0.180 | 0.028 | 9 of 9 | | +0.216 | 0.028 | 9 of 9 | | -0.061 | 0.031 | 4 of 9 |
+| top fifth of perimeter defenders by assignment, against the middle fifth | +0.754 | +0.442 | 0.150 | 8 of 9 | | +0.354 | 0.123 | 8 of 9 | | +0.336 | 0.109 | 7 of 9 |
+| bottom fifth by assignment | -0.453 | -0.555 | 0.214 | 2 of 9 | | -0.466 | 0.202 | 2 of 9 | | +0.056 | 0.095 | 5 of 9 |
+| top fifth by `attackers_guarded_self_creation_per100` | +0.602 | +0.420 | 0.128 | 8 of 9 | | +0.358 | 0.131 | 8 of 9 | | +0.215 | 0.112 | 6 of 9 |
+| bottom fifth by `attackers_guarded_self_creation_per100` | -0.666 | -0.681 | 0.175 | 1 of 9 | | -0.490 | 0.155 | 2 of 9 | | -0.028 | 0.069 | 3 of 9 |
+| the owner's 72 test cases, one on the floor | -0.154 | -0.284 | 0.255 | 3 of 9 | -1.0 | -0.168 | 0.248 | 4 of 9 | -0.5 | +0.164 | 0.104 | 7 of 9 |
+| the wings among them | -0.293 | -0.413 | 0.307 | 3 of 9 | -0.7 | -0.372 | 0.305 | 3 of 9 | -0.4 | +0.154 | 0.105 | 7 of 9 |
+
+- **By the rule of 12:51 PM: met on the defense target.**  Read 1's line is positive beyond 2 standard errors, in 8
+  or 9 of the 9 seasons, in both width runs and 3.8 to 5.5 against shuffled, for both traits and among perimeter
+  defenders.  Stoppers are under-rated on the thing the defense rating is fitted to, at 78% of the size read on the
+  points as scored for the line and 59% for the top fifth.  The three-point pricing is part of the first run's size
+  and not the reason for its sign.
+- **The three-point part is its own finding.**  For `attackers_guarded_self_creation_per100` and for assignment it is
+  positive beyond 2 standard errors in 8 or 9 of 9 (the share: 1.7 standard errors, 5 of 9, not met).  With the
+  defender's cover taken from the season before it is +0.093 with 0.022, 8 of 8 (the second review's
+  `p3_seasons.csv`).  Faced has none (-0.011).  So with a defender who takes a harder cover than the rest of his
+  five, opponents make fewer threes than the same shooters' percentages say, on games and seasons the trait never
+  saw; the part shown is the three quarters the defense target takes out, the whole effect a third larger.  Whether
+  that is the defender's doing or the five's is not tested; whether the rating should credit it is a decision about
+  the three-point pricing.
+- **Who he guards and who he is on the floor against, on the defense target: both, and the second is starters.**
+  Assignment meets the rule of 12:29 PM in every form.  Faced now meets it too (2.9 standard errors, 7 of 9, 3.3
+  against shuffled, both runs), and falls inside 2 standard errors of 0 with `games_started_share` beside it, which
+  by that rule makes it starters against the bench.  `games_started_share` alone reads +0.180 with 0.028, 9 of 9,
+  on the defense target against +0.102 as scored: starters under-rated on defense, hidden on the points as scored by
+  a three-point part of -0.061.  Not registered, a lead.
+- **The offense end, on the offense target**: the line -0.007 with 0.071; assignment with faced beside it -0.091
+  with 0.058 (own -0.121 with 0.055).  All of it is the five's own three-point makes under its shooters' rates
+  (-0.091 with 0.039, 2 of 9; own -0.113 with 0.035, 1 of 9): with those priced as the defense target prices them it
+  is 0.000 with 0.033.  The fifths by assignment on the offense target: bottom +0.182 with 0.104 (own +0.274 with
+  0.106, 9 of 9), top +0.174 with 0.162.  The stoppers are not over-rated on offense.
+- **The test cases: not met, no under-rating of the list.**  -0.284 with a standard error of 0.255 on the defense
+  target (own -0.168 with 0.248), -1.0 against another rotation player of the same team; bound, lean plus 2
+  standard errors, +0.23.  The line says +0.35 for a list that stands 1.50 standard deviations high, so the two are
+  2.4 standard errors apart.  The top fifth's halves on the defense target, by `attackers_guarded_self_creation_per100`
+  then by assignment: no playoffs +0.601 and +0.631, playoff team +0.233 and +0.368; few steals +0.303 and +0.354,
+  many steals +0.450 and +0.547; rated low +0.605 and +0.647, rated high +0.331 and +0.421; mostly off the bench
+  +0.313 and +0.424, starter +0.393 and +0.496; standard errors 0.13 to 0.23.  The playoff-team halves lean the way
+  of the test cases, 1.7 standard errors apart by the first measure and 1.1 by the second: not a split by the rule of
+  12:37 PM.  The stoppers with few steals are no more under-rated than the ones with many.
+- **The second review's attacks on the defense target** (its files, read here): strictly shuffled inside a team's
+  regulars, a position and playing-time bin or a team's position group, assignment alone stands 4.7, 6.2 and 5.8
+  spreads out, 0 of 100 copies as high; last season's assignment +0.129 with 0.038, 7 of 8 (own +0.123 with 0.033);
+  among perimeter defenders +0.327 with 0.063, 9 of 9; beside everything +0.358 with 0.042.  Above the mean of
+  assignment the slope is +0.110 with 0.066 on the defense target and +0.150 with 0.052 in the three-point part;
+  below the mean +0.240 with 0.106 and +0.010 with 0.078.  The rating's own error is mostly at the easy end, the
+  three-point part at the hard end.
+
+**Against the average player** (the second review's fit of perimeter fifths by assignment and a level for big men,
+`outputs/wing_defense/review2/p4_real_seasons.csv`, weights two fifteenths a perimeter fifth and a third the big men;
+not registered, width free, one such player on the floor):
+
+| group | as scored | standard error | seasons above 0 | defense target | standard error | seasons above 0 | three-point part | standard error | seasons above 0 |
+|---|---|---|---|---|---|---|---|---|---|
+| perimeter, bottom fifth by assignment | -0.602 | 0.168 | 1 of 9 | -0.675 | 0.140 | 0 of 9 | +0.041 | 0.062 | 5 of 9 |
+| perimeter, second fifth | -0.476 | 0.075 | 0 of 9 | -0.502 | 0.049 | 0 of 9 | +0.044 | 0.067 | 5 of 9 |
+| perimeter, middle fifth | -0.223 | 0.131 | 2 of 9 | -0.186 | 0.115 | 3 of 9 | -0.033 | 0.067 | 3 of 9 |
+| perimeter, fourth fifth | +0.020 | 0.140 | 5 of 9 | -0.012 | 0.084 | 6 of 9 | +0.063 | 0.070 | 5 of 9 |
+| perimeter, top fifth | +0.493 | 0.079 | 9 of 9 | +0.211 | 0.077 | 7 of 9 | +0.303 | 0.063 | 9 of 9 |
+| big men | +0.315 | 0.114 | 7 of 9 | +0.466 | 0.060 | 9 of 9 | -0.167 | 0.069 | 2 of 9 |
+
+On the defense target the top fifth is 0.255 below the big men (standard error 0.094).  The cleanest error in the
+table is not the stoppers: the two easy fifths are over-rated by 0.50 and 0.68 in 0 of 9 seasons above 0, and the big
+men under-rated by 0.47 in 9 of 9.
+
+**Limits.**  (1) The miss on the defense target is the defense target less the shipped rating sums, and the shipped
+offense ratings are fitted to the offense target; the exact sums of the defense fit would need its unkept offense
+coefficients.  With assignment uncorrelated with faced (0.02) and team levels projected out this should not carry a
+defense trait, and it is not tested.  (2) The rule on the defense target was written after the second reviewer's
+interim split was seen.  (3) Nine seasons, about 450 player-seasons in a fifth.  (4) The table against the average
+player is the reviewer's fit and was not registered.
+
+**What the study says, corrected** (this replaces "What the nine seasons say" of 12:37 PM and the 30-season playoff
+result of 11:41 AM to 11:59 AM).
+- *Guards and big men top the metrics because of steals and blocks*: big men do (217 of the published top 30's 270
+  spots), guards do not (22), and the games agree about the big men with no box score read (the tallest third 1.04
+  to 1.27 points per 100 better, 30 of 30 seasons) and ask for more: +0.47 on the defense target, 9 of 9.
+- *The assignment costs steals and blocks*: false.  Steals, deflections and contested shots go up, blocks do not
+  fall, fouls go up; worth about +0.1 of rating.
+- *It matters more in the playoffs and late*: the game does slow and turn to isolations (2 to 3 plays in 100) and
+  the stoppers' covers get harder (+1.12 self-created shots per 100 guarded), and no extra under-rating is
+  established there.  **The 30-season playoff result is withdrawn as a finding about defenders**: +0.87 as scored,
+  +0.45 on the defense target, +0.16 with every opponent three at the shooter's rate.  Late and close hides two
+  opposite cases by whether the defense trails, a lead.
+- *So stoppers are under-valued*: true in direction, small in size.  +0.15 to +0.23 points per 100 for each standard
+  deviation harder the cover on the defense target; the top fifth of perimeter defenders +0.21 against the average
+  player and +0.49 with opponents' three-point makes counted as scored.  Not lost steals and blocks.  The larger
+  errors are perimeter defenders with easy covers over-rated by 0.5 to 0.7 and big men under-rated by about 0.5.
+  The owner's 72 named cases do not show it: -0.28 with 0.26.
+- *The owner's doubt, that a stopper can still get steals off the ball*: supported.
+- *A fix*: assignment as a defense input of Box Adj for 2018 on reads -0.065 on the screen (z -2.25, 6 of 9), about
+  a third of what experiment 143's inputs built to over 2017-2026; it needs a daily matchup download for the season
+  in progress and cannot exist before 2018.  The three-point part is a separate question, about the defense target.
+  Nothing is built; a build needs the owner's word.
+- The results sheet: "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, eight
+  tabs, "Read me" first (`38_sheet_readme.py`, `37_sheet_head.py`, `28_sheet_verdicts.py`, `24_sheet_tables.py`,
+  `35_names_2026.py` write its rows).

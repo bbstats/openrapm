@@ -29,7 +29,6 @@ second_prior.season_weight(other, rated, 8), at the line's penalty, and scores i
 import argparse
 import json
 import os
-import re
 import sys
 import time
 from dataclasses import replace
@@ -43,8 +42,7 @@ import pandas as pd
 
 from openrapm import rating_line, second_prior
 from openrapm.commands.build import season_lineup_rows, step4_folds
-from openrapm.commands.second_prior import (RatingSeason, check_fit_designs, fold_answers, fold_players,
-                                            held_back_stints, stored_box)
+from openrapm.commands.second_prior import RatingSeason, check_fit_designs, fold_inputs, held_back_stints
 from openrapm.commands.within_season import load_models, season_models
 from openrapm.data.config import load_config, resolve
 from openrapm.data.designs import DesignCache
@@ -152,17 +150,10 @@ def build(args) -> int:
         total = None
         for number, fold in enumerate(f for f in folds if f.season == season):
             directory = where[fold.stem]
-            repeat, held = (int(g) for g in re.search(r"_r(\d+)_f(\d+)$", fold.stem).groups())
             fit_ids, _ = fold_games(directory, fold)
-            players = fold_players(directory, fold.stem)
-            answers, gap = fold_answers(players, saved)
+            inputs, gap, fit_stints, _ = fold_inputs(fold, directory, stints, saved, meta["scale"], INPUT_SET)
             assert gap < 1e-9, (fold.stem, gap)
-            fit_stints = stints[stints.game_id.astype(str).isin(fit_ids).to_numpy()]
-            context = second_prior.context_numbers(fit_stints, answers["O"], answers["D"])
-            types = second_prior.standardised_types(players[players.side == "O"], meta["scale"])
-            inputs = second_prior.side_inputs(stored_box(players), context, types, INPUT_SET,
-                                              second_prior.team_rate_numbers(fit_stints))
-            inputs = with_candidates(inputs, meta, candidate_values(season, repeat, held), rng)
+            inputs = with_candidates(inputs, meta, candidate_values(season, int(fold.repeat), int(fold.fold)), rng)
             fit = fit_designs(season, cfg, whole, fit_ids)
             if number == 0:
                 ridge_gap = check_fit_designs(fold, fit, shared.penalty)
