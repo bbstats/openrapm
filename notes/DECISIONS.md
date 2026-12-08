@@ -16739,3 +16739,115 @@ of each on the held-back games on the defense rating's own target with the three
 
 **The sheet.**  A ninth tab, "Who guards whom" (`40_sheet_who_guards.py`, sheetId 108), and its row in "Read me"
 (`38_sheet_readme.py`), written and read back at 1:53 PM.
+
+### The wing defense problem: what his attackers do against him, registered (2026-12-08, 2:07 PM, before any result; `41_matchup_results.py`, `42_results_lean.py`, `43_results_screen.py`)
+
+The owner's answer to the second question, through the question tool: "Read matchup results (Recommended)".  The
+option he picked read: "About 1 hour, read-only, nothing built. For each defender: what his men score, shoot and turn
+over against him, minus what the same men do against other defenders. Then I check on games the rating never saw
+whether defenders who take more away are rated too low, and by how much."  This entry is that read's rules.  Nothing
+is built, no rating changes, nothing is pushed.
+
+*What is known as this is written.*  (1) `11_mechanism.py`: the same top creator scores 3.75 fewer points per 100
+matchup possessions against a stopper than against another regular, by 2.68 fewer shots, points a shot unchanged; a
+description of the matchups, with no rating in it.  (2) The columns, looked at today with no defender and no rating
+in the look: every count is a whole number credited to one defender while the possessions are split by time; per 100
+matchup possessions in 2018, 2022 and 2026 the league's rows hold `playerPoints` 21.7, 23.6, 24.0; `teamPoints` 104,
+111, 115 (the attacking team's points while the pair is matched, 4.7 to 4.8 times the players' own points); field
+goal attempts 19.4, 19.9, 18.3; turnovers 2.75, 2.71, 2.32; assists 4.9, 5.1, 4.8; free throw attempts 2.2, 3.3, 4.9,
+so the league counts a matchup's free throws differently by season.  Every trait below is measured against the same
+season's attackers and standardized within the season, so a change of level between seasons does not enter.  (3) No
+defender's results have been set against a rating or a held-back game.
+
+**The traits**, per fold of the within-season test, from the fold's fit games alone (the script stops if a held-back
+game is among them).  For one row of a matchup table (an attacker, a defender, a game) with w matchup possessions and
+a count c:
+
+    the attacker's rate against everyone else = (his count over the fit games - his count against this defender
+                                                 + 50 x the league's rate)
+                                                / (his matchup possessions - those against this defender + 50)
+    over expected = c - w x that rate
+
+and a defender's trait is 100 x the sum over his rows / his matchup possessions, signed so that HIGH is good defense.
+The 50 is the package's light pad (`FALLBACK_PAD`), for an attacker with few possessions against anyone else.  The
+owner's rule for a proxy: J minus the J expected, never a ratio.  Each trait is padded as the package pads its
+matchup inputs (`padded_average`: toward the average of his matchup-possession bin, by a pad from his odd against his
+even games) and kept unpadded beside it (suffix `_raw`).  Example: an attacker scores 30.0 points per 100 matchup
+possessions against everyone else and 50 points in 200 against this defender, where 60 were expected: 10 points taken
+away on 200, a trait of +5.0.
+
+| trait | count | role in the read |
+|---|---|---|
+| `matchup_points_taken_away_per100` | `playerPoints` | primary |
+| `matchup_shots_taken_away_per100` | field goal attempts | primary |
+| `matchup_turnovers_forced_per100` | `matchupTurnovers`, over expected | primary |
+| `matchup_free_throws_taken_away_per100` | free throw attempts | secondary |
+| `matchup_threes_taken_away_per100` | three-point attempts | secondary |
+| `matchup_assists_taken_away_per100` | `matchupAssists` | secondary |
+| `matchup_shot_making_taken_away_per100` | points less his true shot attempts (field goal attempts + 0.44 x free throw attempts) x the attacker's points per true shot attempt against everyone else: what is left of the points once the shots are counted | secondary |
+| `matchup_team_points_taken_away_per100` | `teamPoints`: the attacking team's points while he is on that attacker against the same attacker guarded by anyone else: the whole floor's result, not his attacker's | control |
+
+The three primaries are the three named to the owner.  How repeatable each trait is goes beside its lean as a
+description: its pad, its correlation between a regular's odd and even games (1,000 or more defensive possessions),
+and between one season and the next.
+
+**The read** (`lean.py`, as every lean of this study): the held-back miss on a five's summed standardized trait, the
+fold's team levels fitted out of every column, both width runs, each part of the miss (`36_own_target.add_parts`:
+as scored, the defense target, the three-point part, the free-throw part).  Positive: the held-back games say the
+defenders high in the trait are better than rated.  Fits: each trait alone; among the perimeter defenders and among
+the big men (`09`'s groups); beside the control; beside faced and assignment (who he guards, `30`); beside faced,
+assignment, `games_started_share` and the box score (steals, blocks, fouls, defensive rebounds, height); the three
+primaries together; shots, free throws, shot making and turnovers together, which splits the points.  100 shuffled
+copies on the defense target: every player is handed another player's career in all eight traits at once.
+
+**The trap known before the result: the rating has seen these games' scores.**  Who a defender guards is not a
+result; these traits are.  The rating is fitted to the scores of the same fit games, so the luck in a trait (his
+attackers missing shots they usually make) is also in the rating's games' part, at whatever share the ridge leaves,
+and luck does not repeat on the held-back games.  A trait with no skill in it at all is therefore expected to lean
+BELOW 0, by an amount not known in advance.  So:
+- A positive lean is found against that pull and is read as under-rating.
+- A negative lean says the rating believes too much of that trait's luck.  The defenders are over-rated on the
+  held-back games, and that is a statement about luck in the rating, not about the defenders' skill.
+- The control is the result the games' part is fitted to (the team's scoring with him on the floor), so it shows the
+  size of that pull for a result the rating has fully seen.
+- Last season's trait shares no game with this season's rating: it is the check that separates skill from luck.
+
+**What it can say**, on the defense rating's own target, each primary alone, padded:
+- **Under-rated**: positive beyond 2 standard errors of the season-to-season spread, above 0 in 7 or more of the 9
+  seasons, in both width runs, beyond 2 against the shuffled copies (read 1's rule).
+- **Over-rated through luck**: the same four margins below 0.
+- **Not established** otherwise, with the mean and 2 standard errors either way as the bound.
+- Three primaries are read.  A primary counts as found only when all four margins hold.  With nine seasons a mean
+  2 standard errors above 0 by chance alone is about 1 in 25, so one of three primaries about 1 in 9, and the
+  other three margins cut that further.  The secondaries and the control are descriptions.
+- **Separate from who he guards**: the primary still meets 2 standard errors and 7 of 9 with faced and assignment
+  beside it.  If not, it is the role again (the study's +0.23) and nothing new.
+- **Separate from the box score**: the same with starts and the box score beside it (steals stand close to
+  turnovers forced).
+- **The three-point part** is its own number beside each lean, as the trap of today's earlier entry requires.
+- **The offense end** is the placebo: a lean of the same size on the offense five's sum says the trait marks a kind
+  of player, not his defense.
+
+**By how much.**  The lean is points per 100 for one defender one standard deviation higher.  Beside it, for each
+primary, the fifths of the players with a value and the fifths of the perimeter defenders, each fifth against the
+middle one (as `32`): a description of where the size sits.
+
+**Last season's trait** (rated seasons 2019-2026, eight): the defender's whole previous season, padded, in place of
+this season's and beside it.  Positive beyond 2 standard errors and in 6 or more of the 8 seasons, both width runs:
+a repeatable skill that the single-season rating misses.  The owner's rule of single-season purity bars another
+season as an input, so this says what a trait is; it is not a candidate.
+
+**The screen** (`43_results_screen.py`: experiment 143's direct screen, as `33_screen.py` at 12:50 PM).  Each trait
+as an input of Box Adj's line, built from each fold's fit games, 0 before 2018, with a copy shuffled among the fold's
+players; today's columns must give back `rd143_line`'s own sums.  Lists: each trait on defense and on both ends; the
+three primaries together on defense; each primary with assignment on defense; the three with assignment.  **Go**,
+meaning worth proposing a build to the owner: the within-season test's error on the rated seasons 2018-2026 falls
+beyond 2 standard errors, in 7 or more of the 9 seasons, and beyond 2 against the shuffled copy.  Box Adj's line
+takes a weight of either sign, so a trait the lean finds over-rated through luck can pass the screen as a correction
+for luck.  A screen's number is for go or no-go, never a promised size (experiment 146: screened -1.15, built -0.45).
+
+**Limits written before the result.**  The pairing follows positions over the possession, not the coach's call, and
+records no switch and no help, so an attacker hunting a switch scores on a defender who was his for seconds.  A
+defender's trait holds the help behind him: a guard in front of a rim protector takes shots away that the big man
+took away.  The lean reads within a team (team levels are out); the screen does not.  Game totals only: nothing by
+quarter, by clock or by possession.

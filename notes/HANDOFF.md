@@ -72,9 +72,14 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   attacker did against him has never been looked at.
 - **The second question put to him**, through the question tool: read his matchup results (what his attackers
   score, shoot and turn over against him less what the same attackers do against other defenders; about an hour,
-  nothing built), build the harder-cover input, look at the three-point pricing, or stop.  His answer is recorded
-  under this line when it comes.  The read is described at the end of that `DECISIONS.md` entry and must be
-  registered there before its result.
+  nothing built), build the harder-cover input, look at the three-point pricing, or stop.
+- **His answer, in the tool's words:** "Read matchup results (Recommended)".  That is his word for the read
+  alone: read-only, nothing built, no rating changed, nothing pushed.  Its rules are registered in
+  `DECISIONS.md`, "what his attackers do against him, registered" (2:07 PM, before any result): eight traits
+  from each fold's fit games (`41_matchup_results.py`), their lean on the held-back games on the defense
+  rating's own target (`42_results_lean.py`), and the direct screen as inputs of Box Adj
+  (`43_results_screen.py`).  The result goes under that entry, in a tenth tab of the sheet, and to him with one
+  question.
 - **If he says build.**  Register in `DECISIONS.md` before any result; the next experiment number is 147.  The
   input: per fold, from the fit games alone, `attackers_guarded_self_creation_per100_raw` less the
   `self_creation_per100` of the average attacker of the opposing five over his defensive possessions
