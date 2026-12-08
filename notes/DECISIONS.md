@@ -16132,3 +16132,11 @@ last digit.  The contrast, points per 100:
   errors on the other side.  Height carries it: a tall five is worth 0.32 to 0.36 more than rated in those games, 3 to
   3.5 standard errors, 20 to 21 of 30 seasons, where in the playoffs it is worth 0.35 less.  The playoffs reverse what
   the regular season shows against good teams.
+
+*One more attack, registered 11:58 AM before its result* (`27_playoff_out_of_season.py`): does the playoff result
+hold in a season it was not fitted on.  For each season the three playoff differences of the three-way fit inside a
+playoff team are averaged over the other 29 seasons and applied to this season's lineups as one column, the points per
+100 those averages say a five gains in the playoffs; the season's own held-back playoff stints fit one slope on it, in
+the same fit.  A slope of 1 says the other seasons' sizes hold, 0 that nothing carries over.  *Rule*: the playoff
+result holds out of season when the defense slope's mean over the 30 seasons is positive beyond 2 standard errors; the
+slope itself says how much of the in-sample size to believe.
