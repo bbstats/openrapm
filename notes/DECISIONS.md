@@ -15904,3 +15904,10 @@ offensive rating, "playoffs" the difference on playoff stints.
   -0.416, height -0.396 to -0.516.
 - What it does not say: which players.  Steals, blocks and height are a five's summed traits; the stoppers' own read
   is the matchup traits on 2018-2026 and the owner's 72 test cases, below.
+
+*One more 30-season fit, registered 11:22 AM before its result* (`22_playoff_joint.py`): steals, blocks and height in
+one playoff fit.  Each was read alone, and the three go together: a short player has more steals and fewer blocks.
+If steals' playoff difference stays positive with height in the same fit, the playoffs favor the players who take the
+ball away and not small players as such; if it falls to 0 and height's stands, it is size.  The same for blocks beside
+height.  Seen before: each trait's own playoff difference, above.  No rule; the three differences are reported with
+their standard errors, as 15 fits them and inside each playoff team with playing time's own playoff slope.
