@@ -15853,3 +15853,11 @@ under-rating follows the line, about 0.8 if only the top stoppers have it.
 lineups the playoff difference is larger than between teams.  A standard deviation of steals: +0.47 in the playoffs
 against the regular season (standard error 0.12, 21 of 30 seasons, each era +0.40, +0.31, +0.69); of blocks -0.41
 (0.18, each era -0.59, -0.32, -0.33); of height -0.63 (0.20, each era -1.04, -0.10, -0.74).
+
+*Beside the playoff reads, registered 10:40 AM before its result* (`21_opponent_strength.py`): whether the playoff
+difference of steals, blocks and height is about the playoffs or about facing good offenses.  Each trait's lean is
+free to differ with the strength of the five on the other end (for the defending five's trait, the attacking five's
+summed offensive rating in standard deviations of the fold's held-back stints), alone and in one fit with the playoff
+difference.  If the strength difference has the playoff difference's sign and the playoff difference falls toward 0
+beside it, the finding is about opponent strength and holds on any night; if the playoff difference stands, it is
+about the playoffs.  The same for the two matchup traits on 2018-2026 once the fold traits are built.
