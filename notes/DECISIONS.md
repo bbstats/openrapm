@@ -16193,3 +16193,142 @@ difference between the halves, that is the reason and the under-rating is of tha
 separates the halves, the disagreement stays unexplained and is reported as that: a line of 9 seasons against 72
 named players, 2.2 standard errors apart.  Eight halves are read, so one of them beyond 2 by chance is expected about
 one time in three: a split counts only with the same sign in both width runs and in both measures.
+
+### The wing defense problem: the nine seasons with matchup data, results (2026-12-08, logs written 12:21 to 12:37 PM; 2018-2026, 100 shuffled copies unless a line says otherwise)
+
+The last season's matchup games were on disk at 12:17 PM and the registered reads ran as registered
+(`16_after_fetch.py`, "all reads done" 12:31:50 PM).  Positive: the games say better than rated.  "Free" is the width
+free run, "own" the own width run.
+
+**Read 1, the line over all players: the rule is met, an under-rating.**  Points per 100 for one standard deviation
+of one defender (`outputs/wing_defense/verdicts.log`).
+
+| trait | free | standard error | seasons above 0 | against shuffled | own | standard error | seasons above 0 | against shuffled |
+|---|---|---|---|---|---|---|---|---|
+| `attackers_guarded_self_creation_per100` | +0.298 | 0.048 | 8 of 9 | 4.3 | +0.284 | 0.048 | 8 of 9 | 4.2 |
+| `top_self_creator_guarded_share` | +0.240 | 0.047 | 9 of 9 | 3.6 | +0.240 | 0.041 | 9 of 9 | 3.7 |
+| `top_self_creator_guarded_share_on_shared_floor` | +0.241 | 0.051 | 9 of 9 | 3.8 | +0.242 | 0.046 | 9 of 9 | 3.9 |
+| `top_total_creator_guarded_share` | +0.209 | 0.047 | 8 of 9 | 3.0 | +0.215 | 0.042 | 8 of 9 | 3.2 |
+| the same among perimeter defenders, `attackers_guarded_self_creation_per100` | +0.441 | 0.071 | 8 of 9 | 4.8 | +0.367 | 0.060 | 8 of 9 | 4.3 |
+| among perimeter defenders, `top_self_creator_guarded_share` | +0.326 | 0.063 | 9 of 9 | 3.8 | +0.288 | 0.053 | 8 of 9 | 3.6 |
+| among big men, `attackers_guarded_self_creation_per100` | +0.200 | 0.088 | 7 of 9 | 2.1 | +0.201 | 0.089 | 6 of 9 | 2.1 |
+
+The shared-floor share reads the same as the plain share, so the lean is not time on the floor against the top
+creator.  **Read 2**, the prior alone: +0.343 and +0.268 (free), so the season's games close about an eighth of it.
+**The tail**, one flagged perimeter defender on the floor against the other perimeter defenders: top fifth by
+`attackers_guarded_self_creation_per100` +0.544, standard error 0.135, 9 of 9, 2.8 against shuffled (own +0.563);
+top tenth +0.572, 0.240, 6 of 9 (rule not met on the count); top fifth by the share +0.559, 0.112, 9 of 9, 3.0; top
+tenth by the share +0.556, 0.211, 7 of 9, 2.3.  The top tenth is no further out than the top fifth.
+
+**Reads 3 and 4, the settings: nothing established for the playoffs or late; the under-rating grows with the
+attacking five's strength.**  The perimeter line's difference in the playoffs +0.071 with a standard error of 0.193
+(`attackers_guarded_self_creation_per100`) and -0.049 with 0.196 (the share); inside a playoff team +0.017 with
+0.132; all players +0.324 with 0.165, 1.6 against shuffled, and +0.197 with 0.179 once the attacking five's strength
+is beside it.  Late and close: perimeter line +0.420 with 0.273.  Against a five that holds its team's top creator:
+perimeter line +0.117 with 0.071.  Against a five that holds one of the league's 30 top creators: perimeter line
++0.243 with 0.123, 2.2 against shuffled (own +0.220 with 0.125: not past 2 standard errors); top fifth +0.523 with
+0.218, 2.5 against shuffled, own +0.435 with 0.200 (met by that measure; by the share +0.463 with 0.148 and 2.2, own
+1.96 against shuffled: not met).  `21_opponent_strength.py --matchups`: for each standard deviation of the attacking
+five's strength the lean of `attackers_guarded_self_creation_per100` is +0.171 larger, standard error 0.047, 9 of 9,
+3.8 against shuffled (own +0.216, 0.056, 5.3); the share +0.177, 0.045, 8 of 9, 3.8.  The group levels repeat the
+30-season playoff result: a player who guards the big is 1.24 worse than rated in the playoffs against one who guards
+the middle (standard error 0.41, 2 of 9 above 0; inside a playoff team -1.38 with 0.51).
+
+**Read 6, the height guarded:** a player who guards the big +0.400 against one who guards the middle, standard error
+0.159, 8 of 9 (own +0.475, 9 of 9); guards the small -0.016 with 0.121.
+
+**The owner's 72 test cases: the rule is not met, no under-rating of the list.**  One of them on the floor, every
+stint: -0.154 with a standard error of 0.270, 4 of 9 (own +0.044 with 0.274); another rotation player of the same
+team +0.009, spread 0.271.  The wings among them -0.293 with 0.316 (own -0.162 with 0.318).  Bound, lean plus 2
+standard errors: +0.39 for the list, +0.34 for the wings.  Their own held-back numbers: precision-weighted mean
+-0.140 with 0.299, 32 of 72 above 0.  The playoff difference inside each playoff team +1.533 with 0.797 against the
+control's +0.528, spread 0.832: 1.0 spreads, not established.  The list stands 1.50 standard deviations high in
+`attackers_guarded_self_creation_per100` (the wings 1.84; 71% of the list is in the top fifth of all players), so
+the line says +0.445 for the list and +0.549 for the wings (`31_test_case_standing.py`): the list's own read is 2.2
+standard errors below the line, the wings' 2.7.
+
+**Read 5, the mechanism: the assignment does not cost steals or blocks.**  226,277 player-games
+(`outputs/wing_defense/mechanism_full.log`, 12:21 PM).  The registered form (a level for every player-season and every
+opposing team-season), a share of 1 against 0 of his matchup possessions on the opposing top creator:
+
+| per 100 defensive possessions | nothing beside | standard error | his floor share beside | standard error |
+|---|---|---|---|---|
+| steals | +0.106 | 0.030 | +0.150 | 0.031 |
+| blocks | -0.080 | 0.026 | -0.040 | 0.027 |
+| fouls | +1.429 | 0.046 | +1.511 | 0.049 |
+| deflections | +0.506 | 0.045 | +0.628 | 0.047 |
+| contested shots | +3.347 | 0.095 | +3.729 | 0.101 |
+
+Among perimeter defenders, against the same game's teammates: steals +0.180 to +0.207 (standard error 0.045), blocks
++0.083 to +0.129 (0.028).  By the owner's signal, three more self-created shots per 100 among the attackers guarded:
+steals +0.044 for everyone and +0.059 to +0.065 for perimeter defenders, blocks 0 and +0.026 to +0.035.  The usual
+top creator sat out (27,355 of 192,040 regulars' games; 5,518 of stoppers): the stoppers' steals +0.017 with a
+standard error of 0.029, blocks -0.032 with 0.023, fouls -0.130 with 0.043, contested shots -0.288 with 0.073; with
+stoppers named by the self-creation guarded, steals +0.044 with 0.030 and blocks -0.039 with 0.022.  By the rule: the
+steals coefficient is positive, so no cost; the blocks coefficient is negative beyond 2 only with nothing beside it
+and the sat-out comparison has the other sign, so no cost.  At the rating's credit (`29_box_credit.py`: 1.5 points a
+steal, 0.9 a block) a 0.30 share is worth +0.05 to +0.07 through steals and -0.01 to -0.02 through blocks.
+Inside the matchups, the same defender on a top creator against on anyone else: per 100 matchup possessions +1.78
+turnovers on 2.37, +0.32 blocks on 0.71, +1.70 shooting fouls on 1.49, +10.5 shots on 18.0; per 100 of the attacker's
+shots -0.49 blocks on 3.94 and +2.6 points on 120.0; per 100 of his plays +1.19 turnovers on 11.6.  So a top
+creator's shot is an eighth harder to block and the defender still has more blocks and more turnovers forced a
+possession, because the ball comes to his man more.
+**What a stopper does** (the same top creator, a stopper on him against another regular, matchups of 10 or more
+possessions): 3.75 fewer points per 100 matchup possessions on 26.7 (standard error 0.25), 2.68 fewer shots on 21.9,
+0.69 fewer free throws, 0.36 fewer assists, the team 4.76 fewer points (0.38; not held for the defender's team);
+points per 100 shots +0.2 with 0.5, makes per 100 shots -0.93 with 0.20, turnovers per 100 plays +1.85 with 0.15.
+He takes shots away more than he makes them miss.  **The playoffs** (stoppers named on every other regular-season
+game): the self-creation they guard 11.84 to 12.96, +1.12 with a standard error of 0.107, other regulars +0.66 with
+0.049; their top-creator share 0.234 to 0.255.
+
+**Who he guards or who he is on the floor against (registered 12:29 PM): the stopper's.**
+`outputs/wing_defense/floor_or_assignment.log`, 12:33 PM.  Over players the raw guarded correlates 0.69 with faced and
+0.74 with assignment; faced and assignment 0.02; faced and `games_started_share` 0.67; assignment and starts 0.01.
+
+| defense, the shipped rating | free | standard error | seasons above 0 | against shuffled | own | standard error | seasons above 0 | against shuffled |
+|---|---|---|---|---|---|---|---|---|
+| guarded alone | +0.280 | 0.047 | 8 of 9 | 4.1 | +0.265 | 0.046 | 8 of 9 | 4.0 |
+| assignment, faced beside it | +0.234 | 0.051 | 9 of 9 | 3.5 | +0.225 | 0.050 | 8 of 9 | 3.4 |
+| faced, assignment beside it | +0.142 | 0.074 | 7 of 9 | 2.2 | +0.134 | 0.072 | 6 of 9 | 2.1 |
+| assignment, faced and `games_started_share` beside it | +0.237 | 0.050 | 9 of 9 | 3.5 | +0.229 | 0.049 | 9 of 9 | 3.4 |
+| assignment, faced, starts and the box score beside it | +0.320 | 0.051 | 9 of 9 | 4.2 | +0.288 | 0.047 | 9 of 9 | 3.8 |
+| `games_started_share`, faced and assignment beside it | +0.029 | 0.093 | 5 of 9 | | +0.100 | 0.093 | 5 of 9 | |
+
+Assignment meets the rule and faced does not (1.9 standard errors), so the lean is the stopper's and not the
+opposition's, and it is not starters against the bench.  The prior alone: assignment +0.253, faced +0.203.  **The
+offense end, the placebo**: assignment -0.146 with a standard error of 0.057, 2 of 9, -2.2 against shuffled (own
+-0.177, -2.7); faced +0.112 with 0.060 (own +0.165 with 0.070).  Faced leans the same way on both ends, as a mark of
+who plays against whom would; assignment leans the other way on offense.
+
+**The shape of it (registered 12:36 PM): the whole line, top and bottom; no split explains the test cases.**
+`outputs/wing_defense/shape.log`, 12:37 PM, perimeter defenders by fifths of their possessions, each against the
+middle fifth, one flagged defender on the floor, no shuffled copies.
+
+| fifth | by `attackers_guarded_self_creation_per100`, defense | standard error | by assignment, defense | standard error | by assignment, offense | standard error |
+|---|---|---|---|---|---|---|
+| bottom | -0.666 | 0.162 | -0.453 | 0.279 | +0.261 | 0.111 |
+| second | -0.052 | 0.205 | -0.287 | 0.144 | +0.106 | 0.096 |
+| fourth | +0.389 | 0.206 | +0.263 | 0.166 | -0.245 | 0.182 |
+| top | +0.602 | 0.133 | +0.754 | 0.163 | +0.081 | 0.153 |
+
+The top fifth is above the middle one by 4.5 standard errors, so the line is not only the defenders hidden on weak
+attackers being over-rated.  The top fifth's offense is as rated (+0.05 to +0.08; own -0.05 to +0.04): the offense
+lean of the line comes from the bottom fifth, under-rated on offense by 0.26 (own 0.36).  The top fifth cut in two,
+each half against the other four fifths, by `attackers_guarded_self_creation_per100` then by assignment: few steals
++0.537 and +0.756, many steals +0.548 and +0.728; no playoffs +0.734 and +0.843, playoff team +0.410 and +0.697;
+rated low +0.650 and +0.979, rated high +0.499 and +0.646; mostly off the bench +0.620 and +0.789, starter +0.487
+and +0.678; standard errors 0.12 to 0.34.  No pair of halves is 2 standard errors apart in either measure.  So the
+disagreement with the test cases stays unexplained: a line of 9 seasons and about 450 player-seasons in its top
+fifth against 72 named players whose own read is 2.2 standard errors below it.  The stoppers with few steals are as
+under-rated as the ones with many, which is one more count against the steals-and-blocks mechanism.
+
+**What the nine seasons say.**  The narrative's conclusion holds on defense and its mechanism does not.  The
+published defensive rating is too low for the defenders who are given harder covers than the rest of their fives:
+0.23 to 0.30 points per 100 for each standard deviation, about 0.6 to 0.75 for the top fifth of perimeter defenders
+against the middle fifth, in 9 of 9 seasons, on the prior and on the shipped rating, with starts, the opposition
+faced and the box score held, and larger against stronger attacking fives.  It is not lost steals and blocks (the
+assignment adds steals, and the under-rating is the same with few steals as with many), and nothing extra is
+established for the playoffs or late in close games.  The rating has no input that says who a defender guards.  The
+owner's 72 named cases do not show the under-rating on their own and no split explains why.  The candidate fix by the
+registration is the measure as a defense input of Box Adj, screened on the within-season test (`33_screen.py`); a
+build needs the owner's word.
