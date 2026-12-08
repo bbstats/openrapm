@@ -119,13 +119,25 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     `outputs/wing147_chain.log`.  A step whose marker is in `outputs/wing147/done/` is skipped on a rerun: if the
     run stopped, start it again with `nohup bash scratch/2026-12-08_wing_defense/build147.sh > /dev/null 2>&1 &`.
     Do not edit `src/` or `scripts/experiment_chain.sh` while it runs.
-  - **Then**: read the three readings by the registered rule, record them under the registration, log row 147
-    (`scripts/checks/101_log_run.py`) and mirror it to the sheet "OpenRAPM experiments", and report to the owner
-    with the 2026 top 20 and one question.  The product build under a side name follows tonight only if the rule's
-    conditions hold; it needs new early-column sums for the new list (`openrapm early-columns --folds
-    looks_cut10_held,looks_cut25_held,looks_cut50_held --tag <tag> --line <line> --inputs <the new list>`) and
-    tenth folds.  A season in progress would need the matchup files each morning, which the morning job already
-    fetches (`openrapm data matchup-games`).
+  - **The line and its check, done 4:09 PM.**  `wing147_line`'s sums are the screen's to 3.1e-15 over 2018-2026 and
+    today's line's to 1.2e-16 on today's columns over the 30 seasons.  Its own formula against today's line: -0.0855
+    over 2018-2026, 3.00 standard errors, 7 of 9 seasons, as the screen read; 2017-2026 -0.076, 2.81 standard
+    errors; 1997-2006 +0.004 and 2007-2016 +0.007, each under 1 standard error.  The defense end's weights, raw
+    sign, below 0 lowering points allowed, by rated season 2018-2026 (`weights147.py`): harder cover -0.27 to
+    -0.39, turnovers forced -0.41 to -0.64, the same sign every season.  The build started 4:09 PM.
+  - **Then**, each script written and tried beforehand: `read147.py` applies the registered rule to check 151's
+    files; `leaders147.py` gives every season's top-rated player, the 2026 top 20 and 2026's largest moves on
+    defense with each mover's two inputs; `weights147.py` the built weights; `05_extract.py --folds wing147 --out
+    outputs/wing_defense/stints147 --first=2018 --last=2026` and then `lean147.py` read the study's held-back leans
+    again on the new build's ratings, beside the incumbent's, to say whether the under-rating is gone (tried on
+    2026 with today's ratings: the study's saved values to four places).  Record the readings under the
+    registration, log row 147 (`scripts/checks/101_log_run.py`), mirror it to the sheet "OpenRAPM experiments" at
+    row 156, and report to the owner with the 2026 top 20 and one question.
+  - **The product build** under a side name follows tonight only if the rule's conditions hold:
+    `scratch/2026-12-08_wing_defense/product147.sh`, about 4 hours at four processes below normal priority: the
+    early-column sums `wing147_so_far` on the new list, the tenth folds `wing147_k10`, the full build `product147`.
+    A season in progress would need the matchup files each morning, which the morning job already fetches
+    (`openrapm data matchup-games`).
 - **Where everything is.**  Scripts `scratch/2026-12-08_wing_defense/` (git-ignored folder, committed with `git add
   -f`), outputs `outputs/wing_defense/`.  `lean.py` is the held-back read of any player trait; `23_verdicts.py`
   applies the registered rules of the first run; `36_own_target.py` refits the stopper reads on each part of the miss;
