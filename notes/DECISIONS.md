@@ -15629,3 +15629,103 @@ was confined to a season's first tenth: a read for before next season.  The Powe
 ratings without the gap (check 166, "refit again when the build changes"); the gap moves a team's players against
 each other and holds its total, so the page's team numbers move only through who played the last ten games; a refit
 is the owner's call.  A Changelog row, in the owner's words.
+
+## The wing defense problem (the owner, 2026-12-08: "discover and solve (if applicable) the 'wing defense' problem ... find what's true, what's not true, and adversarially validate your findings"; read-only, `scratch/2026-12-08_wing_defense/`; the reads below registered before any held-back result)
+
+**The claim as the owner gave it.**  "the players who show up in RAPM , all-in-one, impact metrics etc are guards
+and bigs due to steals and blocks. wings that can guard the best player on the other team look worse in defensive
+impact metrics because they get fewer steals and blocks guarding those better players, and guarding iso players leads
+to fewer steals and blocks anyways. furthermore, this matters even more in the playoffs and at the end of games when
+the game slows down, more ISOs, etc. therefore using an all-in-one metric that is mostly regular season and mostly
+forces these players to guard the opponent's best scorer, leads to the under-valuing of this type of on-ball
+defensive player".  His own doubt: "you should still be able to defend well off-ball w/ steals even if you are a
+lockdown iso defender".
+
+**The claim in five parts**, each read on its own:
+1. Who rates well: the top defensive ratings are guards and big men, wings missing.
+2. Why: the box score.  Steals and blocks carry the rating, and plain plus-minus would not show the tilt.
+3. The mechanism: guarding the other team's best creator costs a defender steals and blocks.
+4. The result: defenders who take that assignment are rated below what their teams' results bear out.
+5. The setting: the gap is wider in the playoffs, late in close games and against a top creator.
+
+**Words used below.**  *Top creator*: of the attackers a team used in a game, the one with the most self-created
+shots per game over the fit games (`data/matchups.top_creators`, the owner's "#1 self creator" of 2026-10-28).
+*Top-creator share*: the share of a defender's matchup possessions spent on the opposing top creator
+(`top_self_creator_guarded_share`).  *Height guarded*: the matchup-possession-weighted mean height of the attackers
+he guarded, the owner's proxy for defensive position; the three *groups* are thirds of a season's defensive
+possessions by it: guards the small, guards the middle, guards the big.  *Held-back games*: the quarter of a season a
+fold of the within-season test never rates from.  *Lean*: what held-back games add to or take from a lineup's
+points per 100 beyond its ten players' ratings, per player and per standard deviation of a trait.
+
+**The data.**  The per-game matchup files of 2018-2026, lost on 2026-11-16, are fetched again into a side folder,
+`data/matchups_refetch/` (`fetch_driver.py`, started 2026-12-08 9:02 AM, one request a game, 11,503 games; a side
+folder because a finished season's folder with a game missing stops `matchup_pairs`, and the morning job must not
+meet one).  Nothing under `data/raw` changes.  The eight matchup inputs are rebuilt for every fold from its fit
+games alone by the package's own `matchup_inputs` (`06_fold_traits.py`), partners from the fold's own players file.
+The held-back stints are the incumbent's (`rd143`), saved again with the game, quarter, clock and margin and with
+each five's ratings split into the prior's part and the games' part after the shipped shrink (`05_extract.py`; the
+shared columns equal `outputs/synergy/rd143` to the last digit on 2026).
+
+**Seen before this registration** (description, regular-season totals of the league's season matchup tables, nothing
+held back; `01_build_table.py`, `02_describe.py`, `03_plain_rapm.py`, `04_position_tilt.py`):
+- Of the 270 top-30 defensive ratings of 2018-2026, 217 guard the big, 31 the middle, 22 the small; by the prior
+  alone 226, 26, 18; by the games' part alone 84, 91, 95.  Among players of 1,000 defensive possessions the published
+  defensive rating correlates 0.956 with its prior; the games' part has a standard deviation of 0.445 against the
+  rating's 1.521.
+- With no box score read at all, each player of the tallest third on the floor goes with 1.27 fewer points allowed
+  per 100 than everyone else, 30 of 30 seasons (the shipped ridge, a group flag its only prior, scale free); each of
+  the shortest third with 1.13 more, 30 of 30.
+- Among defenders who guard the small or the middle, the top-creator share correlates +0.28 with steals per 100,
+  +0.32 to +0.35 with deflections, +0.24 to +0.28 with blocks, +0.48 to +0.52 with the prior and +0.02 to +0.07 with
+  the games' part.  The highest season share of any regular is 0.34; the mean is 0.11, the standard deviation 0.05.
+- Earlier records: the in-sample read of 2026-10-14 (the scoring of the attackers guarded correlates +0.115 with the
+  games' part, 9 of 9 seasons); check 149 and experiment 120 (no matchup input improves the box-score prior on the
+  within-season test).
+
+**Read 1, the under-rating, the one that decides part 4.**  The Bias page's held-back read
+(`scratch/2026-11-24_bias_heldback/heldback_lean.py`) with the top-creator share as the trait: per season, weighted
+least squares of the held-back miss on the defense five's summed trait and the offense five's, each fold's team
+levels, home and playoffs fitted out of every column first; the trait standardized within the fold on players with
+60 or more offensive possessions, weighted by them, a player without a value at 0; read with the rating width free
+and at OpenRAPM's own width; 2018-2026, nine seasons.  Sign: positive when the games say those defenders are better
+than their ratings.  Read beside it: the share on the shared floor, the self-creation of the attackers guarded, the
+top total creator's share, each unpadded as well, and each for the defenders who guard the small or the middle
+alone (standardized among them, 0 for the rest, the big men's version fitted beside it).
+*Rule*: an under-rating is called when the defense lean is positive, beyond 2 standard errors across the nine
+seasons, positive in 7 or more of them, in both width runs, and beyond 2 against its shuffled copy (check 154's
+career null: every player handed another player's trait along his career).  Short of that the answer is "no
+under-rating the held-back games can see", with the bound said in points: the lean plus 2 standard errors, times the
+3.8 standard deviations that separate a 0.30 share from the mean.
+*The check that the tool is right*: steals per 100 and off-court plus-minus run through the same code must give the
+Bias page's held-back numbers of `outputs/bias_heldback/seasons.csv`, season by season.
+
+**Read 2, where it sits.**  Read 1's lean with the miss taken from the prior's part alone, the games' part left out
+for all ten: the prior's own error, and by difference how much the season's games already give back.  No rule.
+
+**Read 3, playoffs and late close games (part 5).**  Read 1's fit with the trait's lean free to differ (a) on
+held-back playoff stints and (b) on stints that start in the last five minutes of the fourth quarter or in overtime
+with the margin within 5, Box Adj's own definition of a close game, each with its own level.  *Rule*: the claim holds
+for a setting when the difference is positive beyond 2 standard errors and beyond 2 against the shuffled copy.
+Playoffs are about 6% of a season's possessions and late close stints fewer, so the bound is reported whatever the
+result.  Beside it, whether the game itself changes: assisted share of made field goals and pace, regular season
+against playoffs and late close stints against the rest, every season since 1997.
+
+**Read 4, against the top creator (part 5).**  Read 1's fit with the lean free to differ on stints where the
+attacking five holds its team's top creator.  Same rule.
+
+**Read 5, the mechanism (part 3).**  Player-games of 2018-2026: a defender's steals, blocks, deflections and fouls
+per 100 of his defensive possessions in a game against his share of that game's matchup possessions spent on the
+opposing top creator, with a level for every player-season and every opposing team-season, weighted by possessions,
+standard errors by player-season.  Beside it the comparison nobody chose: games the opposing team's season-long top
+creator sat out against games he played, for the defenders in the top fifth of their season's share against their
+teammates.  And pair by pair: forced turnovers and blocks per 100 matchup possessions on top creators against other
+attackers, the same defender.  *Rule*: "the assignment costs steals or blocks" holds when the coefficient is negative
+beyond 2 standard errors and the sat-out comparison has the same sign.
+
+**Read 6, position (parts 1 and 2).**  Read 1's fit with the trait the height guarded (2018-2026) and his own
+height (all 30 seasons, by era): whether the published ratings misplace a position group's level.  The Bias page's
+rule: same sign in every era and beyond 2.
+
+**If read 1 calls an under-rating**, the candidate fix is the share as a defense-only input of Box Adj's line, read
+first on the within-season test through the direct screen; a build needs the owner's word.  If it does not, nothing
+is proposed for the ratings on this ground.
