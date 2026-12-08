@@ -16140,3 +16140,10 @@ playoff team are averaged over the other 29 seasons and applied to this season's
 the same fit.  A slope of 1 says the other seasons' sizes hold, 0 that nothing carries over.  *Rule*: the playoff
 result holds out of season when the defense slope's mean over the 30 seasons is positive beyond 2 standard errors; the
 slope itself says how much of the in-sample size to believe.
+
+**Result, 11:59 AM** (`outputs/wing_defense/playoff_out_of_season.log`, under 1 minute).  The defense slope is 0.977,
+standard error 0.256, positive in 23 of 30 seasons, 3.8 standard errors; median 0.854; by era 1.137, 0.486, 1.309.
+With the defense column alone in the fit 0.988.  The sizes applied ranged over the 30 left-out seasons from +0.224 to
++0.328 for steals, -0.324 to -0.173 for blocks and -0.441 to -0.252 for height.  So the playoff result holds in
+seasons it was not fitted on, at its full size.  The offense end's slope, the same three traits of the attacking
+five, is 0.871 with a standard error of 0.442 and by era 2.291, 1.278, -0.955: not established.
