@@ -44,6 +44,7 @@ from openrapm.data.matchups import top_creators  # noqa: E402
 
 SLOTS_H, SLOTS_A = [f"h{k}" for k in range(1, 6)], [f"a{k}" for k in range(1, 6)]
 GAMES, PAIRS, TOPS = wd.OUT / "player_games", wd.OUT / "pair_games", wd.OUT / "top_pairs"
+ATTACKERS = wd.OUT / "pair_seasons"
 RATES = ("steals", "blocks", "fouls", "deflections", "contested_shots", "charges")
 
 
@@ -145,7 +146,9 @@ def build(season: int, cfg: dict) -> tuple:
     by_pair["season"] = season
     on_top = pairs[pairs.on_top == 1][["game_id", "attacker_id", "defender_id", "poss", "points", "team_points", "fga",
                                        "fgm", "fg3a", "fta", "turnovers", "assists", "blocks", "shooting_fouls"]]
-    return table, by_pair, on_top.assign(season=season)
+    by_attacker = pairs.groupby(["defender_id", "attacker_id"], as_index=False)[events].sum()
+    by_attacker["attacker_creation"] = by_attacker.attacker_id.map(seasons.self_creation)
+    return table, by_pair, on_top.assign(season=season), by_attacker.assign(season=season)
 
 
 def absorb(columns: np.ndarray, groups: list, w: np.ndarray, rounds: int = 500, tol: float = 1e-9) -> np.ndarray:
@@ -184,7 +187,7 @@ def fit(table: pd.DataFrame, target: str, terms: list, levels: list, weight: str
                          "mean_of_target": float(np.average(rows[target], weights=w))})
 
 
-def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame) -> None:
+def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame, attackers: pd.DataFrame) -> None:
     pd.set_option("display.width", 250)
     games = games[(games.def_poss >= 10) & (games.matchup_poss > 0)].copy()
     games["player_season"] = games.player_id.astype(str) + "|" + games.season.astype(str)
@@ -195,14 +198,19 @@ def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame) -> No
 
     # who is a stopper, and who guards the small or the middle: from the season's totals
     season = games.groupby(["season", "player_id"]).agg(def_poss=("def_poss", "sum"), top=("on_top_poss", "sum"),
-                                                        matchup=("matchup_poss", "sum")).reset_index()
+                                                        matchup=("matchup_poss", "sum"),
+                                                        creation=("creation_x", "sum")).reset_index()
     season["season_share"] = season.top / season.matchup
+    season["season_creation"] = season.creation / season.matchup
     regular = season[season.def_poss >= 1000].copy()
     regular["fifth"] = regular.groupby("season").season_share.transform(
         lambda c: pd.qcut(c.rank(method="first"), 5, labels=False)) + 1
-    games = games.merge(regular[["season", "player_id", "fifth", "season_share"]], on=["season", "player_id"],
-                        how="left")
+    regular["creation_fifth"] = regular.groupby("season").season_creation.transform(
+        lambda c: pd.qcut(c.rank(method="first"), 5, labels=False)) + 1
+    games = games.merge(regular[["season", "player_id", "fifth", "season_share", "creation_fifth",
+                                 "season_creation"]], on=["season", "player_id"], how="left")
     games["stopper"] = (games.fifth == 5).astype(float)
+    games["creation_stopper"] = (games.creation_fifth == 5).astype(float)
     groups = pd.read_parquet(wd.OUT / "regulars.parquet")[["season", "player_id", "group"]]
     games = games.merge(groups, on=["season", "player_id"], how="left")
     print(f"player-games: {len(games):,} over seasons {sorted(games.season.unique())}; share mean "
@@ -234,10 +242,29 @@ def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame) -> No
           "team-game (the registered form)")
     out = []
     for rate in RATES:
-        got = fit(games, f"{rate}_per100", ["share"], ["player_season", "opponent_season"], "def_poss",
-                  "player_season")
-        out.append(got)
+        for term in ("share", "creation_guarded"):
+            out.append(fit(games, f"{rate}_per100", [term], ["player_season", "opponent_season"], "def_poss",
+                           "player_season"))
     print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
+
+    inside = games.groupby("player_season").creation_guarded.transform(lambda c: c - c.mean())
+    print(f"\n== A3. The owner's signal: each rate on the self-creation of the attackers he guarded that game "
+          f"(coefficient: one more self-created shot per 100; its mean "
+          f"{np.average(games.creation_guarded.dropna(), weights=games.def_poss[games.creation_guarded.notna()]):.2f}, "
+          f"its spread inside a player-season {inside.std():.2f}, across regulars' seasons "
+          f"{regular.season_creation.std():.2f})")
+    out = []
+    for label, part in (("everyone", games), ("guards the small or the middle", games[games.group.isin(
+            ["guards the small", "guards the middle"])])):
+        for rate in RATES:
+            for terms in (["creation_guarded"], ["creation_guarded", "floor_share"]):
+                got = fit(part, f"{rate}_per100", terms, ["player_season", "team_game"], "def_poss", "player_season")
+                out.append(got[got.term == "creation_guarded"].assign(who=label,
+                                                                      beside=" + ".join(terms[1:]) or "nothing"))
+    a3 = pd.concat(out, ignore_index=True)
+    a3["at_3_more"] = 3.0 * a3.coefficient
+    print(a3[["who", "target", "beside", "coefficient", "standard_error", "in_standard_errors", "at_3_more",
+              "mean_of_target", "rows"]].round(3).to_string(index=False))
 
     print("\n== B. The opposing team's usual top creator sat out: stoppers against their teammates that night")
     steady = games[games.usual_top_steady].copy()
@@ -250,6 +277,14 @@ def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame) -> No
     for rate in (*RATES, "share"):
         target = rate if rate == "share" else f"{rate}_per100"
         out.append(fit(known, target, ["stopper_x_out"], ["player_season", "team_game"], "def_poss", "player_season"))
+    print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
+    print("the same with stoppers named by the self-creation of the attackers they guard over the season:")
+    known = known.assign(creation_stopper_x_out=known.creation_stopper * known.out)
+    out = []
+    for rate in (*RATES, "creation_guarded"):
+        target = rate if rate == "creation_guarded" else f"{rate}_per100"
+        out.append(fit(known, target, ["creation_stopper_x_out"], ["player_season", "team_game"], "def_poss",
+                       "player_season"))
     print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
     print("the plain means, per 100 defensive possessions:")
     plain = known.groupby(["stopper", "out"]).apply(lambda g: pd.Series(
@@ -268,6 +303,17 @@ def readings(games: pd.DataFrame, pairs: pd.DataFrame, tops: pd.DataFrame) -> No
         others = pairs[pairs.on_top == 0]
         got["on_everyone_else"] = 100.0 * others[event].sum() / others.poss.sum()
         out.append(got)
+    print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
+
+    print("\n== C2. Inside the matchups, the same defender: per 100 matchup possessions for each more self-created "
+          "shot per 100 of the attacker")
+    attackers = attackers[(attackers.poss > 0) & attackers.attacker_creation.notna()].copy()
+    attackers["defender_season"] = attackers.defender_id.astype(str) + "|" + attackers.season.astype(str)
+    out = []
+    for event in ("turnovers", "blocks", "shooting_fouls", "fga", "points"):
+        attackers[f"{event}_per100"] = 100.0 * attackers[event] / attackers.poss
+        out.append(fit(attackers, f"{event}_per100", ["attacker_creation"], ["defender_season"], "poss",
+                       "defender_season"))
     print(pd.concat(out, ignore_index=True).round(3).to_string(index=False))
 
     print("\n== D. The same top creator: per 100 matchup possessions when a stopper guards him against when another "
@@ -315,6 +361,7 @@ def main(argv=None) -> int:
     GAMES.mkdir(parents=True, exist_ok=True)
     PAIRS.mkdir(parents=True, exist_ok=True)
     TOPS.mkdir(parents=True, exist_ok=True)
+    ATTACKERS.mkdir(parents=True, exist_ok=True)
     cfg = wd.config()
     started = time.time()
     for season in range(args.first, args.last + 1):
@@ -327,7 +374,8 @@ def main(argv=None) -> int:
         if wanted - on_disk:
             print(f"  {season}: {len(wanted - on_disk)} of {len(wanted)} games have no matchup file yet, skipped")
             continue
-        table, by_pair, on_top = build(season, cfg)
+        table, by_pair, on_top, by_attacker = build(season, cfg)
+        by_attacker.to_parquet(ATTACKERS / f"{season}.parquet", index=False)
         by_pair.to_parquet(PAIRS / f"{season}.parquet", index=False)
         on_top.to_parquet(TOPS / f"{season}.parquet", index=False)
         table.to_parquet(GAMES / f"{season}.parquet", index=False)
@@ -338,7 +386,8 @@ def main(argv=None) -> int:
     games = pd.concat([pd.read_parquet(p) for p in files], ignore_index=True)
     pairs = pd.concat([pd.read_parquet(PAIRS / p.name) for p in files], ignore_index=True)
     tops = pd.concat([pd.read_parquet(TOPS / p.name) for p in files], ignore_index=True)
-    readings(games, pairs, tops)
+    attackers = pd.concat([pd.read_parquet(ATTACKERS / p.name) for p in files], ignore_index=True)
+    readings(games, pairs, tops, attackers)
     return 0
 
 
