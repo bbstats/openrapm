@@ -15729,3 +15729,17 @@ rule: same sign in every era and beyond 2.
 **If read 1 calls an under-rating**, the candidate fix is the share as a defense-only input of Box Adj's line, read
 first on the within-season test through the direct screen; a build needs the owner's word.  If it does not, nothing
 is proposed for the ratings on this ground.
+
+**The owner's note of 2026-12-08, 9:50 AM, and what it adds.**  "'top creator' is helpful but 'self creation' is i
+think the bigger signal here for what it's worth (in case you didnt know)".  Read as: of the two ways to say whom a
+defender guards, the self-creation of the attackers he guarded (`attackers_guarded_self_creation_per100`: the average,
+over his matchup possessions in the fit games, of the attacker's self-created shots per 100) says more than his share
+of matchup possessions on the one top creator.  So read 1's rule is applied to that trait as well, and it is named
+first in every read: reads 2, 3 and 4 already fit it (`09_matchup_lean.py`, `SETTING_TRAITS`), and read 5 gains the
+same fit with the game's self-creation of the attackers guarded in place of the share.  An under-rating is called if
+either trait meets read 1's rule; with two traits under one rule a chance pass is twice as likely, so a pass by one
+trait alone is reported as that.
+
+*Seen before this note*: the reads that need no matchup games (his own height, the settings' description, the
+isolation tables, the public metrics by role) and the matchup reads of 2026 alone, run to test the scripts, one season
+of nine (`outputs/wing_defense/matchup_lean_2026.log`, `mechanism_2026.log`).  No nine-season matchup result existed.
