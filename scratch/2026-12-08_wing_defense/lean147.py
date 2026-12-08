@@ -102,7 +102,7 @@ def main() -> int:
                 rows += m42.signed(fits, season=season, arm=arm, error=data.baseline("shipped"))
             print(f"  {season} ({time.time() - started:.0f}s)", flush=True)
     frame = pd.DataFrame(rows)
-    frame = frame[(frame.end == "defense") & ~frame.what.isin(["small", "big"])]
+    frame = frame[frame.end == "defense"]            # "small" and "big" are the two groups' own levels
     frame.to_csv(wd.OUT / "lean147_seasons.csv", index=False)
     table = []
     for (stage, model, what), group in frame.groupby(["stage", "model", "what"], sort=False):
