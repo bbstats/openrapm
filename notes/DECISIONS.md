@@ -15923,3 +15923,28 @@ to each; a pass by the wings alone is reported as that.  (2) Each listed player'
 read (`03_plain_rapm.py`, the shipped ridge with every prior at 0, penalty 3,000) and where it stands among the
 season's regulars, beside where his published rating stands: if the box score were what holds stoppers down, they
 would stand higher by plain plus-minus than by the rating.  Description, no rule.
+
+*Seen 11:33 AM, a description from the season tables, not registered and no held-back game in it* (the owner's doubt:
+"you should still be able to defend well off-ball w/ steals even if you are a lockdown iso defender").  The play-by-play
+splits a steal into a steal of a pass (`bad_pass_steals_per100`) and a steal from a dribbler
+(`lost_ball_steals_per100`).  Perimeter regulars of 2018-2026, 2,004 player-seasons of 443 players with two or more.
+By fifth of `top_self_creator_guarded_share`, lowest to highest: steals of a pass -0.061, -0.010, +0.032, +0.061,
++0.126 per 100 against the league; steals from a dribbler -0.045, +0.002, +0.045, +0.087, +0.117; blocks at the rim
+-0.327 to -0.194.  The same player across his seasons, season levels out, standard errors by player, for each +0.10
+of the share:
+
+| per 100 possessions | change | standard error |
+|---|---|---|
+| steals of a pass | +0.041 | 0.014 |
+| steals from a dribbler | +0.005 | 0.011 |
+| deflections, fraction of the league rate | +0.063 | 0.014 |
+| blocks at the rim | -0.018 | 0.012 |
+| shooting fouls | -0.062 | 0.022 |
+| defensive rebounds | -0.202 | 0.053 |
+
+With `attackers_guarded_self_creation_per100` in its place, for each one more self-created shot per 100: steals of a
+pass +0.018 (0.008), from a dribbler -0.000 (0.006), deflections +0.033 (0.008), blocks at the rim -0.016 (0.007),
+defensive rebounds -0.122 (0.033).  So in the seasons a player takes a heavier assignment he picks off more passes
+and gets fewer rebounds and blocks at the rim; his strips of the dribbler do not move.  A season when a player improves
+could bring both the assignment and the steals, so this is a description; read 5's game-by-game fit is the one that
+holds the player-season fixed.
