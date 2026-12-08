@@ -1,0 +1,248 @@
+"""The owner's test cases (2026-12-08, in answer to "which players should be the named test cases?"): "for each season,
+take the player who 'guards the opponents highest self creator' in the playoffs, for any team that made it out of the
+first round. so you should have 8 players for each season."
+
+For each season 2018-2026 and each of the eight teams with a game in the second round: over all of the team's playoff
+games, the defender with the most matchup possessions on the opposing team's top creator (of the attackers a team used
+in a game, the one with the most self-created shots per game over the season: the package's rule, as 11_mechanism.py
+names him; the pairs are 11's outputs/wing_defense/top_pairs/<season>.parquet).
+
+  the table      one row per team: the player, the creators he guarded, how much of his team's time on them was his,
+                 his regular-season assignment and its rank, his defensive rating with its three parts, and where the
+                 rating stands among the season's regulars (1,000 or more defensive possessions)
+  the read       read 1's fit with the count of these players on the floor in place of the summed trait: on every
+                 held-back stint; free to differ on playoff stints, each playoff team's own playoff level free on both
+                 ends (a team is in the list because it won a round, so its playoff results beat the ratings whoever is
+                 on the floor); free to differ when the attacking five holds its top creator
+  the control    the same fit with, for each of the eight teams, another of its seven most-used playoff defenders
+                 drawn at random in the player's place (200 draws): what the read gives for a rotation player of a
+                 team that won a round
+
+Positive: the games say the player is better than his rating; points per 100 with him on the floor.
+
+    .venv/Scripts/python scratch/2026-12-08_wing_defense/19_playoff_stoppers.py [--draws=200] [--first=2018 --last=2026]
+
+Writes outputs/wing_defense/playoff_stoppers.csv, playoff_stoppers_lean_seasons.csv and
+playoff_stoppers_lean_control.parquet.
+"""
+import argparse
+import importlib.util
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import lean  # noqa: E402
+import wd  # noqa: E402
+
+from openrapm.commands.console import one_thread, use_utf8  # noqa: E402
+from openrapm.data.ingest import game_table, load_gamelog, played_phases  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("matchup_lean", HERE / "09_matchup_lean.py")
+m09 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m09)
+
+TEAMS = {1610612737: "ATL", 1610612738: "BOS", 1610612739: "CLE", 1610612740: "NOP", 1610612741: "CHI",
+         1610612742: "DAL", 1610612743: "DEN", 1610612744: "GSW", 1610612745: "HOU", 1610612746: "LAC",
+         1610612747: "LAL", 1610612748: "MIA", 1610612749: "MIL", 1610612750: "MIN", 1610612751: "BKN",
+         1610612752: "NYK", 1610612753: "ORL", 1610612754: "IND", 1610612755: "PHI", 1610612756: "PHX",
+         1610612757: "POR", 1610612758: "SAC", 1610612759: "SAS", 1610612760: "OKC", 1610612761: "TOR",
+         1610612762: "UTA", 1610612763: "MEM", 1610612764: "WAS", 1610612765: "DET", 1610612766: "CHA"}
+SETTINGS = ("playoffs", "top_on")
+ROTATION = 7
+SEED = 20261208
+ENDS = ("offense", "defense")
+
+
+# ------------------------------------------------------------------------------------------------------ the players
+def playoff_pairs(season: int, cfg: dict) -> pd.DataFrame:
+    """Every playoff matchup on a game's top creator: game, round, the defender and his team, the creator and his."""
+    games = game_table(load_gamelog(season, "PO", cfg))
+    games = games.assign(game_id=games.game_id.astype(str))
+    tops = pd.read_parquet(wd.OUT / "top_pairs" / f"{season}.parquet")
+    tops = tops[tops.game_id.astype(str).isin(set(games.game_id))].assign(game_id=lambda t: t.game_id.astype(str))
+    sides = wd.game_matchups(season)[["game_id", "attacker_id", "attacker_team_id"]].drop_duplicates()
+    sides = sides.assign(game_id=sides.game_id.astype(str))
+    tops = tops.merge(sides, on=["game_id", "attacker_id"]).merge(games[["game_id", "home_team_id", "away_team_id"]],
+                                                                  on="game_id")
+    tops["team_id"] = np.where(tops.attacker_team_id == tops.home_team_id, tops.away_team_id, tops.home_team_id)
+    tops["round"] = tops.game_id.str[7].astype(int)
+    return tops
+
+
+def stoppers(season: int, cfg: dict, names: pd.Series) -> pd.DataFrame:
+    """One row per team that played in the second round: its defender with the most matchup possessions on the
+    opposing top creators over its playoff games."""
+    pairs = playoff_pairs(season, cfg)
+    advanced = sorted(pairs[pairs["round"] >= 2].team_id.unique())
+    rows = []
+    for team in advanced:
+        mine = pairs[pairs.team_id == team]
+        by = mine.groupby("defender_id").poss.sum().sort_values(ascending=False)
+        player = int(by.index[0])
+        his = mine[mine.defender_id == player]
+        faced = his.groupby("attacker_id").poss.sum().sort_values(ascending=False)
+        rows.append(dict(season=season, team_id=int(team), team=TEAMS.get(int(team), str(team)), player_id=player,
+                         playoff_games=mine.game_id.nunique(), last_round=int(mine["round"].max()),
+                         possessions_on_top_creators=float(by.iloc[0]),
+                         share_of_team_time_on_them=float(by.iloc[0] / by.sum()),
+                         next_teammate=names.get(int(by.index[1]), str(by.index[1])),
+                         next_teammate_share=float(by.iloc[1] / by.sum()),
+                         creators_guarded=", ".join(f"{names.get(int(a), a)} {p:.0f}" for a, p in faced.items()),
+                         points_allowed_per100_on_them=100.0 * his.points.sum() / his.poss.sum(),
+                         team_points_allowed_per100_on_them=100.0 * mine.points.sum() / mine.poss.sum(),
+                         rotation=[int(p) for p in mine.groupby("defender_id").poss.sum().index]))
+    return pd.DataFrame(rows)
+
+
+def with_ratings(table: pd.DataFrame) -> pd.DataFrame:
+    seasons = pd.read_parquet(wd.OUT / "player_seasons.parquet")
+    groups = pd.read_parquet(wd.OUT / "regulars.parquet")[["season", "player_id", "group"]]
+    seasons = seasons.merge(groups, on=["season", "player_id"], how="left")
+    regulars = seasons[seasons.poss_def >= 1000].copy()
+    perimeter = regulars[regulars.group.isin(["guards the small", "guards the middle"])].copy()
+    regulars["better_than_share_of_regulars"] = regulars.groupby("season").rating_def.rank(pct=True)
+    for column, name in (("rating_def", "better_than_share_of_perimeter"), ("prior_def", "prior_share_of_perimeter"),
+                         ("u_def", "games_part_share_of_perimeter")):
+        perimeter[name] = perimeter.groupby("season")[column].rank(pct=True)
+    perimeter["assignment_rank_among_perimeter"] = perimeter.groupby("season").creation_guarded.rank(ascending=False)
+    keep = ["season", "player_id", "player_name", "group", "poss_def", "height_in", "creation_guarded", "top_share",
+            "steals_per100", "blocks_per100", "rating_def", "prior_def", "box_adj_def", "u_def", "rating_off"]
+    out = table.merge(seasons[keep], on=["season", "player_id"], how="left")
+    out = out.merge(regulars[["season", "player_id", "better_than_share_of_regulars"]], on=["season", "player_id"],
+                    how="left")
+    out = out.merge(perimeter[["season", "player_id", "better_than_share_of_perimeter", "prior_share_of_perimeter",
+                               "games_part_share_of_perimeter", "assignment_rank_among_perimeter"]],
+                    on=["season", "player_id"], how="left")
+    out["box_score_part_def"] = out.prior_def - out.box_adj_def
+    return out
+
+
+# --------------------------------------------------------------------------------------------------------- the read
+def playoff_teams(fold) -> list:
+    g = fold.stints
+    return sorted(set(g.team_def[g.playoffs == 1]) | set(g.team_off[g.playoffs == 1]))
+
+
+def columns_from(flag_of_fold, fixed: list, teams: list):
+    def columns(k, fold):
+        flag = flag_of_fold(k, fold)                           # one value per player of the fold
+        keep = fixed[k]
+        g = fold.stints
+        out = {}
+        for end, p in lean.ENDS:
+            count = lean.lineup_sum(flag[:, None], fold.where[p])[:, 0]
+            out[f"flag|{end}"] = count
+            for setting in SETTINGS:
+                out[f"flag.x.{setting}|{end}"] = count * keep["settings"][setting]
+        playoffs = keep["settings"]["playoffs"]
+        for team in teams:
+            out[f"po_def.{team}"] = playoffs * (g.team_def == team).to_numpy(float)
+            out[f"po_off.{team}"] = playoffs * (g.team_off == team).to_numpy(float)
+        for setting in SETTINGS:
+            inside = keep["settings"][setting]
+            out[f"{setting}.flag"] = inside
+            out[f"{setting}.sum_off"], out[f"{setting}.sum_def"] = inside * keep["sum_off"], inside * keep["sum_def"]
+        return out
+    return columns
+
+
+def models(teams: list) -> dict:
+    flag = [f"flag|{end}" for end in ENDS]
+    levels = [f"po_{side}.{team}" for team in teams for side in ("def", "off")]
+    return {"every stint::flag": flag,
+            "playoffs::flag": flag + [f"flag.x.playoffs|{end}" for end in ENDS]
+            + ["playoffs.sum_off", "playoffs.sum_def"] + levels,
+            "playoffs, no team levels::flag": flag + [f"flag.x.playoffs|{end}" for end in ENDS]
+            + ["playoffs.sum_off", "playoffs.sum_def"],
+            "top_on::flag": flag + [f"flag.x.top_on|{end}" for end in ENDS]
+            + ["top_on.sum_off", "top_on.sum_def", "top_on.flag"]}
+
+
+def read(table: pd.DataFrame, seasons, draws: int) -> tuple:
+    rng = np.random.default_rng(SEED)
+    real, control = [], []
+    started = time.time()
+    for season in seasons:
+        mine = table[table.season == season]
+        if mine.empty or not (lean.FOLD_TRAITS / f"{season}.parquet").exists():
+            continue
+        data = lean.load_season(season, (), with_matchups=True)
+        fixed = [m09.fixed_of(fold) for fold in data.folds]
+        teams = sorted(set().union(*[playoff_teams(f) for f in data.folds]))
+        chosen = set(mine.player_id)
+        columns = columns_from(lambda k, fold: np.isin(fold.ids, list(chosen)).astype(float), fixed, teams)
+        real += m09.signed(data.fit(columns, models(teams)), season=season)
+        # the seven most-used playoff defenders of each team, by their defensive possessions in the held-back stints
+        used = {}
+        for row in mine.itertuples():
+            poss = {}
+            for f in data.folds:
+                g = f.stints[(f.stints.playoffs == 1) & (f.stints.team_def == row.team_id)]
+                for slot in lean.SLOTS["d"]:
+                    for player, w in g.groupby(slot).w.sum().items():
+                        poss[player] = poss.get(player, 0.0) + w
+            ranked = sorted(poss, key=poss.get, reverse=True)[:ROTATION]
+            used[row.team_id] = [p for p in ranked if p != row.player_id]
+        for draw in range(draws):
+            drawn = {int(rng.choice(used[team])) for team in used if used[team]}
+            columns = columns_from(lambda k, fold: np.isin(fold.ids, list(drawn)).astype(float), fixed, teams)
+            control += m09.signed(data.fit(columns, models(teams)), season=season, draw=draw)
+        print(f"  {season}: read ({time.time() - started:.0f}s)", flush=True)
+    return pd.DataFrame(real), pd.DataFrame(control)
+
+
+def main(argv=None) -> int:
+    use_utf8()
+    wd.low_priority()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--draws", type=int, default=200)
+    parser.add_argument("--first", type=int, default=2018)
+    parser.add_argument("--last", type=int, default=2026)
+    parser.add_argument("--no-read", action="store_true")
+    args = parser.parse_args(argv)
+    pd.set_option("display.width", 320)
+    pd.set_option("display.max_rows", 300)
+    pd.set_option("display.max_colwidth", 70)
+    cfg = wd.config()
+    names = pd.read_parquet(wd.OUT / "player_seasons.parquet").drop_duplicates("player_id").set_index("player_id") \
+        .player_name
+    seasons = [s for s in range(args.first, args.last + 1) if (wd.OUT / "top_pairs" / f"{s}.parquet").exists()]
+    table = with_ratings(pd.concat([stoppers(s, cfg, names) for s in seasons], ignore_index=True))
+    table.drop(columns="rotation").to_csv(wd.OUT / "playoff_stoppers.csv", index=False)
+    shown = ["season", "team", "player_name", "group", "last_round", "share_of_team_time_on_them", "creators_guarded",
+             "assignment_rank_among_perimeter", "rating_def", "box_score_part_def", "box_adj_def", "u_def",
+             "better_than_share_of_regulars", "better_than_share_of_perimeter"]
+    print(table[shown].round(2).to_string(index=False))
+    print(f"\n{len(table)} player-seasons over {table.season.nunique()} seasons, {table.player_id.nunique()} players; "
+          f"teams per season {table.groupby('season').size().tolist()}")
+    rated = table[table.rating_def.notna()]
+    regular = table[table.better_than_share_of_regulars.notna()]
+    print(f"mean defensive rating {rated.rating_def.mean():+.2f} (box-score part {rated.box_score_part_def.mean():+.2f}, "
+          f"Box Adj {rated.box_adj_def.mean():+.2f}, games' part {rated.u_def.mean():+.2f}); among regulars: better than "
+          f"{regular.better_than_share_of_regulars.mean():.0%} of all on average, above the median in "
+          f"{(regular.better_than_share_of_regulars > 0.5).mean():.0%}, in the top tenth in "
+          f"{(regular.better_than_share_of_regulars > 0.9).mean():.0%}; groups: {table.group.value_counts().to_dict()}")
+    if args.no_read:
+        return 0
+    with one_thread():
+        real, control = read(table, seasons, args.draws)
+    real.to_csv(wd.OUT / "playoff_stoppers_lean_seasons.csv", index=False)
+    control.to_parquet(wd.OUT / "playoff_stoppers_lean_control.parquet", index=False)
+    keys = ["stage", "run", "model", "trait", "what", "end"]
+    summary = lean.summarize(real, control, keys).rename(columns={
+        "shuffled_mean": "control_mean", "shuffled_spread": "control_spread", "against_shuffled": "against_control"})
+    summary = summary[summary.what.str.startswith("flag")]
+    print("\n== the held-back read: positive means the games say he is better than his rating")
+    print(summary[summary.end == "defense"].drop(columns=["stage", "trait", "end"]).round(3).to_string(index=False))
+    print("offense end:")
+    print(summary[summary.end == "offense"].drop(columns=["stage", "trait", "end"]).round(3).to_string(index=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

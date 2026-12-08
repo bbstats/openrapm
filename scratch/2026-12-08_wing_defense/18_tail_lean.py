@@ -58,7 +58,15 @@ def top_share(values: np.ndarray, poss: np.ndarray, member: np.ndarray, share: f
     return flag
 
 
-def columns_from(values_of_fold, fixed: list):
+def playoff_teams(folds: list) -> list:
+    teams = set()
+    for fold in folds:
+        g = fold.stints[fold.stints.playoffs == 1]
+        teams |= set(g.team_def) | set(g.team_off)
+    return sorted(teams)
+
+
+def columns_from(values_of_fold, fixed: list, teams: list):
     def columns(k, fold):
         raw = values_of_fold(k, fold)                       # players x TRAITS
         keep = fixed[k]
@@ -86,24 +94,36 @@ def columns_from(values_of_fold, fixed: list):
             flag = keep["settings"][setting]
             out[f"{setting}.flag"] = flag
             out[f"{setting}.sum_off"], out[f"{setting}.sum_def"] = flag * keep["sum_off"], flag * keep["sum_def"]
+        playoffs = keep["settings"]["playoffs"]
+        for team in teams:
+            out[f"po_def.{team}"] = playoffs * (fold.stints.team_def == team).to_numpy(float)
+            out[f"po_off.{team}"] = playoffs * (fold.stints.team_off == team).to_numpy(float)
         return out
     return columns
 
 
-def models(with_groups: bool = True) -> dict:
-    """`with_groups`: the groups' own model too; it holds no trait, so a shuffled copy has nothing to say about it."""
+def models(teams: list, with_groups: bool = True) -> dict:
+    """`with_groups`: the groups' own model too; it holds no trait, so a shuffled copy has nothing to say about it.
+    The playoff fits come twice: as registered, and ("playoffs own-team") with each playoff team's own playoff level
+    free on both ends, so the difference is read inside a team's playoff lineups and not between teams that did
+    better or worse in the playoffs than their ratings."""
     out = {}
     groups = [f"{g}|{end}" for g in ("small", "big") for end in ENDS]
     for setting in SETTINGS:
         # the playoffs' own level is one of the team levels fitted out of every column
         extra = [f"{setting}.sum_off", f"{setting}.sum_def"] + ([] if setting == "playoffs" else [f"{setting}.flag"])
         shifted = groups + [f"{g}.x.{setting}|{end}" for g in ("small", "big") for end in ENDS] + extra
-        if with_groups:
-            out[f"{setting} groups::height guarded"] = shifted
-        for trait in TRAITS:
-            for kind in ("fifth", "line"):
-                out[f"{setting} {kind}::{trait}"] = [f"{trait}.{kind}|{end}" for end in ENDS] \
-                    + [f"{trait}.{kind}.x.{setting}|{end}" for end in ENDS] + shifted
+        versions = [(setting, shifted)]
+        if setting == "playoffs":
+            versions.append(("playoffs own-team", shifted + [f"po_{side}.{team}" for team in teams
+                                                             for side in ("def", "off")]))
+        for label, beside in versions:
+            if with_groups:
+                out[f"{label} groups::height guarded"] = beside
+            for trait in TRAITS:
+                for kind in ("fifth", "line"):
+                    out[f"{label} {kind}::{trait}"] = [f"{trait}.{kind}|{end}" for end in ENDS] \
+                        + [f"{trait}.{kind}.x.{setting}|{end}" for end in ENDS] + beside
     for trait in TRAITS:
         for tail, _ in TAILS:
             out[f"{tail}::{trait}"] = [f"{trait}.{tail}|{end}" for end in ENDS] + groups
@@ -123,17 +143,18 @@ def run_seasons(seasons, draws: int, out: Path) -> None:
             continue
         data = lean.load_season(season, (), with_matchups=True)
         fixed = [m09.fixed_of(fold) for fold in data.folds]
-        real = columns_from(lambda k, fold: fold.players[list(TRAITS)].to_numpy(float), fixed)
-        pd.DataFrame(m09.signed(data.fit(real, models()), season=season)).to_parquet(out / f"real_{season}.parquet",
-                                                                                      index=False)
+        teams = playoff_teams(data.folds)
+        real = columns_from(lambda k, fold: fold.players[list(TRAITS)].to_numpy(float), fixed, teams)
+        pd.DataFrame(m09.signed(data.fit(real, models(teams)), season=season)).to_parquet(
+            out / f"real_{season}.parquet", index=False)
         held = [np.average(real(k, f)[f"{TRAITS[0]}.{tail}|defense"], weights=f.w)
                 for k, f in enumerate(data.folds) for tail, _ in TAILS]
         players = np.unique(np.concatenate([f.ids for f in data.folds]))
         null = []
         for draw, permutation in enumerate(permutations):
             donated = careers.donated(permutation, players, season)
-            shuffled = columns_from(lambda k, fold: donated.reindex(fold.ids).to_numpy(float), fixed)
-            null += m09.signed(data.fit(shuffled, models(False)), season=season, draw=draw)
+            shuffled = columns_from(lambda k, fold: donated.reindex(fold.ids).to_numpy(float), fixed, teams)
+            null += m09.signed(data.fit(shuffled, models(teams, False)), season=season, draw=draw)
         pd.DataFrame(null).to_parquet(out / f"null_{season}.parquet", index=False)
         print(f"  {season}: done; flagged defenders on the floor, top fifth {np.mean(held[0::2]):.2f}, top tenth "
               f"{np.mean(held[1::2]):.2f} ({time.time() - started:.0f}s)", flush=True)
