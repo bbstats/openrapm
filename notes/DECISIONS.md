@@ -17426,3 +17426,10 @@ change to `openrapm shrink` and `openrapm build` not made here, and it is adopti
 
 Not run and not proposed tonight: the mirror question, whether a line of 2018 on, fitted half or more on seasons
 without the two inputs, is held back; and harder cover alone.
+
+**The preflight, 7:13 to 7:16 PM, passed** (`outputs/wing147/preflight_b.log`).  2015 rated alone in the test setting
+on the matchups list with the repair: its 492 rows against the incumbent's step-3 table, the ratings to 2.9e-13 and
+Box Adj to 8.9e-15.  The incumbent's step 3 through today's step 4 and swap step on its own folds: its table of
+14,579 rows exactly, every column.  So the repair reaches the real build path, and a difference the gate finds
+between the rebuild and `rd143` is the rebuild's, not three weeks of drift in the code.  The rebuild started at 7:16
+PM, two processes at once because free memory held two.

@@ -142,6 +142,24 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     `left_out`.  A list without the two inputs leaves nothing out, so the shipped line and the morning job are
     untouched; the season in progress keeps both inputs.  On the stored sums (`repair147_check.py`) a season before
     2018 gets today's line to 1.9e-13 and a season from 2018 on the first build's exactly.
+  - **The rebuild, running since 7:16 PM** (`scratch/2026-12-08_wing_defense/build147b.sh`, commit b8728cf): log
+    `outputs/wing147/driver_b.log`, the chain's `outputs/wing147b_chain.log`, markers `outputs/wing147/done/b_*`.
+    Two processes at once, since free memory held two when it started (other programs held about 15 GB).  Its steps:
+    the chain as `wing147b` (to about 8:40 PM), the box-score prior against the incumbent's build, the
+    year-over-year test at matched width, step 4 on the incumbent's folds (`wing147b_incmult`), the reading, the
+    gate (`gate147b.py`, about 8:50 PM), and only if the gate passes the tenth folds `wing147b_k10` (about 2 hours
+    at two processes) and the full build `product147b` (`outputs/build_product147b.log`, one process, 3 hours, to
+    about 1:45 AM).  The preflight passed at 7:16 PM (`outputs/wing147/preflight_b.log`): 2015 rated alone with the
+    repair gives the incumbent's step-3 table to 2.9e-13, and the incumbent's step 3 through today's step 4 and swap
+    step gives its table exactly.  If it stopped, start it again with `nohup bash
+    scratch/2026-12-08_wing_defense/build147b.sh > /dev/null 2>&1 &`: finished steps are skipped, the chain goes on
+    with REUSE=1, and the product build is not started after 1:15 AM.  Do not edit `src/`,
+    `scripts/experiment_chain.sh` or `build147b.sh` while it runs.
+  - **When it ends**: read the gate's printout at the end of `driver_b.log`; run `leaders147b.py` for the product
+    tables (every season's top-rated player and WOSA leader as built and with the seasons before 2018 left as they
+    are, the 2026 and 2027 top 20); log the row, update the sheet's tab "Two inputs tested" and its "Read me", and
+    put the verdict to the owner through the question tool: adopt and publish, adopt without publishing, a variant
+    first, or leave off.
   - **What "untouched" covers, and what it does not**: Box Adj and step 3 of every season before 2018 are today's.
     Step 4 fits a season's multipliers on its eight nearest fold seasons, so in the test setting rated 2013-2017 and
     in the product setting rated 2014-2017 read folds of 2018 on, which hold the two inputs, and can still move a
