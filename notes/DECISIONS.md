@@ -17953,9 +17953,9 @@ experiment 148 did, is what the whole build would give.
 own sums on the defense end, padded over as counted, by season 2018 to 2026: harder cover 0.78, 0.82, 0.86, 0.88,
 0.87, 0.90, 0.89, 0.90, 0.89; turnovers forced 0.88, 0.84, 0.89, 0.88, 0.93, 0.88, 0.93, 0.95, 0.90.  These sums
 weigh a player by the possessions he played, so the padding is not only the barely-used players': a fold's regular
-with 1,500 matchup possessions in the fit games and a pad k of 150 keeps 91% of his harder cover, and the bins'
-padded targets take out the +0.4 to +0.7 that players of 21 to 999 possessions sat above the regulars on turnovers
-forced.  The 2026 line's weights on the defense end, raw sign: harder cover -0.417 padded against -0.385 as counted,
+with 1,500 matchup possessions in the fit games and a pad k of 150 keeps 91% of his harder cover, and on turnovers
+forced the bins' padded targets bring the players of 21 to 999 possessions from +0.44 to +0.69 above the regulars as
+counted to +0.02 to +0.34 (reading 1).  The 2026 line's weights on the defense end, raw sign: harder cover -0.417 padded against -0.385 as counted,
 turnovers forced -0.399 against -0.497.
 
 The line's own formula error by rated season, 2018-2026, the screen's reading of a line and not the built rating's:
