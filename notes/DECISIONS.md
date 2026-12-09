@@ -17433,3 +17433,91 @@ Box Adj to 8.9e-15.  The incumbent's step 3 through today's step 4 and swap step
 14,579 rows exactly, every column.  So the repair reaches the real build path, and a difference the gate finds
 between the rebuild and `rd143` is the rebuild's, not three weeks of drift in the code.  The rebuild started at 7:16
 PM, two processes at once because free memory held two.
+
+### Experiment 147, the rebuild: result of the test build (2026-12-08, 7:16 to 8:31 PM; `outputs/wing147/driver_b.log`, `outputs/wing147b_chain.log`, `outputs/csv/wowy_wing147b_eras.csv`, `outputs/wing147/after_b.log`; verdict the owner's)
+
+**The repair holds on the built tables.**  Regulars of 1,000 or more defensive possessions against `rd143`'s table:
+
+| Seasons | Regulars | Largest move, offense | Largest move, defense | Moved 0.05 or more |
+|---|---|---|---|---|
+| 1997-2012 | 5,090 | 7.9e-13 | 5.8e-13 | 0 |
+| 2013-2017, the candidate's own folds in step 4 | 1,755 | 0.0025 | 0.0093 | 0 |
+| 1997-2017, step 4 on the incumbent's folds | 6,845 | 7.4e-13 | 5.1e-13 | 0 |
+
+The first build moved 123 of them by 0.1 or more, the largest 0.258.  What is left in 2013-2017 is step 4 alone, as
+registered: the median move on defense is 0.0006 to 0.0025 a season and the largest 0.0093, in 2014.  Every fold of a
+season before 2018 is the incumbent's file to 7.0e-13 and every fold of a season from 2018 on is the first build's
+file exactly (`samefolds147b.py`); the box-score prior of all 360 folds is the incumbent's build's, gap 0
+(`drift147.py`).
+
+**Within-season against `rd143`** (check 151, the shipped stage, every stint):
+
+| Seasons | Change | Standard error | In standard errors | Seasons better | Noise control |
+|---|---|---|---|---|---|
+| 2018-2026 | -0.1084 | 0.0247 | -4.39 | 8 of 9 | +0.0024 |
+| 1997-2006 | 0.0000 | 0 | | 0 of 10 | -0.0306 |
+| 2007-2016 | +0.0008 | 0.0006 | +1.44 | 1 of 10 | -0.0102 |
+| 2017-2026 | -0.0977 | 0.0245 | -3.98 | 9 of 10 | +0.0037 |
+| 1997-2017 | +0.0003 | 0.0003 | | 2 of 21 | -0.0187 |
+
+By season from 2017: -0.002, -0.137, -0.166, -0.057, -0.150, -0.057, -0.240, -0.100, -0.083, +0.013.  The first
+build read -0.1100 over 2018-2026; the rebuild's -0.1084 is 0.0016 from it, each season within 0.0044, because step
+4 of 2018 to 2022 now reads today's folds for the seasons before 2018.
+
+**The rule.**  2017-2026 better by 2 standard errors or more: -0.0977 at -3.98, yes.  2018-2026 better in 7 or more
+of 9: 8, yes.  1997-2006 and 2007-2016 not worse by more than the noise control reads: 0.0000 against 0.0306 and
++0.0008 against 0.0102, yes.  Check 63 not worse than a paired z of +2, as built and at matched width: +1.54 and
++1.91, yes.  **The gate script did not hold that last condition**: the rebuild's registration restated the rule
+without it and `gate147b.py` was written from the restatement.  The gate passed at 8:31:04 PM and started the tenth
+folds; the condition was read by hand at 8:32 PM from the chain's log and the driver's and holds, and is in the
+script since 8:33 PM.  Had it failed, the product build would have been stopped then.
+
+**Year over year** (check 63, the team-game error unless said; below 0 is better).  With the seasons before 2018
+untouched, 30 of the 56 readings are 0 to 1e-9 and 10 more, whose predicting ratings are of 2013-2017, move by step 4
+alone, so the counts of readings better over the 56 mean nothing, and the reading is the 16 whose predicting ratings
+are of 2018 on (`yoy147.py wing147b matched147b`):
+
+| Table | Readings | Team-game | In standard errors | Better | Stint | In standard errors | Better |
+|---|---|---|---|---|---|---|---|
+| As built | all 56 | +0.0104 | +1.54 | | -0.0086 | -1.02 | |
+| Matched width | all 56 | +0.0133 | +1.91 | | -0.0108 | -1.40 | |
+| As built | the 16 from 2018 on | +0.0378 | +1.79 | 6 of 16 | -0.0280 | -0.59 | 11 of 16 |
+| Matched width | the 16 from 2018 on | +0.0463 | +1.85 | 6 of 16 | -0.0377 | -1.18 | 11 of 16 |
+| Noise control | the 16 from 2018 on | -0.0249 | | 11 of 16 | -0.0407 | | 12 of 16 |
+| First build, as built | the 16 from 2018 on | +0.0402 | | 6 of 16 | -0.0263 | | 11 of 16 |
+
+The standard errors of the two rows of 16 are over scored seasons (two readings of one scored season share its
+games); the rows of 56 carry check 63's own z.  The candidate's defense is 0.7% wider than the incumbent's in
+2017-2026 and its offense 0.2% narrower, which is what matched width takes out.  The picture is the first build's
+without the 40 readings that diluted it: the team-game error a little worse on the readings that can move, the stint
+error a little better, neither past 2 standard errors, and a rebuild with nothing changed reads 0.025 to 0.041 on
+the same 16.  The first build's "+0.007 over 56, +0.002 at matched width" was this same result averaged with the
+flawed seasons' moves, which read -0.006 and -0.015 over the 40.
+
+**Which input carries what** (`teamshift147.py --name wing147b`, the rough split of the first build's result made
+again: today's ratings plus the part of each player's move on defense that follows one input, the 16 readings):
+
+| Made-up table | Team-game | In standard errors | Better | Stint | Better | Stint, each side rescaled | Better |
+|---|---|---|---|---|---|---|---|
+| The part that follows harder cover | +0.0007 | 0.1 either way | 8 of 16 | -0.0261 | 11 of 16 | -0.0449 | 12 of 16 |
+| The part that follows turnovers forced | +0.0437 | +2.13 | 6 of 16 | -0.0004 | 8 of 16 | -0.0194 | 9 of 16 |
+| The new ratings, each team's whole move taken back out | +0.0412 | +1.62 | 6 of 16 | -0.0398 | 11 of 16 | -0.0496 | 11 of 16 |
+
+As in the first build the team-game softness sits with the turnovers-forced part and not with harder cover or with
+whole teams' moves.  It is a split of one build's moves, not a build; a build of harder cover alone would be exact.
+
+**The study's held-back leans** are the first build's, since they read the folds of 2018-2026 with the ratings'
+width free and those files are the first build's bit for bit: harder cover +0.162 to +0.020, turnovers forced +0.190
+to +0.094 on the defense target.
+
+**The names** (`leaders147.py --new wing147b --out 147b`).  One season's top-rated player changes, 2020: Harden
+7.69 over Antetokounmpo 7.53, from 7.68 and 7.69.  Regulars of 2018-2026 move a median 0.092 on defense, the
+ninetieth percentile 0.229, the largest 0.616; 1,506 of 3,321 move 0.1 or more; offense moves 0.057 at most.  2026:
+the same 20 players are the top 20 in both tables, the first seven in order, and nobody moves 0.5: Clingan -0.48,
+Queta -0.36, Wembanyama -0.35 (9.46 to 9.12, still first), Ausar Thompson +0.31, Jokić -0.30.  The largest rises on
+defense among regulars: Camara +0.58, Strus +0.53, Castle +0.52, Dort +0.51, Wells +0.49; the largest falls: Clingan
+-0.47, Kalkbrenner -0.41, Robert Williams -0.36, Queta -0.35, Wembanyama -0.34.  The move on defense follows harder
+cover at 0.79 and turnovers forced at 0.33 among the 391 regulars.
+
+Every condition of the registered rule holds, so the product build runs as registered: the tenth folds `wing147b_k10`
+from 8:31 PM, then `product147b`.

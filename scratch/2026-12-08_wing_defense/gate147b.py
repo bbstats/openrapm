@@ -122,6 +122,24 @@ def main() -> int:
     if whole >= SAME:
         failed.append(f"with step 4 on the incumbent's folds a regular of 1997-2017 moves {whole:.4f}")
 
+    # Added 8:33 PM, two minutes after the gate had passed without it: the registered rule also says "Check 63 not
+    # worse than a paired z of +2, as built and at matched width".  The z is check 63's own, the team-game error over
+    # its 56 readings: +1.54 and +1.91 (notes/DECISIONS.md, the rebuild's result).
+    print("\n5. the year-over-year test, team-game error against the incumbent's: not worse than a paired z of +2")
+    for tag in (args.name, f"matched{args.name.removeprefix('wing')}"):
+        frame = pd.read_parquet(f"outputs/yoy_{tag}.parquet")
+        frame = frame[(frame.split == "all") & (frame.group == "all")].copy()
+        frame[["system_name", "direction"]] = frame.system.str.split(":", expand=True)
+        keys = ["held_out", "direction"]
+        diff = (frame[frame.system_name == tag].set_index(keys).tg
+                - frame[frame.system_name == "incumbent"].set_index(keys).tg)
+        z = float(diff.mean() / (diff.std(ddof=1) / np.sqrt(len(diff))))
+        late = diff[frame[frame.system_name == tag].set_index(keys).train.astype(int) >= 2018]
+        print(f"   {tag}: {diff.mean():+.4f} over {len(diff)} readings, z {z:+.2f}; the {len(late)} readings whose "
+              f"predicting ratings are of 2018 on {late.mean():+.4f}, {int((late < 0).sum())} better")
+        if not z < 2:
+            failed.append(f"check 63 on {tag} is worse by a paired z of {z:+.2f}")
+
     print("\nGATE PASSES" if not failed else "\nGATE FAILS: " + "; ".join(failed))
     return 1 if failed else 0
 
