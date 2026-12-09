@@ -403,6 +403,15 @@ def main() -> int:
                 round(r.change_total, 2)] for r in top_twenty(moves[moves.season == 2027]).itertuples()], "0.00")
         blank()
 
+    finish(rows, bold, wide, heads, formats, args.sheet_id, args.payload)
+    return 0
+
+
+def finish(rows, bold, wide, heads, formats, sheet, payload, tab=TAB, saved="experiment_tab.json") -> None:
+    """Check the rows against the owner's rules for a sheet, write them with their formatting requests beside this
+    script, print them, and with `payload` write what the Sheets connector is given.  `bold`, `wide` and `heads` are
+    row numbers (a title, a sentence merged across the columns, a table's head); `formats` is (first row, one past
+    the last, number pattern) for each table.  53_sheet_prior.py lays its rows out through this too."""
     width = max(len(row) for row in rows)
     assert width <= WIDTH, f"a row of {width} cells, the tab has {WIDTH} columns"
     width = WIDTH
@@ -414,7 +423,6 @@ def main() -> int:
             elif isinstance(cell, float) and cell == 0:
                 row[j] = 0.0            # a rounded -0.0 is written as 0
     rows = [row + [""] * (width - len(row)) for row in rows]
-    sheet = args.sheet_id
 
     def cells(first, last, left=0, right=width):
         return {"sheetId": sheet, "startRowIndex": first, "endRowIndex": last, "startColumnIndex": left,
@@ -472,13 +480,13 @@ def main() -> int:
                 "properties": {"pixelSize": heights[k]}, "fields": "pixelSize"}})
             k = stop
     out = {"rows": rows, "width": width, "before": before, "after": after, "bold": bold, "heads": heads, "wide": wide}
-    (HERE / "experiment_tab.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    (HERE / saved).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(len(rows), "rows,", width, "columns;", len(before), "requests before the rows,", len(after), "after")
     for k, row in enumerate(rows, 1):
         print(k, " | ".join(str(c) for c in row if c != "")[:260])
 
-    if args.payload:
-        folder = Path(args.payload)
+    if payload:
+        folder = Path(payload)
         folder.mkdir(parents=True, exist_ok=True)
         for old in folder.glob("*.json"):
             old.unlink()
@@ -493,12 +501,11 @@ def main() -> int:
         for start in range(0, len(rows), CHUNK):
             part = rows[start:start + CHUNK]
             write(f"values_{start + 1:03d}.json",
-                  {"range": f"'{TAB}'!A{start + 1}:{chr(64 + width)}{start + len(part)}",
+                  {"range": f"'{tab}'!A{start + 1}:{chr(64 + width)}{start + len(part)}",
                    "values": [[typed(cell) for cell in row] for row in part]})
         for n, start in enumerate(range(0, len(after), 45), 1):
             write(f"requests_after_{n}.json", after[start:start + 45])
         print("payload:", ", ".join(sorted(p.name for p in folder.glob("*.json"))))
-    return 0
 
 
 if __name__ == "__main__":
