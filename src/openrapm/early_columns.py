@@ -96,7 +96,8 @@ def missed_games_gap(stints: pd.DataFrame, side: str) -> pd.Series:
     game = stints.game_id.astype(str).to_numpy()
     team = stints[team_column].to_numpy(dtype=np.int64)
     possessions = stints.poss.to_numpy(dtype=float)
-    team_game = pd.DataFrame({"team": team, "game_id": game, "poss": possessions}).groupby(["team", "game_id"]).poss.sum()
+    team_game = (pd.DataFrame({"team": team, "game_id": game, "poss": possessions})
+                 .groupby(["team", "game_id"]).poss.sum())
     team_all = team_game.groupby(level="team").sum()
     his = (pd.DataFrame({"player_id": stints[five].to_numpy(dtype=np.int64).ravel(), "team": np.repeat(team, 5),
                          "game_id": np.repeat(game, 5), "poss": np.repeat(possessions, 5)})

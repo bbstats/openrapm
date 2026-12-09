@@ -81,8 +81,8 @@ from .swap_test import AWAY, HOME, PERIOD_END_SECONDS
 
 __all__ = ["STINT_COLUMNS", "WINS_COLUMNS", "SPREAD_BIN_EDGES", "share_left", "game_results", "strength_gap",
            "WinModel", "fit_win_model", "spread_at", "lead_kept", "win_probability", "leverage", "relative_leverage",
-           "leverage_inside_games", "leverage_by_team", "mean_leverage", "net_points_per_win", "rating_points_per_win", "PACE_CONTEXT",
-           "PaceRows", "PaceFit",
+           "leverage_inside_games", "leverage_by_team", "mean_leverage", "net_points_per_win", "rating_points_per_win",
+           "PACE_CONTEXT", "PaceRows", "PaceFit",
            "pace_rows", "solve_pace", "pace_error", "pace_effects", "player_index", "starts_and_minutes",
            "expected_margins", "Bar", "starter_bar", "season_wins", "counterfactual_wins", "wins_columns"]
 
@@ -276,9 +276,9 @@ def leverage_inside_games(stints: pd.DataFrame, seconds: np.ndarray, model: WinM
 def leverage_by_team(stints: pd.DataFrame, seconds: np.ndarray, model: WinModel) -> tuple[np.ndarray, np.ndarray]:
     """(each stint's weight for the home team, for the away team): `leverage_inside_games`, then each team's side
     scaled so every team's sum of weight x possessions played, both ends, per game it has played is the league's mean
-    (the owner, 2026-11-27: "sum of (leverage x possessions played) should be the exact same for every team"; 2026-11-28:
-    per game, so a team with fewer games played so far is not stretched to the others' count).  No team gains for
-    playing fast; with every team at 82 games it is the same total for every team.
+    (the owner, 2026-11-27: "sum of (leverage x possessions played) should be the exact same for every team";
+    2026-11-28: per game, so a team with fewer games played so far is not stretched to the others' count).  No team
+    gains for playing fast; with every team at 82 games it is the same total for every team.
 
     Example: a team at 100 possessions a game in a league at 98 reads 0.98 on its side of every stint."""
     weight = leverage_inside_games(stints, seconds, model)
