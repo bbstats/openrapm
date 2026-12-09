@@ -33,7 +33,28 @@ GUARDED, FORCED = "attackers_guarded_self_creation_over_faced_per100", "matchup_
 REGULAR = 1000
 SAME = 1e-9
 TITLE = "The two wing-defense inputs: in the box-score prior or in Box Adj, December 8, 2026"
-ANSWER = []              # written once the numbers were read
+ANSWER = [               # written once the numbers were read
+    "1. Box Adj is the right place for the two inputs. In the box-score prior they do almost nothing: the "
+    "within-season error falls 0.007, against 0.108 in Box Adj. Head to head Box Adj is better by 0.101, which is "
+    "4.4 standard errors, in 8 of the 9 seasons.",
+    "2. The box-score prior version does what its shuffled copies do. With the two inputs dealt out at random the "
+    "error falls 0.003, and the same players move the same way. What is left for the real inputs is 0.004, which is "
+    "1.8 standard errors and under the line of 2 set beforehand.",
+    "3. Players barely move in the box-score prior version. Among regulars the median move on defense is 0.02 and "
+    "the largest 0.15. Box Adj moves them a median 0.09 and up to 0.62. The stoppers' under-rating the study found "
+    "stays at 0.15 for harder cover against 0.16 today. Box Adj takes it to 0.02.",
+    "4. Why: the prior's model leans on steals and blocks and gives little to any stat that exists only in recent "
+    "seasons. Harder cover gets 0.1% of its weight and turnovers forced 0.3%. The six hustle stats, which start in "
+    "2016-17 and 2017-18, get 0.05% to 1.4%.",
+    "5. The signal is there for the prior to find. The prior's model is trained to predict a player's career RAPM on "
+    "defense. A player one standard deviation harder in cover has a career RAPM 0.12 to 0.24 better than his box "
+    "score predicts. Turnovers forced on his own man adds little there beyond steals and deflections. The model as "
+    "it is set cannot use either.",
+    "6. Separately, both versions share a flaw for players who barely play. A player with 20 or fewer defensive "
+    "possessions has no real turnovers-forced reading and is set to a number made of a handful of plays. In the Box "
+    "Adj version 45 of the 443 player-seasons with under 100 defensive possessions rise 0.5 or more on defense, the "
+    "largest 2.11 for Tahjere McCall on 19 possessions in 2018-19. It needs a repair before a full build.",
+]
 TERMS = [
     "Harder cover: how much more his own man creates his own shot than the average attacker on the floor against "
     "him, per 100 possessions. In the code: attackers_guarded_self_creation_over_faced_per100.",
@@ -54,25 +75,71 @@ TERMS = [
     "back. Year-over-year test: one season's ratings predict the seasons before and after. Change is the build's "
     "error less today's. Below 0 is better in every table.",
 ]
-TESTS_NOTE = []          # written once the numbers were read
-HEAD_NOTE = []
-SEASON_NOTE = []
+TESTS_NOTE = [
+    "The 16 readings are the year-over-year readings whose predicting ratings are from 2018 on. The other 40 of the "
+    "56 cannot move, since seasons before 2018 are today's.",
+    "Widths matched: each side of the new ratings is rescaled to today's spread before scoring, so a wider or "
+    "narrower table is not what is being scored.",
+    "Rebuild with nothing changed: today's ratings rebuilt with the players dealt into different groups when the "
+    "prior is trained. On the 16 readings it reads 0.025 and 0.041 better than today in a steady way, so a "
+    "difference of that size between two builds can come from that deal alone.",
+]
+HEAD_NOTE = [
+    "Above 0 means the box-score prior version has the larger error. The third row first takes off what two extra "
+    "columns do by themselves.",
+]
+SEASON_NOTE = [
+    "2025-26 is the one season where the box-score prior version reads better than the Box Adj version. It is also "
+    "the one season where the Box Adj version is not better than today.",
+]
 LEAN_NOTE = [
     "Under-rated by: what the held-back games say a defender one standard deviation higher in the trait is worth "
     "beyond his rating, in points per 100, scored on what the defense rating is fitted to: points allowed with "
     "opponent threes priced at the shooter's expected rate. A reading near 0 means the rating already gives the "
     "trait its due.",
 ]
-LEAN_RESULT = []
-NAMES_NOTE = []
-MOVES_NOTE = []
+LEAN_RESULT = [
+    "Box Adj removes the under-rating for harder cover and halves it for turnovers forced. The box-score prior "
+    "version leaves both where they were, and so do its shuffled copies.",
+]
+NAMES_NOTE = [
+    "The same 20 players are the top 20 in all three tables, and the first seven keep their order. In the box-score "
+    "prior version no top-20 player's total moves more than 0.12, and its shuffled copies move them the same way. "
+    "These are the test tables, built the way every experiment is compared.",
+]
+MOVES_NOTE = [
+    "Regulars of 1,000 or more defensive possessions in 2025-26, ordered by the move in the box-score prior version. "
+    "Its largest rise is 0.09 and its largest fall 0.08. Box Adj's are 0.58 and 0.47.",
+]
 SPREAD_NOTE = [
     "Regulars of 1,000 or more defensive possessions, 2017-18 to 2025-26. Follows is the correlation between a "
     "player's move on defense and the input: 1 means the move is the input, 0 means no relation.",
 ]
-SPREAD_RESULT = []
-HEIGHT_NOTE = []
-LIMITS = []              # what was not tested, written with the result
+SPREAD_RESULT = [
+    "The box-score prior version and its shuffled copies move the regulars alike: the correlation between the two "
+    "sets of moves is 0.95. Between the box-score prior version and the Box Adj version it is 0.21.",
+    "The shuffled copies hold no information, yet their moves lean toward harder cover at 0.26. Two more columns "
+    "change which stats each tree of the prior's model is shown, and that alone lifts guards and wings a little. So "
+    "most of the 0.31 of the box-score prior version is that, not the input.",
+    "Per standard deviation of harder cover a regular gains 0.107 on defense in the Box Adj version and 0.010 in "
+    "the box-score prior version, of which 0.007 is there with the shuffled copies too. Per standard deviation of "
+    "turnovers forced he gains 0.060 in the Box Adj version and 0.001 in the box-score prior version.",
+]
+HEIGHT_NOTE = [
+    "Mean move on defense, weighted by possessions. Box Adj moves a little credit from big men to guards. The "
+    "box-score prior version moves about a quarter as much the same way.",
+]
+LIMITS = [               # what was not tested, written with the result
+    "Box Adj was left as it is today in the box-score prior version. Its weights were not refit beside the changed "
+    "prior. With moves this small a refit would change little.",
+    "The two inputs in both places at once: not built.",
+    "A box-score prior that can use a stat from recent seasons only, for example a straight line fitted on the "
+    "seasons from 2018 on: not built. It is a proposal.",
+    "The six hustle stats as Box Adj inputs: not screened. They sit in the same model of the prior at 0.05% to 1.4% "
+    "of its weight.",
+    "Harder cover alone in Box Adj: not built. Point 5 above leans toward it without settling it.",
+    "The repair for players with few possessions: not made yet.",
+]
 
 
 def shared():

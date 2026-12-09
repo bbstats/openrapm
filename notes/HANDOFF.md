@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## IN PROGRESS 2026-12-08: the wing defense study's two inputs, in Box Adj (experiment 147, test build passed) against in the box-score prior (experiment 148, running tonight at the owner's word); the Box Adj full build is stopped; the verdict is the owner's (branch `bugfix-pass-2026-10-22`, nothing pushed)
+## WAITING ON THE OWNER 2026-12-08: the wing defense study's two inputs, in Box Adj (experiment 147, test build passed) against in the box-score prior (experiment 148, done 10:31 PM: the prior does not use them and Box Adj wins head to head); the Box Adj full build is stopped; where the inputs go is the owner's (branch `bugfix-pass-2026-10-22`, nothing pushed)
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
@@ -173,7 +173,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     python processes of the tenth folds `wing147b_k10` were stopped; the folds written so far are on disk and
     `nohup bash scratch/2026-12-08_wing_defense/build147b.sh > /dev/null 2>&1 &` goes on from its markers (b_k10 and
     b_product are not done) if the full build is wanted again.  It is not to be restarted without his word.
-  - **Experiment 148, the same two inputs in the box-score prior, running since 9:24 PM** (`DECISIONS.md`,
+  - **Experiment 148, the same two inputs in the box-score prior, built 9:24 to 10:31 PM** (`DECISIONS.md`,
     "Experiment 148", registered 9:14 PM with the readings and the rule; commits c927fce and 7f215a2).  The panel
     has four new columns, the two inputs and each shuffled among the season's players, filled only under the config
     key `panel_matchup_defence`, which `config.yaml` does not set, so the shipped panel and the morning job only gain
@@ -191,11 +191,35 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     scratch/2026-12-08_wing_defense/build148.sh > /dev/null 2>&1 &`; finished steps are skipped.  Box Adj's line stays
     `rd143_line` in the prior arm: if the prior reads the inputs, the line refit on the arm's folds is the next
     build, and inputs in both places a third arm, both proposed and not run unasked.
-  - **When it ends**: record the result under "Experiment 148" in `DECISIONS.md`; log row 148 (`experiments/runs.csv`,
-    sheet row 158); write the sheet's tab "Two inputs tested" and its "Read me" again with both arms side by side
-    (`52_sheet_rebuild.py` holds the Box Adj arm's rows; its product sections wait on a full build that may never
-    run); and put the verdict to the owner through the question tool with both arms' numbers: which place, or
-    neither, and whether to run the full build of the winner.
+  - **Its result: the box-score prior does not use the two inputs, and Box Adj wins head to head** (`DECISIONS.md`,
+    "Experiment 148", "Result"; rows 148 and 148p of `experiments/runs.csv`, sheet rows 158 and 159; the next
+    experiment number is 149, the next sheet row 160).  Within-season against `rd143`, 2018-2026: the Box Adj arm
+    `wing147b` -0.108 at 4.39 standard errors, 8 of 9 seasons; the prior arm `prior148` -0.007 at 1.13, 5 of 9; its
+    shuffled control `prior148p` -0.003; a rebuild with nothing changed, `noise_rd143`, +0.002.  The prior arm less
+    its control is -0.004 at 1.76 standard errors, under the registered 2, so "the prior reads the inputs" is not
+    shown.  Head to head the prior arm less the Box Adj arm is +0.101 at 4.38, Box Adj better in 8 of 9 seasons,
+    2025-26 the exception.  Year over year gains nothing in either arm.  The study's held-back leans stay where they
+    were in the prior arm (harder cover 0.151 against 0.162 today; 0.020 in the Box Adj arm).  A regular moves a
+    median 0.019 on defense in the prior arm and in its control alike (the two sets of moves correlate 0.945),
+    0.092 in the Box Adj arm.  2026's top 20 are the same 20 players in every arm.
+  - **Why** (`importance148.py`, `probe148.py`; in the record "Why, from the built boosters" and the follow-up read
+    registered 10:02 PM): the two inputs hold 0.30% and 0.10% of the defensive boosters' gain, the six hustle
+    inputs 0.05% to 1.4%, steals and blocks and their sum 56%.  The prior's label is the player's career RAPM on
+    defense on every row of his, as points allowed, so better is below 0; the registration described both wrongly
+    and the result says so.  On rows that hold the inputs, harder cover goes with a label 0.12 to 0.24 better a
+    standard deviation beyond the booster's prediction in the three seasons read (2019, 2022, 2025); turnovers
+    forced adds little there beside steals and deflections.  The signal is in the label and the booster as it is
+    set does not pick it up.  It is not a reading of what carries from one season to the next.
+  - **A flaw found in both arms, to repair before any full build**: `matchups._bin_targets` pads a player with few
+    matchup possessions toward his group's raw average, which is a handful of plays, with nothing pulling the
+    group toward the league as `box_rates.bin_targets` has had since experiment 127.  2018-19: the 17 players with
+    20 or fewer defensive possessions sit at +4.7 turnovers forced per 100, where a regular's standard deviation is
+    0.44.  In the Box Adj arm 45 of the 443 player-seasons under 100 defensive possessions rise 0.5 or more on
+    defense, the largest +2.11.  Not repaired: it is a change under `src/`, proposed and not made.
+  - **Waiting on the owner** (put to him through the question tool at the end of the session, 2026-12-08): where
+    the two inputs go.  Proposed and not run: the padding repair; harder cover alone in Box Adj; the two inputs in
+    both places; a box-score prior that can read a recent-only input; the six hustle inputs screened as Box Adj
+    inputs; Box Adj's line refit beside the changed prior.  The Box Adj full build stays stopped until his word.
   - **A side effect to know**: the shipped panels' eight per-game matchup inputs of experiment 120
     (`features.MATCHUP_GAME_INPUTS`) are all missing, since the matchup files were lost on 2026-11-16 and came back
     to `data/raw` on 2026-12-08 after the morning's panel build.  The morning job of 2026-12-09 reads them again for
@@ -227,10 +251,12 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`), copied for experiment 147 into
   `data/raw/dashboards/matchups/games/`, where the package reads them.
 - **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, eleven
-  tabs, the second "Two inputs tested" (`51_sheet_experiment.py`, rows and formatting in `experiment_tab.json`; a
-  season label goes in with a leading apostrophe, or the connector reads 2000-01 as a date; at 7:22 PM its rows 5, 9
-  and 132 were rewritten by hand to say the first full build was stopped and the repaired one is building, and the
-  whole tab is to be written again from the rebuild's files once the product build is done), all written and read
+  tabs, the second "Two inputs tested" (written again at 10:45 PM with both arms side by side: `53_sheet_prior.py`,
+  147 rows, laid out through `finish` of `52_sheet_rebuild.py`; with `--payload DIR` it writes what the Sheets
+  connector is given, the clearing requests, the values in chunks of 50 rows and the formatting requests in chunks of
+  45; a season label goes in with a leading apostrophe, or the connector reads 2000-01 as a date; the "Read me" rows
+  28, 29 and 39 were rewritten by hand for both arms; `51_sheet_experiment.py` is the tab as it was before, the Box
+  Adj arm alone), all written and read
   back ("Matchup results" is `46_sheet_results.py` with the names of
   `45_names_results.py`; a sentence merged across columns needs its row height set by hand, as that tab, "Read
   me", "Stoppers vs ratings", "2026 names" and "Who guards whom" have it; the other five tabs were not checked past
@@ -716,6 +742,10 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
     checkout holds `scripts/daily_update.sh` with Windows line endings, which bash will not run; the main folder's
     copy is sound only because git has not rewritten it.  One line in a `.gitattributes`, `*.sh text eol=lf`, closes
     it.
+15. **The wing defense study's two inputs, 2026-12-08** (the section at the top): where they go, after experiment
+    148 showed the box-score prior leaves them unused and Box Adj wins head to head; the repair of the padding for
+    players with few matchup possessions before any full build; whether the Box Adj full build `product147b` goes
+    on; and the open question about how opponents' threes are priced on defense.
 
 ## What ships
 

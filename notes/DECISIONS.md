@@ -17748,7 +17748,8 @@ nine seasons:
 
 The control's shuffled copies get 0.03% and 0.01%, so the booster does tell the real inputs from noise, ten to
 one, and gives both next to nothing.  Every column that exists only in recent seasons sits low: the six hustle
-inputs, present from 2016, hold 0.05% to 1.4%.  The training rows did carry the two inputs wherever a season of
+inputs, five present from 2017 and the defensive box-outs from 2018 (not 2016, as the registration has it), hold
+0.05% to 1.4%.  The training rows did carry the two inputs wherever a season of
 2018 on is in the row (rated 2023: all 6,409 chunk rows of seasons of 2018 on and all 1,133 that span 2018, none of
 the 23,433 before; 1,292 of 2,755 career rows; every part-season row of 2018 on), which is a quarter of the rows.
 
