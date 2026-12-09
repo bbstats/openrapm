@@ -213,6 +213,101 @@ def test_offense_end_reads_zero_and_defense_end_the_numbers():
     assert before["D"][sp.INPUT_SETS[SHIPPED]].equals(shipped["D"])
 
 
+def test_faced_by_game_is_the_same_average_over_each_game_apart():
+    # the docstring's example in two games: 9.0 in the first, 6.5 in the second, 8.0 over both
+    nine = pd.Series({1: 9.0, 2: 9.0, 3: 9.0, 8: 9.0, 9: 9.0, 21: 6.5, 22: 6.5, 23: 6.5, 24: 6.5, 25: 6.5})
+    stints = _stints([(G1, TEN, TWENTY, 60), (G2, (21, 22, 23, 24, 25), TWENTY, 40)])
+    by_game = sp.faced_self_creation(stints, nine, by_game=True)
+    assert by_game.index.names == ["player_id", "game_id"] and len(by_game) == 10
+    assert by_game[(4, G1)] == pytest.approx(9.0) and by_game[(4, G2)] == pytest.approx(6.5)
+    assert sp.faced_self_creation(stints, nine)[4] == pytest.approx(8.0), "over both games, as before"
+
+
+def _season_of_bins(rng) -> tuple:
+    """36 players in six bins of matchup possessions (5 to 5,000), one row a game: the six in the lowest bin hold 60
+    possessions between them and 3 counts, a wild 0.05 a possession where everyone else is near 0."""
+    weights = np.repeat([10.0, 40.0, 150.0, 500.0, 1500.0, 5000.0], 6) * rng.uniform(0.9, 1.1, 36)
+    weights[:6] = 10.0
+    counts = rng.normal(0.0, 0.002, 36) * weights
+    counts[:6] = 0.5
+    return counts, weights
+
+
+def test_a_bin_of_a_handful_of_plays_is_padded_toward_the_seasons_average():
+    """Experiment 149: the lowest bin's average is 3 counts on 60 possessions, 0.05, and with the group pad its target
+    is the season's average, all but whole; a bin of thousands of possessions keeps its own."""
+    counts, weights = _season_of_bins(np.random.default_rng(149))
+    present = weights > 0
+    season = counts.sum() / weights.sum()
+    as_counted = matchups._bin_targets(counts, weights, present)
+    assert as_counted[:6] == pytest.approx(0.05), "experiment 147 as built: the handful of plays is the target"
+    # no reading of the noise: every bin is padded with K_MAX (100,000 possessions) of the season's average
+    padded = matchups._bin_targets(counts, weights, present, noise=np.nan)
+    assert padded[:6] == pytest.approx((60 * 0.05 + 1e5 * season) / (60 + 1e5))
+    assert abs(padded[0] - season) < 0.0001
+    top = weights >= 4000
+    held = weights[top].sum()
+    assert padded[top] == pytest.approx((counts[top].sum() + 1e5 * season) / (held + 1e5))
+    # with a noise reading the pad is box_rates.group_k's: the lowest bin still lands within a hair of the season's
+    noisy = matchups._bin_targets(counts, weights, present, noise=250.0)
+    assert abs(noisy[0] - season) < 0.005 and abs(noisy[0] - season) < abs(as_counted[0] - season) / 10
+    assert np.isfinite(noisy).all() and len(set(np.round(noisy[:6], 12))) == 1
+
+
+def test_padded_average_with_the_group_pad_moves_only_through_the_targets():
+    counts, weights = _season_of_bins(np.random.default_rng(149))
+    player, game = np.arange(36), np.zeros(36, dtype=int)          # one game each: the pad k is FALLBACK_PAD
+    present = weights > 0
+    first = matchups.padded_average(player, game, counts, weights, 36)
+    group = matchups.padded_average(player, game, counts, weights, 36, group=True)
+    for out, targets in ((first, matchups._bin_targets(counts, weights, present)),
+                         (group, matchups._bin_targets(counts, weights, present, noise=np.nan))):
+        assert out == pytest.approx((counts + 50.0 * targets) / (weights + 50.0))
+    assert first[0] == pytest.approx(0.05) and abs(group[0]) < 0.01, "a 10-possession player: 0.05 as built, near 0"
+    assert np.abs(group[30:] - first[30:]).max() < 1e-4, "a player of thousands of possessions does not move"
+    assert matchups.padded_average(player, game, counts, weights, 36, pad=0.0, group=True) == pytest.approx(
+        counts / weights), "a pad k of 0 is the number as counted"
+
+
+def test_harder_cover_is_padded_when_the_config_says_so_and_as_built_otherwise(tmp_path, monkeypatch):
+    """Experiment 149.  Game G1: defender 4 guards attackers averaging 17.5 over 40 matchup possessions against fives
+    averaging 8.0, 40 x 9.5 = 380; defender 5, 20 x (10 - 8) = 40; defender 6, 25 x (5 - 8) = -75; defender 1,
+    40 x (18 - 10) = 320.  The four hold 125 matchup possessions and 665, so the season's average is 5.32; with one
+    game each the pad k is FALLBACK_PAD, 50, and with four players there are no bins."""
+    cfg = _cfg(tmp_path, monkeypatch)
+    folder = matchups.matchup_folder(cfg, 2024)
+    folder.mkdir(parents=True)
+    _write_game(folder, G1, PAIRS)
+    # a second game, read only when its stints are handed in: defender 4 spends 50 matchup possessions on the weakest
+    # creator against the same five
+    _write_game(folder, G2, [(10, 9, 4, 50.0, 6), (20, 4, 1, 40.0, 0)])
+    offence = pd.DataFrame({"player_id": CREATION.index, "self_creation_per100": CREATION.to_numpy()})
+    stints = _stints([(G1, TEN, TWENTY, 50), (G1, TWENTY, TEN, 50)])
+    as_built = matchup_defence_inputs(cfg, 2024, stints, offence)
+    assert as_built.loc[4, GUARDED] == pytest.approx(9.5)
+    pd.testing.assert_frame_equal(as_built, matchup_defence_inputs(
+        {**cfg, "matchup_defence_few_possessions": "as_counted"}, 2024, stints, offence))
+    padded = matchup_defence_inputs({**cfg, "matchup_defence_few_possessions": "padded"}, 2024, stints, offence)
+    assert list(padded.columns) == sp.MATCHUP_DEFENCE and padded.index.name == "player_id"
+    assert padded.loc[4, GUARDED] == pytest.approx((380 + 50 * 5.32) / (40 + 50))      # 7.18, from 9.5
+    assert padded.loc[1, GUARDED] == pytest.approx((320 + 50 * 5.32) / (40 + 50))
+    assert padded.loc[6, GUARDED] == pytest.approx((-75 + 50 * 5.32) / (25 + 50))
+    # four defenders make no bins, so the turnovers' target is the season's average either way; the padded frame has
+    # the defenders with pairs alone, where the first also carries an empty row for a defender the stints name
+    assert list(padded.index) == [1, 4, 5, 6]
+    pd.testing.assert_series_equal(padded[TURNOVERS], as_built[TURNOVERS].reindex(padded.index))
+    pairs, _ = matchup_pairs(cfg, 2024, [G1], turnovers=True)
+    counted = matchups.guarded_over_faced(pairs, stints, CREATION, pad=0.0)
+    assert counted[4] == pytest.approx(9.5) and counted[1] == pytest.approx(8.0), "a pad k of 0: experiment 147's"
+    # with the second game: (380 + 50 x (2 - 8)) / 90 as counted, each game's fives weighted by his matchup
+    # possessions in it
+    two = pd.concat([stints, _stints([(G2, TEN, TWENTY, 50), (G2, TWENTY, TEN, 50)])], ignore_index=True)
+    pairs, _ = matchup_pairs(cfg, 2024, [G1, G2], turnovers=True)
+    assert matchups.guarded_over_faced(pairs, two, CREATION, pad=0.0)[4] == pytest.approx((380 + 50 * -6.0) / 90)
+    with pytest.raises(ValueError, match="matchup_defence_few_possessions"):
+        matchup_defence_inputs({**cfg, "matchup_defence_few_possessions": "yes"}, 2024, stints, offence)
+
+
 def _stored(rows: list) -> pd.DataFrame:
     """Stints as they are stored, from (game, home five, away five, home possessions, away possessions)."""
     return pd.DataFrame([{"game_id": game, **dict(zip(HOME_SLOTS, home)), **dict(zip(AWAY_SLOTS, away)),

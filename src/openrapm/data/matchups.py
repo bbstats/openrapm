@@ -68,6 +68,24 @@ Example: a defender whose attackers average 11.0 self-created shots per 100 whil
 average 8.5 reads +2.5.  A pair with 40 matchup possessions and 5 turnovers, the attacker at 8 turnovers on 110 matchup
 possessions against everyone else and the league at 0.07 a possession: his rate is (8 + 3.5) / (110 + 50) = 0.072, so
 the pair is 5 - 40 x 0.072 = +2.1 turnovers over what his rate expects.
+
+A player of few matchup possessions (config key `matchup_defence_few_possessions`; experiment 149, the owner,
+2026-12-09: "Box Adj, repaired (Recommended)").  As experiment 147 built the two ("as_counted", the value when the key
+is unset), a player with a handful of matchup possessions reads noise: his cover is whoever he stood beside for those
+possessions, and his turnovers forced are padded toward his bin's average, which for the lowest bin is itself a handful
+of plays.  In 2018-19 the 17 players with 20 or fewer defensive possessions all read +4.7 turnovers forced per 100,
+where the players with 1,000 or more have a standard deviation of 0.44, and Box Adj moved one of them 2.1 points per
+100 on 19 possessions.  With "padded":
+
+    bin's target   (W_b x average_b + k_group x season's average) / (W_b + k_group): each bin's average padded toward
+                   the season's by the bin's own matchup possessions W_b, the group pad of box_rates.py (`group_k`),
+                   with the noise of the same odd and even games that give the players' pad k (`_bin_targets`)
+    harder cover   padded as the turnovers are, where "as_counted" leaves it as counted: per game, his matchup
+                   possessions x (the self-creation of the attackers he guarded - that of the average attacker of the
+                   fives he defended against in that game), summed over his games, over his matchup possessions, then
+                   padded by the pad k of his odd against his even games toward his bin's target
+                   (`guarded_over_faced`).  Unpadded it differs from the number above only in weighting a game's fives
+                   by his matchup possessions in it, where the number above weights them by his stint possessions
 """
 from __future__ import annotations
 
@@ -78,7 +96,16 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
-from ..box_rates import MIN_BIN_PLAYERS, bin_of, possession_bins, shrink, split_half_k
+from ..box_rates import (
+    MIN_BIN_PLAYERS,
+    bin_of,
+    group_k,
+    padded_bin_targets,
+    possession_bins,
+    shrink,
+    split_half_k,
+    split_half_noise,
+)
 from ..design import AWAY_SLOTS, HOME_SLOTS
 from ..features import CREATION, MATCHUP_GAME_INPUTS, add_features
 from ..second_prior import GUARDED_OVER_FACED, MATCHUP_DEFENCE, TURNOVERS_FORCED, faced_self_creation
@@ -87,9 +114,9 @@ from .dashboards import MATCHUP_GAMES_FIRST
 from .ingest import raw_dir
 from .seasons import in_progress
 
-__all__ = ["PAIR_COLUMNS", "TURNOVER_COLUMN", "FALLBACK_PAD", "ATTACKER_PAD", "matchup_folder", "matchup_pairs",
-           "top_creators", "shared_floor", "padded_average", "matchup_inputs", "guarded_self_creation",
-           "turnovers_forced", "stint_ends", "matchup_defence_inputs"]
+__all__ = ["PAIR_COLUMNS", "TURNOVER_COLUMN", "FALLBACK_PAD", "ATTACKER_PAD", "FEW_POSSESSIONS", "matchup_folder",
+           "matchup_pairs", "top_creators", "shared_floor", "padded_average", "matchup_inputs",
+           "guarded_self_creation", "guarded_over_faced", "turnovers_forced", "stint_ends", "matchup_defence_inputs"]
 
 # the matchup box score's columns read here, under the names used here; the game id comes from the file's name
 PAIR_COLUMNS = {"teamId": "attacker_team_id", "personIdOff": "attacker_id", "personIdDef": "defender_id",
@@ -101,6 +128,9 @@ ATTACKER_PAD = 50.0
 # the pad k, in matchup possessions, of a season too short for split_half_k (fewer than three players with 20 in each
 # half: a season so far of a few games); the light pad of data/dashboard_rates.FIXED_PAD
 FALLBACK_PAD = 50.0
+# Box Adj's two matchup inputs for a player of few matchup possessions (config matchup_defence_few_possessions; the
+# module docstring): "as_counted", experiment 147 as built and the value when the key is unset, or "padded"
+FEW_POSSESSIONS = ("as_counted", "padded")
 (HEIGHT, DEFENDERS_HEIGHT, SELF_CREATION, TOTAL_CREATION, TOP_SELF, TOP_TOTAL, TOP_SELF_SHARED,
  TOP_TOTAL_SHARED) = MATCHUP_GAME_INPUTS
 IDS = ("attacker_team_id", "attacker_id", "defender_id")
@@ -235,26 +265,50 @@ def shared_floor(pairs: pd.DataFrame, tops: pd.DataFrame, stints: pd.DataFrame, 
 
 
 # --------------------------------------------------------------------------------------------------- the padding
-def _bin_targets(count_sum: np.ndarray, weight_sum: np.ndarray, present: np.ndarray) -> np.ndarray:
+def _bin_targets(count_sum: np.ndarray, weight_sum: np.ndarray, present: np.ndarray,
+                 noise: float | None = None) -> np.ndarray:
     """Each player's target: the average of the players in his bin of weight (box_rates.possession_bins) when it has
-    `MIN_BIN_PLAYERS`, else the season's."""
+    `MIN_BIN_PLAYERS`, else the season's.
+
+    With `noise` (sigma^2_within of the average per 100, box_rates.split_half_noise) each bin's average is first padded
+    toward the season's by the bin's own weight, the group pad of box_rates.py (`group_k`, `padded_bin_targets`): a
+    bin that is a handful of plays takes the season's average, all but whole.  A missing `noise` (NaN: too few players
+    with two halves) pads every bin with K_MAX.
+
+    Example: a bin of 17 players with 180 matchup possessions between them at 0.047 turnovers over expected a
+    possession, a group pad of 20,000 and a season's average of 0.0005: (180 x 0.047 + 20,000 x 0.0005) / 20,180 =
+    0.0009.
+    """
     target = np.full(len(count_sum), count_sum[present].sum() / weight_sum[present].sum())
     edges = possession_bins(weight_sum, weight_sum)
     if edges is None:
         return target
     bins = bin_of(edges, weight_sum)
+    if noise is None:
+        for one in range(len(edges) - 1):
+            members = present & (bins == one)
+            if members.sum() >= MIN_BIN_PLAYERS:
+                target[bins == one] = count_sum[members].sum() / weight_sum[members].sum()
+        return target
+    season = float(target[0])
+    average, held = np.full(len(edges) - 1, season), np.zeros(len(edges) - 1)
     for one in range(len(edges) - 1):
         members = present & (bins == one)
+        held[one] = weight_sum[members].sum()
         if members.sum() >= MIN_BIN_PLAYERS:
-            target[bins == one] = count_sum[members].sum() / weight_sum[members].sum()
-    return target
+            average[one] = count_sum[members].sum() / held[one]
+    # per 100, the unit `noise` is in
+    per_100, league = 100.0 * average[None, :, None], np.array([[100.0 * season]])
+    k_group = group_k(np.array([[noise]], dtype=float), per_100, held[None, :], league)
+    return padded_bin_targets(per_100, held[None, :], league, k_group)[0, :, 0][bins] / 100.0
 
 
 def padded_average(player: np.ndarray, game: np.ndarray, counts: np.ndarray, weights: np.ndarray,
-                   n_players: int, pad: float | None = None) -> np.ndarray:
+                   n_players: int, pad: float | None = None, group: bool = False) -> np.ndarray:
     """Each player's sum of `counts` over his sum of `weights`, padded (the module docstring); NaN for a player without
     weight.  One row per player and game: `player` runs 0 to n_players - 1, `game` numbers the games in the order they
-    were played.  `pad` fixes the pad k instead of estimating it.
+    were played.  `pad` fixes the pad k instead of estimating it.  With `group` each bin's average is padded toward the
+    season's before it serves as a target (`_bin_targets` with the noise of the same halves).
 
     Example: with the pad k at 30 and his bin at 78.4, a player with 400 weight at 76.5 reads 76.6.
     """
@@ -267,7 +321,9 @@ def padded_average(player: np.ndarray, game: np.ndarray, counts: np.ndarray, wei
                                                  np.zeros(n_players, dtype=int), 1)[0, 0]
     k = FALLBACK_PAD if np.isnan(k) else k
     raw = np.where(present, count_sum / np.where(present, weight_sum, 1.0), 0.0)
-    padded = shrink(raw, weight_sum, k, _bin_targets(count_sum, weight_sum, present))
+    noise = (split_half_noise(player, game, counts[:, None], weights, np.zeros(n_players, dtype=int), 1)[0, 0]
+             if group else None)
+    padded = shrink(raw, weight_sum, k, _bin_targets(count_sum, weight_sum, present, noise))
     return np.where(present, padded, np.nan)
 
 
@@ -355,11 +411,44 @@ def guarded_self_creation(pairs: pd.DataFrame, creation: pd.Series) -> pd.Series
     return sums["top"] / sums["bottom"]
 
 
-def turnovers_forced(pairs: pd.DataFrame) -> pd.Series:
+def guarded_over_faced(pairs: pd.DataFrame, stints: pd.DataFrame, creation: pd.Series,
+                       pad: float | None = None) -> pd.Series:
+    """player_id -> how much more the attackers he guarded create for themselves than the average attacker of the
+    fives he defended against, padded as `padded_average` pads with each bin's average padded toward the season's (the
+    module docstring, a player of few matchup possessions).  One row per defender and game: his matchup possessions on
+    attackers with a self-creation value, times (their self-creation, weighted by the pairs' matchup possessions, less
+    second_prior.faced_self_creation over that game's rows of `stints`).  A game that lacks either part is left out,
+    and a defender with no game left is not in the answer.  `pad` fixes the pad k instead of estimating it (0: the
+    number as counted).
+
+    Example: one game, 30 matchup possessions on an attacker at 12.0 against fives averaging 8.0, is +4.0 unpadded;
+    with a pad k of 30 and a target of +0.1 it reads (30 x 4.0 + 30 x 0.1) / 60 = +2.05.
+    """
+    value = pairs["attacker_id"].map(creation).to_numpy(dtype=float)
+    keep = np.isfinite(value)
+    weight = pairs["matchup_possessions"].to_numpy(dtype=float)[keep]
+    per_game = (pd.DataFrame({"player": pairs["defender_id"].to_numpy(dtype=np.int64)[keep],
+                              "game_id": pairs["game_id"].astype(str).to_numpy()[keep],
+                              "guarded": weight * value[keep], "weight": weight})
+                .groupby(["player", "game_id"], as_index=False)[["guarded", "weight"]].sum())
+    faced = (faced_self_creation(stints, creation, by_game=True).rename("faced").reset_index()
+             .rename(columns={"player_id": "player"}))
+    per_game = per_game.merge(faced, on=["player", "game_id"])
+    per_game = per_game[per_game["weight"] > 0].sort_values(["player", "game_id"], kind="stable")
+    counts = per_game["guarded"].to_numpy(dtype=float) - (per_game["weight"] * per_game["faced"]).to_numpy(dtype=float)
+    ids = np.unique(per_game["player"].to_numpy())
+    padded = padded_average(np.searchsorted(ids, per_game["player"].to_numpy()),
+                            pd.factorize(per_game["game_id"], sort=True)[0], counts,
+                            per_game["weight"].to_numpy(dtype=float), len(ids), pad, group=True)
+    return pd.Series(padded, index=pd.Index(ids.astype(np.int64), name="player_id"))
+
+
+def turnovers_forced(pairs: pd.DataFrame, group: bool = False) -> pd.Series:
     """player_id -> the turnovers his attackers committed against him over what each attacker's rate against everyone
     else expects, per 100 matchup possessions, padded as `padded_average` pads (the module docstring).  `pairs` carry
     matchup_turnovers (`matchup_pairs` with `turnovers`); the league's rate is theirs, turnovers over matchup
-    possessions.  One value per defender of `pairs`.
+    possessions.  One value per defender of `pairs`.  With `group` each bin's average is padded toward the season's
+    before it serves as a target (a player of few matchup possessions, the module docstring).
 
     Example: the module docstring's pair, +2.1 turnovers over 40 matchup possessions, reads +5.3 per 100 unpadded.
     """
@@ -379,7 +468,7 @@ def turnovers_forced(pairs: pd.DataFrame) -> pd.Series:
     padded = padded_average(np.searchsorted(ids, per_game["player"].to_numpy()),
                             pd.factorize(per_game["game_id"], sort=True)[0],
                             per_game["counts"].to_numpy(dtype=float), per_game["weight"].to_numpy(dtype=float),
-                            len(ids))
+                            len(ids), group=group)
     return pd.Series(100.0 * padded, index=pd.Index(ids.astype(np.int64), name="player_id"))
 
 
@@ -420,8 +509,14 @@ def matchup_defence_inputs(cfg: dict, season: int, stints: pd.DataFrame, offence
     line would pass for one that read the inputs.  The fives he defended against are read from the stints of the games
     whose matchup file was read, every game but one of the season in progress the league has not processed yet.
 
+    With the config key `matchup_defence_few_possessions` at "padded" both are padded for a player of few matchup
+    possessions (the module docstring); unset or "as_counted", they are experiment 147's numbers.
+
     Example: the fit games of a 2024 fold give about 570 defenders a value of each.
     """
+    few = cfg.get("matchup_defence_few_possessions", FEW_POSSESSIONS[0])
+    if few not in FEW_POSSESSIONS:
+        raise ValueError(f"matchup_defence_few_possessions is {few!r}; it is one of {FEW_POSSESSIONS}")
     out = pd.DataFrame(columns=MATCHUP_DEFENCE, index=pd.Index([], dtype=np.int64, name="player_id"), dtype=float)
     if int(season) < MATCHUP_GAMES_FIRST:
         return out
@@ -436,8 +531,12 @@ def matchup_defence_inputs(cfg: dict, season: int, stints: pd.DataFrame, offence
     if CREATION[0] not in rows.columns:
         rows = add_features(rows.copy(), CREATION)
     creation = rows.set_index("player_id")[CREATION[0]].astype(float)
-    faced = faced_self_creation(stints[game.isin(read).to_numpy()], creation)
-    out = pd.DataFrame({GUARDED_OVER_FACED: guarded_self_creation(pairs, creation) - faced,
-                        TURNOVERS_FORCED: turnovers_forced(pairs)})
+    if few == "padded":
+        out = pd.DataFrame({GUARDED_OVER_FACED: guarded_over_faced(pairs, stints[game.isin(read).to_numpy()], creation),
+                            TURNOVERS_FORCED: turnovers_forced(pairs, group=True)})
+    else:
+        faced = faced_self_creation(stints[game.isin(read).to_numpy()], creation)
+        out = pd.DataFrame({GUARDED_OVER_FACED: guarded_self_creation(pairs, creation) - faced,
+                            TURNOVERS_FORCED: turnovers_forced(pairs)})
     out.index.name = "player_id"
     return out[MATCHUP_DEFENCE]

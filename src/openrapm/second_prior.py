@@ -369,23 +369,28 @@ def reads_matchup_defence(input_set: str | None) -> bool:
     return input_set is not None and bool(set(MATCHUP_DEFENCE) & set(INPUT_SETS[input_set]))
 
 
-def faced_self_creation(stints: pd.DataFrame, creation: pd.Series) -> pd.Series:
+def faced_self_creation(stints: pd.DataFrame, creation: pd.Series, by_game: bool = False) -> pd.Series:
     """player_id -> over his defensive possessions in `stints`, the self-creation of the average attacker of the five
     he defended against: each stint row's mean of its offensive five's `creation` (player_id -> self-created shots per
     100, features.CREATION; an attacker without one is left out of his five's mean), weighted by the row's possessions.
-    A row whose five has no value at all is left out, and so is a defender with no row left.
+    A row whose five has no value at all is left out, and so is a defender with no row left.  With `by_game` the same
+    over each of his games apart, indexed by (player_id, game_id), the game id as text.
 
     Example: 60 possessions against a five averaging 9.0 and 40 against one averaging 6.5: (60 x 9.0 + 40 x 6.5) /
-    100 = 8.0."""
+    100 = 8.0; in two games, 9.0 in the first and 6.5 in the second."""
     values = creation.reindex(stints[OFF].to_numpy(dtype=np.int64).ravel()).to_numpy(float).reshape(-1, 5)
     known = np.isfinite(values)
     count = known.sum(axis=1)
     five = np.where(known, values, 0.0).sum(axis=1) / np.where(count > 0, count, 1)
     poss = stints.poss.to_numpy(float)
     keep = (count > 0) & (poss > 0)
-    sums = (pd.DataFrame({"player_id": stints[DEF].to_numpy(dtype=np.int64)[keep].ravel(),
+    frame = pd.DataFrame({"player_id": stints[DEF].to_numpy(dtype=np.int64)[keep].ravel(),
                           "top": np.repeat(five[keep] * poss[keep], 5), "bottom": np.repeat(poss[keep], 5)})
-            .groupby("player_id")[["top", "bottom"]].sum())
+    keys = "player_id"
+    if by_game:
+        frame["game_id"] = np.repeat(stints["game_id"].astype(str).to_numpy()[keep], 5)
+        keys = ["player_id", "game_id"]
+    sums = frame.groupby(keys)[["top", "bottom"]].sum()
     return sums.top / sums.bottom
 
 
