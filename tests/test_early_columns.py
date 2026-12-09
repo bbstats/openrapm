@@ -247,7 +247,7 @@ def test_a_season_so_far_is_rated_on_its_line_and_the_gap():
 
 def test_the_shipped_setting_reads_the_missed_games_gap_alone():
     # experiment 146, adopted 2026-12-01: one early column, on the offense end
-    assert PRODUCT.prior.early_columns == "rd143_so_far" == TEST.prior.early_columns
+    assert PRODUCT.prior.early_columns == "wing149_so_far" == TEST.prior.early_columns
     assert PRODUCT.prior.early_columns_set == "missed_games" == TEST.prior.early_columns_set
     assert ec.SETS["missed_games"] == ec.EarlySet({"O": (), "D": ()}, ("O",))
     assert tuple(ec.SETS) == EARLY_COLUMN_SETS

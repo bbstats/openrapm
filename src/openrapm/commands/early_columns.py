@@ -1,7 +1,7 @@
 """`openrapm early-columns`: the sums the early columns' weights are fitted on (early_columns.py), from folds that
 rate each season from its season so far.
 
-    openrapm early-columns --folds TAG[,TAG] --tag TAG [--line rd143_line] [--seasons 1997-2026]
+    openrapm early-columns --folds TAG[,TAG] --tag TAG [--line wing149_line] [--seasons 1997-2026]
 
 Box Adj's line is fitted on folds that rate a season from three quarters of its games (`openrapm second-prior --target
 rating`).  The early columns are fitted beside it on folds that rate a season from less: `--folds` names fold sets of
@@ -25,8 +25,8 @@ Writes outputs/early_columns/<TAG>/ (data/second_prior_files.py): sums_<folds>_<
 the season the fold was rated from, within.csv and run.json.  A file already written is skipped, so a stopped run
 resumes where it stopped.
 
-Example: `openrapm early-columns --folds looks_cut10_held,looks_cut25_held,looks_cut50_held --tag rd143_so_far` reads
-each season of 1997-2026 rated from its first tenth, quarter and half; `openrapm build --early-columns rd143_so_far`
+Example: `openrapm early-columns --folds looks_cut10_held,looks_cut25_held,looks_cut50_held --tag wing149_so_far` reads
+each season of 1997-2026 rated from its first tenth, quarter and half; `openrapm build --early-columns wing149_so_far`
 then rates a season in progress with the early columns on.
 """
 from __future__ import annotations

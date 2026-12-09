@@ -184,7 +184,8 @@ possessions, reads (0.30 - 0.20) x 150 / (150 + 50) = +0.075.
 
 Two matchup inputs on the defense end alone (`INPUT_SETS`
 "context_types_no_age_team_zones_defence_only_matchups_centred", experiment 147; the owner, 2026-12-08, on the wing
-defense study's matchup read: "Test both inputs (Recommended)"): the list above plus `MATCHUP_DEFENCE`, from the
+defense study's matchup read: "Test both inputs (Recommended)"; shipped since experiment 149, adopted 2026-12-09, a
+player of few matchup possessions padded): the list above plus `MATCHUP_DEFENCE`, from the
 league's per-game matchup box scores of the games the rating reads (data/matchups.matchup_defence_inputs, which the
 commands hand in): how much more his own man creates than the average attacker of the fives he defended against
 (`GUARDED_OVER_FACED`, the second half of it `faced_self_creation`), and the turnovers his attackers committed against

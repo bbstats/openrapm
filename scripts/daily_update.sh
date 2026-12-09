@@ -12,7 +12,8 @@
 #      if it fails again the morning stops, since the ratings would be published without it
 #   3. the season's play-by-play counts, the season-to-date dashboards, then the season panel (which also rebuilds the
 #      season's roles rows and bio feed); the new games' per-game hustle box scores and matchups are asked for
-#      between, not as steps, since nothing the morning publishes reads them
+#      between, not as steps: nothing the morning publishes reads the hustle files, and Box Adj's two matchup inputs
+#      (experiment 149) leave out a game whose matchup file the league has not posted yet
 #   4. `openrapm build --seasons SEASON --replace-seasons`: the season rated and written into the published table in
 #      place of yesterday's rows, every finished season as it was
 #   5. `openrapm site --openrapm-decomposition --power` into the site worktree, then the four data files committed and
@@ -162,8 +163,10 @@ if ! $PY -u -m openrapm data check-games $SEASON >> "$LOG" 2>&1; then
 fi
 step $PY -u -m openrapm data events $SEASON $SEASON --force
 # the per-game hustle box scores and matchups (data/dashboards.py, data/matchups.py), not steps: the season in progress
-# reads its hustle from the league's season-to-date dashboards (data/panel.py) and no model reads the matchups yet, so
-# a game the league has not processed by morning must not stop the publish.  Both are asked again tomorrow.
+# reads its hustle from the league's season-to-date dashboards (data/panel.py), and Box Adj's two matchup inputs
+# (experiment 149, adopted 2026-12-09) are made from the games whose matchup file is on disk
+# (data/matchups.matchup_pairs), so a game the league has not processed by morning must not stop the publish: its
+# matchups count from the morning its file arrives.  Both are asked again tomorrow.
 say "start: hustle-games"
 $PY -u -m openrapm data hustle-games $SEASON $SEASON >> "$LOG" 2>&1 || say "hustle games: some failed, asked again tomorrow"
 say "start: matchup-games"

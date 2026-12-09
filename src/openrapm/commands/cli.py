@@ -333,14 +333,15 @@ def _add_setting_options(parser) -> None:
     parser.add_argument("--second-prior-inputs", choices=SECOND_PRIOR_INPUTS,
                         default=PRODUCT.prior.second_prior_inputs,
                         help="what Box Adj's line reads, a key of second_prior.INPUT_SETS: "
-                             "context_types_no_age_team_zones_defence_only_centred, shipped, is the box-score prior "
-                             "on both ends, the eight context numbers, his box rates, role and body, his team's shots "
-                             "by zone with him on and off the court, and on defense his offensive rebound share and "
-                             "close-game share; context_types_no_age_team_zones_centred is the same without those "
-                             "two; context_types_no_age_team_zones_defence_only_matchups_centred is the shipped list "
-                             "with two more on defense from the matchup box scores, 2018 on: how much more his own "
-                             "man creates than the average attacker he faced, and the turnovers his attackers "
-                             "committed against him over what their rates expect.  "
+                             "context_types_no_age_team_zones_defence_only_matchups_centred, shipped, is the "
+                             "box-score prior on both ends, the eight context numbers, his box rates, role and body, "
+                             "his team's shots by zone with him on and off the court, on defense his offensive "
+                             "rebound share and close-game share, and on defense from the matchup box scores, 2018 "
+                             "on, how much more his own man creates than the average attacker he faced and the "
+                             "turnovers his attackers committed against him over what their rates expect; "
+                             "context_types_no_age_team_zones_defence_only_centred is the same without the two "
+                             "matchup inputs; context_types_no_age_team_zones_centred is that without the rebound "
+                             "share and the close-game share.  "
                              "Must match what `openrapm second-prior --inputs` fitted (default %(default)s)")
     parser.add_argument("--second-prior-nearest", type=int, default=PRODUCT.prior.second_prior_nearest, metavar="K",
                         help="0: each season's line is fitted on every season the setting allows.  K: on only the K "
@@ -696,20 +697,21 @@ def _add_second_prior(commands) -> None:
                         help="outputs/prior_models_<NAME>.pkl, the boosters the folds were rated with")
     second.add_argument("--folds", required=True, metavar="TAG",
                         help="the within-season folds, comma-separated folders under outputs/within/, e.g. "
-                             "rd143_early,rd143_within")
+                             "wing149_early,wing149_within")
     second.add_argument("--tag", required=True, help="the folder under outputs/second_prior/")
     second.add_argument("--seasons", type=parse_seasons, default=None,
                         help="the seasons to write: 2026, 2017-2026 or 2017,2018 (default every season of the folds)")
     second.add_argument("--inputs", choices=SECOND_PRIOR_INPUTS, default=PRODUCT.prior.second_prior_inputs,
                         help="the inputs, a key of second_prior.INPUT_SETS: "
-                             "context_types_no_age_team_zones_defence_only_centred, shipped, is the box-score prior on "
-                             "both ends, the eight context numbers, his box rates, role and body, his team's shots by "
-                             "zone with him on and off the court, and on defense his offensive rebound share and "
-                             "close-game share; context_types_no_age_team_zones_centred is the same without those two; "
-                             "context_types_no_age_team_zones_defence_only_matchups_centred is the shipped list with "
-                             "two more on defense from the matchup box scores, 2018 on: how much more his own man "
-                             "creates than the average attacker he faced, and the turnovers his attackers committed "
-                             "against him over what their rates expect; "
+                             "context_types_no_age_team_zones_defence_only_matchups_centred, shipped, is the "
+                             "box-score prior on both ends, the eight context numbers, his box rates, role and body, "
+                             "his team's shots by zone with him on and off the court, on defense his offensive "
+                             "rebound share and close-game share, and on defense from the matchup box scores, 2018 "
+                             "on, how much more his own man creates than the average attacker he faced and the "
+                             "turnovers his attackers committed against him over what their rates expect; "
+                             "context_types_no_age_team_zones_defence_only_centred is the same without the two "
+                             "matchup inputs; context_types_no_age_team_zones_centred is that without the rebound "
+                             "share and the close-game share; "
                              "context_types_team_zones_centred is that with his age; "
                              "context_types_team_rates_zones_centred adds the team's twos and threes to that "
                              "(default %(default)s)")

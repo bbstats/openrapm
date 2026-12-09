@@ -28,6 +28,12 @@ pad_bin_target: league        # each possession bin's own rate is padded toward 
                               # steals; the season so far better in every era), or used as counted ("none", before it)
 body_inputs: season_listing   # height and weight: each season's own listing on the barefoot ruler, as shipped since
                               # experiment 99, or each player's median listing over his career ("career_median")
+matchup_defence_few_possessions: padded   # Box Adj's two matchup inputs for a player of few matchup possessions
+                              # (data/matchups.py): each bin's average padded toward the season's before it serves as
+                              # a target, and his harder cover padded toward it as his turnovers forced are, as
+                              # shipped since experiment 149, adopted 2026-12-09.  "as_counted", experiment 147 as
+                              # built, is the value when the key is unset: a config file without this line makes
+                              # other numbers than the shipped line was fitted on
 
 # Garbage time (data/stint_parser.py): a stint in it is flagged, and the design carries the flag as a context column.
 garbage_time:

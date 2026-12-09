@@ -70,8 +70,9 @@ possessions against everyone else and the league at 0.07 a possession: his rate 
 the pair is 5 - 40 x 0.072 = +2.1 turnovers over what his rate expects.
 
 A player of few matchup possessions (config key `matchup_defence_few_possessions`; experiment 149, the owner,
-2026-12-09: "Box Adj, repaired (Recommended)").  As experiment 147 built the two ("as_counted", the value when the key
-is unset), a player with a handful of matchup possessions reads noise: his cover is whoever he stood beside for those
+2026-12-09: "Box Adj, repaired (Recommended)"; config.yaml says "padded" since its adoption the same day, the numbers
+the shipped line was fitted on).  As experiment 147 built the two ("as_counted", the value when the key is unset), a
+player with a handful of matchup possessions reads noise: his cover is whoever he stood beside for those
 possessions, and his turnovers forced are padded toward his bin's average, which for the lowest bin is itself a handful
 of plays.  In 2018-19 the 17 players with 20 or fewer defensive possessions all read +4.7 turnovers forced per 100,
 where the players with 1,000 or more have a standard deviation of 0.44, and Box Adj moved one of them 2.1 points per

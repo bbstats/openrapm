@@ -15,7 +15,7 @@ A finished season's folds are rated by the test setting's boosters, which leave 
 as well; the published ratings' boosters leave out the season alone.  The spread of the folds is read the same.  The
 season in progress has its own folds, rated as its build rates it (`openrapm folds --in-progress`).
 
-    openrapm errors                                    1997-2026 from rd143_k10
+    openrapm errors                                    1997-2026 from wing149_k10
     openrapm errors --seasons 2027 --folds daily_k10   the season in progress, each morning
 """
 from __future__ import annotations

@@ -22,7 +22,7 @@ from openrapm.design import AWAY_SLOTS, HOME_SLOTS
 from openrapm.settings import PRODUCT, SECOND_PRIOR_INPUTS
 from openrapm.swap_test import DEF, OFF
 
-SHIPPED = "context_types_no_age_team_zones_defence_only_centred"
+WITHOUT = "context_types_no_age_team_zones_defence_only_centred"
 MATCHUPS = "context_types_no_age_team_zones_defence_only_matchups_centred"
 GUARDED, TURNOVERS = sp.MATCHUP_DEFENCE
 G1, G2 = "0022300001", "0022300002"
@@ -58,13 +58,13 @@ def _cfg(tmp_path, monkeypatch) -> dict:
     return {"_root": str(tmp_path), "paths": {"raw": str(tmp_path / "raw")}}
 
 
-def test_the_list_is_the_shipped_one_and_the_two():
-    assert sp.INPUT_SETS[MATCHUPS] == [*sp.INPUT_SETS[SHIPPED], "attackers_guarded_self_creation_over_faced_per100",
+def test_the_list_is_the_one_before_and_the_two():
+    assert sp.INPUT_SETS[MATCHUPS] == [*sp.INPUT_SETS[WITHOUT], "attackers_guarded_self_creation_over_faced_per100",
                                        "matchup_turnovers_forced_per100"]
     assert MATCHUPS in sp.CENTRED_SETS and MATCHUPS in SECOND_PRIOR_INPUTS
     assert sp.reads_matchup_defence(MATCHUPS) and sp.reads_defence_only(MATCHUPS)
-    assert not sp.reads_matchup_defence(SHIPPED) and not sp.reads_matchup_defence(None)
-    assert PRODUCT.prior.second_prior_inputs == SHIPPED, "off by default: the shipped line reads neither"
+    assert not sp.reads_matchup_defence(WITHOUT) and not sp.reads_matchup_defence(None)
+    assert PRODUCT.prior.second_prior_inputs == MATCHUPS, "shipped since experiment 149, adopted 2026-12-09"
     # both count as his own stats, as experiment 143's two do: the Detail view's Box score column would carry them
     own = [sp.INPUT_SETS[MATCHUPS][at] for at in sp.box_score_positions(MATCHUPS)]
     assert own[-2:] == sp.MATCHUP_DEFENCE
@@ -194,10 +194,10 @@ def test_offense_end_reads_zero_and_defense_end_the_numbers():
     numbers = pd.DataFrame({GUARDED: [2.5, -1.0, np.nan], TURNOVERS: [0.4, -0.2, 0.1]},
                            index=pd.Index([3, 5, 8], name="player_id"))
     new = sp.side_inputs(box, context, types, MATCHUPS, rates, defence_only, numbers)
-    shipped = sp.side_inputs(box, context, types, SHIPPED, rates, defence_only)
+    shipped = sp.side_inputs(box, context, types, WITHOUT, rates, defence_only)
     for side in ("O", "D"):
         assert list(new[side].columns) == sp.INPUT_SETS[MATCHUPS]
-        assert new[side][sp.INPUT_SETS[SHIPPED]].equals(shipped[side])      # every other input as shipped
+        assert new[side][sp.INPUT_SETS[WITHOUT]].equals(shipped[side])      # every other input as without the two
     assert (new["O"][sp.MATCHUP_DEFENCE] == 0.0).all().all()
     assert new["D"].loc[3, GUARDED] == pytest.approx(2.5) and new["D"].loc[5, TURNOVERS] == pytest.approx(-0.2)
     # player 8 has turnovers and no guarded value, player 13 neither: each at the mean of those who have one
@@ -210,7 +210,7 @@ def test_offense_end_reads_zero_and_defense_end_the_numbers():
                           dtype=float)
     before = sp.side_inputs(box, context, types, MATCHUPS, rates, defence_only, nobody)
     assert (before["D"][sp.MATCHUP_DEFENCE] == 0.0).all().all()
-    assert before["D"][sp.INPUT_SETS[SHIPPED]].equals(shipped["D"])
+    assert before["D"][sp.INPUT_SETS[WITHOUT]].equals(shipped["D"])
 
 
 def test_faced_by_game_is_the_same_average_over_each_game_apart():

@@ -53,7 +53,7 @@ one process.
 | `openrapm data hustle-games FIRST LAST` | `data/raw/dashboards/hustle/games/` | the box-score prior's hustle inputs for finished seasons, from 2017 |
 | `openrapm data dashboards FIRST LAST` | `data/raw/dashboards/` | the season panel, which stops without them: the tracking files from 2014; and the hustle inputs of the season in progress, season to date |
 | `openrapm data tracking-games FIRST LAST` | `data/raw/dashboards/tracking/games/` | no shipped input; experiment 62 tried them |
-| `openrapm data matchup-games FIRST LAST` | `data/raw/dashboards/matchups/games/` | no shipped input; experiment 120 tried them |
+| `openrapm data matchup-games FIRST LAST` | `data/raw/dashboards/matchups/games/` | Box Adj's two matchup inputs on defense, from 2018 (experiment 149); a finished season from 2018 on stops without its files |
 | `openrapm data panel` | `outputs/season_panel.parquet`, with `--so-far` `outputs/season_panel_so_far.parquet` | the box-score prior, Box Adj, similar seasons |
 | `openrapm data public-ratings` | `data/public_ratings/` | the Bias page |
 | `openrapm data in-progress SEASON` | nothing: exit 0 while the season's Finals are not over, 3 once they are | the morning job |
@@ -207,7 +207,7 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
   `outputs/second_prior/<TAG>/`.
 - **Writes:** each player's prior per side, handed to step 3; the build records Box Adj's part of it as `box_adj_off`
   and `box_adj_def` in the tables.
-- **How:** one straight line per side over 58 inputs, every one from the rated season:
+- **How:** one straight line per side over 60 inputs, 58 in a season before 2018, every one from the rated season:
   - his box-score prior on this side and on the other;
   - eight context numbers: his teammates' and his opponents' offensive and defensive box-score priors,
     possession-weighted, with him on the court and on the bench, each padded toward his team's level;
@@ -218,7 +218,15 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
     and free throws, offensive rebounds and turnovers;
   - on defense alone, his offensive rebound share of his rebounds, and his share of his team's possessions in the last
     five minutes of the fourth quarter or overtime with the margin within 5 less his share of all of them, padded by
-    50 such team possessions (experiment 143); both read 0 on offense, a column the line weighs 0.
+    50 such team possessions (experiment 143); both read 0 on offense, a column the line weighs 0;
+  - on defense alone, from the league's per-game matchup box scores, which say who guarded whom, 2018 on (experiment
+    149, adopted 2026-12-09; `data/matchups.py`): how much more his own man creates than the average attacker of the
+    fives he defended against, in self-created shots per 100, and the turnovers his attackers committed against him
+    over what their rates against everyone else expect, per 100 matchup possessions. Both are padded toward the
+    average of players with about as many matchup possessions, that average itself padded toward the season's
+    (config.yaml's `matchup_defence_few_possessions`, `padded`), and both read 0 on offense. A season before 2018 has
+    no matchup box scores: its line is solved without the two (`second_prior.missing_columns`), so its ratings do not
+    read them.
 
   Every input is centered on the season's possession-weighted average. Each team's possession-weighted total is held
   at its box-score part's, so the line only moves credit between teammates. The weights are fitted on held-back games
@@ -227,16 +235,18 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
   (`rating_line.py`). Both ends are solved together, each input scaled to one standard deviation, penalty 1e-4 times
   the mean diagonal. A season of the line's sums counts 0.5 to the power of its distance from the rated one over 8
   seasons.
-- **Settings:** `PriorSettings.second_prior`, the sums `rd143_line`; `second_prior_inputs`,
-  `context_types_no_age_team_zones_defence_only_centred` (experiments 134, 139, 142 and 143); `second_prior_team_totals`, `held`
+- **Settings:** `PriorSettings.second_prior`, the sums `wing149_line`; `second_prior_inputs`,
+  `context_types_no_age_team_zones_defence_only_matchups_centred` (experiments 134, 139, 142, 143 and 149);
+  `second_prior_team_totals`, `held`
   (experiment 81);
   `second_prior_halflife`, 8 (experiment 141). The line trains on finished seasons only, at the test setting without
   the rated season's neighbors. `--second-prior ""` reads the box-score prior alone.
-- **The shipped sums:** since 2026-11-19, `openrapm second-prior --models rebuilt_base --folds
-  rebuilt_base_early,rebuilt_base_within --tag rd143_line --target rating --inputs
-  context_types_no_age_team_zones_defence_only_centred`, on the held-back games of the rebuild of 2026-11-17 without Box Adj
-  (`scratch/2026-11-19_box_adj_reads/build143.sh`).  Over the line before it, `noage142_line`, they add four columns,
-  the two inputs on each end, and agree with it on the others to 3e-15.
+- **The shipped sums:** since 2026-12-09, `openrapm second-prior --models rebuilt_base --folds
+  rebuilt_base_early,rebuilt_base_within --tag wing149_line --target rating --inputs
+  context_types_no_age_team_zones_defence_only_matchups_centred`, on the held-back games of the rebuild of 2026-11-17
+  without Box Adj, a player of few matchup possessions padded (`scratch/2026-12-08_wing_defense/build149.sh`).  Over
+  the line before it, `rd143_line`, they add four columns, the two inputs on each end, 0 before 2018, and agree with
+  it on the others to 1.2e-16.
 - **The Detail view's split:** `PriorSettings.box_first` takes the Box score column from the line's fit on his own
   stats' inputs alone, `rating_line.first_stage`, and Box Adj is the rest of the same prior. No rating reads the
   split.
@@ -249,7 +259,7 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
   a player's share of his team's possessions in the games he has played less his share of all of them.  Its weight is
   fitted beside the season's line, the line held as fitted (`rating_line.beside_held`), on folds that rate each
   season from its first tenth, quarter and half (`openrapm folds --cut`, then `openrapm early-columns`); the shipped
-  sums are `PriorSettings.early_columns` `rd143_so_far`.  The Detail view shows it in the Box score column.  A
+  sums are `PriorSettings.early_columns` `wing149_so_far`.  The Detail view shows it in the Box score column.  A
   finished season never reads it, and `--early-columns ""` reads none.  Not shipped: `twos_and_missed_games`, which
   also counts the offense's made and missed twos for less early; through the real build that gained beside the gap
   only in a season's first tenth.
@@ -296,10 +306,11 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
     `ShrinkSettings.free_games_part`) and the two layers (experiment 106, `within_team_layer`).
   - the defense factor: both defensive multipliers times 0.8682 before 2017 and 0.8704 from 2017; the within layer
     times 0.7663 on offense and 0.9968 on defense (experiment 136, `defence_factors` and `within_factors`).
-  - the held-back games `rd143_early,rd143_within`, experiment 143's, seasons 1997-2026 pinned
-    (`folds_tag`, `fold_seasons`): every adopted build brings its own.
+  - the held-back games `wing149_early,wing149_within`, experiment 149's, seasons 1997-2026 pinned
+    (`folds_tag`, `fold_seasons`): every adopted build brings its own. Experiment 149's files of the seasons before
+    2018, which its two inputs do not reach, are experiment 143's, copied.
   - each season's multipliers from the 8 fold seasons nearest it (experiment 55, `nearest`).
-  - each multiplier read to a full season: fitted again on sets holding back a tenth of the games, `rd143_k10`, and
+  - each multiplier read to a full season: fitted again on sets holding back a tenth of the games, `wing149_k10`, and
     read off the straight line through the two holdout sizes at nothing held back, because a fold's ratings are built
     from part of a season and the published ones from all of it (experiment 101, `extrapolate_folds_tag`).
 - **Command:** `python -m openrapm shrink --base season_ratings_NAME_step3`.
@@ -372,7 +383,7 @@ them that a peak season comes back down the year after, so the misses come from 
 
 - **For:** how far a rating would land from the one shown had the season's games come out as another draw of the same
   schedule. No rating moves.
-- **Reads:** the held-back games with a tenth held back, `outputs/within/rd143_k10/`, and each season's published
+- **Reads:** the held-back games with a tenth held back, `outputs/within/wing149_k10/`, and each season's published
   step-4 multipliers; for the season in progress, its own set, `outputs/within/daily_k10/`.
 - **Writes:** `outputs/rating_errors_product.parquet`: player_id, season, se_off, se_def, se_total, repeats.
 - **How:** the delete-a-group jackknife over games. Each of a season's 30 folds is the season rated without a tenth of
@@ -396,7 +407,7 @@ them that a peak season comes back down the year after, so the misses come from 
 - **Commands:**
 
   ```bash
-  python -m openrapm errors                                    # 1997-2026 from rd143_k10, 22 seconds
+  python -m openrapm errors                                    # 1997-2026 from wing149_k10, 22 seconds
   python -m openrapm folds --models daily --base season_ratings_product_step3 --seasons 2027 --tag daily_k10 \
       --folds-per-repeat 10 --in-progress                      # 2 minutes on 2026-11-26
   python -m openrapm errors --seasons 2027 --folds daily_k10
@@ -549,7 +560,7 @@ python -m openrapm data stints 2027 2027 RS,PO --force
 python -m openrapm data check-games 2027             # every game of the log has stints and the box score's points
 python -m openrapm data events 2027 2027 --force
 python -m openrapm data hustle-games 2027 2027       # not a step: a failure does not stop the morning
-python -m openrapm data matchup-games 2027 2027      # not a step either
+python -m openrapm data matchup-games 2027 2027      # not a step either: Box Adj leaves out a game without its file
 python -m openrapm data dashboards 2027 2027 --force         # the season-to-date hustle the season in progress reads
 python -m openrapm data panel --force                        # also rebuilds the season's roles rows and bio feed
 python -m openrapm build --seasons 2027 --replace-seasons --save-models daily    # 2027 in place of yesterday's

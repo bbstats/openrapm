@@ -21,7 +21,7 @@ The early columns' files (early_columns.py; `openrapm early-columns --tag TAG`) 
                                 <folds> is the fold set's tag under outputs/within/
     run.json                    the line they stand beside, the fold sets and boosters read, the inputs in order
 
-Example: outputs/early_columns/rd143_so_far/sums_looks_cut25_held_2019.npz is 2019 rated from its first quarter.
+Example: outputs/early_columns/wing149_so_far/sums_looks_cut25_held_2019.npz is 2019 rated from its first quarter.
 """
 from __future__ import annotations
 
