@@ -18103,3 +18103,73 @@ as counted), `openrapm build` for 1997-2027, and the comparison of every season'
 with the published tables.  An adoption would also set `matchup_defence_few_possessions: padded` in `config.yaml`,
 so the morning job pads the season in progress, where every player has few matchup possessions early; the test
 build says nothing about a season so far.
+
+### The full build `product149` (registered 2026-12-09, 10:15 AM, before it starts)
+
+The owner, 2026-12-09, about 9:55 AM, through the question tool: "Run the full build (Recommended)".  The option
+read: "One low-priority run on your machine, about 5 hours.  Nothing is published or adopted.  Afterward you get
+every season's top-rated player and WOSA leader beside the published ones, and the adopt-or-not call is yours."
+
+**What runs** (`scratch/2026-12-08_wing_defense/product149.sh`, one process below normal priority, log
+`outputs/wing149/product149.log`).  Every command that makes the two inputs reads the side config
+`config_wing149.yaml`; `config.yaml`, the published tables and the settings the morning job runs on are not touched.
+
+1. Pre-checks (`stitch149k10.py`).  The side config is `config.yaml` with the one key.  2017 rated alone on
+   `wing149_line` must be today's step-3 row to 1e-9: the season nearest 2018, whose line draws most on the seasons
+   that have the two inputs.  The tenth folds that the stopped run `wing147b_k10` built with the two inputs in the
+   list must be today's `rd143_k10` before 2018.  Run by hand before the registration: 330 folds of 1997-2008, largest
+   difference 8.7e-13 in a players file, 0 in the held-back games.
+2. The early-column sums `wing149_so_far`, which a season in progress reads: `openrapm early-columns` on the three
+   season-so-far fold sets beside `wing149_line`.  `wing147_so_far` read the inputs as counted, so the sums of 2018 on
+   must differ from it and the sums before 2018 must not.
+3. The tenth folds `wing149_k10`, which step 4 reads its multipliers to a full season with: today's files of
+   1997-2017 copied, 93 a season, and the build's own folds of 2018-2026 from the boosters `wing149`, 30 a season.
+   After them, Box Adj's part on defense of the fold players under 100 defensive possessions against today's: the
+   test build's folds had 0.17% of them 0.5 or more away padded and 28% as counted; under 2% passes.
+4. `openrapm build --name product149 --second-prior wing149_line --second-prior-inputs
+   context_types_no_age_team_zones_defence_only_matchups_centred --folds wing149_early,wing149_within
+   --extrapolate-folds wing149_k10 --early-columns wing149_so_far`: every season of 1997-2027 at the published
+   setting, with WOSA.  The first time `openrapm build` runs with this list: `product147` and `product147b` were both
+   stopped during their tenth folds.
+5. `leaders149.py`: `product149` against the published tables as they stood at 10:10 AM, copied to
+   `outputs/wing149/published_at_start/`.
+
+**What the full build is not.**  It is not a new test of accuracy.  The within-season WOWY test and the
+year-over-year test score the test setting's tables, where nothing fitted for a season sees its neighbors; the
+published setting's tables are shown and never scored.  The evidence for the two inputs stays the test build's: the
+within-season test 0.106 lower over 2018-2026, 9 of 9 seasons, and nothing gained year over year.  The full build
+shows the ratings and WOSA that would be published, and whether the size seen in the test build is the size there.
+
+**Two facts checked before it starts**, so that a difference at the end is the two inputs':
+
+- The published ratings of 1997-2026 are the November build's, `product143`, to the last digit at step 3, step 4
+  and the final table (`leaders149.py --new product143`).
+- The published WOSA is what today's code gives from the published ratings: `openrapm wins` on a side copy gives back
+  every one of the 15,071 rows' WOSA exactly.  The November build's own WOSA differs by up to 0.79, since the two
+  WOSA changes of 11-27 and 11-28 (21f5393, 8536ab4) came after it.
+
+**Registered readings**, written before a number is seen:
+
+1. The seasons before 2018 have no matchup box scores.  Step 3 must be the published rows to 1e-6 for every player
+   of 1997-2017.  The final rating and WOSA of 1997-2013 must be the published ones to 1e-6.  2014-2017 can move at
+   step 4 alone, since a season's multipliers are fitted on its eight nearest fold seasons and those reach 2018:
+   reported, expected under 0.05.  A move before 2014, or a larger one in 2014-2017, is explained before any result
+   is told.
+2. Every season's top-rated player and WOSA leader, published and new, all 31 seasons.  The test build changes one
+   top-rated player, 2019-20, Harden 7.69 over Antetokounmpo 7.52.  Every change is named with both players'
+   numbers in both tables.
+3. The size at the published setting.  The regulars of 2018-2026, the move on defense beside the test build's
+   (`wing149` less `rd143`: median 0.091, largest 0.594).  Expected: a correlation of 0.95 or more and a standard
+   deviation within a quarter of the test build's.  Outside that, the size told to the owner is this build's and the
+   difference is said.
+4. Players under 100 defensive possessions, 2018-2027, who move 0.5 or more on defense.  The test build has none in
+   2018-2026.  2026-27 is the first season in progress rated with the two inputs, at 339 games of 1,230, where every
+   player has few matchup possessions: any such player at 0.5 or more is named, and so are the largest moves among
+   players of 250 or more offensive possessions.
+5. The 2025-26 top 20, and the 2026-27 top 20 among players of 250 or more offensive possessions, of either table:
+   who enters, who leaves, who moves 0.5 or more.
+
+Reading 1 failing, a player who barely played moving 0.5 or more in a finished season, or a leader changing by a
+move the two inputs cannot account for is looked into before the owner is asked anything.  None of the readings is
+a verdict: adoption, publishing and any push are the owner's.  An adoption would keep today's published rows for
+the seasons before 2018.
