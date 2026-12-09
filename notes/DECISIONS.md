@@ -18063,7 +18063,12 @@ deviation higher in the trait, positive meaning better than rated:
 | turnovers forced, perimeter defenders | 0.223 | 0.068 | 0.137 | 0.071 | 0.156 | 0.071 |
 
 Harder cover's under-rating is gone in both builds.  Turnovers forced keeps 0.117 where the build before the repair
-kept 0.094: the line's weight on it is a fifth smaller on the padded input (-0.399 against -0.497).  A likely
+kept 0.094.  The standard errors in the table are each build's own over the nine seasons; paired by season the
+repaired build's lean less the one before is +0.0228 with a standard error of 0.0034, higher in 9 of 9 seasons
+(perimeter defenders +0.0187 with 0.0026, 9 of 9; harder cover -0.0033 with 0.0024, 4 of 9).  So the repair leaves
+a little more of the turnovers-forced under-rating, a steady 0.02, which is under the 0.1 the project counts as
+nothing and does not show on the within-season test.  The line's weight on turnovers forced is a fifth smaller on
+the padded input (-0.399 against -0.497).  A likely
 reason, not tested: the bins' averages as counted put the players of 21 to 999 possessions above the regulars, and
 the line as counted read that as well as the player's own number.
 
