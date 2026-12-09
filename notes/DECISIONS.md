@@ -17939,3 +17939,32 @@ pulled 3% to 17% toward his bin's target, and the weighting by game alone moves 
 in 2019-20, 0.09 or less in the other seven seasons).  At the +0.157 on defense a standard deviation that the arm before
 the repair gives harder cover, 0.366 is 0.06 on defense.  The expectation was not the rule; the regulars' mean change
 is under 0.03 in every season.  Reading 5 gives what the regulars' ratings do.
+
+### The build's first two steps (2026-12-09, 8:14 to 8:34 AM; `outputs/wing149/driver.log`)
+
+**The preflight passed**: 2019 rated alone with the key unset, on `wing147_line` and its list, is `wing147b`'s 530
+step-3 rows with a largest gap of 0.  The repair's code leaves experiment 147's numbers as they were, and a season
+rated alone is the row the whole build gave it.  `wing147b`'s step-3 rows and fold files of the seasons before 2018
+are today's to 6e-13 and 3e-13 (checked before the build), so keeping today's rows and fold files there, as
+experiment 148 did, is what the whole build would give.
+
+**The line on the padded inputs, `wing149_line`** (16.6 minutes, all thirty seasons; `line149_check.py`): every sum of
+1997-2017 is `wing147_line`'s exactly, and so is every column but the two inputs' over 2018-2026.  The two inputs'
+own sums on the defense end, padded over as counted, by season 2018 to 2026: harder cover 0.78, 0.82, 0.86, 0.88,
+0.87, 0.90, 0.89, 0.90, 0.89; turnovers forced 0.88, 0.84, 0.89, 0.88, 0.93, 0.88, 0.93, 0.95, 0.90.  These sums
+weigh a player by the possessions he played, so the padding is not only the barely-used players': a fold's regular
+with 1,500 matchup possessions in the fit games and a pad k of 150 keeps 91% of his harder cover, and the bins'
+padded targets take out the +0.4 to +0.7 that players of 21 to 999 possessions sat above the regulars on turnovers
+forced.  The 2026 line's weights on the defense end, raw sign: harder cover -0.417 padded against -0.385 as counted,
+turnovers forced -0.399 against -0.497.
+
+The line's own formula error by rated season, 2018-2026, the screen's reading of a line and not the built rating's:
+
+| line | less today's line | standard error | in standard errors | seasons better |
+|---|---|---|---|---|
+| padded | -0.0832 | 0.0239 | -3.49 | 8 of 9 |
+| as counted | -0.0855 | 0.0285 | -3.00 | 7 of 9 |
+| padded less as counted | +0.0022 | 0.0093 | +0.24 | 5 of 9 |
+
+By season, padded less as counted: -0.002, +0.016, +0.035, +0.012, -0.021, +0.049, -0.013, -0.028, -0.028.  2025-26,
+the one season the line as counted lost to today's (+0.005), is -0.022 padded; 2019-20 goes from +0.004 to +0.039.
