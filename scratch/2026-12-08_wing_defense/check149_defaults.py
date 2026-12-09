@@ -50,7 +50,10 @@ def main(name: str, season: int) -> int:
         mine, theirs = (pd.read_csv(OUT / "csv" / stem.format(key)) for key in (name, "product149"))
         mine, theirs = mine[mine.season == season], theirs[theirs.season == season]
         numeric = [c for c in mine.columns if pd.api.types.is_numeric_dtype(mine[c])]
-        worst = float((mine[numeric].to_numpy(float) - theirs[numeric].to_numpy(float)).__abs__().max())
+        x, y = mine[numeric].to_numpy(float), theirs[numeric].to_numpy(float)
+        # a season in progress has no points per win yet: missing in the same place is the same
+        both = np.isnan(x) & np.isnan(y)
+        worst = float(np.abs(np.where(both, 0.0, x - y)).max())
         words = [c for c in mine.columns if c not in numeric]
         same = all(mine[c].tolist() == theirs[c].tolist() for c in words)
         print(f"{season} {stem.format(name)}: largest difference {worst:.1e}; {words} the same {same}")
