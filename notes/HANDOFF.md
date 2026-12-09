@@ -31,23 +31,38 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## ADOPTED 2026-12-09, the publish in progress: the two wing-defense inputs in Box Adj (experiment 149); the owner answered "Adopt and publish (Recommended)" between 2:54 and 3:38 PM; the settings and the local published tables are switched, the site is NOT yet updated (branch `bugfix-pass-2026-10-22`)
+## PUBLISHED 2026-12-09, site commit 40a2e2f: the two wing-defense inputs in Box Adj (experiment 149), adopted by the owner that afternoon ("Adopt and publish (Recommended)"); left: the noise control and the chain's incumbent (branch `bugfix-pass-2026-10-22`, not pushed)
 
-- **The adoption, step by step** (`notes/DECISIONS.md`, "Experiment 149: adopted"; a session that finds this heading
-  must finish the steps not marked done, in order, and never leave the settings switched with the site behind):
-  1. DONE 387f4b9: the switch (`scratch/2026-12-08_wing_defense/switch149.py`), every test and the lint check.
-  2. DONE 012f2a7: the six published files joined under the lock (`copy149.sh`): the rows of 2017-18 on are
+- **The adoption, done** (`notes/DECISIONS.md`, "Experiment 149: adopted", with "The switch", "The tables", "The
+  checks" and "Published"):
+  1. 387f4b9: the switch (`scratch/2026-12-08_wing_defense/switch149.py`), every test and the lint check.
+  2. 012f2a7: the six published files joined under the lock (`copy149.sh`): the rows of 2017-18 on are
      `product149`'s, the seasons before keep the published rows; the files before are `*_before_wing149*`.  The
      standard errors of 2018 to 2026 made again from `wing149_k10`.
-  3. NEXT: `scratch/2026-12-08_wing_defense/check149_defaults.sh`, 2027 and 2024 each built alone on the shipped
-     settings must be the full build's rows (log `outputs/wing149/check149_defaults.log`).
-  4. Then `PUBLISH=0 bash scripts/daily_update.sh`, `outputs/daily/last_dry.txt` must say "built, not published".
-  5. Then `bash scripts/daily_update.sh` for real, and openrapm.com's ratings file checked against the commit it
-     pushed.  That is the publish his word covers.  The push of the code branch to GitHub's main is NOT covered.
-  6. After it: the noise control `noise_wing149`, the chain's incumbent switched to `wing149`, the experiments
-     table's row 149 and the results sheet's sentences that say nothing is adopted.
-  To undo steps 1 and 2 before step 5: `git revert` 387f4b9, copy each `*_before_wing149*` file back over its
-  published file under the lock, and tell the owner.
+  3. `check149_defaults.sh`: 2027 and 2024, each built alone on the shipped settings, are the full build's rows,
+     largest difference 0.
+  4. The morning job as a dry run, 4:11 to 4:29 PM: "built, not published"; its ratings file for the site checked
+     against the published table and the file the site showed (`site_check149.py`).
+  5. The morning job for real, 4:30 to 4:45 PM: site commit 40a2e2f, and openrapm.com served that commit's files
+     byte for byte at 4:46 PM.  Every morning's job now rates 2026-27 with the two inputs.
+- **Left to do, in order:** the noise control `noise_wing149`, started 4:46 PM on 2026-12-09 as one process below
+  normal priority (`scratch/2026-12-08_wing_defense/noise_wing149.sh`; how it ended in
+  `outputs/wing149/noise_wing149.out`, its log `outputs/noise_wing149_chain.log`; it must not run into 5:50 AM);
+  when it ends, the chain's incumbent switched to `wing149` and `noise_wing149` as
+  `scratch/2026-11-19_box_adj_reads/incumbent143.py` did for 143, with no build running.  Until then
+  `scripts/experiment_chain.sh` still names `rd143`: a new experiment sets `INC_NAME`, `INC_SYSTEM`, `INC_FOLDS` and
+  `CONTROL_NAME` as the noise control's driver does.
+- **Not done, the owner's:** the push of the code branch to GitHub's main (the site's data is on main, the code and
+  notes that made it are not); a Changelog row, his wording; a refit of the Power table's weights (check 166 names
+  `fade141`'s seven season-so-far fold sets, deleted 2026-11-16; the new build has `wing149_cut10`, `25` and `50`).
+- **The Bias page's game-results column still describes `rd143`.**  `params/bias_held_back.json` is fixed until the
+  next build is adopted (`commands/site.py`, "the bias page"); the log of every site step says "held-back games of
+  2017 to 2026, build rd143".  Its refresh: `scratch/2026-11-23_synergy/extract.py` on `wing149`'s folds, then
+  `heldback_lean.py` and `write_params.py --build=wing149` of `scratch/2026-11-24_bias_heldback/`, with no build
+  running.  Whatever that file holds is published by the next morning's job, so the refresh is put to the owner
+  first (2026-12-09, in the report of the publish).
+- **To undo the publish:** tell the owner first.  Then `git revert` 387f4b9, each `*_before_wing149*` file copied
+  back over its published file under the lock (the standard errors' file too), and the morning job run again.
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
@@ -300,18 +315,11 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     -0.106 within-season over 2018-2026, 9 of 9 seasons, and the season so far above; year over year nothing is
     gained and the registered guard holds.
   - **The question put to the owner**, through the question tool, once the write-up was done: adopt and publish
-    the two inputs, or leave them out.  Until he answers nothing is adopted, published or pushed, and
-    `config.yaml` and `settings.py` are untouched.
-  - **If he says adopt**, the work is about an hour and is his word for the publish too only if his answer says
-    so: follow `switch143.py` and `copy143.sh` of `scratch/2026-11-19_box_adj_reads/`; set
-    `matchup_defence_few_possessions: padded` in `config.yaml` so the morning job pads the season in progress; move
-    `settings.py`'s PRODUCT defaults to the line `wing149_line`, the list
-    `context_types_no_age_team_zones_defence_only_matchups_centred`, the early-column sums `wing149_so_far`, the
-    folds `wing149_early,wing149_within` and the tenth folds `wing149_k10`; `INC_NAME` in
-    `scripts/experiment_chain.sh`; keep today's published rows for every season before 2017-18 (the note "What
-    'untouched' covers" below); refit the Power table's weights (check 166); the whole test suite; no edit under
-    `src/` or `scripts/` between 5:50 and 7:30 AM.  The Changelog row is his wording.  The stopped build
-    `product147b` predates the repair and is not used.
+    the two inputs, or leave them out.  **His answer, 2026-12-09 between 2:54 and 3:38 PM: "Adopt and publish
+    (Recommended)"**, the option that read "The site shows the new ratings and WOSA from 2017-18 on, and each
+    morning's update rates 2026-27 with the two inputs.  Seasons before 2017-18 keep today's numbers.  The Changelog
+    wording stays yours."  Done as the list at the top of this section says.  The stopped build `product147b`
+    predates the repair and is not used.
   - **Proposed and not run**: harder cover alone in Box Adj; the two inputs in both places; a box-score prior that
     can read a recent-only input; the six hustle inputs screened as Box Adj inputs; Box Adj's line refit beside the
     changed prior.  An option's time estimate is a duration, never a clock time: he answered a "tonight, done by
@@ -325,13 +333,16 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     Step 4 fits a season's multipliers on its eight nearest fold seasons, so in the test setting rated 2013-2017 and
     in the product setting rated 2014-2017 read folds of 2018 on, which hold the two inputs, and can still move a
     little.  The gate measures it.  The owner was told "they equal today's ratings exactly": the comparison of
-    leaders and any adoption keep today's published tables for the seasons before 2018.  A later full rebuild gives
-    the same only once step 4 reads, for a rated season without the inputs, the incumbent's folds; that change to
-    `openrapm shrink` and `openrapm build` is not made and is adoption's work.
-  - **Before any verdict**: compare every season's top-rated player and WOSA leader of the product tables with the
-    published ones (after `scratch/2026-11-19_box_adj_reads/leaders143.py`) and record it under the experiment.  An
-    adoption would follow `switch143.py` and `copy143.sh` of that folder.  A season in progress needs the matchup
-    files each morning, which the morning job already fetches (`openrapm data matchup-games`).
+    leaders kept, and the adoption of 2026-12-09 keeps, the published rows of the seasons before 2018
+    (`copy149.py`).  A later full rebuild gives the same only once step 4 reads, for a rated season without the
+    inputs, the incumbent's folds; that change to `openrapm shrink` and `openrapm build` is NOT made, so a full build
+    that writes `product` moves 2014 to 2017 by up to 0.013 unless their rows are held again ("What ships", the
+    paragraph under the table).
+  - **Before the verdict** every season's top-rated player and WOSA leader of the product tables were compared with
+    the published ones (`leaders149.py`, recorded under the experiment): the same player in all 31 seasons.  A
+    season in progress needs the matchup files each morning, which the morning job fetches (`openrapm data
+    matchup-games`); a game the league has not posted a file for is left out of the two inputs and asked for again
+    the next morning.
   - **The result's scripts**, all in `scratch/2026-12-08_wing_defense/`: `read147.py` applies the registered rule
     to check 151's files; `leaders147.py` gives every season's top-rated player, the 2026 top 20 and the moves
     (`outputs/csv/leaders147.csv`, `moves147.csv`, `defense_moves147_2026.csv`); `weights147.py` the built weights,
@@ -844,11 +855,11 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
     checkout holds `scripts/daily_update.sh` with Windows line endings, which bash will not run; the main folder's
     copy is sound only because git has not rewritten it.  One line in a `.gitattributes`, `*.sh text eol=lf`, closes
     it.
-15. **The wing defense study's two inputs** (the section at the top): he chose Box Adj with the repair on
-    2026-12-09, its test build passed every registered reading (experiment 149), the full build he asked for ran
-    10:14 AM to 2:02 PM and changes no season's top-rated player or WOSA leader, and the season so far reads better
-    with the inputs.  Still his: the adopt-or-not verdict, asked through the question tool on 2026-12-09, and the
-    open question about how opponents' threes are priced on defense.
+15. **The wing defense study's two inputs** (the section at the top): adopted by him and published on 2026-12-09
+    (site 40a2e2f).  Still his: a Changelog row in his words; the push of the code and the notes to GitHub's main;
+    whether to refit the Power page's weights on the new ratings, which first needs seven season-so-far fold sets
+    built for them, about an hour; the open question about how opponents' threes are priced on defense; the big
+    men's under-rating, about 0.5 on held-back games, which this change does not address.
 
 ## What ships
 
@@ -1018,7 +1029,10 @@ The site is `docs/`, served from `main`.  Nothing is pushed without the owner's 
 9. Python's `urllib.robotparser` matches a crawler's name anywhere inside a longer one, so it reads LinkedInBot as the
    AI crawler "nbot" and bars it; crawlers match the whole name (RFC 9309), and `tests/test_site_pages.py` reads the
    file that way.
-10. More in DECISIONS.md, "The measurement traps".
+10. A config file without `matchup_defence_few_possessions: padded` makes Box Adj's two matchup inputs as counted,
+    not padded as the shipped line was fitted, and says nothing: the side configs under `scratch/` written before
+    2026-12-09 lack the key.  `tests/test_settings.py` pins it in `config.yaml` alone.
+11. More in DECISIONS.md, "The measurement traps".
 
 ## Verify you are where this file says
 

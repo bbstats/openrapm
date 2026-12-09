@@ -18430,3 +18430,32 @@ joined multipliers (`openrapm errors --seasons 2018-2026`; the file before kept 
 before 2018 touched.  The Power table's weights are not refitted, as at experiments 143 and 146: check 166 still
 names `fade141`'s seven season-so-far fold sets, deleted on 2026-11-16, and the new build has three of the seven
 (`wing149_cut10`, `25`, `50`); a refit has been the owner's call since experiment 146.
+
+**The checks, before anything left the machine.**  `check149_defaults.sh`: the season in progress and 2023-24, each
+built alone on the shipped settings with no flag (`openrapm build --seasons S --name check149_S`), are the full
+build's rows of that season in the four tables and the two csv files, largest difference 0.0e+00 (log
+`outputs/wing149/check149_defaults.log`); 2027's build held its prior scales at 0.770 / 0.812 from the joined step-3
+table and counted the early columns at 0.630 of their weights, 27.7% of the season played.  Then the morning job as a
+dry run (`PUBLISH=0 bash scripts/daily_update.sh`, 4:11 to 4:29 PM): "built, not published", no note.  It fetched two
+matchup files the league had posted since the morning, so 341 of 342 games of 2026-27 have one (0022600189 still not
+processed), and 2026-27's rows moved from the full build's by 0.066 at most on defense, Zach Edey, 20 players by 0.01
+or more.  In the six published files the rows of 2018 to 2026 were still the full build's and the rows before 2018
+the published ones; the job writes the two csv files again, the same numbers to 4e-15.  The dry run's ratings file
+for the site against the one the site showed (`site_check149.py`): the 9,196 rows of seasons before 2018 every one as
+before; every row's offense, defense and total the published table's to the second decimal; Camara's 2025-26 defense
+0.60 before and 1.17 now, Clingan's 3.55 and 3.12, Wembanyama's total 9.70 and 9.42.  The Detail file's rows of
+seasons before 2018 are the site's, Camara's 2025-26 defense in it reads Box score 0.25 to 0.95 and Box Adj -0.05 to
+-0.06, and none of the site's files has a missing number.
+
+**Published 2026-12-09, site commit 40a2e2f** ("Daily update: 2027 through the games of 2026-12-08"), by the morning
+job run by hand on the owner's word (`bash scripts/daily_update.sh`, 4:30 to 4:45 PM; `outputs/daily/last.txt`
+"2026-12-09 published 40a2e2f"; main went from 39cdfb0, the morning's publish, to it).  The commit's ratings file
+passes `site_check149.py` as the dry run's did, and at 4:46 PM openrapm.com served it byte for byte, with the Detail
+file, the ratings list, the Power file, the Bias file and 2025-26's similar players.  The Similarity lists were made
+again by the job, 3,640 player-seasons of their pool carrying other ratings than the published ones.  The Bias page's
+held-back leans still say "build rd143": that file is a read of 2026-11-24 and was not made again.  **Not done, the
+owner's:** the push of the code branch to GitHub's main (the site's data is on main; the code and the notes that made
+it are on `bugfix-pass-2026-10-22`); a Changelog row, his wording; a refit of the Power table's weights.  **Left:**
+the noise control `noise_wing149`, started 4:46 PM as one process below normal priority
+(`scratch/2026-12-08_wing_defense/noise_wing149.sh`, log `outputs/noise_wing149_chain.log`), and the chain's
+incumbent switched to `wing149` when it ends.
