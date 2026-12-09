@@ -150,6 +150,16 @@ def read(seasons) -> int:
         for k, name in enumerate(INPUTS, 1):
             record[f"scale free, {SHORT[name]}"] = free[k]
             record[f"scale free in standard errors, {SHORT[name]}"] = free[k] / free_se[k]
+        # added after the first numbers were read: the same with every one of the 18 inputs beside the prediction
+        # as a straight line, so an input cannot stand in for height, steals or any other column the booster holds
+        others = some[eighteen].to_numpy(float)
+        filled = np.where(np.isfinite(others), others, np.nanmean(others, axis=0))
+        beside = np.column_stack([design, fits[("every row", "18 inputs")][0], filled])
+        beside = beside[:, np.r_[True, beside[:, 1:].std(axis=0) > 0]]
+        full, full_se = clustered(beside, y, w, who)
+        for k, name in enumerate(INPUTS, 1):
+            record[f"beside every input, {SHORT[name]}"] = full[k]
+            record[f"beside every input in standard errors, {SHORT[name]}"] = full[k] / full_se[k]
         # 2. the booster's out-of-player squared error on the same rows
         errors = {key: (y - answer) ** 2 for key, (answer, _) in fits.items()}
         for where in ("every row", "rows with the inputs"):

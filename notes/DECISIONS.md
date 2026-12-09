@@ -17636,3 +17636,178 @@ reads, on the training rows that hold the two inputs (a row with a season of 201
 If the label carries an input and the booster still leaves it out, the prior could be made to read it by a change
 of its model, which is a proposal and not tonight's work.  If the label does not carry it, the prior is the wrong
 place whatever its settings, since what it learns from cannot see the input.
+
+**Result** (2026-12-08, the driver finished 10:31 PM; `outputs/prior148/driver.log`, `compare.log`, `lean.log`,
+`read148.py`, `outputs/csv/read148_*.csv`).  **The box-score prior is the wrong place for the two inputs as it is
+built: the prior arm does what its shuffled copies do, and the Box Adj arm beats it head to head by 0.101 at 4.4
+standard errors, in 8 of the 9 seasons.**  Nothing adopted, published or pushed; the verdict is the owner's.
+
+*Before the arms, as run.*  The side panels' check passed with three notes: the shipped panels' eight
+`MATCHUP_GAME_INPUTS` are all missing (the shipped season panel was written at 6:04 AM while the matchup files
+were lost, the shipped season-so-far panel is of 2026-11-17), so those eight were compared with nothing; the
+season-so-far panel's score-state columns differ on 6,171 rows that all have 0 possessions, a fill value; and one
+2018 defender of the matchup files, 203912, is not a rated player.  The first preflight passed on numbers: 2019 rated
+alone under the side config on the shipped lists is `rd143`'s step-3 rows, 530 rows, 26 columns, largest gap 0.0 (the
+comparison first stopped on the one text column, where one name is missing on both sides; it now judges numbers and
+reports text).  **The second registered preflight, 2019's folds under the side config, was not run**: the
+season-so-far side panel equal to the shipped one on every older column covers the part-season path, and `openrapm
+folds` rebuilt every season of each arm from all games and found the arm's own table before cutting a fold.
+
+*The readings.*  Within-season is check 151 at the shipped stage over every stint, 2018-2026, the arm's error less
+today's; year over year is check 63 on the 16 readings whose predicting ratings are of 2018 on, with the standard
+error over the 9 scored seasons; the leans are on the defense target, today's 0.162 for harder cover and 0.190 for
+turnovers forced; regulars are the 3,324 player-seasons of 2018-2026 with 1,000 or more defensive possessions.
+
+| Reading | Box Adj arm `wing147b` | Prior arm `prior148` | Prior arm's control `prior148p` | Noise control |
+|---|---|---|---|---|
+| Within-season, mean change | -0.1084 | -0.0074 | -0.0033 | +0.0024 |
+| its standard error | 0.0247 | 0.0065 | 0.0061 | 0.0243 |
+| in standard errors | -4.39 | -1.13 | -0.53 | +0.10 |
+| seasons better, of 9 | 8 | 5 | 5 | 4 |
+| Within-season, the DNP team-games' stints | -0.0993 | -0.0035 | -0.0012 | -0.0015 |
+| Within-season at step 3 | -0.1456 | -0.0142 | -0.0101 | +0.0057 |
+| Year over year, team-game | +0.0378 | +0.0021 | -0.0005 | -0.0249 |
+| in standard errors | 1.79 | 0.15 | -0.12 | -2.86 |
+| readings better, of 16 | 6 | 8 | 8 | 11 |
+| Year over year, stint | -0.0280 | +0.0025 | +0.0051 | -0.0407 |
+| in standard errors | -0.59 | 0.17 | 0.44 | -3.56 |
+| Year over year, team-game, matched width | +0.0463 | +0.0075 | +0.0055 | |
+| Lean of harder cover | 0.020 | 0.151 | 0.154 | |
+| Lean of turnovers forced | 0.094 | 0.185 | 0.191 | |
+| Regulars: median move on defense | 0.092 | 0.019 | 0.019 | |
+| largest | 0.616 | 0.147 | 0.153 | |
+| moved 0.1 or more | 1,507 | 15 | 13 | |
+| a regular's move per standard deviation of harder cover | +0.107 | +0.010 | +0.007 | |
+| per standard deviation of turnovers forced | +0.060 | +0.001 | -0.004 | |
+
+By season, the shipped stage, each arm less today's, then the head to head:
+
+| Season | Box Adj arm | Prior arm | Its control | Prior arm less its control | Prior arm less Box Adj arm |
+|---|---|---|---|---|---|
+| 2017-18 | -0.1366 | -0.0093 | +0.0031 | -0.0124 | +0.1273 |
+| 2018-19 | -0.1657 | -0.0344 | -0.0204 | -0.0141 | +0.1313 |
+| 2019-20 | -0.0566 | +0.0152 | +0.0255 | -0.0103 | +0.0718 |
+| 2020-21 | -0.1502 | +0.0135 | +0.0147 | -0.0011 | +0.1637 |
+| 2021-22 | -0.0573 | +0.0114 | +0.0098 | +0.0015 | +0.0686 |
+| 2022-23 | -0.2398 | -0.0319 | -0.0246 | -0.0073 | +0.2079 |
+| 2023-24 | -0.0999 | -0.0120 | -0.0109 | -0.0011 | +0.0879 |
+| 2024-25 | -0.0826 | +0.0049 | -0.0001 | +0.0050 | +0.0875 |
+| 2025-26 | +0.0131 | -0.0237 | -0.0264 | +0.0027 | -0.0369 |
+
+1. *Against today's.*  The prior arm reads -0.0074 at 1.13 standard errors, 5 of 9 seasons: it does not pass what
+   the Box Adj arm passed (2 standard errors, 7 seasons).
+2. *Against its control.*  -0.0041, standard error 0.0023, 1.76 standard errors, 6 of 9 seasons: under the registered
+   2, so by the registered line **the prior does not read the inputs**.  The control did not cost what experiment
+   120's extra column did: two more columns read -0.0033, not +0.022.  What the prior arm does to players is what two
+   more columns do: its move on defense and its control's correlate at +0.945 among the regulars, and the 2026 top 20
+   moves the same way in both (Wembanyama's total 9.46 to 9.58 in each).  The arm's move less its control's has a
+   standard deviation of 0.010 and a largest of 0.056; it does run the right way, with the Box Adj arm's move at
+   +0.51, at +0.002 per standard deviation of harder cover and +0.005 of turnovers forced against the Box Adj arm's
+   +0.107 and +0.060.
+3. *Head to head.*  The prior arm's error less the Box Adj arm's is +0.1010, standard error 0.0230, 4.38 standard
+   errors, the Box Adj arm better in 8 of 9 seasons (2025-26 is the one, the season where the Box Adj arm itself
+   reads +0.013); with the control's change taken off the prior arm, +0.1043 at 4.43.  On the DNP team-games' stints
+   +0.0959 at 2.38; at step 3 +0.1315 at 5.81, 9 of 9.  **Box Adj is the better place.**
+4. *Year over year.*  The prior arm moves nothing, +0.0021 and +0.0025; the guard holds with nothing to guard.
+5. *The stoppers' lean* stays: harder cover 0.162 to 0.151 with the control at 0.154, turnovers forced 0.190 to 0.185
+   with the control at 0.191, where the Box Adj arm takes them to 0.020 and 0.094.
+6. *The names.*  The same 20 players are the 2026 top 20 in every arm.  The prior arm's largest moves on defense in
+   2026 are Andrew Wiggins +0.09 and Jonas Valančiūnas -0.08; the Box Adj arm's are Toumani Camara +0.58 and Donovan
+   Clingan -0.47.  The two arms' moves correlate at +0.21, and the Box Adj arm's with the control's at +0.04.
+   Seasons before 2018 are today's in both arms: identical through 2012, the largest within-season change of a
+   season of 2013-2017 is 0.0055 in the prior arm and 0.0049 in the Box Adj arm, through step 4.
+
+*Why, from the built boosters* (`importance148.py`, the defensive booster on every training player and its ten
+bags, each rated season 2018-2026; `outputs/csv/importance148_all.csv`).  Share of the boosters' gain, mean over the
+nine seasons:
+
+| Column | Share of gain | Share of splits | Place of 22 |
+|---|---|---|---|
+| steals_plus_blocks_per100 | 34.8% | 15.5% | 1.0 |
+| blocks_per100 | 11.3% | 7.5% | 2.2 |
+| steals_per100 | 10.2% | 9.3% | 2.8 |
+| games_started_share | 8.9% | 10.2% | 4.0 |
+| shots_per100 | 7.3% | 10.1% | 5.1 |
+| def_rebounds_per100 | 5.6% | 6.6% | 6.4 |
+| team_possession_share | 4.8% | 8.5% | 7.0 |
+| used_possessions_per100 | 4.8% | 7.7% | 7.4 |
+| height_in | 3.3% | 3.6% | 9.0 |
+| points_per100 | 2.3% | 4.4% | 10.1 |
+| weight_lb | 1.7% | 2.9% | 11.2 |
+| deflections_vs_league_avg | 1.4% | 2.6% | 11.9 |
+| row_possessions | 1.2% | 3.4% | 12.8 |
+| true_shooting_pct | 0.5% | 1.6% | 15.0 |
+| loose_balls_recovered_vs_league_avg | 0.5% | 1.3% | 15.3 |
+| contested_twos_vs_league_avg | 0.35% | 1.0% | 16.9 |
+| def_box_outs_vs_league_avg | 0.34% | 1.1% | 16.9 |
+| charges_drawn_vs_league_avg | 0.33% | 1.2% | 17.2 |
+| matchup_turnovers_forced_per100 | 0.30% | 0.8% | 17.8 |
+| attackers_guarded_self_creation_over_faced_per100 | 0.10% | 0.4% | 20.1 |
+| contested_threes_vs_league_avg | 0.05% | 0.2% | 20.8 |
+| row_seasons | 0.03% | 0.2% | 22.0 |
+
+The control's shuffled copies get 0.03% and 0.01%, so the booster does tell the real inputs from noise, ten to
+one, and gives both next to nothing.  Every column that exists only in recent seasons sits low: the six hustle
+inputs, present from 2016, hold 0.05% to 1.4%.  The training rows did carry the two inputs wherever a season of
+2018 on is in the row (rated 2023: all 6,409 chunk rows of seasons of 2018 on and all 1,133 that span 2018, none of
+the 23,433 before; 1,292 of 2,755 career rows; every part-season row of 2018 on), which is a quarter of the rows.
+
+*The follow-up read* (`probe148.py`, `outputs/prior148/probe_read.log`, `outputs/csv/probe148.csv`; rated 2019,
+2022 and 2025, whose training rows mostly overlap, so they are one finding seen three times and not three).  **The
+registration misdescribed the label twice.**  It is the career label, the shipped `row_labels`: every row of a
+player carries his RAPM on defense over every season the test rule allows, the row's own seasons included, not the
+seasons outside the row's own (that is experiment 79's "outside", not shipped; all 2,502 players of rated 2022 have
+one label on every row).  And it is points allowed, so better defense is below 0, and the registered "2 standard
+errors or more above 0" reads as 2 or more in the direction of better defense; the slopes below are written with
+better defense as positive.  One booster per fold was fitted, without the ten bags.  About 17,600 of 69,000 training
+rows hold the inputs, 37% of the row weight.
+
+| Rated season | Input | Registered: label less prediction | in standard errors | Added: prediction's scale free | in standard errors | Added: every one of the 18 inputs beside | in standard errors |
+|---|---|---|---|---|---|---|---|
+| 2019 | harder cover | 0.215 | 3.6 | 0.192 | 3.3 | 0.240 | 3.4 |
+| 2022 | harder cover | 0.142 | 2.6 | 0.117 | 2.2 | 0.122 | 1.9 |
+| 2025 | harder cover | 0.153 | 2.7 | 0.120 | 2.1 | 0.128 | 2.0 |
+| 2019 | turnovers forced | 0.272 | 4.5 | 0.147 | 2.5 | 0.127 | 1.7 |
+| 2022 | turnovers forced | 0.245 | 3.8 | 0.078 | 1.2 | 0.055 | 0.8 |
+| 2025 | turnovers forced | 0.189 | 3.1 | 0.020 | 0.3 | 0.019 | 0.3 |
+
+1. **The label carries both inputs in the registered form**, and harder cover in every form: a row one standard
+   deviation harder in cover has a label 0.12 to 0.24 better than the box score says, about the size of the study's
+   held-back lean (0.16) and of the Box Adj arm's move (0.11).  The out-of-player prediction is 1.6 times too narrow
+   (the label moves 1.59 to 1.66 per point of prediction), so an input that goes with good defense reads above 0 in
+   the registered form whether or not it adds anything; the two added forms, written after the registered numbers
+   were seen, take that away.  **Turnovers forced does not survive them**: 0.02 to 0.15 with the scale free, 0.02 to
+   0.13 with the 18 inputs beside it, 0.3 to 2.5 standard errors.  The label is a career number with the row's own
+   seasons in it, so this is not a reading of what carries from one season to the next: it says a player who takes
+   the harder cover has a better career RAPM than his box score predicts, and that turnovers forced on his own man
+   adds little to steals and deflections there.  It sits beside experiment 147's rough split, which put the softer
+   year-over-year team-game reading with turnovers forced, and does not settle it.
+2. **The booster cannot use what the label carries.**  With 20 inputs its out-of-player squared error on those rows
+   falls 0.016 to 0.023 of about 2.1 (2.9 to 3.8 clustered standard errors) fitted on every row, and 0.015 to 0.033
+   fitted on those rows alone, where turnovers forced takes 3.6% to 8.3% of the gain and harder cover 0.3% to 1.4%.
+   So it reads a little, and the input the label vouches for most gets least: a quarter of the rows hold it, a leaf
+   needs 2,500 rows, a tree is shown 8 of 22 columns, and 130 trees at a learning rate of 0.009 keep a small share of
+   any weak column.
+
+So the registered reading is the first of its two: the label carries an input and the booster leaves it out.  A
+box-score prior that reads harder cover needs a change of its model, for example a straight line fitted on the rows
+of 2018 on to what the booster leaves of the label; that is a proposal, not run.
+
+**Also found: the padding of the two inputs is wrong for a player with few possessions, in both arms.**
+`matchups._bin_targets` pads a player toward the average of his group by matchup possessions, and the smallest
+group's average is a handful of plays, with nothing pulling it toward the league as `box_rates` has had since
+experiment 127.  In 2018-19 the 17 players with 20 or fewer defensive possessions sit at +4.7 turnovers forced per
+100 (spread 0.07 among them) where a regular's standard deviation is 0.44; the group's value is +0.36 to +1.54 in
+seven of the other eight seasons and -0.29 in 2024-25.  In the Box Adj arm the 124 player-seasons of 2018-2026 with
+20 or fewer defensive possessions rise 0.32 on defense on average, the largest Tahjere McCall's +2.11 on 19
+possessions in 2018-19, and 45 of the 443 with under 100 rise 0.5 or more.  The tests barely see it, since those players hardly play; a table
+for the site would show it.  It wants a repair before any full build of either arm: the group's target padded
+toward the season's, or the season's alone for a number that is already measured against expectation.  Players of
+100 to 999 defensive possessions also sit about +0.3 above the regulars on turnovers forced in most seasons, which
+is not explained here.
+
+**What is the owner's.**  Where the two inputs go, and whether the Box Adj arm's full build (`build147b.sh`, stopped
+at 8:51 PM, resumes from its markers) goes on after the padding repair.  Proposed and not run: the padding repair;
+harder cover alone in Box Adj, which experiment 147's rough split points to and the follow-up read leans toward
+without settling; a box-score prior that can read a recent-only input; and the six hustle inputs, which sit in the same booster at 0.05%
+to 1.4% of its gain, screened as Box Adj inputs.
