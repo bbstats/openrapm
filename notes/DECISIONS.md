@@ -18278,7 +18278,7 @@ part 0.40 to 0.28 and `box_adj_def` -0.05 to -0.06.  The ridge's prior scale on 
 in each season from 2017-18 on, 0.836 to 0.809 in 2025-26.  Step 4, fitted on held-back games, keeps a little more
 of the wider prior and leans a little less on the games' part within a team: in 2025-26 the prior's multiplier goes
 0.727 to 0.730, the within-team one 0.745 to 0.753, and the within-team multiplier of the games' part 1.160 to
-1.119; the same directions in every season from 2018-19 on but the team multiplier of 2020-21, 0.741 to 0.740.  The offense
+1.119; the same directions in every season from 2017-18 on but the team multiplier of 2020-21, 0.741 to 0.740.  The offense
 multipliers move 0.002 at most.
 
 **Reading 4, the players who barely played: none moves 0.5.**  Of the 518 player-seasons under 100 defensive
@@ -18303,5 +18303,70 @@ to 3.33 and Avdija 3.42 to 3.27; Caruso is the one move of 0.5 or more.  Its lar
 
 **Where it stands.**  The published setting gives what the test tables gave: the same size, the same players, no
 leader changed, nobody who barely played moved, and the seasons before 2017-18 untouched.  It adds no evidence of
-accuracy; that is still the within-season test's 0.106 over 2018-2026 and nothing year over year.  Not yet read:
-the season so far, registered above and running.
+accuracy; that is still the within-season test's 0.106 over 2018-2026 and nothing year over year.  The season so
+far, registered above, is the next section.
+
+### Result of the season so far (2026-12-09, 2:12 to 2:38 PM, one process below normal priority): lower than today's at every share, by more than for whole seasons
+
+**The check on today's arm, first.**  `early149_same.py` as first written compared whole files and said DIFFERENT at
+all three shares: a false alarm.  A players file written today holds twelve columns the December 2 files do not hold
+the same way, and the published build reads none of them: four only today's file has (the two matchup inputs and
+their shuffled copies, in the season panel since experiment 148), and experiment 120's eight matchup columns
+(`features.MATCHUP_GAME_INPUTS`), missing in every row of the side checkout's files and filled in today's.  The
+helper now names both kinds, fails if the published box-score prior's list or the published Box Adj list reads one,
+and compares the rest: 9 folds at each share, largest difference 0.0 in a compared column, the held-back games'
+files the same.  The rebuilt arm's error is the December 2 arm's in every season at every share (largest difference
+0.0), so today's side of the comparison is the published method.
+
+**The reading: lower at every share.**  The two inputs' error less today's, the shipped stage on every stint,
+2018-2026, one fold a season; below 0 is better:
+
+| share of the season played | today's error | the two inputs' | change | standard error | in standard errors | seasons better | seasons worse |
+|---|---|---|---|---|---|---|---|
+| 10% | 3951.518 | 3951.268 | -0.250 | 0.047 | -5.28 | 9 | 0 |
+| 25% | 3933.921 | 3933.769 | -0.152 | 0.054 | -2.79 | 8 | 1 |
+| 50% | 3918.551 | 3918.351 | -0.200 | 0.038 | -5.20 | 8 | 1 |
+| whole seasons, the test build | | | -0.106 | 0.020 | -5.17 | 9 | 0 |
+
+| season | 10% | 25% | 50% | whole season |
+|---|---|---|---|---|
+| 2017-18 | -0.152 | -0.038 | -0.190 | -0.142 |
+| 2018-19 | -0.136 | -0.039 | -0.141 | -0.143 |
+| 2019-20 | -0.079 | -0.116 | +0.043 | -0.025 |
+| 2020-21 | -0.309 | -0.054 | -0.285 | -0.140 |
+| 2021-22 | -0.146 | -0.211 | -0.132 | -0.070 |
+| 2022-23 | -0.428 | -0.441 | -0.339 | -0.206 |
+| 2023-24 | -0.279 | -0.222 | -0.261 | -0.113 |
+| 2024-25 | -0.219 | +0.081 | -0.201 | -0.096 |
+| 2025-26 | -0.498 | -0.325 | -0.294 | -0.016 |
+
+The same comparison on other cuts of it:
+
+| share | stints of the games a regular missed | standard error | seasons better | before the shrink | standard error | seasons better |
+|---|---|---|---|---|---|---|
+| 10% | -0.211 | 0.053 | 9 of 9 | -0.404 | 0.071 | 9 of 9 |
+| 25% | -0.143 | 0.058 | 7 of 9 | -0.221 | 0.080 | 8 of 9 |
+| 50% | -0.151 | 0.041 | 8 of 9 | -0.283 | 0.058 | 8 of 9 |
+
+The standard error that allows for neighboring seasons moving together is 0.049, 0.054 and 0.039, so the three
+readings stay at 5.1, 2.8 and 5.2 standard errors.
+
+**Beside it, over the same nine seasons** (experiment 146's score files, `outputs/csv/wowy_early_cutNN_seasons.csv`):
+a rebuild with nothing changed reads -0.006 at 10% (standard error 0.017, 4 of 9 seasons) and -0.023 at 25% (0.034,
+7 of 9); none was built at 50%.  The published early-season fix of December 2 read -0.410, -0.309 and -0.171 at the
+three shares against the method before it.  So the two inputs' gain early in a season is 6 to 40 times what a
+rebuild moves, and beside the fix that was published for the early season it is 0.250 against 0.410, 0.152
+against 0.309 and 0.200 against 0.171.
+
+**As registered.**  The error is lower than today's at every share, so the inputs do no harm that early, and no
+share reads as a reason to hold the season in progress back from an adoption.  The size and the counts are what is
+told: 0.250, 0.152 and 0.200 lower, in 9, 8 and 8 of 9 seasons, against 0.106 for whole seasons.  The two seasons
+that read worse are 2024-25 at 25%, by 0.081, and 2019-20 at 50%, by 0.043; each is better at the other two shares.
+Nine seasons and one fold each is a thin reading, and that the gain is larger early than late is not claimed: the
+three shares share their seasons and their standard errors overlap.  Why it would be larger is plain enough, a
+defender's matchups say who he is before the games' part can, but nothing here tests that.
+
+**Where experiment 149 stands.**  Every reading registered for the full build holds, and the one thing an adoption
+changes that had not been tested, the season in progress, reads better with the inputs than without.  Not tested and
+not testable from a finished table: the full build itself against held-back games; its accuracy is the test
+build's.  Nothing is adopted or published; the verdict is the owner's.
