@@ -17982,11 +17982,10 @@ all run under the side config).  Of the 6,320 fold-player rows of 2018-2026 with
 the fit games, Box Adj's part on defense is 0.5 or more from today's in 1,786 before the repair and in 11 repaired.
 The 11 are four players: Lawson Lovering in two folds of 2025-26 (34 fit possessions; +1.13 and +1.07, where the
 build before the repair had +4.97), Tristan Thompson in six folds of 2022-23 (46 to 62; +0.52 to +0.63), Meyers
-Leonard in two of 2020-21 (41; -0.55, -0.63) and Joe Ingles in one of 2024-25 (79; -0.70).  Each guarded one kind of
-attacker on nearly all of his few possessions; at a pad k of 75 to 110 matchup possessions he keeps 30% to 45% of a
-raw harder cover several times the regulars' spread.  Padded it stays inside the range the regulars' own harder
-cover spans (Dort's 3.39 in 2019-20 is the largest).  In the season table, the shipped stage, none of them moves
-0.5: Lovering, 107 possessions, goes 0.60 to 1.03.
+Leonard in two of 2020-21 (41; -0.55, -0.63) and Joe Ingles in one of 2024-25 (79; -0.70).  At a pad k of 75 to
+110 matchup possessions a player of 40 to 80 keeps a third to a half of his harder cover as counted, and Lovering's
+is large on any count: 2.70 over his whole season of 107 possessions, 3.3 times the regulars' standard deviation.
+In the season table, the shipped stage, none of the four moves 0.5: Lovering goes 0.60 to 1.03.
 
 **Reading 2, the ratings of players who barely played: the rule holds, none moves 0.5 or more.**  The move on
 defense against today's, every player-season of 2018-2026:
@@ -18064,8 +18063,9 @@ deviation higher in the trait, positive meaning better than rated:
 | turnovers forced, perimeter defenders | 0.223 | 0.068 | 0.137 | 0.071 | 0.156 | 0.071 |
 
 Harder cover's under-rating is gone in both builds.  Turnovers forced keeps 0.117 where the build before the repair
-kept 0.094: the line's weight on it is a fifth smaller on the padded input (-0.399 against -0.497), since the bins'
-raw averages, which the repair pads, had put the players of 21 to 999 possessions above the regulars.
+kept 0.094: the line's weight on it is a fifth smaller on the padded input (-0.399 against -0.497).  A likely
+reason, not tested: the bins' averages as counted put the players of 21 to 999 possessions above the regulars, and
+the line as counted read that as well as the player's own number.
 
 The regulars of 2018-2026, 3,324 player-seasons of 1,000 or more defensive possessions, the move on defense:
 
@@ -18080,7 +18080,7 @@ regular's harder cover moved in 2018-19 (reading 1) is at most 0.10 on any regul
 move against today's is 0.045.
 
 2025-26's top 20 are the same 20 players in all three tables, the first seven in today's order, and nobody's total
-moves 0.5: the largest are Clingan -0.44, Queta -0.36, Wembanyama -0.33, Ausar Thompson +0.31, Jokić -0.28.  One
+moves 0.5: the largest are Clingan -0.44, Queta -0.36, Wembanyama -0.34, Ausar Thompson +0.31, Jokić -0.28.  One
 season's top-rated player changes, 2019-20, Harden 7.69 over Antetokounmpo 7.52, as before the repair.  2025-26's
 largest moves on defense, repaired, with the build before the repair after the slash: Camara +0.55 / +0.58, Castle
 +0.53 / +0.52, Dort +0.51 / +0.51, Strus +0.49 / +0.53, Wells +0.49 / +0.49, Cain +0.42 / +0.44, McDaniels +0.40 /
