@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## IN PROGRESS 2026-12-09: experiment 149's full build `product149`, at the owner's word ("Run the full build (Recommended)"), started 10:14 AM as one low-priority process, about 5 hours; the test build `wing149` passed every registered reading; adoption, publishing and any push are his (branch `bugfix-pass-2026-10-22`, nothing pushed)
+## WAITING ON THE OWNER 2026-12-09: adopt or leave out the two wing-defense inputs in Box Adj (experiment 149); the full build `product149` ran 10:14 AM to 2:02 PM at his word, every registered reading holds, no season's top-rated player or WOSA leader changes, and the season so far reads better with the inputs; nothing is adopted, published or pushed (branch `bugfix-pass-2026-10-22`)
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
@@ -247,35 +247,55 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     study's held-back leans: harder cover 0.162 today, 0.016 repaired; turnovers forced 0.190 today, 0.117 repaired
     against 0.094 before the repair, a steady 0.02 more left in 9 of 9 seasons, not explained (the line's weight on
     turnovers forced is a fifth smaller on the padded input).
-  - **The full build, running since 10:14 AM on 2026-12-09** (the owner, about 9:55 AM, through the question tool:
-    "Run the full build (Recommended)", the option that read "One low-priority run on your machine, about 5 hours.
-    Nothing is published or adopted.  Afterward you get every season's top-rated player and WOSA leader beside the
-    published ones, and the adopt-or-not call is yours.").  `scratch/2026-12-08_wing_defense/product149.sh`, one
-    process below normal priority, every command that makes the two inputs under the side config; log
-    `outputs/wing149/product149.log`, markers in `outputs/wing149/done/`.  Its steps: pre-checks, about 5 minutes;
-    the early-column sums `wing149_so_far`, 5 to 20 minutes; the tenth folds `wing149_k10`, today's files of
-    1997-2017 copied and the build's own of 2018-2026, about 65 minutes; `openrapm build --name product149`, about 3
-    hours, log `outputs/build_product149.log`; the comparison `leaders149.py` into `outputs/wing149/leaders149.log`,
-    against the published tables as copied at 10:10 AM to `outputs/wing149/published_at_start/`.  The last line of
-    the log is "full build finished", or a line with FAILED.  A stopped run goes on from its last finished step:
-    `nohup bash scratch/2026-12-08_wing_defense/product149.sh > /dev/null 2>&1 &`; it starts no step between 2:30
-    and 7:30 AM.  While it runs: no edit under `src/` or `scripts/`, no edit of the driver, no switch, pull or stash.
-    To stop it, stop the bash process and its python child.
-  - **What the full build is not**: a new test of accuracy.  The two tests score the test setting's tables; this
-    build shows the ratings and WOSA that would be published.  Its registered readings are in `DECISIONS.md`, "The
-    full build `product149`": the seasons before 2018 must be the published rows at step 3 and unchanged through
-    2013; every season's top-rated player and WOSA leader; the size of the regulars' move beside the test build's;
-    players under 100 defensive possessions; the 2025-26 and 2026-27 top 20.  Checked before the start: the
-    published ratings of 1997-2026 are the November build's to the last digit, and the published WOSA is what
-    today's code gives from them, so a difference at the end is the two inputs'.
-  - **When it ends**: read `outputs/wing149/leaders149.log`, write the result into `DECISIONS.md`, bring row 149 of
-    `experiments/runs.csv` and sheet row 160 up to date, add the result to the study sheet's tab "Repair, Dec 9" and
-    correct its "Read me" row 30, which still says the full build waits for his word, then put ONE question to the
-    owner through the question tool: adopt or not, with every season's top-rated player and WOSA leader compared.
-    An adoption is his word and would follow `switch143.py` and `copy143.sh` of
-    `scratch/2026-11-19_box_adj_reads/`, set `matchup_defence_few_possessions: padded` in `config.yaml` so the
-    morning job pads the season in progress, and keep today's published rows for the seasons before 2018.  The
-    stopped build `product147b` predates the repair and is not used.
+  - **The full build, done 2:02 PM on 2026-12-09** (the owner, about 9:55 AM, through the question tool: "Run the
+    full build (Recommended)", the option that read "One low-priority run on your machine, about 5 hours.  Nothing
+    is published or adopted.  Afterward you get every season's top-rated player and WOSA leader beside the published
+    ones, and the adopt-or-not call is yours.").  `scratch/2026-12-08_wing_defense/product149.sh`, 10:14 AM to 2:02
+    PM, one process below normal priority, every command that makes the two inputs under the side config; log
+    `outputs/wing149/product149.log`, markers in `outputs/wing149/done/`, no step failed.  Its tables are
+    `outputs/season_ratings_product149{,_step3,_step4,_regular}.parquet`, its folds `wing149_early`,
+    `wing149_within` and `wing149_k10`, its early-column sums `wing149_so_far`, its line `wing149_line`.  The
+    published tables as they stood at 10:10 AM are copied to `outputs/wing149/published_at_start/`; the comparison
+    is `leaders149.py`, `outputs/wing149/leaders149.log` and `outputs/csv/moves149_product.csv`.
+  - **Its result: every registered reading holds** (`DECISIONS.md`, "Result of the full build `product149`").
+    Seasons through 2012-13 are the published rows to the last digit and 2013-14 to 2016-17 move 0.013 at most, at
+    step 4 alone.  The top-rated player and the WOSA leader are the same player in all 31 seasons; the largest
+    moves of a leader are 2025-26's, Wembanyama 9.70 to 9.42 and Jokić's WOSA 14.21 to 13.82.  The 3,321 regulars of
+    2017-18 to 2025-26 move a median 0.096 on defense, 0.587 at most, seven at 0.5 or more, all up (Dort 2019-20,
+    Vince Williams Jr. and Wells 2024-25, Camara and Strus 2025-26, Castle both seasons); offense 0.050 at most;
+    the move correlates 0.969 with the test build's.  None of the 518 player-seasons under 100 defensive
+    possessions moves 0.5, the largest 0.33.  2025-26's top 20: the first nine in order, Ajay Mitchell in for Duren,
+    nobody moves 0.5.  2026-27 so far: the first eight the same players, Caruso and Franz Wagner in for Sharpe and
+    Avdija, Caruso 2.77 to 3.36.  Both inputs count as a player's own numbers (`second_prior.box_score_positions`),
+    so the move shows in the Detail view's Box score column, not in Box Adj.
+  - **The season so far, read 2:12 to 2:38 PM** (`DECISIONS.md`, "The season so far, a reading added before the
+    verdict is asked", registered 2:11 PM, and "Result of the season so far";
+    `scratch/2026-12-08_wing_defense/early149.sh`, logs `outputs/wing149/early149*.log`, folds `wing149_cutNN` and
+    `rd143_cutNN`, scores `outputs/csv/wowy_wing149_cutNN*.csv`).  Each season of 2018-2026 rated from its first
+    10%, 25% and 50% as the site rates a season in progress and scored on the rest, one fold a season, the two
+    inputs less today's: -0.250 with 9 of 9 seasons better, -0.152 with 8 of 9, -0.200 with 8 of 9, against -0.106
+    for whole seasons; a rebuild with nothing changed reads -0.006 and -0.023 at 10% and 25%.  Today's side rebuilt
+    is the December 2 arm's error in every season (`early149_same.py`; a players file written today holds twelve
+    columns the December 2 files do not hold the same way, none read by the published build).  Lower at every
+    share, so nothing argues against rating the season in progress with the inputs; that the gain is larger early
+    than late is not claimed.
+  - **What the full build is not**: a new test of accuracy.  The two tests score the test setting's tables; the
+    full build shows the ratings and WOSA that would be published.  The evidence of accuracy is the test build's
+    -0.106 within-season over 2018-2026, 9 of 9 seasons, and the season so far above; year over year nothing is
+    gained and the registered guard holds.
+  - **The question put to the owner**, through the question tool, once the write-up was done: adopt and publish
+    the two inputs, or leave them out.  Until he answers nothing is adopted, published or pushed, and
+    `config.yaml` and `settings.py` are untouched.
+  - **If he says adopt**, the work is about an hour and is his word for the publish too only if his answer says
+    so: follow `switch143.py` and `copy143.sh` of `scratch/2026-11-19_box_adj_reads/`; set
+    `matchup_defence_few_possessions: padded` in `config.yaml` so the morning job pads the season in progress; move
+    `settings.py`'s PRODUCT defaults to the line `wing149_line`, the list
+    `context_types_no_age_team_zones_defence_only_matchups_centred`, the early-column sums `wing149_so_far`, the
+    folds `wing149_early,wing149_within` and the tenth folds `wing149_k10`; `INC_NAME` in
+    `scripts/experiment_chain.sh`; keep today's published rows for every season before 2017-18 (the note "What
+    'untouched' covers" below); refit the Power table's weights (check 166); the whole test suite; no edit under
+    `src/` or `scripts/` between 5:50 and 7:30 AM.  The Changelog row is his wording.  The stopped build
+    `product147b` predates the repair and is not used.
   - **Proposed and not run**: harder cover alone in Box Adj; the two inputs in both places; a box-score prior that
     can read a recent-only input; the six hustle inputs screened as Box Adj inputs; Box Adj's line refit beside the
     changed prior.  An option's time estimate is a duration, never a clock time: he answered a "tonight, done by
@@ -310,10 +330,13 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `review2/` beside them, their logs `outputs/wing_defense/review/` and `review2/`.  The matchup files of 2018-2026
   are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`), copied for experiment 147 into
   `data/raw/dashboards/matchups/games/`, where the package reads them.
-- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, twelve
-  tabs, the second "Repair, Dec 9" (experiment 149's result, 178 rows, sheetId 149149: `54_sheet_repaired.py`, laid
-  out as the next one is; "Read me" gained row 30 on the repair and row 40 in its table of tabs, and "Two inputs
-  tested" rows 9 and 147 now point at it), the third "Two inputs tested" (written again on 2026-12-08 at 10:45 PM
+- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, thirteen
+  tabs, the second "Full build, Dec 9" (the full build beside the published tables and
+  the season so far, 252 rows, sheetId 149150: `55_sheet_full.py`, rows saved in `full_tab.json`; "Read me" gained
+  row 31 on the full build and row 41 in its table of tabs), the third "Repair, Dec 9" (experiment 149's test
+  build, 178 rows, sheetId 149149: `54_sheet_repaired.py`, laid
+  out as the next one is; "Read me" gained row 30 on the repair and a row in its table of tabs, and "Two inputs
+  tested" rows 9 and 147 now point at it), the fourth "Two inputs tested" (written again on 2026-12-08 at 10:45 PM
   with both arms side by side: `53_sheet_prior.py`,
   147 rows, laid out through `finish` of `52_sheet_rebuild.py`; with `--payload DIR` it writes what the Sheets
   connector is given, the clearing requests, the values in chunks of 50 rows and the formatting requests in chunks of
@@ -806,9 +829,10 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
     copy is sound only because git has not rewritten it.  One line in a `.gitattributes`, `*.sh text eol=lf`, closes
     it.
 15. **The wing defense study's two inputs** (the section at the top): he chose Box Adj with the repair on
-    2026-12-09, its test build passed every registered reading (experiment 149), and he said to run the full build,
-    which started at 10:14 AM.  Still his: the adopt-or-not verdict after it, and the open question about how
-    opponents' threes are priced on defense.
+    2026-12-09, its test build passed every registered reading (experiment 149), the full build he asked for ran
+    10:14 AM to 2:02 PM and changes no season's top-rated player or WOSA leader, and the season so far reads better
+    with the inputs.  Still his: the adopt-or-not verdict, asked through the question tool on 2026-12-09, and the
+    open question about how opponents' threes are priced on defense.
 
 ## What ships
 
