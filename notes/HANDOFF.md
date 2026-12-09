@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## IN PROGRESS 2026-12-09: experiment 149, the wing defense study's two inputs in Box Adj with a player of few matchup possessions padded, at the owner's word ("Box Adj, repaired (Recommended)"); the test build `wing149` started 8:14 AM, one low-priority process; the full build, adoption and any push stay his (branch `bugfix-pass-2026-10-22`, nothing pushed)
+## WAITING ON THE OWNER 2026-12-09: experiment 149, the wing defense study's two inputs in Box Adj with a player of few matchup possessions padded, at the owner's word ("Box Adj, repaired (Recommended)"), passed its test build `wing149` on every registered reading; the full build, adoption and any push are his (branch `bugfix-pass-2026-10-22`, nothing pushed)
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
@@ -192,8 +192,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     `rd143_line` in the prior arm: if the prior reads the inputs, the line refit on the arm's folds is the next
     build, and inputs in both places a third arm, both proposed and not run unasked.
   - **Its result: the box-score prior does not use the two inputs, and Box Adj wins head to head** (`DECISIONS.md`,
-    "Experiment 148", "Result"; rows 148 and 148p of `experiments/runs.csv`, sheet rows 158 and 159; the next
-    experiment number is 149, the next sheet row 160).  Within-season against `rd143`, 2018-2026: the Box Adj arm
+    "Experiment 148", "Result"; rows 148 and 148p of `experiments/runs.csv`, sheet rows 158 and 159).  Within-season against `rd143`, 2018-2026: the Box Adj arm
     `wing147b` -0.108 at 4.39 standard errors, 8 of 9 seasons; the prior arm `prior148` -0.007 at 1.13, 5 of 9; its
     shuffled control `prior148p` -0.003; a rebuild with nothing changed, `noise_rd143`, +0.002.  The prior arm less
     its control is -0.004 at 1.76 standard errors, under the registered 2, so "the prior reads the inputs" is not
@@ -215,7 +214,8 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     group toward the league as `box_rates.bin_targets` has had since experiment 127.  2018-19: the 17 players with
     20 or fewer defensive possessions sit at +4.7 turnovers forced per 100, where a regular's standard deviation is
     0.44.  In the Box Adj arm 45 of the 443 player-seasons under 100 defensive possessions rise 0.5 or more on
-    defense, the largest +2.11.  Not repaired: it is a change under `src/`, proposed and not made.
+    defense, the largest +2.11.  Repaired on 2026-12-09 behind a config key that `config.yaml` does not set (the
+    next bullet); the two arms built on 2026-12-08 hold the flaw.
   - **His answer, 2026-12-09 about 7:50 AM, through the question tool: "Box Adj, repaired (Recommended)".**  That is
     his word for the repair and one low-priority test build, nothing more.  **Experiment 149** (`DECISIONS.md`,
     "Experiment 149", registered 7:58 AM with five readings and the rule).  The repair is in `data/matchups.py`
@@ -226,20 +226,40 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     `by_game`).  Commit 55abf60, four tests, the whole suite passing.  Reading 1, the inputs themselves
     (`inputs149.py`, `outputs/wing149/inputs149.log`): the rule holds in 9 of 9 seasons on both counts; a regular's
     harder cover moves up to 0.37 of his standard deviations in 2018-19, more than the 0.25 expected, worth 0.06 on
-    defense.  **The test build `wing149`** runs from `scratch/2026-12-08_wing_defense/build149.sh` under the side
-    config `config_wing149.yaml` (config.yaml plus the one key), started 2026-12-09 8:14 AM, one process below normal
-    priority, about 2 hours: a preflight with the key unset (2019 rated alone on `wing147_line` must be `wing147b`'s
-    rows), the line `wing149_line` on the padded inputs and its check (`line149_check.py`), 2018-2026 rated with it,
-    the seasons before 2018 today's rows and fold files (`stitch148.py`; `wing147b`'s are today's to 6e-13), its
-    own folds, step 4, the swap step, checks 151, 63 and 66, and `read149.py`, which prints readings 2 to 5.  Log
-    `outputs/wing149/driver.log`, markers `outputs/wing149/done/`; restart with `nohup bash
-    scratch/2026-12-08_wing_defense/build149.sh > /dev/null 2>&1 &`, finished steps are skipped.  The three commands
-    that make the two inputs (`second-prior`, `rate`, `folds`) must run under the side config, or the line fitted on
-    padded inputs is applied to inputs as counted; `read149.py` opens with a check of it.
-  - **Waiting on the owner** (put to him through the question tool at the end of the session, 2026-12-08): where
-    the two inputs go.  Proposed and not run: the padding repair; harder cover alone in Box Adj; the two inputs in
-    both places; a box-score prior that can read a recent-only input; the six hustle inputs screened as Box Adj
-    inputs; Box Adj's line refit beside the changed prior.  The Box Adj full build stays stopped until his word.
+    defense.  **The test build `wing149`** ran from `scratch/2026-12-08_wing_defense/build149.sh` under the side
+    config `config_wing149.yaml` (config.yaml plus the one key), 2026-12-09 8:14 to 9:22 AM, one process below normal
+    priority, no step failed: a preflight with the key unset (2019 rated alone on `wing147_line` is `wing147b`'s
+    rows, largest gap 0), the line `wing149_line` on the padded inputs and its check (`line149_check.py`), 2018-2026
+    rated with it, the seasons before 2018 today's rows and fold files (`stitch148.py`; `wing147b`'s are today's to
+    6e-13), its own folds, step 4, the swap step, checks 151, 63 and 66, and `read149.py`, which prints readings 2 to
+    5.  Log `outputs/wing149/driver.log`, markers `outputs/wing149/done/`.  The three commands that make the two
+    inputs (`second-prior`, `rate`, `folds`) must run under the side config, or the line fitted on padded inputs is
+    applied to inputs as counted; `read149.py` opens with a check of it.
+  - **Its result: every registered reading holds, and the repair neither costs nor adds on the within-season test**
+    (`DECISIONS.md`, "Result of the test build `wing149`"; row 149 of `experiments/runs.csv`, sheet row 160; the
+    next experiment number is 150, the next sheet row 161).  Within-season against `rd143`, 2018-2026: -0.106 at
+    5.17 standard errors, 9 of 9 seasons (`wing147b` -0.108 at 4.39, 8 of 9); the repaired build less the one
+    before +0.003 at 0.37 standard errors, 5 seasons better and 4 worse.  Of the 443 player-seasons under 100
+    defensive possessions, 48 moved 0.5 or more on defense before the repair and none does now, the largest +0.32;
+    McCall of 2018-19 goes from +2.11 to +0.12.  A regular's defense rating is within 0.10 of `wing147b`'s, median
+    0.011; 2026's top 20 are the same 20 players, the first seven in today's order.  Year over year as before the
+    repair: the guard holds (z +1.47 over the 56 readings, +1.70 at matched width) and nothing is gained.  The
+    study's held-back leans: harder cover 0.162 today, 0.016 repaired; turnovers forced 0.190 today, 0.117 repaired
+    against 0.094 before the repair, a steady 0.02 more left in 9 of 9 seasons, not explained (the line's weight on
+    turnovers forced is a fifth smaller on the padded input).
+  - **What a full build needs, none of it run**: the tenth folds of `wing149` for 2018-2026 under the side config
+    (the earlier seasons' are today's `rd143_k10`), the early-column sums again under the side config
+    (`wing147_so_far` read the inputs as counted), `openrapm build` for 1997-2027 at the product setting (about 3
+    hours at one process, about 5 hours in all, overnight), and the comparison of every season's top-rated player
+    and WOSA leader with the published tables.  An adoption would also set `matchup_defence_few_possessions: padded`
+    in `config.yaml`, so the morning job pads the season in progress; the test build says nothing about a season so
+    far.  The stopped build `product147b` predates the repair and would not be used.
+  - **Waiting on the owner** (put to him through the question tool on 2026-12-09, after the result): whether the
+    full build of the repaired Box Adj version runs, about 5 hours overnight, for his adopt-or-not verdict.
+    Proposed and not run: harder cover alone in Box Adj; the two inputs in both places; a box-score prior that can
+    read a recent-only input; the six hustle inputs screened as Box Adj inputs; Box Adj's line refit beside the
+    changed prior.  No full build starts without his word.  An option's time estimate is a duration, never a clock
+    time: he answered a "tonight, done by about 1:00 AM" option at 7:50 AM the next morning.
   - **A side effect to know**: the shipped panels' eight per-game matchup inputs of experiment 120
     (`features.MATCHUP_GAME_INPUTS`) are all missing, since the matchup files were lost on 2026-11-16 and came back
     to `data/raw` on 2026-12-08 after the morning's panel build.  The morning job of 2026-12-09 reads them again for
@@ -270,8 +290,11 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `review2/` beside them, their logs `outputs/wing_defense/review/` and `review2/`.  The matchup files of 2018-2026
   are in `data/matchups_refetch/` (`fetch_driver.py`, `16_after_fetch.py`), copied for experiment 147 into
   `data/raw/dashboards/matchups/games/`, where the package reads them.
-- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, eleven
-  tabs, the second "Two inputs tested" (written again at 10:45 PM with both arms side by side: `53_sheet_prior.py`,
+- **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, twelve
+  tabs, the second "Repair, Dec 9" (experiment 149's result, 178 rows, sheetId 149149: `54_sheet_repaired.py`, laid
+  out as the next one is; "Read me" gained row 30 on the repair and row 40 in its table of tabs, and "Two inputs
+  tested" rows 9 and 147 now point at it), the third "Two inputs tested" (written again on 2026-12-08 at 10:45 PM
+  with both arms side by side: `53_sheet_prior.py`,
   147 rows, laid out through `finish` of `52_sheet_rebuild.py`; with `--payload DIR` it writes what the Sheets
   connector is given, the clearing requests, the values in chunks of 50 rows and the formatting requests in chunks of
   45; a season label goes in with a leading apostrophe, or the connector reads 2000-01 as a date; the "Read me" rows
@@ -762,10 +785,10 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
     checkout holds `scripts/daily_update.sh` with Windows line endings, which bash will not run; the main folder's
     copy is sound only because git has not rewritten it.  One line in a `.gitattributes`, `*.sh text eol=lf`, closes
     it.
-15. **The wing defense study's two inputs, 2026-12-08** (the section at the top): where they go, after experiment
-    148 showed the box-score prior leaves them unused and Box Adj wins head to head; the repair of the padding for
-    players with few matchup possessions before any full build; whether the Box Adj full build `product147b` goes
-    on; and the open question about how opponents' threes are priced on defense.
+15. **The wing defense study's two inputs** (the section at the top): he chose Box Adj with the repair on
+    2026-12-09 and its test build passed every registered reading (experiment 149).  Still his: whether the full
+    build of the repaired version runs, about 5 hours overnight, and after it the adopt-or-not verdict; and the open
+    question about how opponents' threes are priced on defense.
 
 ## What ships
 
