@@ -17616,3 +17616,23 @@ arm and today's is the two inputs' and not the side panel's or the new code's.
 errors or more, in 7 or more of the 9 seasons, and the year-over-year guard holds.  Which place is better is reading
 3 alone.  Nothing is adopted, published or pushed on any of it: the verdict is the owner's, and the report gives him
 both arms side by side with one question.
+
+**A follow-up read, registered 10:02 PM** after the prior arm's own readings were seen (within-season -0.0074
+against the Box Adj arm's -0.1084; the defensive boosters give the two inputs 0.1% and 0.3% of their gain) and
+before any number of its own: why the box-score prior leaves the two inputs unused.  It builds no ratings.
+`probe148.py capture` takes the defensive training rows of a rated season exactly as `openrapm rate` hands them to
+the booster under the side config (rated 2022 first, then 2019 and 2025 if it is cheap); `probe148.py read` then
+reads, on the training rows that hold the two inputs (a row with a season of 2018 on):
+
+1. *Does the prior's label carry them?*  The label of a training row is the player's RAPM on defense over the
+   seasons outside the row's own.  Today's 18-input booster is fitted as shipped, five player folds, and each row's
+   label less its out-of-player prediction is regressed on the two inputs together, each in standard deviations
+   among those rows, weighted by the row weight, standard errors clustered by player.  **The label carries an input**
+   when its slope is 2 clustered standard errors or more above 0.
+2. *Does the booster use them where every row has them?*  The booster fitted on those rows alone, 18 inputs and 20:
+   the two inputs' share of gain, and the out-of-player weighted squared error of each, beside the same two fits on
+   every training row.
+
+If the label carries an input and the booster still leaves it out, the prior could be made to read it by a change
+of its model, which is a proposal and not tonight's work.  If the label does not carry it, the prior is the wrong
+place whatever its settings, since what it learns from cannot see the input.

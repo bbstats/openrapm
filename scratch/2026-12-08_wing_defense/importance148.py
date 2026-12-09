@@ -74,7 +74,14 @@ def booster_rows(arm: str) -> list:
                      "boosters": len(fitted), "splits": int(splits[top.index[0]]), "all splits": int(splits.sum()),
                      "share of gain": top.iloc[0] / gain.sum(), "place by gain": 1,
                      "leaves with it in the line": int(leaves[top.index[0]]), "leaves": total_leaves})
+        for name in names:
+            EVERY.append({"arm": arm, "season": season, "column": name, "share of splits": splits[name] / splits.sum(),
+                          "share of gain": gain[name] / gain.sum(), "place by gain": int(place[name]),
+                          "share of leaves with it in the line": leaves[name] / total_leaves})
     return rows
+
+
+EVERY = []          # every column of every rated season's defensive boosters, filled by booster_rows
 
 
 def slopes() -> pd.DataFrame:
@@ -122,6 +129,12 @@ def main() -> int:
         named = table[~table.input.str.startswith("largest")]
         print(named.groupby(["arm", "input"])[["splits", "all splits", "share of gain", "place by gain",
                                                "leaves with it in the line", "leaves"]].mean().round(4).to_string())
+        every = pd.DataFrame(EVERY)
+        every.to_csv(OUT / "csv" / "importance148_all.csv", index=False)
+        print("\nevery column of the defensive booster, the mean over the rated seasons 2018-2026:")
+        mean = every.groupby(["arm", "column"])[["share of gain", "share of splits", "place by gain",
+                                                 "share of leaves with it in the line"]].mean()
+        print(mean.sort_values(["arm", "share of gain"], ascending=[True, False]).round(4).to_string())
     table = slopes()
     if len(table):
         table.to_csv(OUT / "csv" / "slopes148.csv", index=False)
