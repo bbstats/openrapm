@@ -18385,3 +18385,20 @@ defender's matchups say who he is before the games' part can, but nothing here t
 changes that had not been tested, the season in progress, reads better with the inputs than without.  Not tested and
 not testable from a finished table: the full build itself against held-back games; its accuracy is the test
 build's.  Nothing is adopted or published; the verdict is the owner's.
+
+### Experiment 149: adopted (the owner, 2026-12-09, between 2:54 and 3:38 PM, through the question tool, on the full build and the season so far: "Adopt and publish (Recommended)")
+
+**The question he answered:** "Adopt the two wing-defense inputs, harder cover and turnovers forced on his own man?
+The full build changes no season's top-rated player or WOSA leader and leaves seasons before 2017-18 as they are.
+From 2017-18 on a regular's defense rating moves 0.10 at the median and 0.59 at most: Camara's 2025-26 defense goes
+from 0.60 to 1.17, Clingan's from 3.55 to 3.12.  The within-season WOWY error is 0.106 lower over 2017-18 to 2025-26,
+better in 9 of 9 seasons, and 0.15 to 0.25 lower early in a season.  The year-over-year test gains nothing, and big
+men fall 0.12 on average in 2025-26."  **The option he chose:** "About 1 hour of work.  The site shows the new
+ratings and WOSA from 2017-18 on, and each morning's update rates 2026-27 with the two inputs.  Seasons before
+2017-18 keep today's numbers.  The Changelog wording stays yours."  The other option was "Leave them out".
+
+**What his word covers.**  The two inputs in Box Adj as experiment 149 built them, a player of few matchup
+possessions padded; the published tables of 2017-18 on; the site's ratings and WOSA; the morning job on the new
+settings.  Not covered by its text, so not done on it: the push of the code branch to GitHub's main, which has waited
+on him since 2026-12-02; the Changelog row and the About page's wording, which are his; a refit of the Power
+table's weights, his call since experiment 146.
