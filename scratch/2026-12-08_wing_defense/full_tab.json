@@ -2519,6 +2519,16 @@
    "",
    "",
    ""
+  ],
+  [
+   "Not addressed by this change: the study found big men rated about 0.5 too low on defense on games the rating never saw. Regulars 6-9 and over move down by 0.03 on average over 2017-18 to 2025-26, which is nothing, and down by 0.12 in 2025-26, where 56% of them fall 0.1 or more.",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
   ]
  ],
  "width": 8,
@@ -2527,7 +2537,7 @@
    "appendDimension": {
     "sheetId": 149150,
     "dimension": "ROWS",
-    "length": 62
+    "length": 63
    }
   },
   {
@@ -2535,7 +2545,7 @@
     "range": {
      "sheetId": 149150,
      "startRowIndex": 0,
-     "endRowIndex": 262,
+     "endRowIndex": 263,
      "startColumnIndex": 0,
      "endColumnIndex": 8
     }
@@ -2546,7 +2556,7 @@
     "range": {
      "sheetId": 149150,
      "startRowIndex": 0,
-     "endRowIndex": 262,
+     "endRowIndex": 263,
      "startColumnIndex": 0,
      "endColumnIndex": 8
     },
@@ -3211,7 +3221,7 @@
     "range": {
      "sheetId": 149150,
      "startRowIndex": 246,
-     "endRowIndex": 252,
+     "endRowIndex": 253,
      "startColumnIndex": 0,
      "endColumnIndex": 8
     },
@@ -3772,7 +3782,7 @@
      "sheetId": 149150,
      "dimension": "ROWS",
      "startIndex": 0,
-     "endIndex": 252
+     "endIndex": 253
     }
    }
   },
@@ -4160,7 +4170,7 @@
      "sheetId": 149150,
      "dimension": "ROWS",
      "startIndex": 251,
-     "endIndex": 252
+     "endIndex": 253
     },
     "properties": {
      "pixelSize": 46
@@ -4241,6 +4251,7 @@
   248,
   249,
   250,
-  251
+  251,
+  252
  ]
 }

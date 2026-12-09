@@ -82,6 +82,7 @@ ADOPT_NOTE = [
     "In a player's Detail view the change shows in the Box score column, not in Box Adj: the code counts both inputs as the player's own numbers. Example: Camara's 2025-26 Box Adj on defense is -0.05 in the published table and -0.06 here, while his defense rating goes from 0.60 to 1.17.",
     "The Power table's weights were fitted on the published ratings and would be fitted again on the new ones.",
     'Left as it is: a little of the turnovers-forced under-rating remains after the change, 0.12 points per 100 for each standard deviation, down from 0.19 today. The tab Repair, Dec 9 has it.',
+    'Not addressed by this change: the study found big men rated about 0.5 too low on defense on games the rating never saw. Regulars 6-9 and over move down by 0.03 on average over 2017-18 to 2025-26, which is nothing, and down by 0.12 in 2025-26, where 56% of them fall 0.1 or more.',
 ]
 CUTS = (10, 25, 50)
 

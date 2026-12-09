@@ -18281,6 +18281,21 @@ of the wider prior and leans a little less on the games' part within a team: in 
 1.119; the same directions in every season from 2017-18 on but the team multiplier of 2020-21, 0.741 to 0.740.  The offense
 multipliers move 0.002 at most.
 
+By height, the regulars' mean move on defense weighted by defensive possessions (a look after the result, the
+season panel's `height_in`; the test tables read -0.02, -0.01 and +0.04 over the nine seasons and -0.13 for the
+tallest group in 2025-26):
+
+| height | regulars, 2017-18 to 2025-26 | mean move | falling 0.1 or more | regulars, 2025-26 | mean move | falling 0.1 or more |
+|---|---|---|---|---|---|---|
+| 6-9 and over | 879 | -0.029 | 28% | 107 | -0.119 | 56% |
+| 6-5 to 6-8 | 1,471 | -0.010 | 27% | 178 | +0.039 | 15% |
+| 6-4 and under | 971 | +0.038 | 16% | 105 | +0.061 | 9% |
+
+Over the nine seasons the move is inside each height group.  The tallest group's mean by season: +0.04, +0.04,
+-0.08, -0.01, -0.01, -0.02, 0.00, -0.09 and -0.12, so the last two seasons are where big men give up most.  The
+study read big men as rated too low already, +0.47 on the defense target; this change does not address that, and
+the owner is told so with the verdict.
+
 **Reading 4, the players who barely played: none moves 0.5.**  Of the 518 player-seasons under 100 defensive
 possessions in 2017-18 to 2026-27, none moves 0.5 or more on defense; the largest are Jaylen Adams 2019-20, 40
 possessions, +0.33, and Maxime Raynaud 2026-27, 51 possessions, +0.33.  Of the 1,503 with 100 to 999 defensive
