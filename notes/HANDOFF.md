@@ -155,11 +155,26 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     scratch/2026-12-08_wing_defense/build147b.sh > /dev/null 2>&1 &`: finished steps are skipped, the chain goes on
     with REUSE=1, and the product build is not started after 1:15 AM.  Do not edit `src/`,
     `scripts/experiment_chain.sh` or `build147b.sh` while it runs.
-  - **When it ends**: read the gate's printout at the end of `driver_b.log`; run `leaders147b.py` for the product
-    tables (every season's top-rated player and WOSA leader as built and with the seasons before 2018 left as they
-    are, the 2026 and 2027 top 20); log the row, update the sheet's tab "Two inputs tested" and its "Read me", and
-    put the verdict to the owner through the question tool: adopt and publish, adopt without publishing, a variant
-    first, or leave off.
+  - **The rebuild's test build, done 8:31 PM, every registered condition holds** (`DECISIONS.md`, "Experiment 147,
+    the rebuild: result of the test build"; rows 147 and 147b of `experiments/runs.csv`, sheet rows 156 and 157).
+    Within-season against `rd143`: 2018-2026 -0.108, 4.39 standard errors, 8 of 9 seasons; 1997-2006 0.000,
+    2007-2016 +0.001.  Seasons before 2018 against today's table: identical through 2012, the largest move of a
+    regular in 2013-2017 0.009, all of it step 4; with step 4 on the incumbent's folds every one is today's rating
+    to 7e-13.  Year over year passes the registered line, z +1.54 as built and +1.91 at matched width, and gains
+    nothing: on the 16 readings whose predicting ratings are of 2018 on, team-game +0.038 with 6 of 16 better and
+    stint -0.028 with 11 of 16 better, where a rebuild with nothing changed reads 0.025 to 0.041; the other 40
+    readings cannot move, so counts over 56 mean nothing.  The rough split puts the team-game softness with
+    turnovers forced, not harder cover.  2026's top 20 are the same players, the first seven in order, nobody moves
+    0.5; one season's top-rated player changes, 2020, Harden over Antetokounmpo.  **The gate script had left the
+    year-over-year condition out**; it was read by hand at 8:32 PM, holds, and is in `gate147b.py` since.
+  - **The product build, running since 8:31 PM** as registered: the tenth folds `wing147b_k10`
+    (`outputs/wing147b_k10.log`, about 2 hours at two processes), then `product147b`
+    (`outputs/build_product147b.log`, one process, 3 hours, to about 1:30 AM).
+  - **When it ends**: run `leaders147b.py` for the product tables (every season's top-rated player and WOSA leader
+    as built and with the seasons before 2018 left as they are, the 2026 and 2027 top 20); write the sheet's tab
+    "Two inputs tested" again from the rebuild's files and update its "Read me"; add the product comparison to
+    `DECISIONS.md` and to row 147b's notes; and put the verdict to the owner through the question tool: adopt and
+    publish, adopt without publishing, harder cover alone first, or leave off.
   - **What "untouched" covers, and what it does not**: Box Adj and step 3 of every season before 2018 are today's.
     Step 4 fits a season's multipliers on its eight nearest fold seasons, so in the test setting rated 2013-2017 and
     in the product setting rated 2014-2017 read folds of 2018 on, which hold the two inputs, and can still move a
