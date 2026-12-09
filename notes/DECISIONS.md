@@ -18207,3 +18207,101 @@ What is said to the owner, whichever way it reads:
 
 Nine seasons and one fold each is a thin reading: the size and the count of seasons are what is told, and no line
 between those two is called a result.
+
+### Result of the full build `product149` (2026-12-09, 10:14 AM to 2:02 PM, one process below normal priority): every registered reading holds; no season's top-rated player or WOSA leader changes
+
+The steps: pre-checks to 10:17 AM (2017 rated alone on `wing149_line` is today's row to 2.2e-13); the early-column
+sums to 10:23 AM (the 63 files of 1997-2017 are experiment 147's, the 27 of 2018-2026 differ, as padded inputs
+must); the tenth folds to 11:04 AM (1,953 of today's files copied for 1997-2017, 270 folds built for 2018-2026;
+34 of 14,172 fold players under 100 defensive possessions stand 0.5 or more from today's on Box Adj's part on
+defense, 0.24%, where the test build's folds had 0.17% padded and 28% as counted); `openrapm build` to 2:02 PM, 2
+hours 58 minutes.  The comparison is `outputs/wing149/leaders149.log`, against the published tables as copied at
+10:10 AM; `outputs/csv/moves149_product.csv` has every player-season of both.
+
+**Reading 1, the seasons before 2018: holds.**  Every player, the size of the move from the published table:
+
+| seasons | player-seasons | step 3, largest | final rating, median | final rating, largest | WOSA, largest |
+|---|---|---|---|---|---|
+| 1996-97 to 2012-13 | 7,630 | 4.4e-13 | 7.6e-15 | 8.2e-13 | 1.7e-12 |
+| 2013-14 to 2016-17 | 1,938 | 7.9e-13 | 0.001 | 0.013 | 0.017 |
+| 2017-18 to 2025-26 | 5,011 | 0.815 | 0.092 | 0.595 | 1.177 |
+| 2026-27 | 492 | 0.846 | 0.105 | 0.605 | 0.337 |
+
+Nothing before 2013-14 moves.  2013-14 to 2016-17 move at step 4 alone, 0.013 at most, as registered: their
+multipliers read fold seasons of 2018 on.  Step 4's multipliers before 2013-14 are the published ones to the last
+digit.  So nothing in the build has drifted since the published tables were made, and what moves from 2017-18 on is
+the two inputs'.
+
+**Reading 2, the leaders: none changes.**  The top-rated player and the WOSA leader are the same player in all 31
+seasons.  The seasons that have the two inputs:
+
+| season | top-rated player | published | new | WOSA leader | published | new |
+|---|---|---|---|---|---|---|
+| 2017-18 | James Harden | 8.97 | 8.91 | James Harden | 14.03 | 13.90 |
+| 2018-19 | James Harden | 8.41 | 8.54 | James Harden | 15.68 | 15.94 |
+| 2019-20 | James Harden | 7.74 | 7.75 | James Harden | 12.99 | 13.04 |
+| 2020-21 | Nikola Jokić | 8.95 | 9.05 | Nikola Jokić | 14.88 | 15.16 |
+| 2021-22 | Nikola Jokić | 8.42 | 8.50 | Nikola Jokić | 13.90 | 14.11 |
+| 2022-23 | Nikola Jokić | 7.98 | 8.12 | Nikola Jokić | 11.45 | 11.62 |
+| 2023-24 | Nikola Jokić | 8.51 | 8.56 | Nikola Jokić | 15.61 | 15.73 |
+| 2024-25 | Nikola Jokić | 8.90 | 8.70 | Nikola Jokić | 15.40 | 15.09 |
+| 2025-26 | Victor Wembanyama | 9.70 | 9.42 | Nikola Jokić | 14.21 | 13.82 |
+| 2026-27 | Victor Wembanyama | 10.43 | 10.22 | Victor Wembanyama | 5.00 | 4.89 |
+
+The one change the test tables showed, 2019-20, is not a change here: at the published setting Harden already leads
+that season.
+
+**Reading 3, the size at the published setting: the test build's.**  The 3,321 regulars of 1,000 or more offensive
+possessions, 2017-18 to 2025-26:
+
+| rating | median move | ninetieth percentile | largest | 0.5 or more |
+|---|---|---|---|---|
+| defense | 0.096 | 0.236 | 0.587 | 7 |
+| offense | 0.006 | 0.015 | 0.050 | 0 |
+| total | 0.097 | 0.237 | 0.595 | 7 |
+| WOSA | 0.085 | 0.277 | 1.177 | 52 |
+
+The move on defense correlates 0.969 with the test build's (`wing149` less `rd143`), its standard deviation is 0.146
+against 0.142 there, and the two differ by a median 0.019, 0.199 at most: inside what was registered.  1,609 of the
+regulars move 0.1 or more on defense and 283 move 0.25 or more.  The seven at 0.5 or more all rise: Dort 2019-20
++0.59, Vince Williams Jr. 2024-25 +0.57, Camara 2025-26 +0.57, Wells 2024-25 +0.55, Castle 2024-25 +0.52 and
+2025-26 +0.52, Strus 2025-26 +0.51.  The largest falls among regulars: DeRozan 2023-24 -0.47, Mitchell 2023-24
+-0.44, Clingan 2025-26 -0.44.  WOSA's largest moves: Camara 2025-26 -0.60 to 0.58, Wells 2024-25 -0.92 to -0.09,
+Castle 2024-25 -4.10 to -3.29, Bridges 2024-25 -1.26 to -0.49; DeRozan 2023-24 0.34 to -0.62 and 2024-25 -0.76 to
+-1.52, Clingan 2025-26 6.16 to 5.47, Mitchell 2023-24 5.87 to 5.21.
+
+Where the move sits in the stored columns, 2017-18 to 2025-26, every player: the prior on defense moves a median
+0.101, 0.694 at most; the games' part moves the other way, a median 0.014 and 0.146 at most; the stored
+`box_adj_def` moves a median 0.025.  Both inputs are a player's own numbers, so `second_prior.box_score_positions`
+counts them in the Detail view's Box score column, not in Box Adj: Camara 2025-26 has prior 0.20 to 0.89, games'
+part 0.40 to 0.28 and `box_adj_def` -0.05 to -0.06.  The ridge's prior scale on defense is lower by 0.002 to 0.035
+in each season from 2017-18 on, 0.836 to 0.809 in 2025-26.  Step 4, fitted on held-back games, keeps a little more
+of the wider prior and leans a little less on the games' part within a team: in 2025-26 the prior's multiplier goes
+0.727 to 0.730, the within-team one 0.745 to 0.753, and the within-team multiplier of the games' part 1.160 to
+1.119; the same directions in every season from 2018-19 on but the team multiplier of 2020-21, 0.741 to 0.740.  The offense
+multipliers move 0.002 at most.
+
+**Reading 4, the players who barely played: none moves 0.5.**  Of the 518 player-seasons under 100 defensive
+possessions in 2017-18 to 2026-27, none moves 0.5 or more on defense; the largest are Jaylen Adams 2019-20, 40
+possessions, +0.33, and Maxime Raynaud 2026-27, 51 possessions, +0.33.  Of the 1,503 with 100 to 999 defensive
+possessions, four move 0.5 or more: Alex Caruso 2026-27, 726 possessions, +0.60; Josh Green 2026-27, 809, +0.57;
+Wade Baldwin IV 2017-18, 204, +0.54; Michael Porter Jr. 2021-22, 540, -0.51.  2026-27 by offensive possessions so
+far: under 100, 74 players, median move on defense 0.053, largest 0.33; 100 to 249, 71 players, 0.075 and 0.31; 250
+to 749, 128 players, 0.104 and 0.60; 750 or more, 219 players, 0.132 and 0.60.  A player a quarter of a season in
+moves as far as a regular of a whole season.
+
+**Reading 5, the top 20s.**  2025-26: the first nine are the same players in the same order, nobody moves 0.5, and
+one player changes at the bottom, Ajay Mitchell 3.70 to 3.68 in for Jalen Duren 3.83 to 3.65.  The largest moves in
+it: Clingan 4.86 to 4.43, Queta 4.40 to 4.08, Ausar Thompson 3.77 to 4.09, Wembanyama 9.70 to 9.42, Jokić 8.87 to
+8.64.  2025-26's largest moves on defense: Camara +0.57, Castle +0.52, Strus +0.51, Dort +0.49, Wells +0.47,
+Harkless +0.44; Clingan -0.44, Edey -0.43, Jemison -0.38, Kalkbrenner -0.38, Seth Curry -0.37, Dick -0.35.
+2026-27 among the 347 players of 250 or more offensive possessions: the first eight are the same players, Curry and
+Antetokounmpo trading third and fourth; Caruso 2.77 to 3.36 and Franz Wagner 3.17 to 3.44 come in for Sharpe 3.60
+to 3.33 and Avdija 3.42 to 3.27; Caruso is the one move of 0.5 or more.  Its largest moves on defense: Caruso
++0.60, Castle +0.60, Green +0.57, Wells +0.54, Camara +0.53; Edey -0.39, Carter Jr. -0.36, Kornet -0.34, Embiid
+-0.33, Williamson -0.33, Queta -0.33.
+
+**Where it stands.**  The published setting gives what the test tables gave: the same size, the same players, no
+leader changed, nobody who barely played moved, and the seasons before 2017-18 untouched.  It adds no evidence of
+accuracy; that is still the within-season test's 0.106 over 2018-2026 and nothing year over year.  Not yet read:
+the season so far, registered above and running.
