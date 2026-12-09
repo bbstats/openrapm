@@ -2,7 +2,7 @@
 words: the published tables' build with Box Adj's two matchup inputs, repaired for players who barely played, beside
 the published tables.  The short answer, what the build is, every season's top-rated player and WOSA leader in both,
 the leaders that change, the 2025-26 top 20, the season in progress, the largest moves on defense, how far players
-move by group, and what an adoption would change.
+move by group, and what the adoption changed.
 
 Reads outputs/csv/moves149_product.csv (leaders149.py: every player-season in both tables) and the two test tables,
 wing149 and rd143, for the size beside the test build's.  The sentences that state a result are at the top, written
@@ -28,22 +28,22 @@ REGULAR, SMALL, BIG, LISTED = 1000, 100, 0.5, 250
 TAB = "Full build, Dec 9"
 TITLE = "The full build with the two wing-defense inputs, every season from 1996-97 to 2026-27, December 9, 2026"
 ANSWER = [
-    'Nothing at the top changes. In all 31 seasons the top-rated player is the same player in the new build as on the site, and so is the WOSA leader.',
-    'The seasons before 2017-18 are untouched. Nothing moves through 2012-13, and from 2013-14 to 2016-17 no rating moves more than 0.013 points per 100.',
+    'Nothing at the top changes. In all 31 seasons the top-rated player is the same player in the new build as before it, and so is the WOSA leader.',
+    'The seasons before 2017-18 keep their numbers on the site. In this build nothing moves through 2012-13, and from 2013-14 to 2016-17 no rating moves more than 0.013 points per 100; those small moves were not published.',
     "From 2017-18 on a regular's defense rating moves by a median of 0.10 points per 100 and by 0.59 at most. Offense moves 0.05 at most. The moves match the test tables: the two sets correlate 0.97.",
     'Nobody who barely played moves much. Of the 518 player-seasons under 100 defensive possessions from 2017-18 to 2026-27, none moves 0.5 or more on defense, and the largest move is 0.33.',
     "Who moves: defenders who take the other team's main scorer rise, and big men and scorers with easy covers fall. Toumani Camara's 2025-26 defense goes from 0.60 to 1.17. Donovan Clingan's goes from 3.55 to 3.12.",
-    'Early in a season the change helps too. With each season from 2017-18 to 2025-26 rated from its first 10%, 25% and 50% of games and scored on the rest, the within-season WOWY error is 0.250, 0.152 and 0.200 lower than with the published method, better in 9, 8 and 8 of the 9 seasons.',
-    'Nothing is adopted or published. This build shows what the site would show. The evidence that the change is more accurate is the test on the tab Repair, Dec 9: the within-season WOWY error is 0.106 lower over 2017-18 to 2025-26, better in 9 of 9 seasons, and nothing is gained year over year.',
+    'Early in a season the change helps too. With each season from 2017-18 to 2025-26 rated from its first 10%, 25% and 50% of games and scored on the rest, the within-season WOWY error is 0.250, 0.152 and 0.200 lower than with the method before it, better in 9, 8 and 8 of the 9 seasons.',
+    'You adopted this on December 9 and it was published that afternoon: the site shows this build for 2017-18 to 2025-26, and each morning rates 2026-27 the same way. The evidence that the change is more accurate is the test on the tab Repair, Dec 9: the within-season WOWY error is 0.106 lower over 2017-18 to 2025-26, better in 9 of 9 seasons, and nothing is gained year over year.',
 ]
 TERMS = [
-    "Published: the ratings on the site this morning, December 9. New build: the same build with two more defense "
+    "Published: the ratings the site showed on the morning of December 9, before the change. New build: the same build with two more defense "
     "inputs in Box Adj, harder cover and turnovers forced on his own man, both padded for players who barely played. "
-    "Nothing here is adopted or published.",
+    "The site has shown the new build from 2017-18 on since that afternoon.",
     "The two inputs come from the league's matchup box scores, which start in 2017-18. A season before that has "
     "neither input and is rated without them.",
     "This build is not a new test of accuracy. The within-season WOWY test and the year-over-year test were run on the "
-    "test tables: the tab Repair, Dec 9 has them. This tab shows what the site would show.",
+    "test tables: the tab Repair, Dec 9 has them. This tab shows what changed on the site.",
     "Top-rated player: the highest total rating of the season, in points per 100 possessions. WOSA: wins over the "
     "average of the 150 most-started players, locked at the end of the regular season.",
 ]
@@ -55,7 +55,7 @@ WOSA_NOTE = [
 ]
 EARLY_NOTE = [
     'Every player of these seasons. The two inputs do not exist before 2017-18, so these seasons are rated without them. From 2013-14 to 2016-17 the shrink reads nearby seasons that do have them, which moves a rating by 0.013 at most.',
-    'If you adopt, these seasons keep the rows the site has now.',
+    'You adopted on December 9: these seasons keep the rows the site had.',
 ]
 NAMES_NOTE = [
     'The first nine are the same players in the same order, and nobody on the list moves 0.5. One player changes at the bottom: Ajay Mitchell, 3.70 to 3.68, comes in for Jalen Duren, 3.83 to 3.65.',
@@ -71,17 +71,17 @@ SPREAD_NOTE = [
     "The size of the move on defense from the published rating, by group of players. The second table sets this build's moves beside the test tables' moves for the same 3,321 regulars.",
 ]
 EARLY_SEASON_NOTE = [
-    'The site rates 2026-27 every morning from the games played so far, so the change was also tested the way the site rates a season in progress. Each season is rated from its games up to the day that share of its regular season had been played, once by the published method and once with the two inputs. Each rating is then scored on the rest of that season by the within-season WOWY test. A lower error is better.',
+    'The site rates 2026-27 every morning from the games played so far, so the change was also tested the way the site rates a season in progress. Each season is rated from its games up to the day that share of its regular season had been played, once by the method the site used until December 9 and once with the two inputs. Each rating is then scored on the rest of that season by the within-season WOWY test. A lower error is better.',
     'The error is lower with the two inputs at every share: 0.250 lower at 10%, 0.152 at 25% and 0.200 at 50%. For whole seasons it is 0.106 lower. Two of the 27 readings are worse: 2024-25 at 25%, by 0.081, and 2019-20 at 50%, by 0.043.',
-    'For scale: building the published method a second time with nothing changed moves this error by 0.006 at 10% and by 0.023 at 25%. The early-season fix published on December 2 lowered it by 0.410 at 10% and 0.309 at 25%.',
+    'For scale: building the earlier method a second time with nothing changed moves this error by 0.006 at 10% and by 0.023 at 25%. The early-season fix published on December 2 lowered it by 0.410 at 10% and 0.309 at 25%.',
     'Nine seasons with one reading each is a thin test. It shows no harm early in a season. It does not show that the gain is larger early than late.',
 ]
 ADOPT_NOTE = [
-    "The site's ratings and WOSA from 2017-18 on would be the new build's. The seasons before 2017-18 would keep the rows they have now.",
-    "The morning job would rate 2026-27 with the two inputs every day. It already downloads the league's matchup box scores each morning. A game the league has not processed by then is left out until the next morning.",
+    "The site's ratings and WOSA from 2017-18 on are the new build's. The seasons before 2017-18 keep the rows they had.",
+    "The morning job rates 2026-27 with the two inputs every day. It downloads the league's matchup box scores each morning. A game the league has not processed by then is left out of the two inputs until the next morning.",
     "In a player's Detail view the change shows in the Box score column, not in Box Adj: the code counts both inputs as the player's own numbers. Example: Camara's 2025-26 Box Adj on defense is -0.05 in the published table and -0.06 here, while his defense rating goes from 0.60 to 1.17.",
-    "The Power table's weights were fitted on the published ratings and would be fitted again on the new ones.",
-    'Left as it is: a little of the turnovers-forced under-rating remains after the change, 0.12 points per 100 for each standard deviation, down from 0.19 today. The tab Repair, Dec 9 has it.',
+    "The Power table's weights were fitted on earlier ratings and have not been fitted again on the new ones. A refit is your call.",
+    'Left as it is: a little of the turnovers-forced under-rating remains after the change, 0.12 points per 100 for each standard deviation, down from 0.19 before it. The tab Repair, Dec 9 has it.',
     'Not addressed by this change: the study found big men rated about 0.5 too low on defense on games the rating never saw. Regulars 6-9 and over move down by 0.03 on average over 2017-18 to 2025-26, which is nothing, and down by 0.12 in 2025-26, where 56% of them fall 0.1 or more.',
 ]
 CUTS = (10, 25, 50)
@@ -315,7 +315,7 @@ def main() -> int:
     table(early_by_season(), "0.000")
     blank()
 
-    title("What an adoption would change")
+    title("What the adoption changed")
     lines(ADOPT_NOTE)
 
     sheet.finish(rows, bold, wide, heads, formats, args.sheet_id, args.payload, tab=TAB, saved="full_tab.json")

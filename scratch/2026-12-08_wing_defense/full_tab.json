@@ -31,7 +31,7 @@
    ""
   ],
   [
-   "Nothing at the top changes. In all 31 seasons the top-rated player is the same player in the new build as on the site, and so is the WOSA leader.",
+   "Nothing at the top changes. In all 31 seasons the top-rated player is the same player in the new build as before it, and so is the WOSA leader.",
    "",
    "",
    "",
@@ -41,7 +41,7 @@
    ""
   ],
   [
-   "The seasons before 2017-18 are untouched. Nothing moves through 2012-13, and from 2013-14 to 2016-17 no rating moves more than 0.013 points per 100.",
+   "The seasons before 2017-18 keep their numbers on the site. In this build nothing moves through 2012-13, and from 2013-14 to 2016-17 no rating moves more than 0.013 points per 100; those small moves were not published.",
    "",
    "",
    "",
@@ -81,7 +81,7 @@
    ""
   ],
   [
-   "Early in a season the change helps too. With each season from 2017-18 to 2025-26 rated from its first 10%, 25% and 50% of games and scored on the rest, the within-season WOWY error is 0.250, 0.152 and 0.200 lower than with the published method, better in 9, 8 and 8 of the 9 seasons.",
+   "Early in a season the change helps too. With each season from 2017-18 to 2025-26 rated from its first 10%, 25% and 50% of games and scored on the rest, the within-season WOWY error is 0.250, 0.152 and 0.200 lower than with the method before it, better in 9, 8 and 8 of the 9 seasons.",
    "",
    "",
    "",
@@ -91,7 +91,7 @@
    ""
   ],
   [
-   "Nothing is adopted or published. This build shows what the site would show. The evidence that the change is more accurate is the test on the tab Repair, Dec 9: the within-season WOWY error is 0.106 lower over 2017-18 to 2025-26, better in 9 of 9 seasons, and nothing is gained year over year.",
+   "You adopted this on December 9 and it was published that afternoon: the site shows this build for 2017-18 to 2025-26, and each morning rates 2026-27 the same way. The evidence that the change is more accurate is the test on the tab Repair, Dec 9: the within-season WOWY error is 0.106 lower over 2017-18 to 2025-26, better in 9 of 9 seasons, and nothing is gained year over year.",
    "",
    "",
    "",
@@ -121,7 +121,7 @@
    ""
   ],
   [
-   "Published: the ratings on the site this morning, December 9. New build: the same build with two more defense inputs in Box Adj, harder cover and turnovers forced on his own man, both padded for players who barely played. Nothing here is adopted or published.",
+   "Published: the ratings the site showed on the morning of December 9, before the change. New build: the same build with two more defense inputs in Box Adj, harder cover and turnovers forced on his own man, both padded for players who barely played. The site has shown the new build from 2017-18 on since that afternoon.",
    "",
    "",
    "",
@@ -141,7 +141,7 @@
    ""
   ],
   [
-   "This build is not a new test of accuracy. The within-season WOWY test and the year-over-year test were run on the test tables: the tab Repair, Dec 9 has them. This tab shows what the site would show.",
+   "This build is not a new test of accuracy. The within-season WOWY test and the year-over-year test were run on the test tables: the tab Repair, Dec 9 has them. This tab shows what changed on the site.",
    "",
    "",
    "",
@@ -891,7 +891,7 @@
    ""
   ],
   [
-   "If you adopt, these seasons keep the rows the site has now.",
+   "You adopted on December 9: these seasons keep the rows the site had.",
    "",
    "",
    "",
@@ -2261,7 +2261,7 @@
    ""
   ],
   [
-   "The site rates 2026-27 every morning from the games played so far, so the change was also tested the way the site rates a season in progress. Each season is rated from its games up to the day that share of its regular season had been played, once by the published method and once with the two inputs. Each rating is then scored on the rest of that season by the within-season WOWY test. A lower error is better.",
+   "The site rates 2026-27 every morning from the games played so far, so the change was also tested the way the site rates a season in progress. Each season is rated from its games up to the day that share of its regular season had been played, once by the method the site used until December 9 and once with the two inputs. Each rating is then scored on the rest of that season by the within-season WOWY test. A lower error is better.",
    "",
    "",
    "",
@@ -2281,7 +2281,7 @@
    ""
   ],
   [
-   "For scale: building the published method a second time with nothing changed moves this error by 0.006 at 10% and by 0.023 at 25%. The early-season fix published on December 2 lowered it by 0.410 at 10% and 0.309 at 25%.",
+   "For scale: building the earlier method a second time with nothing changed moves this error by 0.006 at 10% and by 0.023 at 25%. The early-season fix published on December 2 lowered it by 0.410 at 10% and 0.309 at 25%.",
    "",
    "",
    "",
@@ -2461,7 +2461,7 @@
    ""
   ],
   [
-   "What an adoption would change",
+   "What the adoption changed",
    "",
    "",
    "",
@@ -2471,7 +2471,7 @@
    ""
   ],
   [
-   "The site's ratings and WOSA from 2017-18 on would be the new build's. The seasons before 2017-18 would keep the rows they have now.",
+   "The site's ratings and WOSA from 2017-18 on are the new build's. The seasons before 2017-18 keep the rows they had.",
    "",
    "",
    "",
@@ -2481,7 +2481,7 @@
    ""
   ],
   [
-   "The morning job would rate 2026-27 with the two inputs every day. It already downloads the league's matchup box scores each morning. A game the league has not processed by then is left out until the next morning.",
+   "The morning job rates 2026-27 with the two inputs every day. It downloads the league's matchup box scores each morning. A game the league has not processed by then is left out of the two inputs until the next morning.",
    "",
    "",
    "",
@@ -2501,7 +2501,7 @@
    ""
   ],
   [
-   "The Power table's weights were fitted on the published ratings and would be fitted again on the new ones.",
+   "The Power table's weights were fitted on earlier ratings and have not been fitted again on the new ones. A refit is your call.",
    "",
    "",
    "",
@@ -2511,7 +2511,7 @@
    ""
   ],
   [
-   "Left as it is: a little of the turnovers-forced under-rating remains after the change, 0.12 points per 100 for each standard deviation, down from 0.19 today. The tab Repair, Dec 9 has it.",
+   "Left as it is: a little of the turnovers-forced under-rating remains after the change, 0.12 points per 100 for each standard deviation, down from 0.19 before it. The tab Repair, Dec 9 has it.",
    "",
    "",
    "",
@@ -3806,7 +3806,7 @@
      "sheetId": 149150,
      "dimension": "ROWS",
      "startIndex": 2,
-     "endIndex": 5
+     "endIndex": 4
     },
     "properties": {
      "pixelSize": 25
@@ -3819,11 +3819,25 @@
     "range": {
      "sheetId": 149150,
      "dimension": "ROWS",
-     "startIndex": 5,
-     "endIndex": 10
+     "startIndex": 4,
+     "endIndex": 9
     },
     "properties": {
      "pixelSize": 46
+    },
+    "fields": "pixelSize"
+   }
+  },
+  {
+   "updateDimensionProperties": {
+    "range": {
+     "sheetId": 149150,
+     "dimension": "ROWS",
+     "startIndex": 9,
+     "endIndex": 10
+    },
+    "properties": {
+     "pixelSize": 67
     },
     "fields": "pixelSize"
    }
@@ -3851,7 +3865,7 @@
      "endIndex": 13
     },
     "properties": {
-     "pixelSize": 46
+     "pixelSize": 67
     },
     "fields": "pixelSize"
    }
