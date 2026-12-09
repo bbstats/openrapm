@@ -17812,3 +17812,76 @@ at 8:51 PM, resumes from its markers) goes on after the padding repair.  Propose
 harder cover alone in Box Adj, which experiment 147's rough split points to and the follow-up read leans toward
 without settling; a box-score prior that can read a recent-only input; and the six hustle inputs, which sit in the same booster at 0.05%
 to 1.4% of its gain, screened as Box Adj inputs.
+
+## Experiment 149: the two matchup inputs in Box Adj with a player of few matchup possessions padded (the owner, 2026-12-09, about 7:50 AM, through the question tool: "Box Adj, repaired (Recommended)"; registered 7:58 AM before any number from the repaired inputs)
+
+**The question put to him** (2026-12-08, 10:50 PM, with both arms' numbers and the flaw): where the two inputs go.
+The options: Box Adj with the flaw repaired and the test build run again; harder cover alone in Box Adj; a box-score
+prior reworked to use a recent-only input, design first; neither.  **His answer:** "Box Adj, repaired
+(Recommended)".  That is his word for the repair and one low-priority test build.  The full build, adoption and
+publishing stay his.
+
+**The flaw, measured before the repair** (`scratch/2026-12-08_wing_defense/flaw149.py`, read-only, from experiment
+148's side panel: the two inputs of a whole season by defensive possessions, in the regulars' standard deviations
+around the regulars' mean, the mean over 2018-2026):
+
+| defensive possessions | player-seasons | harder cover, mean | harder cover, spread | turnovers forced, mean | turnovers forced, spread |
+|---|---|---|---|---|---|
+| 20 or fewer | 124 | -0.05 | 1.48 | +2.63 | 0.39 |
+| 21 to 99 | 323 | -0.04 | 0.83 | +0.69 | 0.85 |
+| 100 to 299 | 447 | +0.03 | 0.85 | +0.54 | 0.52 |
+| 300 to 999 | 793 | -0.08 | 0.79 | +0.44 | 0.73 |
+| 1,000 or more | 3,324 | 0 | 1 | 0 | 1 |
+
+Two different faults.  Turnovers forced is padded toward the bin's average as counted, and the lowest bin's is a
+handful of plays: +10.6 of the regulars' standard deviations in 2018-19, +0.6 to +3.0 in seven other seasons, -0.8
+in 2024-25.  Harder cover is not padded at all (`guarded_self_creation`, unpadded by experiment 147's design), so 20
+or fewer possessions give a spread 1.5 times the regulars'.  Among the 442 player-seasons under 100 defensive
+possessions that have both inputs the Box Adj arm's move on defense is +0.157 for each of the regulars' standard
+deviations of harder cover and +0.118 for each of turnovers forced (R2 0.94): McCall's +2.11 is 6.1 and 11.0 of
+them.  The players of 21 to 999 possessions sit +0.4 to +0.7 above the regulars on turnovers forced, worth about
++0.05 on defense; that is under 0.1, is not explained, and is not repaired here.
+
+**The repair** (`data/matchups.py`, config key `matchup_defence_few_possessions`: `as_counted`, the default and
+experiment 147 as built, or `padded`), by the method the box rates have had since experiment 127
+(`box_rates.group_k`, `padded_bin_targets`):
+
+1. A bin's average is padded toward the season's by the bin's own matchup possessions before it serves as a
+   target: target_b = (W_b x average_b + k_group x season) / (W_b + k_group), with k_group = sigma^2_within /
+   tau^2_groups from the same odd and even games that give the players' pad k.
+2. Harder cover is padded as turnovers forced is.  Per game: his matchup possessions x (the self-creation of the
+   attackers he guarded less that of the average attacker of the fives he defended against in that game); summed
+   over his games and divided by his matchup possessions; then padded by his matchup possessions, with the pad k
+   of his odd against his even games, toward his bin's padded target.  Unpadded this differs from experiment 147's
+   number only in weighting a game's fives by his matchup possessions in it and not by his stint possessions.
+
+Nothing else changes: the pad k of turnovers forced, the attacker's expected rate, the list, the line's settings.
+With the key unset every number is experiment 147's: the tests pin it and the preflight below checks it.
+
+**The build** (`scratch/2026-12-08_wing_defense/build149.sh`, one process below normal priority, in the daytime): a
+preflight, 2019 rated alone on `wing147_line` with the key unset must give `wing147b`'s step-3 rows; Box Adj's line
+again on the padded inputs, `wing149_line`; 2018-2026 rated with it in the test setting, the seasons before 2018
+today's rows and fold files as experiment 148 kept them (`stitch148.py`), its own folds of 2018-2026, step 4, the
+swap step; checks 151, 63 and 66 against `rd143` and check 151 against `wing147b`.
+
+**Readings and the rule, set before any of them:**
+
+1. The inputs over whole seasons (`flaw149.py` on the padded inputs).  The repair is made when the 20-or-fewer
+   group's mean turnovers forced is within 1 of the regulars' standard deviations of the regulars' mean in every
+   season (it is outside in 6 of 9) and its spread of harder cover is at most the regulars' in every season (it is
+   above in 8 of 9).  Beside it, a regular's two inputs against experiment 147's: the correlation and the largest
+   change in his standard deviations, expected above 0.99 and under 0.25.
+2. The ratings: no player-season under 100 defensive possessions moves 0.5 or more on defense against today's (48
+   do in `wing147b`, 45 up and 3 down).  If one does he is named with his possessions and his two inputs.
+3. Within-season WOWY, 2018-2026, against `rd143`: experiment 147's rule, better by 2 standard errors or more and
+   in 7 or more of 9 seasons.  Against `wing147b`: reported with its standard error.  The repair is not expected
+   to move it, since these players hardly play; worse than `wing147b` by 2 standard errors or more is a failure to
+   explain before anything else.
+4. Year over year, the 16 readings whose predicting ratings are of 2018 on, team-game and stint, beside
+   `wing147b`'s +0.038 and -0.028 and the rebuild with nothing changed: reported.  Experiment 147's guard must
+   hold: not worse than today's by 2 standard errors over the 56 readings.
+5. The study's held-back leans on the new ratings (0.020 for harder cover and 0.094 for turnovers forced in
+   `wing147b`), the regulars' moves against `wing147b` (median and largest), 2026's top 20 and its largest moves
+   on defense.
+
+The verdict is the owner's: the full build and adoption are his word.
