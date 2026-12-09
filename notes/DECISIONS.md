@@ -18459,3 +18459,14 @@ it are on `bugfix-pass-2026-10-22`); a Changelog row, his wording; a refit of th
 the noise control `noise_wing149`, started 4:46 PM as one process below normal priority
 (`scratch/2026-12-08_wing_defense/noise_wing149.sh`, log `outputs/noise_wing149_chain.log`), and the chain's
 incumbent switched to `wing149` when it ends.
+
+**The owner's answers to the report of the publish** (2026-12-09, between 4:52 and 5:14 PM, through the question
+tool).  To "Which of these follow-ups should I also do?", four options, the code push, a refresh of the Bias page's
+game-results column, a refit of the Power weights, or none: **"Push code to GitHub (Recommended)"** alone.  The
+option read "About 30 minutes. GitHub's main gets the code and notes that made the site's numbers. It has waited on
+your word since December 2. The site's pages and numbers do not change."; the question said each follow-up starts
+once the build now running ends.  The Bias page's column and the Power weights were offered and not picked: both stay
+on the waiting list.  To "What should the Changelog row for today's change say?", with the two inputs named as the
+code names them: **"Same words as November"**, the option that read "The row reads: Box-adj now reads two more
+defensive inputs."  The row is on main at 6e72670, and openrapm.com's Changelog page showed it at 5:15 PM; the page
+was looked at in a browser at 1,280 pixels before it went, the row being the 2026-11-19 row's words under a new date.

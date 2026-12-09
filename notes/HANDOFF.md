@@ -52,15 +52,21 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `scratch/2026-11-19_box_adj_reads/incumbent143.py` did for 143, with no build running.  Until then
   `scripts/experiment_chain.sh` still names `rd143`: a new experiment sets `INC_NAME`, `INC_SYSTEM`, `INC_FOLDS` and
   `CONTROL_NAME` as the noise control's driver does.
-- **Not done, the owner's:** the push of the code branch to GitHub's main (the site's data is on main, the code and
-  notes that made it are not); a Changelog row, his wording; a refit of the Power table's weights (check 166 names
-  `fade141`'s seven season-so-far fold sets, deleted 2026-11-16; the new build has `wing149_cut10`, `25` and `50`).
+- **The owner's answers to the report of the publish** (2026-12-09, between 4:52 and 5:14 PM, through the question
+  tool): **"Push code to GitHub (Recommended)"**, alone of the three follow-ups offered, and for the Changelog row
+  **"Same words as November"**.  The row is live: "Box-adj now reads two more defensive inputs.", 2026-12-09, main
+  6e72670.  **The code push is his word and is still to do**, once the noise control has ended and the incumbent is
+  switched: "Publishing" below, `git fetch origin main && git merge --no-ff origin/main`, `bash
+  scripts/publish_check.sh`, `git push origin HEAD:main`, then GitHub's tests.  No merge while a build runs.
+- **Offered on 2026-12-09 and not picked, so they wait:** a refit of the Power table's weights (check 166 names
+  `fade141`'s seven season-so-far fold sets, deleted 2026-11-16; the new build has `wing149_cut10`, `25` and `50`)
+  and the refresh of the Bias page's game-results column, next.
 - **The Bias page's game-results column still describes `rd143`.**  `params/bias_held_back.json` is fixed until the
   next build is adopted (`commands/site.py`, "the bias page"); the log of every site step says "held-back games of
   2017 to 2026, build rd143".  Its refresh: `scratch/2026-11-23_synergy/extract.py` on `wing149`'s folds, then
   `heldback_lean.py` and `write_params.py --build=wing149` of `scratch/2026-11-24_bias_heldback/`, with no build
-  running.  Whatever that file holds is published by the next morning's job, so the refresh is put to the owner
-  first (2026-12-09, in the report of the publish).
+  running.  Whatever that file holds is published by the next morning's job, so the refresh was put to the owner
+  first (2026-12-09, in the report of the publish): he did not pick it.
 - **To undo the publish:** tell the owner first.  Then `git revert` 387f4b9, each `*_before_wing149*` file copied
   back over its published file under the lock (the standard errors' file too), and the morning job run again.
 
@@ -856,10 +862,11 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
     copy is sound only because git has not rewritten it.  One line in a `.gitattributes`, `*.sh text eol=lf`, closes
     it.
 15. **The wing defense study's two inputs** (the section at the top): adopted by him and published on 2026-12-09
-    (site 40a2e2f).  Still his: a Changelog row in his words; the push of the code and the notes to GitHub's main;
-    whether to refit the Power page's weights on the new ratings, which first needs seven season-so-far fold sets
-    built for them, about an hour; the open question about how opponents' threes are priced on defense; the big
-    men's under-rating, about 0.5 on held-back games, which this change does not address.
+    (site 40a2e2f), its Changelog row in his words live (6e72670), the push of the code to GitHub's main approved
+    the same day.  Still his, offered 2026-12-09 and not picked: whether to refit the Power page's weights on the
+    new ratings, which first needs seven season-so-far fold sets built for them; whether to refresh the Bias page's
+    game-results column, which still describes the ratings before the change.  Open: how opponents' threes are
+    priced on defense; the big men's under-rating, about 0.5 on held-back games, which this change does not address.
 
 ## What ships
 
