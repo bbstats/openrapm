@@ -31,7 +31,23 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## WAITING ON THE OWNER 2026-12-09: adopt or leave out the two wing-defense inputs in Box Adj (experiment 149); the full build `product149` ran 10:14 AM to 2:02 PM at his word, every registered reading holds, no season's top-rated player or WOSA leader changes, and the season so far reads better with the inputs; nothing is adopted, published or pushed (branch `bugfix-pass-2026-10-22`)
+## ADOPTED 2026-12-09, the publish in progress: the two wing-defense inputs in Box Adj (experiment 149); the owner answered "Adopt and publish (Recommended)" between 2:54 and 3:38 PM; the settings and the local published tables are switched, the site is NOT yet updated (branch `bugfix-pass-2026-10-22`)
+
+- **The adoption, step by step** (`notes/DECISIONS.md`, "Experiment 149: adopted"; a session that finds this heading
+  must finish the steps not marked done, in order, and never leave the settings switched with the site behind):
+  1. DONE 387f4b9: the switch (`scratch/2026-12-08_wing_defense/switch149.py`), every test and the lint check.
+  2. DONE 012f2a7: the six published files joined under the lock (`copy149.sh`): the rows of 2017-18 on are
+     `product149`'s, the seasons before keep the published rows; the files before are `*_before_wing149*`.  The
+     standard errors of 2018 to 2026 made again from `wing149_k10`.
+  3. NEXT: `scratch/2026-12-08_wing_defense/check149_defaults.sh`, 2027 and 2024 each built alone on the shipped
+     settings must be the full build's rows (log `outputs/wing149/check149_defaults.log`).
+  4. Then `PUBLISH=0 bash scripts/daily_update.sh`, `outputs/daily/last_dry.txt` must say "built, not published".
+  5. Then `bash scripts/daily_update.sh` for real, and openrapm.com's ratings file checked against the commit it
+     pushed.  That is the publish his word covers.  The push of the code branch to GitHub's main is NOT covered.
+  6. After it: the noise control `noise_wing149`, the chain's incumbent switched to `wing149`, the experiments
+     table's row 149 and the results sheet's sentences that say nothing is adopted.
+  To undo steps 1 and 2 before step 5: `git revert` 387f4b9, copy each `*_before_wing149*` file back over its
+  published file under the lock, and tell the owner.
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".

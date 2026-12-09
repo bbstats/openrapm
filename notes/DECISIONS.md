@@ -18427,5 +18427,6 @@ are held again.  Verified after the write: every row before 2018 is the publishe
 build's, in all six files.  The standard errors of 2018 to 2026 were then made again from `wing149_k10` with the
 joined multipliers (`openrapm errors --seasons 2018-2026`; the file before kept as
 `rating_errors_product_before_wing149.parquet`): the median on the total 0.815 before and 0.813 after, no season
-before 2018 touched.  The Power table's weights are not refitted: check 166 names `zones139`'s season-so-far
-folders, and a refit has been the owner's call since experiment 146.
+before 2018 touched.  The Power table's weights are not refitted, as at experiments 143 and 146: check 166 still
+names `fade141`'s seven season-so-far fold sets, deleted on 2026-11-16, and the new build has three of the seven
+(`wing149_cut10`, `25`, `50`); a refit has been the owner's call since experiment 146.
