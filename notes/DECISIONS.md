@@ -18402,3 +18402,30 @@ possessions padded; the published tables of 2017-18 on; the site's ratings and W
 settings.  Not covered by its text, so not done on it: the push of the code branch to GitHub's main, which has waited
 on him since 2026-12-02; the Changelog row and the About page's wording, which are his; a refit of the Power
 table's weights, his call since experiment 146.
+
+**The switch** (387f4b9, no build running; `scratch/2026-12-08_wing_defense/switch149.py`, every replacement found
+before any file was written): `second_prior` `wing149_line`, `second_prior_inputs`
+`context_types_no_age_team_zones_defence_only_matchups_centred`, `early_columns` `wing149_so_far`, the shrink's
+`folds_tag` `wing149_early,wing149_within` and `extrapolate_folds_tag` `wing149_k10`; `config.yaml` now says
+`matchup_defence_few_possessions: padded`, the numbers the line was fitted on, and a new test pins it, since the key
+unset makes experiment 147's as-counted numbers without a word; the tests that pin the shipped names; PIPELINE.md, 58
+inputs to 60 with the two named and the matchup files listed as read; GLOSSARY.md; the morning job's two comments
+that said no model reads the matchup files.  Every test passes, 1,194, and the lint check after three long lines of
+November were rewrapped (44011e5).  The morning job needed no change: it has fetched the night's matchup files since
+November, and for the season in progress a game whose file the league has not posted is left out of the two inputs
+and asked for again the next morning (`data/matchups.matchup_pairs`); on 2026-12-09, 339 of 342 games of 2026-27
+have their file.
+
+**The tables** (under the lock; `copy149.py`, `copy149.sh`): each of the six published files keeps its rows of the
+seasons through 2016-17 and takes `product149`'s of 2017-18 on, the ones before kept as `*_before_wing149*`.  The
+full build left 1997 to 2013 as published to 1e-12 and moved 2014 to 2017 by up to 0.013 through step 4 alone,
+their multipliers reading 2018's held-back games, which now carry the two inputs; the owner's option said "Seasons
+before 2017-18 keep today's numbers", so those four seasons keep the published rows and the multipliers of
+`rd143_early,rd143_within` and `rd143_k10` that made them.  A build of 2014 to 2017 on today's settings gives
+`product149`'s rows, up to 0.013 from the published ones; June's full build will move them by that much unless they
+are held again.  Verified after the write: every row before 2018 is the published one, every row from 2018 the full
+build's, in all six files.  The standard errors of 2018 to 2026 were then made again from `wing149_k10` with the
+joined multipliers (`openrapm errors --seasons 2018-2026`; the file before kept as
+`rating_errors_product_before_wing149.parquet`): the median on the total 0.815 before and 0.813 after, no season
+before 2018 touched.  The Power table's weights are not refitted: check 166 names `zones139`'s season-so-far
+folders, and a refit has been the owner's call since experiment 146.
