@@ -18173,3 +18173,37 @@ Reading 1 failing, a player who barely played moving 0.5 or more in a finished s
 move the two inputs cannot account for is looked into before the owner is asked anything.  None of the readings is
 a verdict: adoption, publishing and any push are the owner's.  An adoption would keep today's published rows for
 the seasons before 2018.
+
+### The season so far, a reading added before the verdict is asked (registered 2026-12-09, 2:11 PM, before it is run)
+
+The full build finished at 2:02 PM and its five readings are read (the result is the next section).  One thing an
+adoption changes was never tested: the site rates the season in progress every morning, 2026-27 stands at 339 games
+of 1,230, and every test of the two inputs so far rates a season from three quarters of its games or more.  The full
+build's 2026-27 rows move as far as a finished season's (median 0.105 on the total, largest 0.605), so the padding is
+light by a quarter of a season.  Experiment 146's lesson stands beside it: what holds for a whole season can read
+differently early.  This is experiment 149's own change read where an adoption would use it, not a new version of
+the model; one low-priority process, about 30 minutes.
+
+**What runs** (`scratch/2026-12-08_wing_defense/early149.sh`).  For each share of 10%, 25% and 50%, each season of
+2018-2026 rated from its games through the day that share of its regular season had been played and scored on the
+rest, one fold a season, as experiment 146's season-so-far folds were built (`openrapm folds --cut SHARE
+--hold-prior-scale <its own step 3> --blend-through 0.75 --blend-from 0.25 --early-columns <its own sums>
+--early-columns-set missed_games`):
+
+- today's, `rd143_cutNN`: the boosters `rd143`, the early-column sums `rd143_so_far`, `config.yaml`.  Its files must
+  be experiment 146's published arm `early_gap_cutNN` for the same seasons; a difference is reported before anything
+  is read.
+- the two inputs, `wing149_cutNN`: the boosters `wing149`, their line `wing149_line`, the sums `wing149_so_far`, the
+  side config.
+
+**The reading.**  The within-season WOWY test at each share (`scripts/checks/151_wowy.py --first=2018 --last=2026`,
+step 4 the whole season's as shipped for a season so far, `--step4-from=today:rd143,new:wing149`): the error of the
+two inputs less today's, its standard error over the 9 seasons, and the seasons better.  Whole seasons read -0.106.
+What is said to the owner, whichever way it reads:
+
+- lower than today's at a share, or within 1 standard error of it: the inputs do no harm that early;
+- higher than today's by 2 standard errors or more at a share: said plainly as a reason not to publish the season in
+  progress with the inputs before that share of it is played, with the size.
+
+Nine seasons and one fold each is a thin reading: the size and the count of seasons are what is told, and no line
+between those two is called a result.
