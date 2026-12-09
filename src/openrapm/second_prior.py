@@ -190,7 +190,10 @@ commands hand in): how much more his own man creates than the average attacker o
 (`GUARDED_OVER_FACED`, the second half of it `faced_self_creation`), and the turnovers his attackers committed against
 him over what their rates against everyone else expect (`TURNOVERS_FORCED`).  As the two above, both read 0 on the
 offense end and a defender without a value stands at the mean; the matchup box scores start in 2018, so a season
-before reads 0 for everyone and only the seasons from 2018 on fit their weights.
+before reads 0 for everyone and only the seasons from 2018 on fit their weights.  A rated season that does not have
+them is solved without them (`missing_columns`; the owner, 2026-12-08: "Both inputs, pre-2018 untouched"), so a
+season before 2018 keeps the line of the list above: fitted with them in, it took the weights the other inputs get
+beside the two without having the two.
 
 Example: a defender whose attackers average 11.0 self-created shots per 100 while the fives he defended against
 average 8.5 reads +2.5 on the first.
@@ -224,7 +227,8 @@ __all__ = ["CONTEXT", "BOX", "INPUTS", "OTHER_BOX", "TYPES", "INPUT_SETS", "type
            "reads_team_rates", "team_rate_numbers", "with_team_rates", "LINE_TARGETS", "box_score_positions",
            "season_first_stage", "season_weight", "DEFENCE_ONLY", "CLOSE_GAME_SHARE", "reads_defence_only",
            "close_game_shares", "defence_only_numbers", "season_early_weights", "MATCHUP_DEFENCE",
-           "GUARDED_OVER_FACED", "TURNOVERS_FORCED", "reads_matchup_defence", "faced_self_creation"]
+           "GUARDED_OVER_FACED", "TURNOVERS_FORCED", "reads_matchup_defence", "faced_self_creation",
+           "missing_columns"]
 
 CONTEXT = ["teammates_offence_on", "teammates_defence_on", "opponents_offence_on", "opponents_defence_on",
            "teammates_offence_bench", "teammates_defence_bench", "opponents_offence_bench", "opponents_defence_bench"]
@@ -805,8 +809,38 @@ def held_back_grams(held: Season, ratings: pd.DataFrame, inputs: dict, n_folds: 
             for side, key in SIDE_KEYS.items()}
 
 
+def missing_columns(grams: dict, season: int, input_set: str | None) -> list:
+    """The columns of the line's sums that the rated season's solve leaves out (rating_line.coefficients' `left_out`):
+    both ends' columns of each `MATCHUP_DEFENCE` input the rated season does not have, which is one with no spread on
+    the defense end in the season's own sums.  [] for a list without those inputs, for a line fitted on swaps and for a
+    season with no sums of its own, a season in progress.
+
+    A rated season's line is fitted on other seasons.  Where those have an input the rated season lacks, the other
+    inputs' weights are fitted beside it and sit where they would not sit alone, and the rated season would get them
+    without the input they sit beside: experiment 147's first build moved 123 regulars of 1997-2017 by 0.1 or more on
+    defense that way (notes/DECISIONS.md, "Seasons before 2018 move").  With the input left out, the season's line is
+    the line of the list without it.  Only the season's own spread is read, never its results.
+
+    Example: rating 2015 on the matchups list, both inputs read 0 for everyone, so its line is the line of the 58
+    inputs an end without them and 0 on the two; rating 2020 leaves nothing out."""
+    own = grams.get(season)
+    if input_set is None or not isinstance(own, rating_line.RatingSums):
+        return []
+    names = list(INPUT_SETS[input_set])
+    out = []
+    for name in MATCHUP_DEFENCE:
+        if name not in names:
+            continue
+        offence = rating_line.FITTED_PARTS + names.index(name)
+        defence = offence + len(names)
+        if own.Q[defence, defence] <= rating_line.NO_SPREAD * own.sw:
+            out += [offence, defence]
+    return out
+
+
 def season_coefficients(grams: dict, season: int, trainable: set, exclude_near: int, n_folds: int,
-                        penalty: float, nearest: int = 0, half_life: float = 0.0) -> dict | None:
+                        penalty: float, nearest: int = 0, half_life: float = 0.0,
+                        input_set: str | None = None) -> dict | None:
     """{"O", "D"}: the rated season's line, an array (n_folds + 1, len(INPUTS)): row k fitted without player fold k's
     swaps, the last row on every swap.  None when no season may train it.
 
@@ -817,7 +851,9 @@ def season_coefficients(grams: dict, season: int, trainable: set, exclude_near: 
     `nearest` = K, only the K of them closest to the rated season, the nearer first and on an equal distance the
     earlier, as step 4 picks its fold seasons (prior_shrink.fold_seasons_used; notes/DECISIONS.md, experiment 85).
     With `half_life` = H seasons, a line fitted on the rating counts each of them 0.5 ** (its distance from the rated
-    season / H): the far seasons stay in and weigh less (`_line_parts`; experiment 141).
+    season / H): the far seasons stay in and weigh less (`_line_parts`; experiment 141).  With `input_set`, the list
+    the sums are over, a line fitted on the rating leaves out the inputs the rated season does not have
+    (`missing_columns`).
 
     Example: rating 2020 in the test setting with nearest 8 trains on 2015-2018 and 2022-2025.
     Example: rating 2026 with a half-life of 8 counts 2018 a half and 2010 a quarter.
@@ -826,7 +862,8 @@ def season_coefficients(grams: dict, season: int, trainable: set, exclude_near: 
     if not train:
         return None
     if isinstance(grams[train[0]], rating_line.RatingSums):
-        return rating_line.coefficients(_line_parts(grams, season, train, half_life), n_folds, penalty)
+        return rating_line.coefficients(_line_parts(grams, season, train, half_life), n_folds, penalty,
+                                        missing_columns(grams, season, input_set))
     if half_life:
         raise ValueError("a half-life is for a line fitted on the rating; this one was fitted on lineup swaps")
     return {key: np.vstack([swap_adjust.type_coefficients([grams[other][side] for other in train], fold, penalty)
@@ -871,13 +908,14 @@ def box_score_positions(input_set: str) -> list:
 def season_first_stage(grams: dict, season: int, trainable: set, exclude_near: int, n_folds: int, penalty: float,
                        nearest: int, input_set: str, half_life: float = 0.0) -> dict | None:
     """{"O", "D"}: the Box score column's weights for the rated season (rating_line.first_stage), on the same seasons as
-    its line, each counted as the line counts it (`season_coefficients`' `half_life`).  None when no season may train
-    it, or when the line was fitted on swaps, whose sums have no such split."""
+    its line, each counted as the line counts it (`season_coefficients`' `half_life`), and without the inputs its line
+    leaves out (`missing_columns`).  None when no season may train it, or when the line was fitted on swaps, whose
+    sums have no such split."""
     train = _line_seasons(grams, season, trainable, exclude_near, nearest)
     if not train or not isinstance(grams[train[0]], rating_line.RatingSums):
         return None
     return rating_line.first_stage(_line_parts(grams, season, train, half_life), n_folds, penalty,
-                                   box_score_positions(input_set))
+                                   box_score_positions(input_set), missing_columns(grams, season, input_set))
 
 
 def season_early_weights(grams: dict, early: dict, season: int, trainable: set, exclude_near: int, penalty: float,
@@ -903,7 +941,8 @@ def season_early_weights(grams: dict, early: dict, season: int, trainable: set, 
         raise ValueError(f"{season}: no season-so-far sums for {missing}, which its line trains on")
     names = list(INPUT_SETS[input_set])
     chosen = early_columns.SETS[early_set]
-    held = rating_line.every_weight(_line_parts(grams, season, train, half_life), penalty)
+    held = rating_line.every_weight(_line_parts(grams, season, train, half_life), penalty,
+                                    missing_columns(grams, season, input_set))
     parts = [early_columns.faded_sums(sums, share, names, chosen).scaled(season_weight(other, season, half_life))
              for other in train for share, sums in early[other]]
     fitted = rating_line.beside_held(parts, held, penalty)

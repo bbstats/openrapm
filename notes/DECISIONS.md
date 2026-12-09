@@ -17355,3 +17355,74 @@ a change to `second_prior`'s line for a rated season, so it is not made while th
 checkout, and it wants its own run: the test build again, about 2 hours 35 minutes, and the product build, about 4
 hours.  The mirror question, whether a line of 2018 on is held back by being fitted partly on seasons without the
 inputs, is not looked at.  Both are the owner's word.
+
+### Experiment 147, the rebuild: a season without the two inputs is solved without them (the owner, 2026-12-08, about 7:00 PM, through the question tool: "Both inputs, pre-2018 untouched (Recommended)"; registered 7:14 PM before any reading of the rebuild)
+
+The question put the flaw first, "I told you seasons before 2018 could not change, and 123 player-seasons there move
+0.1 or more with no data behind it, for example Tony Allen 2014-15 from 3.76 to 3.56", and four options: both inputs
+with the seasons before 2018 untouched, harder cover alone with the same repair, both inputs as built, leave both off.
+The one he chose read: "Seasons before 2018 are fitted without the two inputs, so they equal today's ratings exactly;
+2018 on keeps the tested weights.  About 7 hours of machine time.  I stop tonight's build of the flawed version to
+start it, then check every season's leaders and ask for your verdict."  The first product build, running since 6:28
+PM, was stopped at once with its python children (`outputs/wing147/product147.log`'s last line); its tenth folds were
+not finished and nothing of it is used.
+
+**The repair, as coded.**  `rating_line.coefficients`, `first_stage` and `every_weight` take `left_out`, columns of the
+sums the solve does not see and that get weight 0.  `second_prior.missing_columns(grams, season, input_set)` names
+them for a rated season: both ends' columns of each `MATCHUP_DEFENCE` input whose defense column has no spread in the
+season's own sums.  `season_coefficients`, `season_first_stage` and `season_early_weights` pass it on, and
+`commands/build.py` and `commands/within_season.py` hand them the list's name.  A list without those inputs leaves
+nothing out, so today's line and the morning job run the code they ran; a season in progress has no sums of its own
+and leaves nothing out, so 2027 is solved with both inputs, which it has (335 games' matchup files on disk).  Only
+the season's own spread is read, never a result.  Tests: `tests/test_rating_line.py`, a column left out gives the
+line of the sums without it, and a season without the two inputs gets the line of the list without them; the whole
+suite, 1,186 passed.
+
+**The repair on the stored sums** (`repair147_check.py`, `outputs/wing147/repair147_check.log`).  On `wing147_line`'s
+sums beside `rd143_line`'s, every rated season, the test setting and the product setting: 1997-2017 leave four columns
+out and their line is today's to 1.9e-13 in the largest raw weight, the Box score column's to 2.3e-13; 2018-2026
+leave none out and their line is the first build's exactly.  The first build's lines of 1997-2017 stood 0.42 to 0.77
+from today's in the largest raw weight.
+
+**The build.**  `scratch/2026-12-08_wing_defense/build147b.sh`, log `outputs/wing147/driver_b.log`: the chain again
+under the name `wing147b`, the same line `wing147_line` on the same list, the early columns off as in the first
+build, against `rd143` with `noise_rd143` beside it; the box-score prior of every fold against the incumbent's build
+(`drift147.py --candidate wing147b`); the year-over-year test at matched width (`matched147b`); step 4 once more on
+the incumbent's folds (`wing147b_incmult`); the reading (`read147.py --name wing147b`) and the gate (`gate147b.py`).
+Four processes, below normal priority.  Before it, `preflight147b.sh`: 2015 rated alone on the matchups list with the
+repair must give the incumbent's step-3 table row for row, and the incumbent's step 3 through today's step 4 and swap
+step must give the incumbent's table, since the gate compares the rebuild with that table.
+
+**What must hold by construction, written before any reading.**
+
+- The lines of 2018 on are the first build's and the lines before 2018 are today's (the stored sums, above).
+- Rated 1997-2012 are today's ratings.  In the test setting step 4 fits a season's multipliers on its eight nearest
+  fold seasons more than one from it: 2012 reads 2007-2010 and 2014-2017, no season with the two inputs.
+- Rated 2013-2017 have today's Box Adj and today's step 3, and can still move through step 4: 2013 reads 2008-2011
+  and 2015-2018, 2017 reads 2012-2015 and 2019-2022, and the folds of 2018 on hold the two inputs.  The sentence the
+  owner chose said "they equal today's ratings exactly".  That holds for Box Adj and is not what step 4 does as coded,
+  so it is measured, not assumed: with step 4 on the incumbent's folds (`wing147b_incmult`) every season before 2018
+  must be today's rating, which shows step 4 is all that is left, and with the candidate's own folds the largest move
+  of a regular of 2013-2017 is reported.
+- Rated 2018-2026 are not the first build's ratings bit for bit: step 4 of 2018 to 2022 reads fold seasons before
+  2018, and those are now today's folds instead of the first build's.  The within-season change against `rd143` over
+  2018-2026 was -0.110 in the first build and is expected within 0.01 of it.
+
+**The rule**, the one registered for experiment 147 at 3:28 PM, read on the rebuild's files: 2017-2026 better by 2
+standard errors or more; 2018-2026 better in 7 or more of its 9 seasons; 1997-2006 and 2007-2016 not worse by more
+than the noise control reads there.  The gate adds what the repair must show and stops the run when one fails:
+2018-2026 within 0.01 of the first build's change; no regular of 1997-2012 moves 0.005 on either end; with step 4 on
+the incumbent's folds no regular of 1997-2017 moves 0.005; with the candidate's own folds no regular of 2013-2017
+moves 0.1.  A regular is 1,000 or more defensive possessions.
+
+**If the gate passes**, the product build follows the same night as agreed: the tenth folds `wing147b_k10` and
+`openrapm build --name product147b` on `wing147b`'s folds with the early-column sums `wing147_so_far`, which hold no
+weights and so are the first product build's.  In the product setting step 4 leaves out the rated season alone, so
+rated 2014-2017 read fold seasons of 2018 on there (2014 reads 2010-2013 and 2015-2018).  Whatever those seasons move
+through step 4 is reported; the comparison of every season's top-rated player and WOSA leader, and any adoption,
+keeps today's published tables for the seasons before 2018, which is what the owner chose.  A full rebuild that gives
+the same wants step 4 to read, for a rated season without the inputs, folds without them, the incumbent's; that is a
+change to `openrapm shrink` and `openrapm build` not made here, and it is adoption's work if he adopts.
+
+Not run and not proposed tonight: the mirror question, whether a line of 2018 on, fitted half or more on seasons
+without the two inputs, is held back; and harder cover alone.

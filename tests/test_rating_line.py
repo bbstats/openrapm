@@ -159,6 +159,90 @@ def test_an_input_with_no_spread_gets_no_weight():
     assert weights["O"][0, 1] == 0.0 and abs(weights["O"][0, 0] - 0.5) < 0.05
 
 
+def _without(sums, columns):
+    """`sums` over the columns but `columns`."""
+    keep = [at for at in range(sums.Q.shape[0]) if at not in columns]
+    return rl.RatingSums(Q=sums.Q[np.ix_(keep, keep)], c=sums.c[keep], yy=sums.yy, sw=sums.sw)
+
+
+def test_a_column_left_out_gives_the_line_of_the_sums_without_it():
+    beta = np.array([1.0, 1.5, 0.5, -0.25, 0.75, 0.1])
+    sums = [_sums_from(beta, seed) for seed in range(3)]
+    # the columns are the two fitted parts, offense's two inputs, defense's two: leave each end's second input out
+    left = rl.coefficients(sums, 5, 1e-4, left_out=[3, 5])
+    alone = rl.coefficients([_without(part, [3, 5]) for part in sums], 5, 1e-4)
+    for side in ("O", "D"):
+        assert np.all(left[side][:, 1] == 0.0)
+        assert np.allclose(left[side][:, 0], alone[side][:, 0], rtol=0, atol=1e-12)
+    whole = rl.coefficients(sums, 5, 1e-4)
+    assert np.array_equal(rl.coefficients(sums, 5, 1e-4, left_out=[])["D"], whole["D"])
+    assert not np.allclose(left["D"][:, 0], whole["D"][:, 0], atol=1e-6)
+
+    every = rl.every_weight(sums, 1e-4, left_out=[3, 5])
+    assert every[3] == 0.0 and every[5] == 0.0
+    assert np.allclose(every[[0, 1, 2, 4]], rl.every_weight([_without(part, [3, 5]) for part in sums], 1e-4),
+                       rtol=0, atol=1e-12)
+    assert np.array_equal(rl.every_weight(sums, 1e-4, left_out=[]), rl.every_weight(sums, 1e-4))
+
+    first = rl.first_stage(sums, 5, 1e-4, [0, 1], left_out=[3, 5])
+    first_alone = rl.first_stage([_without(part, [3, 5]) for part in sums], 5, 1e-4, [0])
+    for side in ("O", "D"):
+        assert np.all(first[side][:, 1] == 0.0)
+        assert np.allclose(first[side][:, 0], first_alone[side][:, 0], rtol=0, atol=1e-12)
+
+
+def test_a_season_without_the_matchup_inputs_is_solved_without_them():
+    """Experiment 147's repair (the owner, 2026-12-08: "Both inputs, pre-2018 untouched"): the matchup box scores start
+    in 2018, so a season before reads 0 on both matchup inputs.  Fitted with them in, its line took the weights the
+    other inputs get beside the two, without having the two.  Solved without them it is the line of the list without
+    them, and a season that has them is solved as before."""
+    with_them = "context_types_no_age_team_zones_defence_only_matchups_centred"
+    without = "context_types_no_age_team_zones_defence_only_centred"
+    names = list(sp2.INPUT_SETS[with_them])
+    k = len(names)
+    at = [names.index(name) for name in sp2.MATCHUP_DEFENCE]
+    assert names[:k - 2] == list(sp2.INPUT_SETS[without]) and at == [k - 2, k - 1]
+    size = 2 + 2 * k
+    offence, defence = [2 + a for a in at], [2 + k + a for a in at]
+    rng = np.random.default_rng(11)
+
+    def sums(season):
+        columns = rng.normal(0.0, 1.0, (900, size))
+        columns[:, offence] = 0.0                                  # 0 on the offense end in every season
+        if season < 2018:
+            columns[:, defence] = 0.0                              # no matchup box scores yet
+        else:
+            columns[:, defence[0]] += 0.8 * columns[:, 2 + k]      # the first goes with defense's first input
+        aim = columns @ np.full(size, 0.1) + rng.normal(0.0, 1.0, 900)
+        return rl.RatingSums(Q=columns.T @ columns, c=columns.T @ aim, yy=float(aim @ aim), sw=900.0)
+    grams = {season: sums(season) for season in range(2008, 2027)}
+    seasons = set(grams)
+
+    assert sp2.missing_columns(grams, 2020, with_them) == []
+    left = sp2.missing_columns(grams, 2015, with_them)
+    assert sorted(left) == sorted(offence + defence)
+    assert sp2.missing_columns(grams, 2015, without) == [] and sp2.missing_columns(grams, 2015, None) == []
+    assert sp2.missing_columns(grams, 2027, with_them) == []       # a season in progress has no sums of its own
+
+    smaller = {season: _without(part, left) for season, part in grams.items()}
+    line = sp2.season_coefficients(grams, 2015, seasons, 1, 5, 1e-4, 0, 8.0, with_them)
+    alone = sp2.season_coefficients(smaller, 2015, seasons, 1, 5, 1e-4, 0, 8.0, without)
+    as_first_built = sp2.season_coefficients(grams, 2015, seasons, 1, 5, 1e-4, 0, 8.0)
+    for side in ("O", "D"):
+        assert np.all(line[side][:, at] == 0.0)
+        assert np.allclose(np.delete(line[side], at, axis=1), alone[side], rtol=0, atol=1e-12)
+    # defense's first input: 0.10 beside the matchup input, more alone, since the two go together from 2018 on
+    assert as_first_built["D"][0, 0] < alone["D"][0, 0] - 0.01
+    assert np.array_equal(sp2.season_coefficients(grams, 2022, seasons, 1, 5, 1e-4, 0, 8.0, with_them)["D"],
+                          sp2.season_coefficients(grams, 2022, seasons, 1, 5, 1e-4, 0, 8.0)["D"])
+
+    first = sp2.season_first_stage(grams, 2015, seasons, 1, 5, 1e-4, 0, with_them, 8.0)
+    first_alone = sp2.season_first_stage(smaller, 2015, seasons, 1, 5, 1e-4, 0, without, 8.0)
+    for side in ("O", "D"):
+        assert np.all(first[side][:, at] == 0.0)
+        assert np.allclose(np.delete(first[side], at, axis=1), first_alone[side], rtol=0, atol=1e-12)
+
+
 def test_the_line_never_reads_the_rated_season_or_its_neighbors():
     beta = np.array([1.0, 1.5, 0.5, -0.25, 0.75, 0.1])
     grams = {season: _sums_from(beta, season) for season in range(2000, 2011)}

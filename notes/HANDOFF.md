@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## IN PROGRESS 2026-12-08: experiment 147, the wing defense study's two defense inputs of Box Adj: the test build passed its rule, a flaw in seasons before 2018 is found, the verdict is the owner's (branch `bugfix-pass-2026-10-22`, nothing pushed)
+## IN PROGRESS 2026-12-08: experiment 147, the wing defense study's two defense inputs of Box Adj: the test build passed its rule, a flaw in seasons before 2018 was found, the owner chose the repair, the rebuild `wing147b` runs tonight, the verdict is the owner's (branch `bugfix-pass-2026-10-22`, nothing pushed)
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
@@ -126,22 +126,29 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     owner was told they could not").  123 of 6,845 regulars of 1997-2017 move 0.1 or more on defense, 121 of them in
     2012-2017, the largest 0.26 (Tony Allen 2015 -0.20), because a rated season's line is fitted on the other seasons
     and takes the weights that moved to sit beside the two inputs without having the inputs.  The within-season test
-    does not see it (1997-2017 +0.001).  The repair, NOT built and the owner's word: an input the rated season does
-    not have is left out of that season's solve, in `second_prior`'s line for a rated season; a season before 2018
-    then gets today's weights exactly.  It wants the test build again, about 2 hours 35 minutes, and the product
-    build, about 4 hours.  Do not adopt the build as it stands without his word on this.
-  - **The product build, running since 6:28 PM** as registered: `scratch/2026-12-08_wing_defense/product147.sh`,
-    four processes below normal priority, log `outputs/wing147/product147.log`: the early-column sums
-    `wing147_so_far` (done 6:33 PM), the tenth folds `wing147_k10` (`outputs/wing147_k10.log`, about an hour), the
-    full build `product147` (`outputs/build_product147.log`, about 3 hours, to about 10:30 PM).  Markers in
-    `outputs/wing147/done/`: `so_far`, `k10`, `product147`.  If it stopped, start it again with `nohup bash
-    scratch/2026-12-08_wing_defense/product147.sh > /dev/null 2>&1 &`; it refuses between 5:30 and 7:30 AM.  Do not
-    edit `src/` or `scripts/experiment_chain.sh` while it runs.  It builds the table as it stands, with the flaw
-    above.
+    does not see it (1997-2017 +0.001).  The first build, `wing147`, is not to be adopted.
   - **The question put to the owner at 7 PM**, through the question tool: which version to build for his verdict.
     Both inputs with seasons before 2018 untouched (recommended, about 7 hours, the running build stopped since the
-    repair replaces it); harder cover alone with the same repair; both inputs as built; or leave both off.  His
-    answer is recorded below this line when it comes; without it nothing but the running build goes on.
+    repair replaces it); harder cover alone with the same repair; both inputs as built; or leave both off.  **His
+    answer, in the tool's words: "Both inputs, pre-2018 untouched (Recommended)".**  That is his word for stopping
+    the first product build, the repair, the rebuild and its product build tonight; adoption, publishing and any
+    push stay his.
+  - **The first product build was stopped** about 7 PM on that word, its python children too
+    (`outputs/wing147/product147.log`'s last line).  Its tenth folds `wing147_k10` are unfinished and not used; its
+    early-column sums `wing147_so_far` hold no weights and are used by the rebuild.
+  - **The repair, built** (`DECISIONS.md`, "Experiment 147, the rebuild", registered 7:14 PM):
+    `second_prior.missing_columns` leaves a `MATCHUP_DEFENCE` input out of a rated season's solve when the season's
+    own sums show no spread in it; `rating_line.coefficients`, `first_stage` and `every_weight` take the columns as
+    `left_out`.  A list without the two inputs leaves nothing out, so the shipped line and the morning job are
+    untouched; the season in progress keeps both inputs.  On the stored sums (`repair147_check.py`) a season before
+    2018 gets today's line to 1.9e-13 and a season from 2018 on the first build's exactly.
+  - **What "untouched" covers, and what it does not**: Box Adj and step 3 of every season before 2018 are today's.
+    Step 4 fits a season's multipliers on its eight nearest fold seasons, so in the test setting rated 2013-2017 and
+    in the product setting rated 2014-2017 read folds of 2018 on, which hold the two inputs, and can still move a
+    little.  The gate measures it.  The owner was told "they equal today's ratings exactly": the comparison of
+    leaders and any adoption keep today's published tables for the seasons before 2018.  A later full rebuild gives
+    the same only once step 4 reads, for a rated season without the inputs, the incumbent's folds; that change to
+    `openrapm shrink` and `openrapm build` is not made and is adoption's work.
   - **Before any verdict**: compare every season's top-rated player and WOSA leader of the product tables with the
     published ones (after `scratch/2026-11-19_box_adj_reads/leaders143.py`) and record it under the experiment.  An
     adoption would follow `switch143.py` and `copy143.sh` of that folder.  A season in progress needs the matchup

@@ -5,7 +5,9 @@ of 1,000 or more possessions on that side, written as outputs/season_ratings_mat
 test against the incumbent's ratings.  Prints the mean multiplier by era and side.  After
 scratch/2026-11-19_box_adj_reads/matched143.py.
 
-    .venv/Scripts/python scratch/2026-12-08_wing_defense/matched147.py
+    .venv/Scripts/python scratch/2026-12-08_wing_defense/matched147.py [CANDIDATE OUT]
+
+With two names, another build's table and the table written: `matched147.py wing147b matched147b` for the rebuild.
 """
 import sys
 
@@ -13,7 +15,8 @@ import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
-INCUMBENT, CANDIDATE, OUT = "rd143", "wing147", "matched147"
+INCUMBENT = "rd143"
+CANDIDATE, OUT = sys.argv[1:3] if len(sys.argv) == 3 else ("wing147", "matched147")
 
 
 def spread(values: np.ndarray, weights: np.ndarray) -> float:

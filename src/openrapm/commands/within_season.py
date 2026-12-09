@@ -987,7 +987,8 @@ def attach_line(run: SeasonRun, lines: FoldLines, whole_season_context: bool,
     seasons either side of it the line leaves out, the test setting's unless given (0 with --in-progress)."""
     neighbours = SETTINGS.exclude_neighbours if neighbours is None else neighbours
     run.line = second_prior.season_coefficients(lines.grams, run.season, lines.trainable, neighbours,
-                                                lines.folds, lines.penalty, lines.nearest, lines.half_life)
+                                                lines.folds, lines.penalty, lines.nearest, lines.half_life,
+                                                lines.input_set)
     run.line_folds, run.line_team_totals, run.line_type_scale = lines.folds, lines.team_totals, lines.type_scale
     run.line_input_set = lines.input_set
     run.stints = season_lineup_rows(run.cfg, run.season)

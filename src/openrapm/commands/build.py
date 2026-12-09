@@ -207,7 +207,8 @@ def rated_second_prior(cfg: dict, season: int, panel: pd.DataFrame, priors: dict
     prior = settings.prior
     coefficients = second_prior.season_coefficients(lines.grams, season, lines.trainable, settings.exclude_neighbours,
                                                     prior.second_prior_folds, prior.second_prior_penalty,
-                                                    prior.second_prior_nearest, prior.second_prior_halflife)
+                                                    prior.second_prior_nearest, prior.second_prior_halflife,
+                                                    prior.second_prior_inputs)
     if coefficients is None:
         raise SystemExit(f"{season}: no season of outputs/second_prior/{prior.second_prior} may train its line")
     early = early_weights(season, lines, settings, share)

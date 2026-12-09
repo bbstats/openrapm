@@ -216,21 +216,26 @@ def held_back_sums(held: HeldBack, fitted: tuple, priors: np.ndarray, explained:
     return RatingSums(Q=matrix.T @ matrix, c=matrix.T @ aim, yy=float(aim @ aim), sw=float(w.sum()))
 
 
-def coefficients(parts: list, n_folds: int, penalty: float) -> dict:
+def coefficients(parts: list, n_folds: int, penalty: float, left_out=()) -> dict:
     """{"O", "D"}: the rated season's line, an array (n_folds + 1, K) like second_prior.season_coefficients', every row
     the same (the module docstring: no player folds), from both ends solved together on `parts`, the seasons it may
     train on.  Each column is scaled to one standard deviation over those stints; lambda = `penalty` x the mean
     diagonal, so the penalty means the same at any number of seasons and on any input's unit.
 
-    Example: a column with no spread gets weight 0, and leaves the others as they would be without it."""
+    `left_out` are columns of the sums the solve does not see, weight 0: the inputs the rated season does not have
+    (second_prior.missing_columns).  The line is then the one of the sums without those columns.
+
+    Example: a column with no spread gets weight 0, and leaves the others as they would be without it.
+    Example: y = x1 + x2 + noise and x2 = 0.8 x1 + noise.  Both columns in, the weights are 1.0 and 1.0; x2 left out,
+    x1 gets 1.8 and x2 0."""
     total = sum(parts[1:], parts[0])
-    return _as_line(_solve(total, np.arange(total.Q.shape[0]), penalty), n_folds)
+    return _as_line(_weights_on(total, _all_but(total, left_out), penalty), n_folds)
 
 
-def first_stage(parts: list, n_folds: int, penalty: float, box_score: list) -> dict:
+def first_stage(parts: list, n_folds: int, penalty: float, box_score: list, left_out=()) -> dict:
     """{"O", "D"}: the Box score column's weights, laid out as `coefficients`' line and 0 on every input outside
     `box_score`, the positions of the inputs read from a player's own stats: both fitted parts and both ends'
-    `box_score` inputs solved alone, the same scaling and penalty.
+    `box_score` inputs solved alone, the same scaling and penalty, and the same columns `left_out` as the line.
 
     The whole line stays `coefficients`': by the Frisch-Waugh-Lovell theorem, solving the other inputs on what these
     leave, with these columns taken out of them too, gives the same fit, so this only says how much of the prior his own
@@ -244,17 +249,29 @@ def first_stage(parts: list, n_folds: int, penalty: float, box_score: list) -> d
     n_inputs = (total.Q.shape[0] - FITTED_PARTS) // 2
     chosen = np.asarray(box_score, dtype=int)
     at = np.concatenate([np.arange(FITTED_PARTS), FITTED_PARTS + chosen, FITTED_PARTS + n_inputs + chosen])
+    at = at[~np.isin(at, np.asarray(left_out, dtype=int))]
+    return _as_line(_weights_on(total, at, penalty), n_folds)
+
+
+def every_weight(parts: list, penalty: float, left_out=()) -> np.ndarray:
+    """One weight per column of `parts`, the two fitted parts' first: what `coefficients` solves, before it throws the
+    fitted parts' weights away, 0 on the columns `left_out` as there.  `beside_held` needs them, since the columns it
+    adds are fitted on what the whole line leaves, fitted parts included."""
+    total = sum(parts[1:], parts[0])
+    return _weights_on(total, _all_but(total, left_out), penalty)
+
+
+def _all_but(total: RatingSums, left_out) -> np.ndarray:
+    """Every column of `total` in order, less `left_out`."""
+    columns = np.arange(total.Q.shape[0])
+    return columns[~np.isin(columns, np.asarray(left_out, dtype=int))]
+
+
+def _weights_on(total: RatingSums, at: np.ndarray, penalty: float) -> np.ndarray:
+    """One weight per column of `total`: `_solve` on the columns `at`, 0 on the others."""
     weights = np.zeros(total.Q.shape[0])
     weights[at] = _solve(total, at, penalty)
-    return _as_line(weights, n_folds)
-
-
-def every_weight(parts: list, penalty: float) -> np.ndarray:
-    """One weight per column of `parts`, the two fitted parts' first: what `coefficients` solves, before it throws the
-    fitted parts' weights away.  `beside_held` needs them, since the columns it adds are fitted on what the whole line
-    leaves, fitted parts included."""
-    total = sum(parts[1:], parts[0])
-    return _solve(total, np.arange(total.Q.shape[0]), penalty)
+    return weights
 
 
 def beside_held(parts: list, held: np.ndarray, penalty: float) -> np.ndarray:
