@@ -74,7 +74,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--arms", default="today,new")
     parser.add_argument("--seasons", type=parse_seasons, default=parse_seasons("2018-2026"))
+    parser.add_argument("--add-arm", action="append", default=[], metavar="NAME=STINTS:FOLDS",
+                        help="one more arm: its held-back stints' folder under outputs/wing_defense and its fold "
+                             "folders' prefix, e.g. prior=stints148:prior148 (experiment 148)")
+    parser.add_argument("--out", default="lean147_seasons.csv", help="the file written to outputs/wing_defense")
     args = parser.parse_args()
+    for spec in args.add_arm:
+        name, _, where = spec.partition("=")
+        ARMS[name] = tuple(where.split(":"))
     m42 = _load("results_lean", "42_results_lean.py")
     m36, m09 = m42.m36, m42.m09
     both = m42.both
@@ -103,7 +110,7 @@ def main() -> int:
             print(f"  {season} ({time.time() - started:.0f}s)", flush=True)
     frame = pd.DataFrame(rows)
     frame = frame[frame.end == "defense"]            # "small" and "big" are the two groups' own levels
-    frame.to_csv(wd.OUT / "lean147_seasons.csv", index=False)
+    frame.to_csv(wd.OUT / args.out, index=False)
     table = []
     for (stage, model, what), group in frame.groupby(["stage", "model", "what"], sort=False):
         record = {"miss": stage, "fit": model, "trait": what}

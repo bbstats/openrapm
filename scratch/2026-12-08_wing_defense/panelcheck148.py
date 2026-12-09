@@ -4,7 +4,12 @@ The side panels (outputs/prior148/, built with config_prior148_panel.yaml) are t
 columns filled: Box Adj's two matchup inputs on the defense end and each shuffled among the season's players.
 
   1. every older column of the side season panel and of the side season-so-far panel equals the shipped panels',
-     seasons 1997-2026, row for row
+     seasons 1997-2026, row for row.  Two differences are expected and reported, not failed: the eight per-game
+     matchup inputs of experiment 120 (features.MATCHUP_GAME_INPUTS), all missing in the shipped panels because those
+     were built while the matchup files were lost (2026-11-16 until their refetch of 2026-12-08), which no shipped
+     list and no arm reads; and the score state of a row with no possessions, which is filled with the panel's mean
+     (panel.fill_missing_score_state), a mean the shipped season-so-far panel takes over 2027's rows too, on rows
+     that weigh nothing in any fit
   2. the four new columns are missing in every season before 2018, and in the shipped panels where they exist
   3. each season of 2018-2026: the two inputs equal data/matchups.matchup_defence_inputs on Box Adj's own stint rows
      (commands.build.season_lineup_rows) and the season's offense rows with possessions, the numbers experiment 147's
@@ -29,7 +34,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from openrapm.commands.build import season_lineup_rows  # noqa: E402
 from openrapm.data.config import load_config  # noqa: E402
 from openrapm.data.matchups import matchup_defence_inputs  # noqa: E402
-from openrapm.features import MATCHUP_DEFENCE_GAME_INPUTS, MATCHUP_DEFENCE_PLACEBO  # noqa: E402
+from openrapm.features import (  # noqa: E402
+    CLOSENESS,
+    MATCHUP_DEFENCE_GAME_INPUTS,
+    MATCHUP_DEFENCE_PLACEBO,
+    MATCHUP_GAME_INPUTS,
+)
 
 SIDE = ROOT / "outputs" / "prior148"
 NEW = [*MATCHUP_DEFENCE_GAME_INPUTS, *MATCHUP_DEFENCE_PLACEBO]
@@ -53,17 +63,31 @@ def same_old_columns(side: pd.DataFrame, shipped: pd.DataFrame, keys: list, what
     if len(a) != len(b):
         return
     differ = []
+    played = a["possessions"].to_numpy(float) > 0
+    lost = [column for column in MATCHUP_GAME_INPUTS if column in old and b[column].isna().all()]
+    if lost:
+        filled = float(a.loc[a.season >= 2018, lost[0]].notna().mean())
+        print(f"note    {what}: the shipped panel's {len(lost)} per-game matchup inputs of experiment 120 are all "
+              f"missing (built while the files were lost); the side panel has them for {filled:.1%} of the rows of "
+              f"2018-2026.  No shipped list and no arm reads them")
     for column in old:
+        if column in lost:
+            continue
         left, right = a[column], b[column]
         if left.dtype.kind in "fiu" and right.dtype.kind in "fiu":
             left, right = left.to_numpy(float), right.to_numpy(float)
             equal = (left == right) | (np.isnan(left) & np.isnan(right))
+            if column in CLOSENESS and not equal.all():
+                print(f"note    {what}: {column} differs on {int((~equal).sum()):,} rows, "
+                      f"{int((~equal & played).sum()):,} of them with possessions (a row without any is filled "
+                      f"with the panel's mean)")
+                equal = equal | ~played
         else:
             equal = (left.astype(str) == right.astype(str)).to_numpy()
         if not equal.all():
             gap = np.nanmax(np.abs(left[~equal] - right[~equal])) if left.dtype.kind == "f" else np.nan
             differ.append((column, int((~equal).sum()), gap))
-    check(not differ, f"{what}: all {len(old)} older columns equal to the shipped panel's, every row")
+    check(not differ, f"{what}: the {len(old) - len(lost)} older columns compared equal the shipped panel's, every row")
     for column, count, gap in differ[:12]:
         print(f"          {column}: {count:,} rows differ, largest gap {gap:.3g}")
     for name in NEW:
@@ -101,6 +125,12 @@ def main() -> int:
         want = want.dropna(how="all")
         players = part.drop_duplicates("player_id").set_index("player_id")
         got = players[MATCHUP_DEFENCE_GAME_INPUTS].dropna(how="all")
+        # a defender of the league's matchup files who is not among the season's rated players has no row anywhere
+        unrated = sorted(set(want.index) - set(players.index))
+        if unrated:
+            print(f"note    {season}: {len(unrated)} defenders of the matchup files are not in the season panel "
+                  f"({unrated[:5]}); no rating exists for them")
+        want = want[want.index.isin(players.index)]
         same_players = sorted(got.index) == sorted(want.index)
         gap = np.nan
         if same_players:
