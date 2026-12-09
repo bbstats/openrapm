@@ -17968,3 +17968,133 @@ The line's own formula error by rated season, 2018-2026, the screen's reading of
 
 By season, padded less as counted: -0.002, +0.016, +0.035, +0.012, -0.021, +0.049, -0.013, -0.028, -0.028.  2025-26,
 the one season the line as counted lost to today's (+0.005), is -0.022 padded; 2019-20 goes from +0.004 to +0.039.
+
+### Result of the test build `wing149` (2026-12-09, built 8:14 to 9:22 AM, one process below normal priority): every registered reading holds; the repair neither costs nor adds on the within-season test
+
+`outputs/wing149/driver.log` holds every table below (`read149.py`); `wing149_readings.log` checks 151, 63 and 66;
+`compare.log` the matched width, the 16 readings and the leaders; `lean.log` the held-back leans.  No step failed.
+The arms: today's `rd143`, the build before the repair `wing147b`, the repaired build `wing149`, the rebuild with
+nothing changed `noise_rd143`.  `wing149` and `wing147b` share the box-score prior's boosters, the folds' games and
+every setting; they differ in the two inputs' padding and the line fitted on them.
+
+**Do the folds read the padded inputs** (the check `read149.py` opens with: `second-prior`, `rate` and `folds` must
+all run under the side config).  Of the 6,320 fold-player rows of 2018-2026 with under 100 defensive possessions in
+the fit games, Box Adj's part on defense is 0.5 or more from today's in 1,786 before the repair and in 11 repaired.
+The 11 are four players: Lawson Lovering in two folds of 2025-26 (34 fit possessions; +1.13 and +1.07, where the
+build before the repair had +4.97), Tristan Thompson in six folds of 2022-23 (46 to 62; +0.52 to +0.63), Meyers
+Leonard in two of 2020-21 (41; -0.55, -0.63) and Joe Ingles in one of 2024-25 (79; -0.70).  Each guarded one kind of
+attacker on nearly all of his few possessions; at a pad k of 75 to 110 matchup possessions he keeps 30% to 45% of a
+raw harder cover several times the regulars' spread.  Padded it stays inside the range the regulars' own harder
+cover spans (Dort's 3.39 in 2019-20 is the largest).  In the season table, the shipped stage, none of them moves
+0.5: Lovering, 107 possessions, goes 0.60 to 1.03.
+
+**Reading 2, the ratings of players who barely played: the rule holds, none moves 0.5 or more.**  The move on
+defense against today's, every player-season of 2018-2026:
+
+| defensive possessions | player-seasons | before, mean | before, median size | before, largest | before, 0.5 or more | repaired, mean | repaired, median size | repaired, largest | repaired, 0.5 or more |
+|---|---|---|---|---|---|---|---|---|---|
+| 20 or fewer | 124 | +0.324 | 0.317 | 2.109 | 34 | +0.016 | 0.045 | 0.242 | 0 |
+| 21 to 99 | 319 | +0.057 | 0.163 | 1.170 | 14 | +0.018 | 0.051 | 0.323 | 0 |
+| 100 to 299 | 450 | +0.066 | 0.112 | 0.843 | 7 | +0.033 | 0.077 | 0.502 | 1 |
+| 300 to 999 | 794 | +0.027 | 0.103 | 0.566 | 2 | +0.021 | 0.089 | 0.509 | 1 |
+| 1,000 or more | 3,324 | +0.004 | 0.092 | 0.616 | 11 | +0.004 | 0.091 | 0.594 | 11 |
+
+Under 100 possessions: 48 player-seasons moved 0.5 or more before the repair, 45 up and 3 down; 0 repaired, the
+largest +0.32 for Tristan Thompson of 2022-23 on 62 possessions; 102 of the 443 move 0.1 or more, 319 before.
+McCall of 2018-19, +2.11 before, is +0.12.  The two under 1,000 that move 0.5 repaired are Quenton Jackson of
+2024-25 (808 possessions, +0.51, +0.57 before) and Wade Baldwin IV of 2017-18 (204, +0.50, +0.84 before).  The 11
+regulars that move 0.5 or more are Vince Williams Jr., Castle and Wells of 2024-25, Payton of 2020-21, Camara of
+2025-26, Dort of 2019-20, 2020-21 and 2025-26, Castle of 2025-26, Dillon Brooks of 2020-21 and Davion Mitchell of
+2024-25, all up.
+
+**Reading 3, the within-season WOWY test, 2018-2026: the rule holds, 9 of 9 seasons.**  Each build's error less
+today's, the shipped stage on every stint unless a row says otherwise; below 0 is better:
+
+| comparison | mean | standard error | in standard errors | seasons better | seasons worse |
+|---|---|---|---|---|---|
+| repaired less today's | -0.1056 | 0.0204 | -5.17 | 9 | 0 |
+| before the repair less today's | -0.1084 | 0.0247 | -4.39 | 8 | 1 |
+| nothing changed less today's | +0.0024 | 0.0243 | +0.10 | 4 | 5 |
+| repaired less before the repair | +0.0028 | 0.0075 | +0.37 | 5 | 4 |
+| repaired less today's, stints of the games a regular missed | -0.0894 | 0.0344 | -2.60 | 8 | 1 |
+| before the repair less today's, the same stints | -0.0993 | 0.0426 | -2.33 | 8 | 1 |
+| repaired less today's, before the shrink | -0.1454 | 0.0216 | -6.74 | 9 | 0 |
+| before the repair less today's, before the shrink | -0.1456 | 0.0262 | -5.57 | 9 | 0 |
+
+| season | repaired less today's | before the repair less today's | nothing changed less today's | repaired less before the repair |
+|---|---|---|---|---|
+| 2017-18 | -0.1421 | -0.1366 | -0.0991 | -0.0055 |
+| 2018-19 | -0.1434 | -0.1657 | -0.0261 | +0.0223 |
+| 2019-20 | -0.0246 | -0.0566 | +0.0149 | +0.0320 |
+| 2020-21 | -0.1403 | -0.1502 | +0.0714 | +0.0098 |
+| 2021-22 | -0.0704 | -0.0573 | -0.1105 | -0.0131 |
+| 2022-23 | -0.2055 | -0.2398 | +0.0049 | +0.0343 |
+| 2023-24 | -0.1129 | -0.0999 | -0.0012 | -0.0130 |
+| 2024-25 | -0.0955 | -0.0826 | +0.0964 | -0.0128 |
+| 2025-26 | -0.0157 | +0.0131 | +0.0712 | -0.0288 |
+
+The repaired build against the one before is +0.0028 with a standard error of 0.0075: no difference, as registered
+("the repair is not expected to move it, since these players hardly play").  It is steadier by season: the standard
+error against today's falls from 0.0247 to 0.0204 and 2025-26, the one season the build before the repair lost,
+is better.  The seasons before 2018 are today's: 1997-2012 0.00000, 2013-2017 +0.0002 with a largest season of
+0.0056, which is step 4 reading folds of 2018 on.
+
+**Reading 4, year over year: nothing gained, the guard holds.**  The build's error less today's; below 0 is better:
+
+| table | readings | team-game | in standard errors | better | stint | in standard errors | better |
+|---|---|---|---|---|---|---|---|
+| repaired, as built | the 16 with predicting ratings of 2018 on | +0.0339 | +1.47 | 5 of 16 | -0.0256 | -0.61 | 10 of 16 |
+| before the repair, as built | the same 16 | +0.0378 | +1.79 | 6 of 16 | -0.0280 | -0.59 | 11 of 16 |
+| repaired, matched width | the same 16 | +0.0409 | +1.60 | 6 of 16 | -0.0302 | -0.95 | 11 of 16 |
+| before the repair, matched width | the same 16 | +0.0463 | +1.85 | 6 of 16 | -0.0377 | -1.18 | 11 of 16 |
+
+Over the 56 readings check 63 reads the repaired build +0.0096 on the team-game error, z +1.47 as built, and
++0.0117, z +1.70 at matched width (`wing147b`: +1.54 and +1.91): not worse than today's by 2 standard errors, so
+the guard holds.  The other 40 readings cannot move, so counts over 56 mean nothing.  As before the repair the
+team-game error leans worse and the stint error leans better, neither by 2 standard errors, and a rebuild with
+nothing changed moves these readings by 0.025 to 0.041.
+
+**Reading 5.**  The study's held-back leans, on the defense target, points per 100 for a defender one standard
+deviation higher in the trait, positive meaning better than rated:
+
+| trait | today | standard error | before the repair | standard error | repaired | standard error |
+|---|---|---|---|---|---|---|
+| harder cover | 0.162 | 0.044 | 0.019 | 0.049 | 0.016 | 0.050 |
+| turnovers forced on his own man | 0.190 | 0.038 | 0.094 | 0.038 | 0.117 | 0.040 |
+| turnovers forced, perimeter defenders | 0.223 | 0.068 | 0.137 | 0.071 | 0.156 | 0.071 |
+
+Harder cover's under-rating is gone in both builds.  Turnovers forced keeps 0.117 where the build before the repair
+kept 0.094: the line's weight on it is a fifth smaller on the padded input (-0.399 against -0.497), since the bins'
+raw averages, which the repair pads, had put the players of 21 to 999 possessions above the regulars.
+
+The regulars of 2018-2026, 3,324 player-seasons of 1,000 or more defensive possessions, the move on defense:
+
+| move | median size | ninetieth percentile | largest | 0.1 or more |
+|---|---|---|---|---|
+| before the repair less today's | 0.092 | 0.229 | 0.616 | 1,507 |
+| repaired less today's | 0.091 | 0.224 | 0.594 | 1,517 |
+| repaired less before the repair | 0.011 | 0.038 | 0.101 | 1 |
+
+The two builds' moves against today's correlate 0.987 among the regulars.  The 0.37 of a standard deviation that one
+regular's harder cover moved in 2018-19 (reading 1) is at most 0.10 on any regular's rating.  The largest offense
+move against today's is 0.045.
+
+2025-26's top 20 are the same 20 players in all three tables, the first seven in today's order, and nobody's total
+moves 0.5: the largest are Clingan -0.44, Queta -0.36, Wembanyama -0.33, Ausar Thompson +0.31, Jokić -0.28.  One
+season's top-rated player changes, 2019-20, Harden 7.69 over Antetokounmpo 7.52, as before the repair.  2025-26's
+largest moves on defense, repaired, with the build before the repair after the slash: Camara +0.55 / +0.58, Castle
++0.53 / +0.52, Dort +0.51 / +0.51, Strus +0.49 / +0.53, Wells +0.49 / +0.49, Cain +0.42 / +0.44, McDaniels +0.40 /
++0.39, Harkless +0.38 / +0.43, Alexander-Walker +0.37 / +0.40, Shead +0.36 / +0.39; Clingan -0.44 / -0.47,
+Kalkbrenner -0.40 / -0.41, Queta -0.36 / -0.35, Morant -0.34 / -0.34, Wembanyama -0.33 / -0.34, Robert Williams III
+-0.33 / -0.36, Mark Williams -0.32 / -0.32, Dick -0.31 / -0.34, Huff -0.31 / -0.31, Jokić -0.30 / -0.33.  Among
+2025-26's regulars the move on defense follows harder cover at a correlation of 0.83 and turnovers forced at 0.29.
+
+**Where it stands.**  The repair does what it was made for and changes nothing else that matters: the within-season
+gain, the regulars' ratings and the top 20 are the build's before the repair, and no player who barely played
+moves 0.5.  The year-over-year test still gains nothing.  The verdict is the owner's.  Not built, and his word: the
+full build at the product setting.  It needs the tenth folds of `wing149` for 2018-2026 under the side config (the
+earlier seasons' are today's), the early-column sums again under the side config (`wing147_so_far` read the inputs
+as counted), `openrapm build` for 1997-2027, and the comparison of every season's top-rated player and WOSA leader
+with the published tables.  An adoption would also set `matchup_defence_few_possessions: padded` in `config.yaml`,
+so the morning job pads the season in progress, where every player has few matchup possessions early; the test
+build says nothing about a season so far.
