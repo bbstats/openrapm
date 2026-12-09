@@ -11,7 +11,14 @@ import pytest
 
 from openrapm import second_prior as sp
 from openrapm.data import matchups
-from openrapm.data.matchups import guarded_self_creation, matchup_defence_inputs, matchup_pairs, turnovers_forced
+from openrapm.data.matchups import (
+    guarded_self_creation,
+    matchup_defence_inputs,
+    matchup_pairs,
+    stint_ends,
+    turnovers_forced,
+)
+from openrapm.design import AWAY_SLOTS, HOME_SLOTS
 from openrapm.settings import PRODUCT, SECOND_PRIOR_INPUTS
 from openrapm.swap_test import DEF, OFF
 
@@ -204,3 +211,64 @@ def test_offense_end_reads_zero_and_defense_end_the_numbers():
     before = sp.side_inputs(box, context, types, MATCHUPS, rates, defence_only, nobody)
     assert (before["D"][sp.MATCHUP_DEFENCE] == 0.0).all().all()
     assert before["D"][sp.INPUT_SETS[SHIPPED]].equals(shipped["D"])
+
+
+def _stored(rows: list) -> pd.DataFrame:
+    """Stints as they are stored, from (game, home five, away five, home possessions, away possessions)."""
+    return pd.DataFrame([{"game_id": game, **dict(zip(HOME_SLOTS, home)), **dict(zip(AWAY_SLOTS, away)),
+                          "poss_h": float(poss_h), "poss_a": float(poss_a)}
+                         for game, home, away, poss_h, poss_a in rows])
+
+
+def test_stint_ends_are_one_row_per_stint_and_end_that_had_possessions():
+    # the docstring's example: 3 and 2 possessions give two rows, 1 and 0 the home end alone
+    ends = stint_ends(_stored([(G1, TEN, TWENTY, 3, 2), (G1, TEN, TWENTY, 1, 0)]))
+    assert list(ends.columns) == ["game_id", "poss", *OFF, *DEF]
+    assert ends.poss.tolist() == [3.0, 1.0, 2.0] and set(ends.game_id) == {G1}
+    assert ends[OFF].to_numpy().tolist() == [list(TEN), list(TEN), list(TWENTY)]
+    assert ends[DEF].to_numpy().tolist() == [list(TWENTY), list(TWENTY), list(TEN)]
+    # the fives he defended against read the same from these rows as from the rows Box Adj hands in
+    box_adj = _stints([(G1, TEN, TWENTY, 3), (G1, TEN, TWENTY, 1), (G1, TWENTY, TEN, 2)])
+    pd.testing.assert_series_equal(sp.faced_self_creation(ends, CREATION), sp.faced_self_creation(box_adj, CREATION))
+
+
+def test_the_season_panel_holds_the_two_and_their_shuffled_copies_only_when_the_config_says_so(tmp_path, monkeypatch):
+    """Experiment 148, the box-score prior offered what Box Adj was: the panel's two columns are the numbers
+    `matchup_defence_inputs` gives for the same games, on both of a player's rows, and the copies the same values moved
+    among the players who have one.  Without the config key all four are missing and no file is read."""
+    from openrapm.data import panel
+    from openrapm.features import MATCHUP_DEFENCE_GAME_INPUTS, MATCHUP_DEFENCE_PLACEBO, UNCENTRED_RATES
+    cfg = _cfg(tmp_path, monkeypatch)
+    names = MATCHUP_DEFENCE_GAME_INPUTS + MATCHUP_DEFENCE_PLACEBO
+    ids = [*TEN, *TWENTY]
+    raw = pd.DataFrame(np.random.default_rng(148).uniform(1.0, 8.0, size=(len(ids), len(UNCENTRED_RATES))),
+                       columns=UNCENTRED_RATES)
+    rows = pd.concat([raw.assign(side=side, player_id=ids, possessions=100.0) for side in ("O", "D")],
+                     ignore_index=True)
+    rows.loc[(rows.side == "O") & (rows.player_id == 11), "possessions"] = 0.0   # no offense: no self-creation value
+    stored = _stored([(G1, TEN, TWENTY, 50, 50), (G1, TEN, TWENTY, 1, 0)])
+    off = panel._add_matchup_defence(rows, cfg, 2024, stored)
+    assert list(off.columns) == [*rows.columns, *names]
+    assert off[names].isna().all().all(), "the key is not set: all four missing, and no folder had to exist"
+    on_cfg = {**cfg, "panel_matchup_defence": True}
+    with pytest.raises(FileNotFoundError, match="openrapm data matchup-games"):
+        panel._add_matchup_defence(rows, on_cfg, 2024, stored)
+    folder = matchups.matchup_folder(cfg, 2024)
+    folder.mkdir(parents=True)
+    _write_game(folder, G1, PAIRS)
+    on = panel._add_matchup_defence(rows, on_cfg, 2024, stored)
+    want = matchup_defence_inputs(cfg, 2024, stint_ends(stored), rows[(rows.side == "O") & (rows.possessions > 0)])
+    want = want.dropna(how="all")                 # a defender of the stints without pairs has a row with no value
+    assert sorted(want.index) == [1, 4, 5, 6] and want.notna().all().all()
+    for side in ("O", "D"):
+        got = on[on.side == side].set_index("player_id")
+        assert got.index.tolist() == ids
+        np.testing.assert_allclose(got.loc[want.index, MATCHUP_DEFENCE_GAME_INPUTS].to_numpy(), want.to_numpy(),
+                                   rtol=0, atol=1e-12)
+        assert got[names].drop(index=want.index).isna().all().all(), "a player without pairs has none of the four"
+        copies = got.loc[want.index, MATCHUP_DEFENCE_PLACEBO].to_numpy()
+        assert sorted(map(tuple, copies)) == sorted(map(tuple, want.to_numpy())), "each pair of values stays together"
+    both = on.set_index(["side", "player_id"])[names]
+    pd.testing.assert_frame_equal(both.loc["O"], both.loc["D"])
+    before = panel._add_matchup_defence(rows, on_cfg, 2017, stored)
+    assert before[names].isna().all().all(), "no matchup box scores before 2018"

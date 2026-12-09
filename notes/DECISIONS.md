@@ -17521,3 +17521,98 @@ cover at 0.79 and turnovers forced at 0.33 among the 391 regulars.
 
 Every condition of the registered rule holds, so the product build runs as registered: the tenth folds `wing147b_k10`
 from 8:31 PM, then `product147b`.
+
+## Experiment 148: the same two matchup inputs in the box-score prior, against experiment 147's Box Adj version (the owner, 2026-12-08, about 8:50 PM, typed: "we should have tested this in the prior first. whatever you have done, we need to test vs doin in prior vs box adj. so if that means you stop what you're doing, stop. you figure out how you're going to test."; registered 9:14 PM before any result)
+
+**What was stopped.**  Experiment 147's full build at the product setting, at 8:51:56 PM: the driver
+`build147b.sh` and the six python processes of the tenth folds `wing147b_k10`, none left running.  The folds
+written so far stay on disk and the driver goes on from its markers if the full build is wanted again.  The test
+build `wing147b` is complete and is the Box Adj arm below.
+
+**Why the two inputs were only ever in Box Adj.**  The study's quick screen (`43_results_screen.py`) is the direct
+screen of 2026-11-03, which scores inputs of Box Adj's line, so experiment 147 put them there and wrote them as
+numbers Box Adj computes for itself, "not panel columns, so the box-score prior never sees them"
+(data/matchups.py).  The prior was offered a neighbor of one of them in October: experiment 120 screened the eight
+raw matchup inputs of the panel, among them `attackers_guarded_self_creation_per100`, the self-creation of the
+attackers he guarded without the average attacker of his fives taken off, and every one did what its shuffled copy
+did.  The two inputs of experiment 147, harder cover as a difference and the turnovers forced on his own man, were
+never offered to the prior.
+
+**The code** (off by default).  `features.MATCHUP_DEFENCE_GAME_INPUTS`, the two names of
+`second_prior.MATCHUP_DEFENCE`, and `MATCHUP_DEFENCE_PLACEBO`, each shuffled among the season's players who have
+one, are four new season-panel columns, 183 to 187.  `data/panel._add_matchup_defence` fills them from the fit
+games by the function Box Adj reads them from, `data/matchups.matchup_defence_inputs`, handed the offense rows with
+possessions and the stints through the new `stint_ends`; only when the config sets `panel_matchup_defence`, which
+`config.yaml` does not, so the shipped panel and the morning job gain four empty columns and read no pair's
+turnovers.  All four may be missing (`MISSING_OK`), as the hustle inputs are before 2016: a training row averages
+them over the seasons that have them.  Two feature sets: `hustle_no_three_pct_self_creation_matchup_defence`, the
+shipped lists with the two appended to the defensive one, 18 inputs to 20, offense as shipped; and
+`..._matchup_defence_placebo`, the same with the two shuffled copies.  Tests: the panel's columns equal
+`matchup_defence_inputs` on the same games and are missing without the key; the lists pinned.
+
+**The side panels.**  `scratch/2026-12-08_wing_defense/config_prior148_panel.yaml`, `config.yaml` with the key set,
+the two panels written to `outputs/prior148/` and `last_season` 2026 so that no season is in progress and nothing is
+fetched: the season panel and the season-so-far panel at 0.25, 0.5 and 0.75 built by `openrapm data panel`.
+`config_prior148.yaml` is the same with `last_season` 2027, for `openrapm rate` and `openrapm folds`.  Checked before
+any build (`panelcheck148.py`): every older column of both side panels equal to the shipped panels' for 1997-2026;
+the two inputs of each season 2018-2026 equal to `matchup_defence_inputs` on Box Adj's own stint rows
+(`season_lineup_rows`); all four missing before 2018; each season's copies the same values on other players.
+
+**The arms**, all in the test setting, the shipped stage, on the defensive target as shipped:
+
+| Arm | Name | Box-score prior, defense | Box Adj |
+|---|---|---|---|
+| Today's | `rd143` | 18 inputs | today's line `rd143_line`, 58 inputs |
+| Box Adj arm, experiment 147's rebuild | `wing147b` | 18 inputs | `wing147_line`, 60 inputs: the two added |
+| Prior arm | `prior148` | 20 inputs: the two added | today's line |
+| Prior arm's control | `prior148p` | 20 inputs: the two shuffled copies added | today's line |
+| Noise control | `noise_rd143` | 18 inputs, players in other folds | today's line |
+
+**Seasons.**  The owner's ruling for the Box Adj arm, "Both inputs, pre-2018 untouched", is carried to the prior arm
+so the two arms differ in one thing, where the inputs go: rated 2018-2026 are built with the arm's own boosters
+(`openrapm rate --setting test --seasons 2018-2026 --features <set> --save-models`), which train on every season the
+test rule allows with the two inputs missing before 2018, and their folds are built with those boosters; rated
+1997-2017 keep today's step-3 rows and today's fold files (`stitch148.py`: `rd143`'s rows and `rd143_early`'s and
+`rd143_within`'s 2017 files copied under the arm's names).  Step 4 and the swap step then run on the arm's folders as
+the chain runs them, so a rated season of 2013-2017 can move through step 4 alone, as in the Box Adj arm (largest
+move there 0.0093).  A full build would keep the shipped boosters for a rated season before 2018; that is adoption's
+work, not tonight's.
+
+**What the prior arm does not do.**  Box Adj's line stays `rd143_line`, fitted beside today's box-score prior; the
+chain has always tested a prior change that way.  If the prior arm reads the inputs, the line refit on the arm's own
+folds is the next build and may give some of the gain back or add to it; it is named in the result either way and
+not run unasked.  Inputs in both places at once is a third arm, proposed after the result, not run.
+
+**Before the arms** (`build148.sh`, preflights, each must pass or the driver stops): 2019 rated alone under the side
+config on the shipped lists must give `rd143`'s step-3 rows of 2019, and 2019's folds under the side config with
+`rd143`'s boosters must give `rd143_within`'s 2019 fold files, the four new columns aside.  So a difference between an
+arm and today's is the two inputs' and not the side panel's or the new code's.
+
+**The readings, written before any result.**
+
+1. *The within-season WOWY test* (check 151, every stint, the shipped stage), 2018-2026 season by season, each arm's
+   error less today's: the mean change, its standard error over the 9 seasons, seasons better.  The Box Adj arm
+   reads -0.1084 at 4.39 standard errors, 8 of 9.
+2. *The prior arm against its control*, paired by season over 2018-2026 (check 151 with the control as reference).
+   Experiment 120 found that one more column cost the defensive booster about +0.022 by itself, through how many
+   columns each tree is shown: 0.367 of its 20, the 18 inputs and the two row columns, is 7, and of 21 is 8.  Two
+   more make it 8 of 22, and the control carries whatever that does.  **The prior reads the inputs** when the arm
+   beats its control by 2 standard errors or more over the 9 seasons.
+3. *Head to head*, the prior arm's error less the Box Adj arm's, paired by season over 2018-2026 (check 151 with
+   `wing147b` as reference): a winner at 2 standard errors or more; otherwise a tie, reported with the size, the
+   standard error and the seasons each wins.  Since the control shows what the two extra columns cost by themselves,
+   the head to head is also given with that cost taken off the prior arm, labeled as such.
+4. *The year-over-year test* (check 63) on the 16 readings whose predicting ratings are of 2018 on
+   (`yoy147.py`), the team-game error and the stint error, each arm beside the Box Adj arm's +0.0378 and -0.0280.
+   The guard is the registered one: not worse than today's by 2 standard errors.
+5. *The study's own measure*, the held-back leans of harder cover and of turnovers forced on the defense target
+   (`lean147.py`), for the prior arm beside the Box Adj arm's +0.162 to +0.020 and +0.190 to +0.094: whether the
+   stoppers' lean is gone.
+6. *The names*: the 2026 top 20 of each arm; the largest moves on defense among regulars of 2018-2026; and how far
+   the two arms move the same players, the correlation of a regular's move on defense in one arm with his move in the
+   other.
+
+**The rule.**  The prior arm passes what the Box Adj arm passed when 2018-2026 is better than today's by 2 standard
+errors or more, in 7 or more of the 9 seasons, and the year-over-year guard holds.  Which place is better is reading
+3 alone.  Nothing is adopted, published or pushed on any of it: the verdict is the owner's, and the report gives him
+both arms side by side with one question.

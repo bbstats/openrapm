@@ -52,6 +52,7 @@ __all__ = ["Feature", "BOX_RATES", "UNCENTRED_RATES", "ROLE", "CLOSENESS", "SHOT
            "RATIOS", "VS_LEAGUE", "SHOTQ", "SHOTQ_PADS", "CREATION", "CREATION_ESTIMATED", "UNCENTRED_EVENT_RATES",
            "CREATION_RATES", "UNCENTRED_CREATION_RATES", "CREATION_INPUTS", "SCREEN_CANDIDATES", "FOUL_RATES",
            "OVER_EXPECTED", "GOALTENDS_FROM", "GOALTEND_INPUTS", "SCREEN_CANDIDATES_119", "MATCHUP_GAME_INPUTS",
+           "MATCHUP_DEFENCE_GAME_INPUTS", "MATCHUP_DEFENCE_PLACEBO",
            "SCREEN_CANDIDATES_MATCHUPS",
            "PRIOR_FEATURES", "PANEL_INPUTS", "PANEL_KEYS",
            "SEASON_PANEL_COLUMNS", "ROW_FEATURES", "SHIPPED", "REBOUND_PARTS", "STEAL_PARTS", "POINTS_PARTS",
@@ -324,6 +325,16 @@ MISSING_OK.extend(MATCHUP_GAME_INPUTS)
 # For a later screen, each appended alone to the shipped list of the side it describes: the height of the defenders
 # who guarded him on offense, everything about who he guarded on defense
 SCREEN_CANDIDATES_MATCHUPS = {"O": MATCHUP_GAME_INPUTS[1:2], "D": [MATCHUP_GAME_INPUTS[0], *MATCHUP_GAME_INPUTS[2:]]}
+# Experiment 148 (the owner, 2026-12-08, on experiment 147's two inputs: "we should have tested this in the prior
+# first ... we need to test vs doin in prior vs box adj"): Box Adj's two matchup inputs on the defense end
+# (second_prior.MATCHUP_DEFENCE, the same names; tests/test_features.py pins the pair) as panel columns, so the
+# box-score prior can be offered what Box Adj was, and each shuffled among the season's players who have one, the
+# control.  A season's rows hold them only under the config key `panel_matchup_defence` (data/panel.py), which
+# config.yaml does not set: without it all four are missing in every season, as they are before 2018 with it.  The
+# same value on his offense and defense rows.
+MATCHUP_DEFENCE_GAME_INPUTS = ["attackers_guarded_self_creation_over_faced_per100", "matchup_turnovers_forced_per100"]
+MATCHUP_DEFENCE_PLACEBO = [f"{name}_shuffled" for name in MATCHUP_DEFENCE_GAME_INPUTS]
+MISSING_OK.extend(MATCHUP_DEFENCE_GAME_INPUTS + MATCHUP_DEFENCE_PLACEBO)
 
 # Every input the prior could read (145): the rates, the role, every derived column, career, body, on-court, the
 # play-by-play parts, the ratios against the league, the career counted from the debut, the dashboard inputs with
@@ -331,16 +342,19 @@ SCREEN_CANDIDATES_MATCHUPS = {"O": MATCHUP_GAME_INPUTS[1:2], "D": [MATCHUP_GAME_
 # scripts/checks/95_miss_by_group.py and commands/within_season.py (its PLAYER_COLUMNS) report on all of them.
 PRIOR_FEATURES = [*BOX_RATES, *ROLE, *DERIVED, *RATIOS, *SHOTQ, *CAREER, *BIO, *ON_COURT, *EVENT_RATES, *VS_LEAGUE,
                   *CAREER_FROM_DEBUT, *DASHBOARD_RATES, *ERA_MARKER, *CREATION, *CREATION_ESTIMATED, *CREATION_INPUTS,
-                  *FOUL_RATES, *OVER_EXPECTED, *MATCHUP_GAME_INPUTS]
+                  *FOUL_RATES, *OVER_EXPECTED, *MATCHUP_GAME_INPUTS, *MATCHUP_DEFENCE_GAME_INPUTS,
+                  *MATCHUP_DEFENCE_PLACEBO]
 # The panel columns averaged into a multi-season training row, before anything is derived from them; the play-by-play
 # parts came after every column the published ratings were built from (2026-10-12), the career counted from the debut
 # after them (2026-10-13), the dashboard inputs after them (2026-10-14), the two uncentered play-by-play parts and
 # self-creation's counts after them (2026-10-25), experiment 112's candidates measured from the average player, then
-# experiment 119's counts and counts over expected (2026-10-28).
+# experiment 119's counts and counts over expected (2026-10-28), the per-game matchup inputs (2026-10-28), then
+# experiment 148's two matchup inputs on the defense end and their shuffled copies (2026-12-08).
 PANEL_INPUTS = [*BOX_RATES, *ROLE, *CLOSENESS, *UNCENTRED_RATES, *SHOT_TOTALS, *SHOT_LEAGUE, *CAREER, *BIO,
                 *ON_COURT, *OFF_COURT, *ON_MINUS_OFF, *PLAYOFF_SHARE, *EVENT_RATES, *CAREER_FROM_DEBUT,
                 *DASHBOARD_RATES, *ERA_MARKER, *UNCENTRED_EVENT_RATES, *UNCENTRED_CREATION_RATES, *CREATION_INPUTS,
-                *FOUL_RATES, *OVER_EXPECTED, *MATCHUP_GAME_INPUTS]
+                *FOUL_RATES, *OVER_EXPECTED, *MATCHUP_GAME_INPUTS, *MATCHUP_DEFENCE_GAME_INPUTS,
+                *MATCHUP_DEFENCE_PLACEBO]
 # The season panel's columns, in order: who and when, the possessions behind the row (his offensive possessions
 # on an offense row, defensive on a defense row), then the inputs.
 PANEL_KEYS = ["side", "player_id", "season"]
@@ -475,6 +489,13 @@ FEATURE_SETS = {
     # experiment 120 (2026-10-29, the owner: "now that we have matchup features, let's go to boruta town"): the same
     # for the matchup inputs, each on the side it describes (`SCREEN_CANDIDATES_MATCHUPS`)
     "screen120_pool": {side: _CREATION110[side] + SCREEN_CANDIDATES_MATCHUPS[side] for side in ("O", "D")},
+    # experiment 148 (2026-12-08): the shipped lists with Box Adj's two matchup inputs appended to the defensive one,
+    # so every shipped input keeps its position; and its control, the same with each of the two shuffled among the
+    # season's players.  Both need a panel built with `panel_matchup_defence` (data/panel.py)
+    "hustle_no_three_pct_self_creation_matchup_defence": {
+        "O": _CREATION110["O"], "D": _CREATION110["D"] + MATCHUP_DEFENCE_GAME_INPUTS},
+    "hustle_no_three_pct_self_creation_matchup_defence_placebo": {
+        "O": _CREATION110["O"], "D": _CREATION110["D"] + MATCHUP_DEFENCE_PLACEBO},
     # experiment 121: the booster's inputs in the blend, and the line's
     "passed121": PASSED_121,
     "everything121": {"O": list(EVERYTHING_121), "D": list(EVERYTHING_121)},
@@ -854,6 +875,18 @@ _MATCHUP_GAME_ROWS = [
     ("share of his time on the floor with the opposing top total creator spent guarding him", _ON_FLOOR, "fraction")]
 
 
+# (meaning, formula), in MATCHUP_DEFENCE_GAME_INPUTS' order
+_MATCHUP_DEFENCE_ROWS = [
+    ("self-creation of the attackers he guarded over that of the average attacker he shared the floor with",
+     "mean self-creation of the attackers he guarded, weighted by matchup possessions, minus the mean self-creation "
+     "of the offensive fives he defended against, weighted by his defensive possessions, over the fit games with a "
+     "matchup box score (data/matchups.py); unpadded; missing unless the panel is built with panel_matchup_defence"),
+    ("turnovers his attackers committed against him over what their rates against everyone else expect",
+     "sum over his pairs of (the pair's turnovers - its matchup possessions x the attacker's turnover rate against "
+     "every other defender, padded toward the league's rate), per 100 matchup possessions, padded toward his bin by a "
+     "split-half pad k (data/matchups.py); missing unless the panel is built with panel_matchup_defence")]
+
+
 def _catalogue() -> tuple:
     """Every column the prior can read, family by family, in the order the panel and the derivations list them."""
     rows = _family(BOX_RATES, _RATE_MEANINGS, "padded rate minus the league level", "per 100 possessions",
@@ -918,6 +951,12 @@ def _catalogue() -> tuple:
     rows += [Feature(name, text, "mean over the fit games' per-game matchup pairs (data/matchups.py), weighted by "
                      f"{weight}, padded toward his bin by a split-half pad k", unit, "level", "matchup, per game")
              for name, (text, weight, unit) in zip(MATCHUP_GAME_INPUTS, _MATCHUP_GAME_ROWS)]
+    rows += [Feature(name, text, formula, "per 100 possessions", "level", "matchup, per game")
+             for name, (text, formula) in zip(MATCHUP_DEFENCE_GAME_INPUTS, _MATCHUP_DEFENCE_ROWS)]
+    rows += [Feature(name, f"{text}, shuffled among the season's players (a placebo)",
+                     "the column's values moved among the players who have one", "per 100 possessions", "level",
+                     "matchup, per game")
+             for name, (text, _) in zip(MATCHUP_DEFENCE_PLACEBO, _MATCHUP_DEFENCE_ROWS)]
     return tuple(rows)
 
 

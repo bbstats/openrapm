@@ -1,0 +1,26 @@
+# Experiment 148 (the owner, 2026-12-08: "we need to test vs doin in prior vs box adj"): config.yaml with the season
+# panel's four matchup columns on the defense end filled (panel_matchup_defence, data/panel.py) and the two panels
+# read from a side folder, outputs/prior148/, so the shipped panels and the morning job are not touched.  `openrapm
+# rate` and `openrapm folds` of the experiment read this file; every other path is config.yaml's.
+first_season: 1997
+last_season: 2027
+neutral_site_seasons_po: [2020]
+neutral_site_from:
+- [2020, '2020-07-01']
+box_counts: [fg3m, fg3_miss, fg2m, fg2_miss, ftm, ft_miss, orb, drb, ast, tov, stl, blk, pf]
+player_unit: player
+low_poss_threshold: 500
+starter_poss_threshold: 1500
+pad_target: poss_conditional
+pad_k_around: target
+pad_bin_target: league
+body_inputs: season_listing
+garbage_time: {q4_margin_late: 15, late_minutes: 6, q4_margin_any: 20}
+gt_weight: 1.0
+margin_clip: 25
+no_stints_accepted: ['0022600265']
+roles: {cache: roles.parquet, share_cap: 0.9}
+paths: {raw: 'A:/code/spmm/data/raw', stints: 'A:/code/spmm/data/stints', cache: 'A:/code/spmm/data/cache', shot_curves: 'A:/code/spmm/data/shotcurve',
+  outputs: 'A:/code/spmm/outputs', panel: 'A:/code/spmm/outputs/prior148/season_panel.parquet', panel_so_far: 'A:/code/spmm/outputs/prior148/season_panel_so_far.parquet',
+  within: 'A:/code/spmm/outputs/within', event_counts: 'A:/code/spmm/data/event_counts', public_ratings: 'A:/code/spmm/data/public_ratings'}
+panel_matchup_defence: true

@@ -253,9 +253,11 @@ def test_a_system_never_pulled_or_dated_before_the_season_leaves_the_bias_file_a
 
 def _similarity_world(tmp_path, seed=3):
     """A made-up season panel and ratings table: four players over three seasons, every possession count above the
-    minimum; the role, career and body columns equal on a player's two panel rows, as in the real panel."""
+    minimum; the role, career and body columns equal on a player's two panel rows, as in the real panel.  The panel's
+    other inputs are drawn from a generator of their own, so a new panel column moves no possession count and no
+    rating of the table (2026-12-08: four more columns had put all four players of 2026 past 1,500)."""
     from openrapm.features import BIO, CAREER, PANEL_INPUTS, ROLE
-    rng = np.random.default_rng(seed)
+    rng, inputs = np.random.default_rng(seed), np.random.default_rng([seed, 1])
     shared, panel, table = set(ROLE) | set(CAREER) | set(BIO), [], []
     for player in (101, 102, 103, 104):
         for season in (2024, 2025, 2026):
@@ -263,7 +265,8 @@ def _similarity_world(tmp_path, seed=3):
             possessions = {side: float(rng.integers(1000, 3000)) for side in "OD"}
             for side in "OD":
                 panel.append({"side": side, "player_id": player, "season": season, "possessions": possessions[side],
-                              **{name: rng.uniform(1.0, 3.0) for name in PANEL_INPUTS if name not in shared}, **same})
+                              **{name: inputs.uniform(1.0, 3.0) for name in PANEL_INPUTS if name not in shared},
+                              **same})
             off, deff = rng.normal(), rng.normal()
             table.append({"player_id": player, "season": season, "player_name": f"Player {player}",
                           "poss_off": possessions["O"], "poss_def": possessions["D"], "poss_season": possessions["O"],

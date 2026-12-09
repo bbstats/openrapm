@@ -85,6 +85,8 @@ from ..features import (
     FOUL_RATES,
     GOALTEND_INPUTS,
     GOALTENDS_FROM,
+    MATCHUP_DEFENCE_GAME_INPUTS,
+    MATCHUP_DEFENCE_PLACEBO,
     MATCHUP_GAME_INPUTS,
     OFF_COURT,
     ON_COURT,
@@ -105,13 +107,13 @@ from .bio import PLAYER_INPUTS, bio_inputs, player_bio, player_inputs, refresh_b
 from .careers import ROLE_COLUMNS, careers_before
 from .config import resolve
 from .creation_counts import CREATION_COUNTS, load_creation_counts
-from .dashboard_rates import dashboard_rates
+from .dashboard_rates import dashboard_rates, shuffled_rows
 from .designs import DesignCache
 from .event_counts import event_design, load_event_counts
 from .foul_counts import FOUL_COUNTS, load_foul_counts
 from .ingest import GAME_PREFIX, game_table, load_gamelog, raw_dir
 from .legacy_names import is_deleted, translate_frame
-from .matchups import matchup_inputs, matchup_pairs
+from .matchups import matchup_defence_inputs, matchup_inputs, matchup_pairs, stint_ends
 from .roles import (
     ROLE_PHASES,
     build_roles,
@@ -140,13 +142,15 @@ SIDES = ("O", "D")
 OLD_PANEL = "role_panel_season.parquet"          # the old-named panel's file name, beside the new one
 # the columns the old-named panel carried: every column but the play-by-play parts (added 2026-10-12), the career
 # counted from the debut (added 2026-10-13), the dashboard inputs (added 2026-10-14), the uncentered parts (added
-# 2026-10-25) and experiment 119's counts (added 2026-10-28)
+# 2026-10-25), experiment 119's counts and the per-game matchup inputs (added 2026-10-28) and experiment 148's four
+# columns (added 2026-12-08)
 MIGRATED_PANEL_COLUMNS = [column for column in SEASON_PANEL_COLUMNS
                           if column not in EVENT_RATES and column not in CAREER_FROM_DEBUT
                           and column not in DASHBOARD_RATES and column not in ERA_MARKER
                           and column not in UNCENTRED_EVENT_RATES and column not in UNCENTRED_CREATION_RATES
                           and column not in CREATION_INPUTS and column not in FOUL_RATES
-                          and column not in OVER_EXPECTED and column not in MATCHUP_GAME_INPUTS]
+                          and column not in OVER_EXPECTED and column not in MATCHUP_GAME_INPUTS
+                          and column not in MATCHUP_DEFENCE_GAME_INPUTS and column not in MATCHUP_DEFENCE_PLACEBO]
 STINT_COLUMNS = ["game_id", "period", *HOME_SLOTS, *AWAY_SLOTS, "poss_h", "poss_a", "margin_h", "is_gt"]
 # The data layer's names for the body and shot columns, against the panel's (the pairs are pinned in
 # tests/test_features.py and tests/test_panel.py); data/roles.py builds the role and career columns under the panel's
@@ -506,6 +510,30 @@ def _add_matchups(rows: pd.DataFrame, pairs: pd.DataFrame | None, parts, stints:
     return pd.concat([rows, values], axis=1).copy()
 
 
+def _add_matchup_defence(rows: pd.DataFrame, cfg: dict, season: int, stints: pd.DataFrame) -> pd.DataFrame:
+    """The rows with features.MATCHUP_DEFENCE_GAME_INPUTS and their shuffled copies (MATCHUP_DEFENCE_PLACEBO) joined
+    on, a player's values on both of his rows: Box Adj's two matchup inputs on the defense end from the fit games, by
+    the function Box Adj reads them from (data/matchups.matchup_defence_inputs, handed the offense rows with
+    possessions and the stints as `stint_ends`), so the box-score prior can be offered the same numbers (experiment
+    148).
+
+    All four are missing unless the config sets `panel_matchup_defence`, which config.yaml does not: the shipped panel
+    and the morning job read no pair's turnovers.  With it they are missing for a season before the matchup box scores
+    and for a player without pairs, and a season from 2018 on without its files stops the build.  The copies: the
+    players who have a value trade their two among themselves by one permutation (dashboard_rates.shuffled_rows).
+    """
+    values = pd.DataFrame(np.nan, index=rows.index, columns=[*MATCHUP_DEFENCE_GAME_INPUTS, *MATCHUP_DEFENCE_PLACEBO])
+    if cfg.get("panel_matchup_defence", False):
+        offence = rows.loc[(rows["side"] == "O") & (rows["possessions"] > 0), ["player_id", *UNCENTRED_RATES]]
+        players = pd.unique(rows["player_id"])
+        read = matchup_defence_inputs(cfg, season, stint_ends(stints), offence)[MATCHUP_DEFENCE_GAME_INPUTS]
+        read = read.reindex(players)
+        copies = pd.DataFrame(shuffled_rows(read.to_numpy(dtype=float), season), index=players,
+                              columns=MATCHUP_DEFENCE_PLACEBO)
+        values = pd.concat([read, copies], axis=1).reindex(rows["player_id"].to_numpy()).set_axis(rows.index)
+    return pd.concat([rows, values], axis=1).copy()
+
+
 def body_table(cfg: dict) -> pd.DataFrame:
     """player_id -> height_in, weight_lb: the body target's inputs (box_rates.body_targets), from the bio feed, a
     player the feed never listed at its medians, as the panel's own body columns (data/bio.py)."""
@@ -560,6 +588,7 @@ def season_panel(season: int, cfg: dict, designs: dict, sources: SeasonSources, 
         stints = stints[stints["game_id"].isin(fit)]
     pairs, matchup_games = matchup_pairs(cfg, season, games)
     rows = _add_matchups(rows, pairs, parts, stints, sources.tables.games)
+    rows = _add_matchup_defence(rows, cfg, season, stints)
     rows = rows.merge(score_state(stints, season), on=["player_id", "season", "side"], how="left")
     rows[PLAYOFF_SHARE[0]] = rows["player_id"].map(playoff_share(stints, sources.tables.games)).fillna(0.0)
     rows[ERA_MARKER[0]] = float(season >= 2017)

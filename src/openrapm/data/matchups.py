@@ -48,7 +48,9 @@ Example: a defender who spent 300 matchup possessions on 6-foot-3 guards and 100
 
 Box Adj's two matchup inputs on the defense end (second_prior.MATCHUP_DEFENCE, experiment 147; the owner, 2026-12-08,
 on the wing defense study's matchup read: "Test both inputs (Recommended)"), one value per defender, from the games a
-rating reads alone (`matchup_defence_inputs`); they are not panel columns, so the box-score prior never sees them:
+rating reads alone (`matchup_defence_inputs`).  The season panel holds them too, with each shuffled among the season's
+players, when it is built with the config key `panel_matchup_defence` (data/panel.py, experiment 148: the box-score
+prior offered what Box Adj was); config.yaml does not set it, so the shipped box-score prior never sees them:
 
     attackers_guarded_self_creation_over_faced_per100
         sum of w x the attacker's self-creation / sum of w over his pairs as defender, unpadded
@@ -80,13 +82,14 @@ from ..box_rates import MIN_BIN_PLAYERS, bin_of, possession_bins, shrink, split_
 from ..design import AWAY_SLOTS, HOME_SLOTS
 from ..features import CREATION, MATCHUP_GAME_INPUTS, add_features
 from ..second_prior import GUARDED_OVER_FACED, MATCHUP_DEFENCE, TURNOVERS_FORCED, faced_self_creation
+from ..swap_test import DEF, OFF
 from .dashboards import MATCHUP_GAMES_FIRST
 from .ingest import raw_dir
 from .seasons import in_progress
 
 __all__ = ["PAIR_COLUMNS", "TURNOVER_COLUMN", "FALLBACK_PAD", "ATTACKER_PAD", "matchup_folder", "matchup_pairs",
            "top_creators", "shared_floor", "padded_average", "matchup_inputs", "guarded_self_creation",
-           "turnovers_forced", "matchup_defence_inputs"]
+           "turnovers_forced", "stint_ends", "matchup_defence_inputs"]
 
 # the matchup box score's columns read here, under the names used here; the game id comes from the file's name
 PAIR_COLUMNS = {"teamId": "attacker_team_id", "personIdOff": "attacker_id", "personIdDef": "defender_id",
@@ -378,6 +381,29 @@ def turnovers_forced(pairs: pd.DataFrame) -> pd.Series:
                             per_game["counts"].to_numpy(dtype=float), per_game["weight"].to_numpy(dtype=float),
                             len(ids))
     return pd.Series(100.0 * padded, index=pd.Index(ids.astype(np.int64), name="player_id"))
+
+
+def stint_ends(stints: pd.DataFrame) -> pd.DataFrame:
+    """The stints as stored (game_id, h1-h5, a1-a5, poss_h, poss_a) as the rows `matchup_defence_inputs` reads: one
+    row per stint and end that had possessions, with game_id, o1-o5 the offensive five, d1-d5 the defensive one and
+    poss.  The season panel hands its fit games' stints through this (data/panel.py), so its two columns are the
+    numbers Box Adj reads; swap_test.season_rows makes the same rows with each stint's context beside them.
+
+    Example: a stint with 3 possessions for the home team and 2 for the away team is two rows, the home five on
+    offense with poss 3 and the away five on offense with poss 2; a stint with 1 and 0 is the first row alone.
+    """
+    home = stints[list(HOME_SLOTS)].to_numpy(dtype=np.int64)
+    away = stints[list(AWAY_SLOTS)].to_numpy(dtype=np.int64)
+    game = stints["game_id"].astype(str).to_numpy()
+    ends = []
+    for attack, defend, column in ((home, away, "poss_h"), (away, home, "poss_a")):
+        poss = stints[column].to_numpy(dtype=float)
+        keep = poss > 0
+        frame = pd.DataFrame({"game_id": game[keep], "poss": poss[keep]})
+        frame[OFF] = attack[keep]
+        frame[DEF] = defend[keep]
+        ends.append(frame)
+    return pd.concat(ends, ignore_index=True)
 
 
 def matchup_defence_inputs(cfg: dict, season: int, stints: pd.DataFrame, offence_rows: pd.DataFrame) -> pd.DataFrame:

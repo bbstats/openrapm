@@ -1,0 +1,25 @@
+# Experiment 148's side panels are built with this file: config_prior148.yaml with last_season 2026, so no season
+# is in progress and building the panels fetches nothing and rewrites no shared cache (data/panel.py,
+# refresh_season_in_progress).
+first_season: 1997
+last_season: 2026
+neutral_site_seasons_po: [2020]
+neutral_site_from:
+- [2020, '2020-07-01']
+box_counts: [fg3m, fg3_miss, fg2m, fg2_miss, ftm, ft_miss, orb, drb, ast, tov, stl, blk, pf]
+player_unit: player
+low_poss_threshold: 500
+starter_poss_threshold: 1500
+pad_target: poss_conditional
+pad_k_around: target
+pad_bin_target: league
+body_inputs: season_listing
+garbage_time: {q4_margin_late: 15, late_minutes: 6, q4_margin_any: 20}
+gt_weight: 1.0
+margin_clip: 25
+no_stints_accepted: ['0022600265']
+roles: {cache: roles.parquet, share_cap: 0.9}
+paths: {raw: 'A:/code/spmm/data/raw', stints: 'A:/code/spmm/data/stints', cache: 'A:/code/spmm/data/cache', shot_curves: 'A:/code/spmm/data/shotcurve',
+  outputs: 'A:/code/spmm/outputs', panel: 'A:/code/spmm/outputs/prior148/season_panel.parquet', panel_so_far: 'A:/code/spmm/outputs/prior148/season_panel_so_far.parquet',
+  within: 'A:/code/spmm/outputs/within', event_counts: 'A:/code/spmm/data/event_counts', public_ratings: 'A:/code/spmm/data/public_ratings'}
+panel_matchup_defence: true

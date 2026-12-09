@@ -94,6 +94,16 @@ def test_the_stat_splits_lists_append_their_parts_where_the_box_count_is_read():
         # experiment 120: the same for the matchup inputs
         "screen120_pool": {side: feat.FEATURE_SETS["hustle_no_three_pct_self_creation"][side]
                            + feat.SCREEN_CANDIDATES_MATCHUPS[side] for side in ("O", "D")},
+        # experiment 148: Box Adj's two matchup inputs appended on defense, and the same with each shuffled
+        "hustle_no_three_pct_self_creation_matchup_defence": {
+            "O": feat.FEATURE_SETS["hustle_no_three_pct_self_creation"]["O"],
+            "D": feat.FEATURE_SETS["hustle_no_three_pct_self_creation"]["D"]
+            + ["attackers_guarded_self_creation_over_faced_per100", "matchup_turnovers_forced_per100"]},
+        "hustle_no_three_pct_self_creation_matchup_defence_placebo": {
+            "O": feat.FEATURE_SETS["hustle_no_three_pct_self_creation"]["O"],
+            "D": feat.FEATURE_SETS["hustle_no_three_pct_self_creation"]["D"]
+            + ["attackers_guarded_self_creation_over_faced_per100_shuffled",
+               "matchup_turnovers_forced_per100_shuffled"]},
         # experiments 121 and 122: the blend's booster inputs, and the line's every input ever screened
         "passed121": feat.PASSED_121,
         "everything121": {"O": feat.EVERYTHING_121, "D": feat.EVERYTHING_121},
@@ -227,7 +237,7 @@ def test_every_name_the_prior_can_read_is_in_the_catalogue():
     assert not wanted - set(names)
     assert {f.scale for f in feat.CATALOGUE} <= {"centered", "level"}
     assert all(f.meaning and f.formula and f.unit and f.group for f in feat.CATALOGUE)
-    assert len(feat.PRIOR_FEATURES) == len(set(feat.PRIOR_FEATURES)) == 162
+    assert len(feat.PRIOR_FEATURES) == len(set(feat.PRIOR_FEATURES)) == 166
 
 
 def test_self_creation_is_the_owners_formula_on_the_uncentred_rates_and_its_share_is_clipped():
@@ -277,16 +287,36 @@ def test_every_season_panel_column_but_the_keys_is_in_the_catalogue():
     names = {f.name for f in feat.CATALOGUE}
     assert feat.SEASON_PANEL_COLUMNS[:3] == feat.PANEL_KEYS == ["side", "player_id", "season"]
     assert not set(feat.SEASON_PANEL_COLUMNS[3:]) - names
-    assert len(feat.SEASON_PANEL_COLUMNS) == len(set(feat.SEASON_PANEL_COLUMNS)) == 183
-    assert feat.SEASON_PANEL_COLUMNS[-119:-97] == feat.EVENT_RATES, "the play-by-play parts follow every older column"
-    assert feat.SEASON_PANEL_COLUMNS[-97:-93] == feat.CAREER_FROM_DEBUT, "and the career from the debut after them"
-    assert feat.SEASON_PANEL_COLUMNS[-93:-52] == feat.DASHBOARD_RATES, "then the dashboard inputs"
-    assert feat.SEASON_PANEL_COLUMNS[-52:-51] == feat.ERA_MARKER, "and the era marker"
-    assert feat.SEASON_PANEL_COLUMNS[-51:-49] == feat.UNCENTRED_EVENT_RATES, "then the two uncentred parts"
-    assert feat.SEASON_PANEL_COLUMNS[-49:-28] == feat.UNCENTRED_CREATION_RATES, "then self-creation's counts"
-    assert feat.SEASON_PANEL_COLUMNS[-28:-20] == feat.CREATION_INPUTS, "then experiment 112's candidates"
-    assert feat.SEASON_PANEL_COLUMNS[-20:-8] == feat.FOUL_RATES + list(feat.OVER_EXPECTED), "then experiment 119's"
-    assert feat.SEASON_PANEL_COLUMNS[-8:] == feat.MATCHUP_GAME_INPUTS, "and the per-game matchup inputs last"
+    assert len(feat.SEASON_PANEL_COLUMNS) == len(set(feat.SEASON_PANEL_COLUMNS)) == 187
+    assert feat.SEASON_PANEL_COLUMNS[-123:-101] == feat.EVENT_RATES, "the play-by-play parts follow every older column"
+    assert feat.SEASON_PANEL_COLUMNS[-101:-97] == feat.CAREER_FROM_DEBUT, "and the career from the debut after them"
+    assert feat.SEASON_PANEL_COLUMNS[-97:-56] == feat.DASHBOARD_RATES, "then the dashboard inputs"
+    assert feat.SEASON_PANEL_COLUMNS[-56:-55] == feat.ERA_MARKER, "and the era marker"
+    assert feat.SEASON_PANEL_COLUMNS[-55:-53] == feat.UNCENTRED_EVENT_RATES, "then the two uncentred parts"
+    assert feat.SEASON_PANEL_COLUMNS[-53:-32] == feat.UNCENTRED_CREATION_RATES, "then self-creation's counts"
+    assert feat.SEASON_PANEL_COLUMNS[-32:-24] == feat.CREATION_INPUTS, "then experiment 112's candidates"
+    assert feat.SEASON_PANEL_COLUMNS[-24:-12] == feat.FOUL_RATES + list(feat.OVER_EXPECTED), "then experiment 119's"
+    assert feat.SEASON_PANEL_COLUMNS[-12:-4] == feat.MATCHUP_GAME_INPUTS, "then the per-game matchup inputs"
+    assert feat.SEASON_PANEL_COLUMNS[-4:] == feat.MATCHUP_DEFENCE_GAME_INPUTS + feat.MATCHUP_DEFENCE_PLACEBO, (
+        "and experiment 148's two matchup inputs on the defense end with their shuffled copies last")
+
+
+def test_experiment_148s_lists_append_box_adjs_two_matchup_inputs_to_the_defensive_list():
+    """The box-score prior offered what Box Adj was (2026-12-08): the panel's two names are Box Adj's, the arm's list
+    is the shipped one with them appended on defense, its control the same with each shuffled, and the shipped lists
+    read none of the four."""
+    from openrapm import second_prior
+    from openrapm.settings import PRODUCT
+    shipped = feat.FEATURE_SETS[PRODUCT.prior.feature_set]
+    arm = feat.FEATURE_SETS["hustle_no_three_pct_self_creation_matchup_defence"]
+    control = feat.FEATURE_SETS["hustle_no_three_pct_self_creation_matchup_defence_placebo"]
+    assert feat.MATCHUP_DEFENCE_GAME_INPUTS == second_prior.MATCHUP_DEFENCE
+    assert feat.MATCHUP_DEFENCE_PLACEBO == [f"{name}_shuffled" for name in second_prior.MATCHUP_DEFENCE]
+    assert arm == {"O": shipped["O"], "D": shipped["D"] + feat.MATCHUP_DEFENCE_GAME_INPUTS}
+    assert control == {"O": shipped["O"], "D": shipped["D"] + feat.MATCHUP_DEFENCE_PLACEBO}
+    four = set(feat.MATCHUP_DEFENCE_GAME_INPUTS + feat.MATCHUP_DEFENCE_PLACEBO)
+    assert not four & (set(shipped["O"]) | set(shipped["D"])), "off by default: the shipped prior reads none"
+    assert four <= set(feat.MISSING_OK) and four <= set(feat.PANEL_INPUTS) and four <= set(feat.PRIOR_FEATURES)
 
 
 def test_the_dashboard_arms_append_to_the_incumbents_lists_and_name_real_columns():
@@ -297,7 +327,8 @@ def test_the_dashboard_arms_append_to_the_incumbents_lists_and_name_real_columns
     assert feat.DASHBOARD_RATES == (feat.TRACKING_RATES + feat.HUSTLE_RATES + feat.MATCHUP_RATES
                                     + feat.HUSTLE_PLACEBO)
     # experiment 119's goaltends may be missing too: before 2002 the feed rarely names the goaltender
-    assert feat.MISSING_OK == feat.DASHBOARD_RATES + feat.GOALTEND_INPUTS + feat.MATCHUP_GAME_INPUTS
+    assert feat.MISSING_OK == (feat.DASHBOARD_RATES + feat.GOALTEND_INPUTS + feat.MATCHUP_GAME_INPUTS
+                               + feat.MATCHUP_DEFENCE_GAME_INPUTS + feat.MATCHUP_DEFENCE_PLACEBO)
     assert feat.HUSTLE_PLACEBO == [f"{name}_shuffled" for name in feat.HUSTLE_RATES]
     for name, extra in (("tracking", (feat.TRACKING_OFFENCE, feat.TRACKING_DEFENCE)),
                         ("hustle", (feat.HUSTLE_OFFENCE, feat.HUSTLE_DEFENCE)),
