@@ -3,12 +3,14 @@ matchup box scores.  The two inputs are 0 before 2018, so of check 63's 56 readi
 before and the season after predicting each) only the 16 whose predicting ratings are of 2018 or later can move by more
 than the line's other weights do.
 
-    .venv/Scripts/python scratch/2026-12-08_wing_defense/yoy147.py
+    .venv/Scripts/python scratch/2026-12-08_wing_defense/yoy147.py [wing147b matched147b]
 
 Reads outputs/yoy_wing147.parquet (as built) and outputs/yoy_matched147.parquet (each side's width matched to the
 incumbent's); prints the candidate's error less the incumbent's, paired by reading: the team-game squared error, the
 stint squared error, and the stint error with each side rescaled to the scored season.  Below 0 is better.
 """
+import sys
+
 import numpy as np
 import pandas as pd
 
@@ -18,7 +20,8 @@ MEASURES = {"tg": "team-game", "mse": "stint", "calib_side": "stint, each side r
 
 def main() -> None:
     rows, by_season = [], []
-    for tag, label in (("wing147", "as built"), ("matched147", "matched width")):
+    built, matched = sys.argv[1:3] if len(sys.argv) == 3 else ("wing147", "matched147")
+    for tag, label in ((built, "as built"), (matched, "matched width")):
         frame = pd.read_parquet(f"outputs/yoy_{tag}.parquet")
         frame = frame[(frame.split == "all") & (frame.group == "all")].copy()
         frame["train"] = frame.train.astype(int)            # the file keeps the predicting season as text

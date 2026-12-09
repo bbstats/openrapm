@@ -14,8 +14,11 @@ what the build did, to be read as such.
      turnovers147   today's plus the part that follows turnovers forced on his own man
    and check 63 on each against the incumbent, split as yoy147.py splits it.
 
-    .venv/Scripts/python scratch/2026-12-08_wing_defense/teamshift147.py
+    .venv/Scripts/python scratch/2026-12-08_wing_defense/teamshift147.py [--name wing147]
+
+`--name wing147b` reads the rebuild's table and writes teamkept147b, cover147b and turnovers147b.
 """
+import argparse
 import subprocess
 import sys
 
@@ -31,7 +34,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 pd.set_option("display.width", 220)
 SEASONS = range(2018, 2027)
 GUARDED, TURNOVERS = second_prior.MATCHUP_DEFENCE
-TABLES = ("teamkept147", "cover147", "turnovers147")
+KINDS = ("teamkept", "cover", "turnovers")
 MEASURES = {"tg": "team-game", "mse": "stint", "calib_side": "stint, each side rescaled"}
 
 
@@ -51,9 +54,15 @@ def team_moves(stints: pd.DataFrame, change: pd.Series):
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--name", default="wing147")
+    args = parser.parse_args()
+    suffix = args.name.removeprefix("wing")
+    kept_name, cover_name, turnovers_name = (f"{kind}{suffix}" for kind in KINDS)
+    TABLES = (kept_name, cover_name, turnovers_name)
     cfg = load_config()
     today = pd.read_parquet("outputs/season_ratings_rd143.parquet")
-    new = pd.read_parquet("outputs/season_ratings_wing147.parquet")
+    new = pd.read_parquet(f"outputs/season_ratings_{args.name}.parquet")
     panel = pd.read_parquet("outputs/season_panel.parquet", columns=None)
     made = {name: today.copy() for name in TABLES}
     spreads = []
@@ -67,7 +76,7 @@ def main() -> None:
         left, _ = team_moves(stints, kept)
         spreads.append({"season": season, "teams": len(team), "spread of the teams' moves": team.std(ddof=0),
                         "largest rise": team.max(), "largest fall": team.min(),
-                        "spread left in teamkept147": left.std(ddof=0)})
+                        "spread left in teamkept": left.std(ddof=0)})
         offence = panel[(panel.side == "O") & (panel.season == season) & (panel.possessions > 0)]
         inputs = matchup_defence_inputs(cfg, season, stints, offence).reindex(change.index)
         have = inputs.notna().all(axis=1).to_numpy() & (base.poss_def.to_numpy(float) > 0)
@@ -77,15 +86,15 @@ def main() -> None:
         design = np.column_stack([np.ones(have.sum()), x - centre])
         root = np.sqrt(weights)[:, None]
         coef, *_ = np.linalg.lstsq(design * root, change.to_numpy(float)[have] * root[:, 0], rcond=None)
-        parts = {"cover147": np.zeros(len(change)), "turnovers147": np.zeros(len(change))}
-        parts["cover147"][have] = coef[1] * (x[:, 0] - centre[0])
-        parts["turnovers147"][have] = coef[2] * (x[:, 1] - centre[1])
+        parts = {cover_name: np.zeros(len(change)), turnovers_name: np.zeros(len(change))}
+        parts[cover_name][have] = coef[1] * (x[:, 0] - centre[0])
+        parts[turnovers_name][have] = coef[2] * (x[:, 1] - centre[1])
         fitted = design @ coef
         spreads[-1].update({"move per unit of harder cover": coef[1], "move per unit of turnovers forced": coef[2],
                             "share of the moves the two explain": 1.0 - np.sum(weights * (change.to_numpy(float)[have] - fitted) ** 2)
                             / np.sum(weights * (change.to_numpy(float)[have] - np.average(change.to_numpy(float)[have], weights=weights)) ** 2)})
         rows = today.season == season
-        for name, moved in (("teamkept147", kept.to_numpy(float)), *parts.items()):
+        for name, moved in ((kept_name, kept.to_numpy(float)), *parts.items()):
             table = made[name]
             ids = table.loc[rows, "player_id"].to_numpy()
             table.loc[rows, "rating_def"] = (base.rating_def.reindex(ids).to_numpy(float)
