@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## WAITING ON THE OWNER 2026-12-08: the wing defense study's two inputs, in Box Adj (experiment 147, test build passed) against in the box-score prior (experiment 148, done 10:31 PM: the prior does not use them and Box Adj wins head to head); the Box Adj full build is stopped; where the inputs go is the owner's (branch `bugfix-pass-2026-10-22`, nothing pushed)
+## IN PROGRESS 2026-12-09: experiment 149, the wing defense study's two inputs in Box Adj with a player of few matchup possessions padded, at the owner's word ("Box Adj, repaired (Recommended)"); the test build `wing149` started 8:14 AM, one low-priority process; the full build, adoption and any push stay his (branch `bugfix-pass-2026-10-22`, nothing pushed)
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
@@ -216,6 +216,26 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     20 or fewer defensive possessions sit at +4.7 turnovers forced per 100, where a regular's standard deviation is
     0.44.  In the Box Adj arm 45 of the 443 player-seasons under 100 defensive possessions rise 0.5 or more on
     defense, the largest +2.11.  Not repaired: it is a change under `src/`, proposed and not made.
+  - **His answer, 2026-12-09 about 7:50 AM, through the question tool: "Box Adj, repaired (Recommended)".**  That is
+    his word for the repair and one low-priority test build, nothing more.  **Experiment 149** (`DECISIONS.md`,
+    "Experiment 149", registered 7:58 AM with five readings and the rule).  The repair is in `data/matchups.py`
+    behind the config key `matchup_defence_few_possessions` (`as_counted`, unset in `config.yaml`, is experiment 147
+    as built; `padded` is the repair): a possession bin's average is padded toward the season's before it serves as
+    a target (`box_rates.group_k`, `padded_bin_targets`, experiment 127's method), and harder cover is padded as
+    turnovers forced is (`guarded_over_faced`, an average over his games; `second_prior.faced_self_creation` takes
+    `by_game`).  Commit 55abf60, four tests, the whole suite passing.  Reading 1, the inputs themselves
+    (`inputs149.py`, `outputs/wing149/inputs149.log`): the rule holds in 9 of 9 seasons on both counts; a regular's
+    harder cover moves up to 0.37 of his standard deviations in 2018-19, more than the 0.25 expected, worth 0.06 on
+    defense.  **The test build `wing149`** runs from `scratch/2026-12-08_wing_defense/build149.sh` under the side
+    config `config_wing149.yaml` (config.yaml plus the one key), started 2026-12-09 8:14 AM, one process below normal
+    priority, about 2 hours: a preflight with the key unset (2019 rated alone on `wing147_line` must be `wing147b`'s
+    rows), the line `wing149_line` on the padded inputs and its check (`line149_check.py`), 2018-2026 rated with it,
+    the seasons before 2018 today's rows and fold files (`stitch148.py`; `wing147b`'s are today's to 6e-13), its
+    own folds, step 4, the swap step, checks 151, 63 and 66, and `read149.py`, which prints readings 2 to 5.  Log
+    `outputs/wing149/driver.log`, markers `outputs/wing149/done/`; restart with `nohup bash
+    scratch/2026-12-08_wing_defense/build149.sh > /dev/null 2>&1 &`, finished steps are skipped.  The three commands
+    that make the two inputs (`second-prior`, `rate`, `folds`) must run under the side config, or the line fitted on
+    padded inputs is applied to inputs as counted; `read149.py` opens with a check of it.
   - **Waiting on the owner** (put to him through the question tool at the end of the session, 2026-12-08): where
     the two inputs go.  Proposed and not run: the padding repair; harder cover alone in Box Adj; the two inputs in
     both places; a box-score prior that can read a recent-only input; the six hustle inputs screened as Box Adj

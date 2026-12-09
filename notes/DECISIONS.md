@@ -17936,6 +17936,6 @@ largest change 0.029 of his standard deviations.  Harder cover: correlation 0.99
 0.366, 0.266, 0.154, 0.168, 0.118, 0.175, 0.169, 0.118 by season.  **The expectation of under 0.25 is missed in
 2018-19 and 2019-20.**  I had guessed a pad k of about 20; at 75 to 209 a regular with few matchup possessions is
 pulled 3% to 17% toward his bin's target, and the weighting by game alone moves one regular 0.248 in 2018-19 (0.148
-in 2019-20, under 0.09 in the other seven seasons).  At the +0.157 on defense a standard deviation that the arm before
+in 2019-20, 0.09 or less in the other seven seasons).  At the +0.157 on defense a standard deviation that the arm before
 the repair gives harder cover, 0.366 is 0.06 on defense.  The expectation was not the rule; the regulars' mean change
 is under 0.03 in every season.  Reading 5 gives what the regulars' ratings do.
