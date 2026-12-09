@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## IN PROGRESS 2026-12-08: experiment 147, the wing defense study's two defense inputs of Box Adj: the test build passed its rule, a flaw in seasons before 2018 was found, the owner chose the repair, the rebuild `wing147b` runs tonight, the verdict is the owner's (branch `bugfix-pass-2026-10-22`, nothing pushed)
+## IN PROGRESS 2026-12-08: the wing defense study's two inputs, in Box Adj (experiment 147, test build passed) against in the box-score prior (experiment 148, running tonight at the owner's word); the Box Adj full build is stopped; the verdict is the owner's (branch `bugfix-pass-2026-10-22`, nothing pushed)
 
 - **The request** (the owner, 2026-12-08): "discover and solve (if applicable) the 'wing defense' problem ... fully
   research all the threads on this - find what's true, what's not true, and adversarially validate your findings".
@@ -167,14 +167,40 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
     turnovers forced, not harder cover.  2026's top 20 are the same players, the first seven in order, nobody moves
     0.5; one season's top-rated player changes, 2020, Harden over Antetokounmpo.  **The gate script had left the
     year-over-year condition out**; it was read by hand at 8:32 PM, holds, and is in `gate147b.py` since.
-  - **The product build, running since 8:31 PM** as registered: the tenth folds `wing147b_k10`
-    (`outputs/wing147b_k10.log`, about 2 hours at two processes), then `product147b`
-    (`outputs/build_product147b.log`, one process, 3 hours, to about 1:30 AM).
-  - **When it ends**: run `leaders147b.py` for the product tables (every season's top-rated player and WOSA leader
-    as built and with the seasons before 2018 left as they are, the 2026 and 2027 top 20); write the sheet's tab
-    "Two inputs tested" again from the rebuild's files and update its "Read me"; add the product comparison to
-    `DECISIONS.md` and to row 147b's notes; and put the verdict to the owner through the question tool: adopt and
-    publish, adopt without publishing, harder cover alone first, or leave off.
+  - **The product build was STOPPED at 8:51:56 PM at the owner's word** (typed about 8:50 PM: "we should have
+    tested this in the prior first. whatever you have done, we need to test vs doin in prior vs box adj. so if that
+    means you stop what you're doing, stop. you figure out how you're going to test.").  The driver and the six
+    python processes of the tenth folds `wing147b_k10` were stopped; the folds written so far are on disk and
+    `nohup bash scratch/2026-12-08_wing_defense/build147b.sh > /dev/null 2>&1 &` goes on from its markers (b_k10 and
+    b_product are not done) if the full build is wanted again.  It is not to be restarted without his word.
+  - **Experiment 148, the same two inputs in the box-score prior, running since 9:24 PM** (`DECISIONS.md`,
+    "Experiment 148", registered 9:14 PM with the readings and the rule; commits c927fce and 7f215a2).  The panel
+    has four new columns, the two inputs and each shuffled among the season's players, filled only under the config
+    key `panel_matchup_defence`, which `config.yaml` does not set, so the shipped panel and the morning job only gain
+    four empty columns (`features.MATCHUP_DEFENCE_GAME_INPUTS`, `MATCHUP_DEFENCE_PLACEBO`,
+    `data/panel._add_matchup_defence`).  Side panels in `outputs/prior148/`, built with
+    `scratch/2026-12-08_wing_defense/config_prior148_panel.yaml` and checked by `panelcheck148.py`: every older
+    column equal to the shipped panels' and the two inputs equal to Box Adj's own read, each season 2018-2026.  The
+    driver `build148.sh` (log `outputs/prior148/driver.log`, markers `outputs/prior148/done/`): a preflight, 2019
+    rated alone under the side config on the shipped lists must be the incumbent's rows; then the prior arm
+    `prior148` (feature set `hustle_no_three_pct_self_creation_matchup_defence`) and its control `prior148p` (the two
+    inputs shuffled), each rated 2018-2026 with its own boosters, the seasons before 2018 today's rows and fold files
+    (`stitch148.py`), its own folds of 2018-2026, step 4, the swap step and checks 151, 63 and 66; then the prior arm
+    against its control and against the Box Adj arm `wing147b`, the 16 year-over-year readings, the leaders, the
+    study's leans, and `read148.py`, which prints every registered reading.  Restart with `nohup bash
+    scratch/2026-12-08_wing_defense/build148.sh > /dev/null 2>&1 &`; finished steps are skipped.  Box Adj's line stays
+    `rd143_line` in the prior arm: if the prior reads the inputs, the line refit on the arm's folds is the next
+    build, and inputs in both places a third arm, both proposed and not run unasked.
+  - **When it ends**: record the result under "Experiment 148" in `DECISIONS.md`; log row 148 (`experiments/runs.csv`,
+    sheet row 158); write the sheet's tab "Two inputs tested" and its "Read me" again with both arms side by side
+    (`52_sheet_rebuild.py` holds the Box Adj arm's rows; its product sections wait on a full build that may never
+    run); and put the verdict to the owner through the question tool with both arms' numbers: which place, or
+    neither, and whether to run the full build of the winner.
+  - **A side effect to know**: the shipped panels' eight per-game matchup inputs of experiment 120
+    (`features.MATCHUP_GAME_INPUTS`) are all missing, since the matchup files were lost on 2026-11-16 and came back
+    to `data/raw` on 2026-12-08 after the morning's panel build.  The morning job of 2026-12-09 reads them again for
+    2018-2027, about 5 seconds more a season; the side panel's build read every finished season's files without a
+    missing game.  No shipped list reads the eight.
   - **What "untouched" covers, and what it does not**: Box Adj and step 3 of every season before 2018 are today's.
     Step 4 fits a season's multipliers on its eight nearest fold seasons, so in the test setting rated 2013-2017 and
     in the product setting rated 2014-2017 read folds of 2018 on, which hold the two inputs, and can still move a
