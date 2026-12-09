@@ -125,7 +125,7 @@ def year_over_year() -> None:
             season = late.groupby("held_out")[column].mean()      # two readings of one scored season share its games
             se = season.std(ddof=1) / np.sqrt(len(season))
             record[f"{measure}"] = late[column].mean()
-            record[f"{measure}, in standard errors"] = late[column].mean() / se
+            record[f"{measure}, in standard errors"] = season.mean() / se      # as yoy147.py reads it
             record[f"{measure}, better"] = int((late[column] < 0).sum())
         record["all 56, team-game"] = diff["tg"].mean()
         rows.append(record)
@@ -168,13 +168,13 @@ def moves(ratings: dict) -> None:
           "today's ===")
     today = ratings[TODAY]
     today = today[today.season.isin(SEASONS) & (today.poss_def >= REGULAR)].set_index(["season", "player_id"])
-    frame = today[["player_name", "poss_def", "rating_def", "rating_off", "prior_def", "box_adj_def"]].copy()
+    frame = today[["player_name", "poss_def", "rating_def", "rating_off", "prior_def", "u_def"]].copy()
     for arm in (BOX_ADJ, PRIOR, CONTROL):
         table = ratings[arm].set_index(["season", "player_id"]).reindex(frame.index)
         frame[f"move_{arm}"] = table.rating_def - frame.rating_def
         frame[f"offense_move_{arm}"] = table.rating_off - frame.rating_off
         frame[f"prior_move_{arm}"] = table.prior_def - frame.prior_def
-        frame[f"box_adj_move_{arm}"] = table.box_adj_def - frame.box_adj_def
+        frame[f"games_move_{arm}"] = table.u_def - frame.u_def
     panel = pd.read_parquet(OUT / "prior148" / "season_panel.parquet", columns=["season", "player_id", "side", *INPUTS])
     panel = panel[panel.side == "D"].set_index(["season", "player_id"])[INPUTS]
     frame = frame.join(panel)
@@ -196,12 +196,15 @@ def moves(ratings: dict) -> None:
     for a, b in pairs:
         both = frame[[f"move_{a}", f"move_{b}"]].dropna()
         print(f"  {LABEL[a]} and {LABEL[b]}: {np.corrcoef(both.iloc[:, 0], both.iloc[:, 1])[0, 1]:+.3f}")
-    print("\nwhere the move comes from, the spread of each part's move among the regulars (standard deviation):")
+    print("\nthe spread of the move among the regulars, standard deviation: the rating, its prior part (the "
+          "box-score prior and Box Adj together, after the shrink) and its games' part:")
     parts = []
     for arm in (BOX_ADJ, PRIOR, CONTROL):
         parts.append({"arm": LABEL[arm], "rating": frame[f"move_{arm}"].std(),
-                      "box-score prior's part": frame[f"prior_move_{arm}"].std(),
-                      "Box Adj's part": frame[f"box_adj_move_{arm}"].std()})
+                      "prior part": frame[f"prior_move_{arm}"].std(),
+                      "games' part": frame[f"games_move_{arm}"].std(),
+                      "prior part's move with the games' part's": np.corrcoef(
+                          frame[f"prior_move_{arm}"].fillna(0), frame[f"games_move_{arm}"].fillna(0))[0, 1]})
     print(pd.DataFrame(parts).round(3).to_string(index=False))
     last = frame.xs(2026, level="season")
     for arm in (BOX_ADJ, PRIOR):
