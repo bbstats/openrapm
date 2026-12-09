@@ -17885,3 +17885,57 @@ swap step; checks 151, 63 and 66 against `rd143` and check 151 against `wing147b
    on defense.
 
 The verdict is the owner's: the full build and adoption are his word.
+
+### Reading 1, the inputs over whole seasons: the repair is made (2026-12-09, 8:00 AM)
+
+`scratch/2026-12-08_wing_defense/inputs149.py`, log `outputs/wing149/inputs149.log`: both inputs of every season
+2018-2026 from the same games, with the key unset and at `padded`.  With the key unset they are experiment 148's side
+panel to the last digit (largest gap 1.8e-15), so the default path is experiment 147's.
+
+The 20-or-fewer group, in the regulars' standard deviations around the regulars' mean:
+
+| season | players | turnovers forced, mean, as counted | turnovers forced, mean, padded | harder cover, spread, as counted | harder cover, spread, padded |
+|---|---|---|---|---|---|
+| 2017-18 | 23 | +1.93 | -0.03 | 1.59 | 0.09 |
+| 2018-19 | 17 | +10.62 | +0.06 | 2.26 | 0.15 |
+| 2019-20 | 7 | +0.64 | 0.00 | 0.96 | 0.07 |
+| 2020-21 | 4 | +3.03 | +0.04 | 1.15 | 0.07 |
+| 2021-22 | 27 | +2.04 | -0.09 | 1.65 | 0.09 |
+| 2022-23 | 14 | +2.78 | +0.01 | 1.07 | 0.13 |
+| 2023-24 | 15 | +0.71 | -0.05 | 1.82 | 0.11 |
+| 2024-25 | 11 | -0.78 | -0.10 | 1.55 | 0.20 |
+| 2025-26 | 6 | +2.69 | +0.09 | 1.22 | 0.12 |
+
+**The registered rule holds in 9 of 9 seasons on both counts**: the group's mean turnovers forced is within 0.10 of
+the regulars' mean in every season, and its spread of harder cover is at most 0.20 of the regulars'.
+
+Every group, padded, the mean over the nine seasons (as counted: the table under "The flaw"; this script puts a
+player of exactly 100 or 300 possessions in the higher group, so three counts differ by up to 4):
+
+| defensive possessions | player-seasons | harder cover, mean | harder cover, spread | turnovers forced, mean | turnovers forced, spread |
+|---|---|---|---|---|---|
+| 20 or fewer | 124 | 0.00 | 0.12 | -0.01 | 0.13 |
+| 21 to 99 | 319 | -0.03 | 0.29 | +0.02 | 0.29 |
+| 100 to 299 | 450 | +0.01 | 0.54 | +0.20 | 0.48 |
+| 300 to 999 | 794 | -0.07 | 0.68 | +0.34 | 0.72 |
+| 1,000 or more | 3,324 | 0 | 1 | 0 | 1 |
+
+The players of 100 to 999 possessions still sit +0.20 and +0.34 above the regulars on turnovers forced (+0.54 and
++0.44 as counted): their bins hold enough matchup possessions that the group pad leaves most of the bin's own average
+in the target.  Not explained, as registered.
+
+**What the pads came out at**, by season 2018 to 2026.  Harder cover's own pad k, in matchup possessions: 190, 209,
+120, 106, 110, 77, 99, 76, 75.  Turnovers forced's, unchanged: 838, 1,091, 897, 913, 1,003, 970, 866, 1,050, 932.
+The group pad of harder cover: 68,475, then the cap of 100,000 in 2019 to 2022 and 2024, 52,431 in 2023, 28,789 and
+28,352 in 2025 and 2026: the bins' averages of harder cover do not differ by more than chance in five seasons, so a
+bin's target is the season's average there.  The group pad of turnovers forced: 23,577, 32,195, 15,097, 11,567,
+21,348, 14,240, 16,558, 18,558, 36,691.
+
+**A regular's inputs against experiment 147's.**  Turnovers forced: correlation 0.99995 or more in every season,
+largest change 0.029 of his standard deviations.  Harder cover: correlation 0.99815 to 0.99991; largest change 0.249,
+0.366, 0.266, 0.154, 0.168, 0.118, 0.175, 0.169, 0.118 by season.  **The expectation of under 0.25 is missed in
+2018-19 and 2019-20.**  I had guessed a pad k of about 20; at 75 to 209 a regular with few matchup possessions is
+pulled 3% to 17% toward his bin's target, and the weighting by game alone moves one regular 0.248 in 2018-19 (0.148
+in 2019-20, under 0.09 in the other seven seasons).  At the +0.157 on defense a standard deviation that the arm before
+the repair gives harder cover, 0.366 is 0.06 on defense.  The expectation was not the rule; the regulars' mean change
+is under 0.03 in every season.  Reading 5 gives what the regulars' ratings do.
