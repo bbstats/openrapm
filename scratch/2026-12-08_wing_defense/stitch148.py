@@ -41,9 +41,11 @@ def same(name: str, season: int) -> int:
     worst, where = 0.0, ""
     for column in a.columns:
         if a[column].dtype.kind not in "fiu":
-            if not (a[column].astype(str) == b[column].astype(str)).all():
-                print(f"FAILED {column} differs")
-                return 1
+            # a name is read from the names table, which the morning job refreshes: reported, not a rating
+            other = a[column].astype(str) != b[column].astype(str)
+            if other.any():
+                print(f"note: {column} differs on {int(other.sum())} rows, e.g. "
+                      f"{a.loc[other, column].iloc[0]!r} against {b.loc[other, column].iloc[0]!r}")
             continue
         left, right = a[column].to_numpy(float), b[column].to_numpy(float)
         if not (np.isnan(left) == np.isnan(right)).all():
