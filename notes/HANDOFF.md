@@ -187,7 +187,9 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   `data/raw/dashboards/matchups/games/`, where the package reads them.
 - **The results sheet**, "Wing defense study (Dec 8, 2026)", id `1I3YqGgW0w1WkDc91mo-TTJHoXDYwcxN5n_vHQR_mnZc`, eleven
   tabs, the second "Two inputs tested" (`51_sheet_experiment.py`, rows and formatting in `experiment_tab.json`; a
-  season label goes in with a leading apostrophe, or the connector reads 2000-01 as a date), all written and read
+  season label goes in with a leading apostrophe, or the connector reads 2000-01 as a date; at 7:22 PM its rows 5, 9
+  and 132 were rewritten by hand to say the first full build was stopped and the repaired one is building, and the
+  whole tab is to be written again from the rebuild's files once the product build is done), all written and read
   back ("Matchup results" is `46_sheet_results.py` with the names of
   `45_names_results.py`; a sentence merged across columns needs its row height set by hand, as that tab, "Read
   me", "Stoppers vs ratings", "2026 names" and "Who guards whom" have it; the other five tabs were not checked past
