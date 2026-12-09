@@ -856,14 +856,23 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
 |---|---|---|---|
 | step 1 | the label | `rapm.py` | one RAPM per player over every finished season but the rated one; penalties 40,000 / 40,000 / 0; the defensive label un-shrunk |
 | step 2 | box-score prior | `box_prior.py` | LightGBM `lgb1_tune2`, linear leaves; inputs `hustle_no_three_pct_self_creation`, 18 a side; five player folds; 10 bags; part-season rows at a quarter, a half and three quarters |
-| between 2 and 3 | Box Adj | `second_prior.py`, `rating_line.py`, `early_columns.py` | line `rd143_line` on `context_types_no_age_team_zones_defence_only_centred`, 58 inputs an end, none of them his age, weights fitted on the within-season test through the ridge, team totals held, penalty 0.0001, each training season counted half for every 8 seasons from the rated one; the Detail view's Box score column learned first (`box_first`); since 2026-12-01 a season in progress short of three quarters also reads the offense's missed-games gap, fading to nothing at three quarters (`early_columns` `rd143_so_far`, set `missed_games`) |
+| between 2 and 3 | Box Adj | `second_prior.py`, `rating_line.py`, `early_columns.py` | line `wing149_line` on `context_types_no_age_team_zones_defence_only_matchups_centred`, 60 inputs an end and 58 in a season before 2018, which has no matchup box scores and is solved without the two matchup inputs on defense, harder cover and turnovers forced, each padded for a player of few matchup possessions (`config.yaml`, `matchup_defence_few_possessions: padded`); none of them his age, weights fitted on the within-season test through the ridge, team totals held, penalty 0.0001, each training season counted half for every 8 seasons from the rated one; the Detail view's Box score column learned first (`box_first`); since 2026-12-01 a season in progress short of three quarters also reads the offense's missed-games gap, fading to nothing at three quarters (`early_columns` `wing149_so_far`, set `missed_games`) |
 | step 3 | the rating | `prior_rapm.py` | RAPM pulled toward the prior, penalty 13,037; the season in progress holds its prior scales at the 8 nearest finished seasons' mean through a quarter of its season, then a straight line to its own at three quarters |
-| step 4 | the shrink | `prior_shrink.py` | both parts multiplied, 8 nearest fold seasons, folds `rd143_early,rd143_within`, read to a full season with `rd143_k10`; two layers, the within layer times 0.7663 on offense and 0.9968 on defense; defense factor 0.8682 before 2017, 0.8704 from 2017 |
+| step 4 | the shrink | `prior_shrink.py` | both parts multiplied, 8 nearest fold seasons, folds `wing149_early,wing149_within`, read to a full season with `wing149_k10`; two layers, the within layer times 0.7663 on offense and 0.9968 on defense; defense factor 0.8682 before 2017, 0.8704 from 2017 |
 | step 5 | swap adjustment | `swap_adjust.py` | off: applied share 0 |
 | | WOSA | `wins.py` | wins over the 150 most-started players' average, from the regular-season rating alone, 30 rating points a win |
 | | Power | `power_forecast.py`, `data/power_files.py` | Power at its multipliers plus the last-10 stats; weights at five points of the season in `params/power_forecast.json`, refitted 2026-11-09 by check 166 |
 
 `settings.py` is the source for every number above and names the experiment that set each.
+
+**The published rows of the seasons through 2016-17 are the build of 2026-11-19's, not today's settings'.**  The
+owner adopted experiment 149 on the word that seasons before 2017-18 keep their numbers, so on 2026-12-09 the
+published tables took the full build's rows of 2017-18 on and kept the rest (`scratch/2026-12-08_wing_defense/
+copy149.py`).  A build of 1997 to 2013 on today's settings gives the published rows to 1e-12.  A build of 2014 to
+2017 does not: the shrink's multipliers of those seasons read 2018's held-back games, which changed, so its rows
+differ from the published ones by up to 0.013 at the shrink and 0.018 in a column of the final table.  A full
+build that writes `product` moves those four seasons by that much unless their rows are held again; say so to the
+owner before one is published.
 
 ## The morning job
 
