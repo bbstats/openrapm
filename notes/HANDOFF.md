@@ -31,7 +31,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## PUBLISHED 2026-12-09, site commit 40a2e2f: the two wing-defense inputs in Box Adj (experiment 149), adopted by the owner that afternoon ("Adopt and publish (Recommended)"); left: the noise control and the chain's incumbent (branch `bugfix-pass-2026-10-22`, not pushed)
+## PUBLISHED 2026-12-09, site commit 40a2e2f: the two wing-defense inputs in Box Adj (experiment 149), adopted by the owner that afternoon ("Adopt and publish (Recommended)"); nothing left; the code is on GitHub's main at a7e605c since 7:08 PM (branch `bugfix-pass-2026-10-22`)
 
 - **The adoption, done** (`notes/DECISIONS.md`, "Experiment 149: adopted", with "The switch", "The tables", "The
   checks" and "Published"):
@@ -52,8 +52,8 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - **The owner's answers to the report of the publish** (2026-12-09, between 4:52 and 5:14 PM, through the question
   tool): **"Push code to GitHub (Recommended)"**, alone of the three follow-ups offered, and for the Changelog row
   **"Same words as November"**.  The row is live: "Box-adj now reads two more defensive inputs.", 2026-12-09, main
-  6e72670.  **The code push is his word and is still to do**, once the noise control has ended and the incumbent is
-  switched: "Publishing" below, `git fetch origin main && git merge --no-ff origin/main`, `bash
+  6e72670.  **The code push is done**: main a7e605c, 7:08 PM on 2026-12-09, GitHub's tests and the Pages build passed.  As
+  it was done: "Publishing" below, `git fetch origin main && git merge --no-ff origin/main`, `bash
   scripts/publish_check.sh`, `git push origin HEAD:main`, then GitHub's tests.  No merge while a build runs.
 - **Offered on 2026-12-09 and not picked, so they wait:** a refit of the Power table's weights (check 166 names
   `fade141`'s seven season-so-far fold sets, deleted 2026-11-16; the new build has `wing149_cut10`, `25` and `50`)

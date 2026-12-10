@@ -18470,3 +18470,12 @@ on the waiting list.  To "What should the Changelog row for today's change say?"
 code names them: **"Same words as November"**, the option that read "The row reads: Box-adj now reads two more
 defensive inputs."  The row is on main at 6e72670, and openrapm.com's Changelog page showed it at 5:15 PM; the page
 was looked at in a browser at 1,280 pixels before it went, the row being the 2026-11-19 row's words under a new date.
+
+**After the publish, 2026-12-09 evening.**  The noise control `noise_wing149` ran 4:46 to 7:02 PM as one process
+below normal priority, status 0, no reading failed: -0.012 on the within-season test against `wing149`, z -1.40, 17
+of 30 seasons, by era -0.031 at z -3.18, -0.010 and +0.004; `noise_rd143` read -0.012, z -1.37, 17 of 30, the seasons
+before 2018 being the same builds.  The chain's incumbent is `wing149` (49f3065, `incumbent149.py`, every test and the
+lint check).  **The code push, on the owner's word of that afternoon:** main's four site commits merged (a7e605c,
+nothing under `docs/` differing from main), `scripts/publish_check.sh` passed on a clone, pushed to main at 7:08 PM;
+GitHub's tests and the Pages build passed, and openrapm.com's ratings file was main's at 7:11 PM.  The notes pushed
+name the study's private results sheet by its Google id, as main's notes already did for the sheet of 2026-11-24.
