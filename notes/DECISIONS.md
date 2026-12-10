@@ -18480,7 +18480,7 @@ nothing under `docs/` differing from main), `scripts/publish_check.sh` passed on
 GitHub's tests and the Pages build passed, and openrapm.com's ratings file was main's at 7:11 PM.  The notes pushed
 name the study's private results sheet by its Google id, as main's notes already did for the sheet of 2026-11-24.
 
-## Experiment 150: height and weight out of the box-score prior and Box Adj (the owner, 2026-12-10, typed: "we need to remove height and weight please. only 'stuff on the court' as inputs - minutes/poss played is the only one thats a little different that I accept. i think both are decently estimable from other variables anyway. basically want to just - keep what they help with but - that could be some intentional stat creation."; plan approved 2026-12-10; registered 12:50 PM before any result of the build)
+## Experiment 150: height and weight out of the box-score prior and Box Adj (the owner, 2026-12-10, typed: "we need to remove height and weight please. only 'stuff on the court' as inputs - minutes/poss played is the only one thats a little different that I accept. i think both are decently estimable from other variables anyway. basically want to just - keep what they help with but - that could be some intentional stat creation."; plan approved 2026-12-10; registered and committed 12:48 PM, ea223a8, before any result of the build)
 
 **His answers through the question tool, 2026-12-10 morning.**  `games_started_share`: "Stays (Recommended)".
 Similarity: "Yes, out of Similarity too (Recommended)".  On an estimate of height and weight from stats, typed: "did
@@ -18564,7 +18564,7 @@ over year worse by less than one standard error in each direction.  The cost lar
 Regulars listed 6'10" or taller lose 0.2 to 0.4 on defense and gain 0.1 to 0.3 on offense; the shortest the reverse,
 smaller.  Big men's held-back lean on defense grows by about what they lose.  The 2026 top 20 keeps its names.
 
-**Reading 7's code, set 2026-12-10 at 2:10 PM before any number from `wing149` or `oncourt150`.**  The study's "big
+**Reading 7's code, set 2026-12-10 at 1:07 PM before any number from `wing149` or `oncourt150`; committed 1:09 PM, eaa5778.**  The study's "big
 men +0.47" is not from `36_own_target.py`: it is the second review's fit, `review2/p4_null_and_error.py` (model
 "perimeter fifths", run "width free", stage "target_miss", the defense end, trait `bigflag`), put against the average
 player by `37_sheet_head.py`'s `average_player`.  Big men there are the top third of each fold's defenders by the mean
@@ -18574,7 +18574,7 @@ held-back stints: on `rd143` it gives back all 972 of the study's coefficients t
 error 0.060, 9 of 9 seasons.  It is read on `wing149`, `noise_wing149` (how far the figure moves when nothing changed)
 and `oncourt150`, and the change paired by season.
 
-**Reading 8, the screen of stand-ins already in the data, registered 2026-12-10 at 2:45 PM before it runs.**
+**Reading 8, the screen of stand-ins already in the data, registered 2026-12-10 at 1:27 PM, 4d95968, before it runs.**
 `scratch/2026-12-10_no_body/screen150.py`, after `scratch/2026-12-08_wing_defense/33_screen.py`, on `oncourt150_base`'s
 folds and the line `oncourt150_line`: each fold's share of the within-season test's normal equations over the line's
 inputs, then every candidate and a copy of each shuffled among the fold's players.  The first columns must give back
