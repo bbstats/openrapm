@@ -47,8 +47,9 @@ import numpy as np
 import pandas as pd
 
 __all__ = ["Feature", "BOX_RATES", "UNCENTRED_RATES", "ROLE", "CLOSENESS", "SHOT_TOTALS", "SHOT_LEAGUE", "CAREER",
-           "BIO", "ON_COURT", "OFF_COURT", "ON_MINUS_OFF", "PLAYOFF_SHARE", "EVENT_RATES", "CAREER_FROM_DEBUT",
-           "FROM_DEBUT", "TRACKING_RATES", "HUSTLE_RATES", "MATCHUP_RATES", "DASHBOARD_RATES", "MISSING_OK", "DERIVED",
+           "BIO", "LISTED_BODY", "ON_COURT", "OFF_COURT", "ON_MINUS_OFF", "PLAYOFF_SHARE", "EVENT_RATES",
+           "CAREER_FROM_DEBUT", "FROM_DEBUT", "TRACKING_RATES", "HUSTLE_RATES", "MATCHUP_RATES", "DASHBOARD_RATES",
+           "MISSING_OK", "DERIVED",
            "RATIOS", "VS_LEAGUE", "SHOTQ", "SHOTQ_PADS", "CREATION", "CREATION_ESTIMATED", "UNCENTRED_EVENT_RATES",
            "CREATION_RATES", "UNCENTRED_CREATION_RATES", "CREATION_INPUTS", "SCREEN_CANDIDATES", "FOUL_RATES",
            "OVER_EXPECTED", "GOALTENDS_FROM", "GOALTEND_INPUTS", "SCREEN_CANDIDATES_119", "MATCHUP_GAME_INPUTS",
@@ -90,6 +91,9 @@ SHOT_LEAGUE = ["league_two_point_pct", "league_three_point_pct", "league_points_
 # counted BEFORE the season: a 25-year-old rookie and a 25-year-old in year seven are different players
 CAREER = ["seasons_before", "career_possessions_before_k", "age_at_first_season"]
 BIO = ["height_in", "weight_lb", "draft_pick", "seasons_with_team", "teams_this_season"]
+# height and weight as listed, not measured on the court (the owner, 2026-12-10: "we need to remove height and weight
+# please. only 'stuff on the court' as inputs"); experiment 150's lists leave them out
+LISTED_BODY = ("height_in", "weight_lb")
 # his team's record with him on the court, with him off it in the same games, and the difference
 ON_COURT = ["on_court_scored_per100", "on_court_allowed_per100", "on_court_off_possessions",
             "on_court_def_possessions"]
@@ -476,6 +480,10 @@ FEATURE_SETS = {
     "hustle_no_three_pct_self_creation": {
         "O": [name for name in _NO_CAREER["O"] + HUSTLE_OFFENCE if name != "three_point_pct"] + CREATION,
         "D": _NO_CAREER["D"] + HUSTLE_DEFENCE},
+    # experiment 150 (the owner, 2026-12-10: "only 'stuff on the court' as inputs"): the shipped lists without height
+    # and weight, every other input in its order; 17 on offense and 16 on defense
+    "hustle_no_three_pct_self_creation_no_body": {
+        side: [name for name in _CREATION110[side] if name not in LISTED_BODY] for side in ("O", "D")},
     # experiment 111 (2026-10-25, the owner: "On FGM we use actual ... a more robust estimate"): experiment 110's lists
     # with its self-creation swapped, in its place, for the one from his unassisted makes and the estimated passes
     "hustle_no_three_pct_self_creation_estimated": {

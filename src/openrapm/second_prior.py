@@ -214,7 +214,7 @@ import scipy.sparse as sp
 
 from . import box_prior, early_columns, rating_line, swap_adjust
 from .box_rates import shrink
-from .features import add_features
+from .features import LISTED_BODY, add_features
 from .on_court import NO_SPREAD_K
 from .settings import SECOND_PRIOR_TARGETS, TEAM_TOTALS
 from .swap_test import DEF, OFF, TEAM_COUNTS, ZONE_COUNTS, Season
@@ -279,12 +279,18 @@ TURNOVERS_FORCED = "matchup_turnovers_forced_per100"
 MATCHUP_DEFENCE = [GUARDED_OVER_FACED, TURNOVERS_FORCED]
 INPUT_SETS["context_types_no_age_team_zones_defence_only_matchups_centred"] = [
     *INPUT_SETS["context_types_no_age_team_zones_defence_only_centred"], *MATCHUP_DEFENCE]
+# experiment 150 (the owner, 2026-12-10: "we need to remove height and weight please. only 'stuff on the court' as
+# inputs"): the list above less height and weight, every other input in its order; 58 an end, 56 before 2018
+INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centred"] = [
+    name for name in INPUT_SETS["context_types_no_age_team_zones_defence_only_matchups_centred"]
+    if name not in LISTED_BODY]
 # applied on inputs centered on the season's average (`centred`)
 CENTRED_SETS = {"own_teammates_opponents", "context_and_types_centred", "context_types_team_rates_centred",
                 "context_types_team_profile_centred", "context_types_team_rates_zones_centred",
                 "context_types_team_zones_centred", "context_types_no_age_team_zones_centred",
                 "context_types_no_age_team_zones_defence_only_centred",
-                "context_types_no_age_team_zones_defence_only_matchups_centred"}
+                "context_types_no_age_team_zones_defence_only_matchups_centred",
+                "context_types_no_age_no_body_team_zones_defence_only_matchups_centred"}
 SIDE_KEYS = {"offense": "O", "defense": "D"}      # swap_adjust's side names -> the priors' side keys
 LINE_TARGETS = SECOND_PRIOR_TARGETS               # what the line's target adds back to a swap (module docstring)
 

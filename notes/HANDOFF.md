@@ -26,6 +26,13 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   owner has already approved elsewhere.
 - **Age is not an input to any rating** (the owner, 2026-11-18: "I want age removed!").  Never offer age, an age
   curve or age bands to the prior, to Box Adj, to a screen's candidates or to a tree stage.
+- **Height and weight are not inputs either** (the owner, 2026-12-10: "we need to remove height and weight please.
+  only 'stuff on the court' as inputs - minutes/poss played is the only one thats a little different that I
+  accept").  Never offer `height_in`, `weight_lb` or a column built from listings, such as
+  `attackers_guarded_height_in`, to the prior, Box Adj, a screen, a tree stage or Similarity.  Playing time stays,
+  `games_started_share` among it, by his answer of the same day.  A height or weight estimated from on-court stats is
+  allowed when cross-fitted by player groups, the listings only its answer key.  Until the removal is adopted the
+  shipped lists still read both: experiment 150 measures the cost.
 - The swap adjustment is off and the owner does not care about it (2026-11-19: "i dont care about the swap adjustment
   if we're not using it").  Do not raise it.  Box Adj is the swap adjustment's lesson moved into the prior.
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
