@@ -18573,3 +18573,45 @@ the study did; no rating reads it.  `scratch/2026-12-10_no_body/lean150.py` runs
 held-back stints: on `rd143` it gives back all 972 of the study's coefficients to 2.2e-16 and big men +0.466, standard
 error 0.060, 9 of 9 seasons.  It is read on `wing149`, `noise_wing149` (how far the figure moves when nothing changed)
 and `oncourt150`, and the change paired by season.
+
+**Reading 8, the screen of stand-ins already in the data, registered 2026-12-10 at 2:45 PM before it runs.**
+`scratch/2026-12-10_no_body/screen150.py`, after `scratch/2026-12-08_wing_defense/33_screen.py`, on `oncourt150_base`'s
+folds and the line `oncourt150_line`: each fold's share of the within-season test's normal equations over the line's
+inputs, then every candidate and a copy of each shuffled among the fold's players.  The first columns must give back
+`oncourt150_line`'s own sums, checked every season (on `rebuilt_base`'s folds with `wing149_line` they did, to 4e-16,
+in 2001, 2010 and 2019).  Run by `scratch/2026-12-10_no_body/after150.sh` once the build ends.
+
+Candidates, 49 an end, each rebuilt from the fold's fit games only.  The leak check: in the folds of 2001, 2016 and
+2019, none of the 47 read from the fold files equals a player's full-season value for the 243 to 288 players of 1,500
+or more fit-game possessions, and none matches between two folds.
+
+1. 38 play-by-play counts that neither of today's lists reads, 1997-2026, goaltends from 2002.  Event counts:
+   def_rebounds_of_free_throws, def_rebounds_of_threes, def_rebounds_of_rim_twos, def_rebounds_of_outside_twos,
+   bad_pass_steals, lost_ball_steals, assisted_points, unassisted_points, corner_threes_attempted,
+   above_break_threes_attempted, assisted_threes_made, unassisted_threes_made, russell_blocks, rim_blocks,
+   mid_range_blocks, three_point_blocks, offensive_fouls, stolen_turnovers, assists_to_rim, assists_to_mid_range,
+   assists_to_corner_threes, assists_to_above_break_threes, each per 100.  Self-creation counts: trips_without_make,
+   unassisted_makes_inside, unassisted_makes_two, late_clock_attempts, transition_attempts, putback_attempts, and_ones;
+   uncentered, assisted_makes_inside, assisted_makes_two, misses_inside, misses_two.  Fouls: goaltends,
+   shooting_fouls, loose_ball_fouls, shots_blocked, three_shot_trips.  Three exact copies left out:
+   unassisted_makes_three, assisted_makes_three and misses_three, the same counts as unassisted_threes_made,
+   assisted_threes_made and Box Adj's threes_missed.  No scorer's shot tag: a putback is a shot within 3 seconds of
+   his team's offensive rebound, an offensive foul the referee's call.
+2. The 9 hustle stats, 2017-2026, each against the league average: screen_assists, screen_assist_points,
+   off_box_outs, loose_balls_recovered, deflections, contested_twos, contested_threes, charges_drawn, def_box_outs.
+3. The estimate, `height_in_from_stats` and `weight_lb_from_stats`: a straight line from the 38 counts to the
+   listings, stats and listings centered within season, a player's estimate from a fit without his fifth of the
+   players, and each rated season's formula fitted without that season and its neighbors; applied to each fold's
+   fit-game counts.
+4. Not screened: the 5 per-game tracking columns.  Their per-game files are not on disk, so a fold would read season
+   totals, which leak.  They need `openrapm data tracking-games 2014 2026`, about 16,758 requests to the league,
+   then the folds again: offered to the owner, not run.
+
+Each family is added as a group and each column alone, every addition beside its shuffled copy.  Reported: the change
+on the within-season test's error against `oncourt150_line`, paired by season, by era and over 30 seasons, with its
+standard error and seasons better; its shuffled copy's change; and the share of Box Adj's part of the removal's cost it
+gets back, that cost being `oncourt150_line_body` less `oncourt150_line` on the same folds.  **The screen ranks and
+decides nothing:** ranked by the change over 30 seasons less the shuffled copy's.  What goes on to the box-score prior
+test of step 2 is the owner's word, and that test's rule decides.  **Prediction:** the 38 counts as a group get back a
+fifth to a third of Box Adj's part of the cost; the estimate less than the 38 as a group, since it packs them into
+two columns, and more than any one count; the hustle stats little; most single counts tie their shuffled copies.
