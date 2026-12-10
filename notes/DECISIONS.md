@@ -18563,3 +18563,13 @@ and +0.07, worst in 2017-2026 near +0.09 and near 0 in 2007-2016; the box-score 
 over year worse by less than one standard error in each direction.  The cost larger at 10% of a season than at 50%.
 Regulars listed 6'10" or taller lose 0.2 to 0.4 on defense and gain 0.1 to 0.3 on offense; the shortest the reverse,
 smaller.  Big men's held-back lean on defense grows by about what they lose.  The 2026 top 20 keeps its names.
+
+**Reading 7's code, set 2026-12-10 at 2:10 PM before any number from `wing149` or `oncourt150`.**  The study's "big
+men +0.47" is not from `36_own_target.py`: it is the second review's fit, `review2/p4_null_and_error.py` (model
+"perimeter fifths", run "width free", stage "target_miss", the defense end, trait `bigflag`), put against the average
+player by `37_sheet_head.py`'s `average_player`.  Big men there are the top third of each fold's defenders by the mean
+listed height of the attackers they guarded, a listing used only to sort players into groups for the diagnostic, as
+the study did; no rating reads it.  `scratch/2026-12-10_no_body/lean150.py` runs p4's real fits on any build's
+held-back stints: on `rd143` it gives back all 972 of the study's coefficients to 2.2e-16 and big men +0.466, standard
+error 0.060, 9 of 9 seasons.  It is read on `wing149`, `noise_wing149` (how far the figure moves when nothing changed)
+and `oncourt150`, and the change paired by season.
