@@ -18479,3 +18479,87 @@ lint check).  **The code push, on the owner's word of that afternoon:** main's f
 nothing under `docs/` differing from main), `scripts/publish_check.sh` passed on a clone, pushed to main at 7:08 PM;
 GitHub's tests and the Pages build passed, and openrapm.com's ratings file was main's at 7:11 PM.  The notes pushed
 name the study's private results sheet by its Google id, as main's notes already did for the sheet of 2026-11-24.
+
+## Experiment 150: height and weight out of the box-score prior and Box Adj (the owner, 2026-12-10, typed: "we need to remove height and weight please. only 'stuff on the court' as inputs - minutes/poss played is the only one thats a little different that I accept. i think both are decently estimable from other variables anyway. basically want to just - keep what they help with but - that could be some intentional stat creation."; plan approved 2026-12-10; registered 12:50 PM before any result of the build)
+
+**His answers through the question tool, 2026-12-10 morning.**  `games_started_share`: "Stays (Recommended)".
+Similarity: "Yes, out of Similarity too (Recommended)".  On an estimate of height and weight from stats, typed: "did
+you do it linearly or w/ a GBDT? if linear then just cross-val-predict seems simple enough no?"  Answered: a straight
+line, already predicted for each player from a fit on the other four of five player groups; a GBDT beside it is 1 to 4
+points ahead on the share of listed height and weight reproduced.  To the first plan he typed: "You're saying that 20%
+of height gains can be recreated by our height estimate?"  Answered no: the 18% to 19% is how well the estimate tracks
+the part of height the box score misses, not accuracy brought back, which nothing has measured.  The plan was then
+approved as worded.  **The ruling stands whatever the numbers say**, so this build is reported as the ruling's cost,
+with no pass or fail.
+
+**Quick looks of 2026-12-10, read-only, not results** (code in the session's transcript):
+
+1. Box Adj without `height_in` and `weight_lb`, the line refitted on the shipped line's saved sums, each season's
+   weights solved without it and its neighbors, the box-score prior as it is: the within-season test +0.043 worse
+   over 30 seasons, by era +0.039, -0.005, +0.095, 18 of 30 seasons worse; height alone +0.019, weight alone +0.003.
+   A look of this kind read 0.031 for age where the build read 0.027.
+2. The box-score prior's saved models of 2018-2026: on defense `height_in` takes 3.2% of what the splits gain and
+   `weight_lb` 2.5%, `games_started_share` 8.9%; on offense `weight_lb` 0.7%.
+3. Box Adj's shipped weights, points per 100 before the shrink against a teammate with the same stats: 3.5 inches
+   taller, offense -0.05 to -0.12 and points allowed -0.26 to -0.35; 27 pounds heavier, offense -0.20 to -0.25 and
+   points allowed 0.00 to -0.18 (rated seasons 1998, 2012, 2026).
+4. A straight-line estimate from 39 play-by-play counts Box Adj does not read tracks 18% to 19% of the part of
+   height the box score misses, 16% to 19% of weight's; from the 16 stats Box Adj reads, 0%.
+
+**What changed** (0f0d298, off by default): `features.LISTED_BODY = ("height_in", "weight_lb")`;
+`FEATURE_SETS["hustle_no_three_pct_self_creation_no_body"]`, the shipped lists without them, 17 inputs on offense and
+16 on defense; `second_prior.INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centred"]`, 58
+inputs an end, 56 before 2018, centered as the shipped list is.  `tests/test_no_body.py`.
+
+**The build** (`scratch/2026-12-10_no_body/build150.sh`, one process below normal priority, no step started between
+4:30 and 7:30 AM, log `outputs/oncourt150/driver.log`, readings `outputs/oncourt150/readings.log`):
+
+0. A preflight: 2019 rated alone at the shipped lists without Box Adj must equal `rebuilt_base`'s step-3 rows
+   (`same150.py`, every column to 1e-9).  If not, the code or the panel moved since 2026-11-17 and the box-score
+   prior's share below would compare unlike builds: the driver stops.
+1. `oncourt150_base`: every season 1997-2026 at the test setting on the new box-score prior lists, without Box Adj,
+   models saved; its folds `oncourt150_base_early` (1997-2016) and `oncourt150_base_within` (2017-2026).
+2. Box Adj's line on those folds: `oncourt150_line` on the new list, `oncourt150_line_body` on the shipped list.
+3. `scripts/experiment_chain.sh oncourt150` on the new lists and `oncourt150_line`, against `wing149`, the noise
+   control `noise_wing149` beside it.
+4. Check 151, `oncourt150_base` against `rebuilt_base`, both without Box Adj.
+5. Matched width (`matched150.py`) and check 63 on it; year over year by direction (`yoy150.py`); the row in
+   `experiments/runs.csv`.  Check 135 is left out: its inputs are the full readings, which the chain does not make.
+6. The season so far: the three season-so-far fold sets of 1997-2026 on `oncourt150_base`
+   (`oncourt150_cut10_held` and so on, as `looks_cut*_held` were made on `rebuilt_base`); the early columns
+   `oncourt150_so_far` fitted on them beside `oncourt150_line`; each season of 2018-2026 from its first 10%, 25%
+   and 50% (`oncourt150_cut10` and so on), scored on the rest against `wing149_cut10`, `25` and `50`.
+7. 2026-27 so far by the morning job's command under other names: `today150_2027` at the shipped settings and
+   `oncourt150_2027` on the new lists, `oncourt150_line` and `oncourt150_so_far`.  Both read the shipped build's
+   shrink multipliers and the published held prior scales, which a full build would refit.
+
+**Readings, set before any result:**
+
+1. The within-season test against `wing149` by era, 1997-2006, 2007-2016 and 2017-2026, and over all 30 seasons,
+   with the standard error and seasons worse, beside the noise control's -0.012, z -1.40, 17 of 30, by era -0.031,
+   -0.010 and +0.004.  At the shipped stage and before the shrink.  Reported as the ruling's cost.
+2. **The split of the cost.**  The box-score prior's part: reading 4 of the build, both bases without Box Adj, each
+   on its own folds.  Box Adj's part, from saved sums, each season's weights solved without it and its neighbors as
+   `scratch/2026-11-18_age_out/age_out_read.py` does, in four cells: `wing149_line`'s sums with and without the four
+   columns, and `oncourt150_line_body` and `oncourt150_line`.  Which part is taken out first changes the split:
+   both orders are reported.
+3. Year over year against `wing149`, as built and at matched width, team-game and stint, each direction apart and
+   both, by era.  Beside it the noise control read the same way by `yoy150.py`.
+4. The eye check: the 2026 top 20 of the two test builds, `oncourt150` and `wing149`; the 2026-27 top 20 so far,
+   `today150_2027` beside `oncourt150_2027`, and `today150_2027` against the published rows, which it must equal;
+   every season's top-rated player in the two test builds.  **Changed from the plan:** every season's WOSA leader
+   needs each regular season rated alone, about 2 hours a build at one process, and the test builds carry no WOSA;
+   it comes with the full build at adoption.  2026-27's WOSA leader comes from reading 7 of the build.
+5. Who moves, points per 100 on each end at the shipped stage, regulars of 1,000 possessions or more: by listed
+   height band, and by name the five tallest, shortest, heaviest and lightest regulars of 2026.
+6. The season so far: each of the three cuts against `wing149`'s, with the standard error and seasons worse.
+7. The held-back lean on defense on the rating's own target, after `scratch/2026-12-08_wing_defense/36_own_target.py`
+   and `lean.py`: the wing defense study read big men +0.47 on `rd143`, rated too low.  Read again on `wing149` and
+   on `oncourt150` by the same code; the two are reported, not the old figure.
+8. The screen of the stand-ins already in the data is registered as its own section before it runs.
+
+**Prediction, written before any result:** the within-season test about +0.045 worse over 30 seasons, between +0.025
+and +0.07, worst in 2017-2026 near +0.09 and near 0 in 2007-2016; the box-score prior under a quarter of it.  Year
+over year worse by less than one standard error in each direction.  The cost larger at 10% of a season than at 50%.
+Regulars listed 6'10" or taller lose 0.2 to 0.4 on defense and gain 0.1 to 0.3 on offense; the shortest the reverse,
+smaller.  Big men's held-back lean on defense grows by about what they lose.  The 2026 top 20 keeps its names.
