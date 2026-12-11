@@ -52,8 +52,15 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   names `est151a` and `noise_est151a` as the chain's incumbent, reading the control's numbers from its own file.
   Until then a new experiment sets `INC_NAME`, `INC_SYSTEM`, `INC_FOLDS` and `CONTROL_NAME` as the control's
   driver does.
-- **Waiting on the owner:** the Changelog row, any new About wording, the push of the code to GitHub's main, a refit
-  of the Power page's weights, a refresh of the Bias page's game-results column.
+- **The owner's answers, about 4:15 PM:** the Changelog row "Removed height and weight from inputs; box-adj now
+  estimates both from play-by-play.", live on main 8ddf8e8; the code pushed to GitHub's main, e22e643 at 4:12 PM,
+  its tests and the Pages build passed; the Power page's weights and the Bias page's column redone tonight.
+- **Tonight, from 4:18 PM:** `scratch/2026-12-10_body_estimate/tonight151.sh`, one process below normal priority,
+  log `outputs/product151/tonight151.log`, markers in `outputs/product151/done/`: it waits for the noise control,
+  runs `incumbent151.py` and commits, then the Bias page's column, about 1.25 hours, then the Power page's seven
+  season-so-far fold sets and check 166, about 2 hours.  Registered in `notes/DECISIONS.md`, "Experiment 151: the
+  Bias page's game-results column and the Power page's weights on the new build".  Both params files go live with
+  the next 6 AM run; check 166 writes the Power weights only if its rule holds.  Then: report both to the owner.
 - **To undo the publish:** tell the owner first.  Then `git revert` 9c8ac5a, each `*_before_est151*` file and
   `outputs/season_panel_before_est151.parquet` copied back under the lock, `outputs/body_estimate.json` removed, and
   the morning job run; the site's commits 3aedf53 and 442d005 reverted on main.
