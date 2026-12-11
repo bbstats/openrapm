@@ -18909,7 +18909,7 @@ Better than the removal in at least 6 of 9 seasons at 25% and at 50%: right, 8 a
 **Status, 2026-12-11 about 9:55 AM:** reported to the owner through the question tool.  Nothing published, nothing
 pushed, the defaults untouched.
 
-### Experiment 151: adopted (the owner, 2026-12-11, about 10:01 AM, through the question tool, on the season so far: "Adopt and publish both (Recommended)"; the full build registered about 10:20 AM, after its pre-checks started and before any of its ratings)
+### Experiment 151: adopted (the owner, 2026-12-11, about 10:01 AM, through the question tool, on the season so far: "Adopt and publish both (Recommended)"; the full build registered about 10:13 AM, after its pre-checks started and before any of its ratings)
 
 **The question he answered:** "I tested the height and weight estimate on ratings made from part of a season. From
 25% of a season on, it gets back much of what removing the listings cost: 73% at 25%, 36% at 50%. At 10% of a season
@@ -18948,7 +18948,7 @@ prior and Box Adj change in every season, so no row is kept from an older build 
    est151a_line --second-prior-inputs context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred
    --folds est151a_early,est151a_within --extrapolate-folds est151a_k10 --early-columns est151a_so_far`: every season
    of 1997-2027 at the published setting, with WOSA.  The prior's part-season rows read the published season-so-far
-   panel, which is the test build's on every column but the four, checked at 10:05 AM.
+   panel, which is the test build's on every column but the four, checked before the build started.
 5. `leaders151p.py`: `product151` against the published tables as they stood at 10:11 AM, copied to
    `outputs/product151/published_at_start/`.
 
