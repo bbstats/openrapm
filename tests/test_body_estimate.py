@@ -1,6 +1,7 @@
 """Height and weight estimated from on-court counts (experiment 151; the owner, 2026-12-10, on his ruling "only 'stuff
 on the court' as inputs ... i think both are decently estimable from other variables anyway": "Hold for the estimate
-(Recommended)").  The lists are off by default, and a panel holds the columns only under `panel_body_estimate`."""
+(Recommended)"), and in Box Adj adopted 2026-12-11: "Adopt and publish both (Recommended)".  A panel holds the
+columns only under `panel_body_estimate`, which config.yaml turns on."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -26,7 +27,7 @@ def test_the_box_score_prior_reads_the_estimate_where_it_read_the_listings():
     assert placebo["D"] == without["D"] + ["height_in_from_stats_shuffled", "weight_lb_from_stats_shuffled"]
     for lists in (estimate, placebo):
         assert not set(feat.LISTED_BODY) & set(lists["O"] + lists["D"])
-    assert PRODUCT.prior.feature_set == "hustle_no_three_pct_self_creation"     # off until the owner adopts it
+    assert PRODUCT.prior.feature_set == NO_BODY_SET      # the prior reads neither the listings nor the estimate
 
 
 def test_box_adj_reads_the_estimate_on_both_ends_after_experiment_150s_list():
@@ -40,7 +41,7 @@ def test_box_adj_reads_the_estimate_on_both_ends_after_experiment_150s_list():
     assert sp.type_names(PLACEBO_LIST) == [*sp.TYPES, *feat.BODY_ESTIMATE_PLACEBO]
     assert PRODUCT.prior.second_prior_inputs != PLACEBO_LIST
     assert all(sp.box_score_positions(ESTIMATE_LIST).count(names.index(name)) == 1 for name in feat.BODY_ESTIMATE)
-    assert PRODUCT.prior.second_prior_inputs != ESTIMATE_LIST
+    assert PRODUCT.prior.second_prior_inputs == ESTIMATE_LIST       # shipped since 2026-12-11
 
 
 def test_the_counts_are_panel_columns_that_no_shipped_list_reads():

@@ -480,6 +480,10 @@ FEATURE_SETS = {
     # experiment 59 (the owner, 2026-10-14): the career counts off both lists -- career possessions before, seasons
     # played before and seasons with his current team; every other shipped input keeps its order
     "no_career_counts": _NO_CAREER,
+    # Similarity's inputs since 2026-12-11 (the owner, 2026-12-10, on height and weight: "Yes, out of Similarity too
+    # (Recommended)"): the same without the two
+    "no_career_counts_no_body": {side: [name for name in _NO_CAREER[side] if name not in LISTED_BODY]
+                                 for side in ("O", "D")},
     # experiment 74 (2026-10-16, overnight): the hustle lists plus the five tracking columns the per-game tracking box
     # score holds (2014 on), so a fold rebuilds every one from its fit games
     "hustle_and_tracking_games": {
@@ -509,8 +513,8 @@ FEATURE_SETS = {
     "hustle_no_three_pct_self_creation": {
         "O": [name for name in _NO_CAREER["O"] + HUSTLE_OFFENCE if name != "three_point_pct"] + CREATION,
         "D": _NO_CAREER["D"] + HUSTLE_DEFENCE},
-    # experiment 150 (the owner, 2026-12-10: "only 'stuff on the court' as inputs"): the shipped lists without height
-    # and weight, every other input in its order; 17 on offense and 16 on defense
+    # experiment 150 (the owner, 2026-12-10: "only 'stuff on the court' as inputs"): experiment 110's lists without
+    # height and weight, every other input in its order; 17 on offense and 16 on defense; shipped since 2026-12-11
     "hustle_no_three_pct_self_creation_no_body": {
         side: [name for name in _CREATION110[side] if name not in LISTED_BODY] for side in ("O", "D")},
     # experiment 111 (2026-10-25, the owner: "On FGM we use actual ... a more robust estimate"): experiment 110's lists

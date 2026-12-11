@@ -31,17 +31,17 @@ def test_the_targets_prior_and_ridge():
         "points_with_expected_free_throws", "points_with_expected_opponent_threes_late_as_scored")
     assert PRODUCT.prior.chunk_sizes == (1, 2, 3)
     assert PRODUCT.prior.n_folds == 5 and PRODUCT.prior.fold_assignment == 0
-    assert PRODUCT.prior.feature_set == "hustle_no_three_pct_self_creation"     # experiment 110, adopted 2026-10-25
+    assert PRODUCT.prior.feature_set == "hustle_no_three_pct_self_creation_no_body"     # experiments 110 and 150
     assert PRODUCT.prior.booster_file == "params/booster_params_lgb1_tune2.json"
     assert PRODUCT.prior.era_halflife == 0.0                 # every training season counts the same
     assert PRODUCT.prior.bags == 10                          # experiment 78, adopted 2026-10-17
-    assert PRODUCT.prior.second_prior == "wing149_line"     # experiment 149, the two matchup inputs
+    assert PRODUCT.prior.second_prior == "est151a_line"     # experiment 151, the estimate in Box Adj
     assert PRODUCT.prior.second_prior_team_totals == "held"
-    assert PRODUCT.prior.second_prior_inputs == (            # experiment 149
-        "context_types_no_age_team_zones_defence_only_matchups_centred")
+    assert PRODUCT.prior.second_prior_inputs == (            # experiment 151
+        "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred")
     assert PRODUCT.prior.second_prior_nearest == 0 and PRODUCT.prior.second_prior_halflife == 8.0   # experiment 141
     assert PRODUCT.prior.part_season_shares == (0.25, 0.5, 0.75)             # experiment 107, adopted 2026-10-23
-    assert PRODUCT.prior.early_columns == "wing149_so_far"   # experiment 146, adopted 2026-12-01:
+    assert PRODUCT.prior.early_columns == "est151a_so_far"   # experiment 146, adopted 2026-12-01:
     assert PRODUCT.prior.early_columns_set == "missed_games"   # the offense's missed-games gap alone
     assert PRODUCT.ridge.penalty == 13037.0
     assert PRODUCT.exclude_neighbours == 0
@@ -56,10 +56,10 @@ def test_each_distinct_target_is_fitted_once():
 
 def test_the_shrink_and_swap_settings():
     assert PRODUCT.shrink.fold_seasons == (1997, 2026) and PRODUCT.shrink.nearest == 8
-    assert PRODUCT.shrink.folds_tag == "wing149_early,wing149_within"     # experiment 149's
+    assert PRODUCT.shrink.folds_tag == "est151a_early,est151a_within"     # experiment 151's
     assert PRODUCT.shrink.defence_factors == ((0, 0.8682), (2017, 0.8704))    # experiment 136, adopted 2026-11-04
     assert PRODUCT.shrink.within_factors == (0.7663, 0.9968)                  # experiment 136, adopted 2026-11-04
-    assert PRODUCT.shrink.extrapolate_folds_tag == "wing149_k10"           # experiments 101 and 149
+    assert PRODUCT.shrink.extrapolate_folds_tag == "est151a_k10"           # experiments 101 and 151
     assert [PRODUCT.shrink.defence_factor_for(s) for s in (1997, 2016, 2017, 2026, 2027)] == [0.8682, 0.8682, 0.8704,
                                                                                               0.8704, 0.8704]
     swap = PRODUCT.swap
@@ -73,6 +73,14 @@ def test_the_config_pads_a_player_of_few_matchup_possessions():
     from openrapm.data.matchups import FEW_POSSESSIONS
     assert second_prior.reads_matchup_defence(PRODUCT.prior.second_prior_inputs)
     assert load_config()["matchup_defence_few_possessions"] == "padded" == FEW_POSSESSIONS[1]
+
+
+def test_the_config_fills_the_estimate_box_adj_reads():
+    """Box Adj's shipped list reads height and weight estimated from the counts (experiment 151, adopted 2026-12-11),
+    which a panel holds only under panel_body_estimate: config.yaml has to say so."""
+    from openrapm import features, second_prior
+    assert set(features.BODY_ESTIMATE) <= set(second_prior.INPUT_SETS[PRODUCT.prior.second_prior_inputs])
+    assert load_config()["panel_body_estimate"] is True
 
 
 def test_a_factor_by_era_holds_from_its_first_season_until_the_next():

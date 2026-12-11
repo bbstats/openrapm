@@ -286,7 +286,8 @@ INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centre
     if name not in LISTED_BODY]
 # experiment 151 (the owner, 2026-12-10: "Hold for the estimate (Recommended)"): the list above with height and weight
 # estimated from his play-by-play counts appended (features.BODY_ESTIMATE), read on both ends and standardized as
-# step 5's numbers are (`type_names`); 60 an end, 58 before 2018.  Needs a panel built with `panel_body_estimate`
+# step 5's numbers are (`type_names`); 60 an end, 58 before 2018.  Needs a panel built with `panel_body_estimate`.
+# Shipped since 2026-12-11 (the owner: "Adopt and publish both (Recommended)")
 INPUT_SETS["context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred"] = [
     *INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centred"], *BODY_ESTIMATE]
 # and its control: the two shuffled among the season's players (features.BODY_ESTIMATE_PLACEBO)

@@ -64,7 +64,8 @@ def test_the_list_is_the_one_before_and_the_two():
     assert MATCHUPS in sp.CENTRED_SETS and MATCHUPS in SECOND_PRIOR_INPUTS
     assert sp.reads_matchup_defence(MATCHUPS) and sp.reads_defence_only(MATCHUPS)
     assert not sp.reads_matchup_defence(WITHOUT) and not sp.reads_matchup_defence(None)
-    assert PRODUCT.prior.second_prior_inputs == MATCHUPS, "shipped since experiment 149, adopted 2026-12-09"
+    # shipped from experiment 149, adopted 2026-12-09, until experiment 151, 2026-12-11, whose list reads the two too
+    assert sp.reads_matchup_defence(PRODUCT.prior.second_prior_inputs)
     # both count as his own stats, as experiment 143's two do: the Detail view's Box score column would carry them
     own = [sp.INPUT_SETS[MATCHUPS][at] for at in sp.box_score_positions(MATCHUPS)]
     assert own[-2:] == sp.MATCHUP_DEFENCE

@@ -59,6 +59,11 @@ def test_the_stat_splits_lists_append_their_parts_where_the_box_count_is_read():
                               "D": [feat.FROM_DEBUT.get(name, name) for name in SHIPPED_D]},
         "no_career_counts": {"O": [name for name in SHIPPED_O if name not in feat.FROM_DEBUT],
                              "D": [name for name in SHIPPED_D if name not in feat.FROM_DEBUT]},
+        "no_career_counts_no_body": {
+            "O": [name for name in SHIPPED_O
+                  if name not in feat.FROM_DEBUT and name not in ("height_in", "weight_lb")],
+            "D": [name for name in SHIPPED_D
+                  if name not in feat.FROM_DEBUT and name not in ("height_in", "weight_lb")]},
         "no_career_era_marker": {
             "O": [name for name in SHIPPED_O if name not in feat.FROM_DEBUT] + ["season_from_2017"],
             "D": [name for name in SHIPPED_D if name not in feat.FROM_DEBUT] + ["season_from_2017"]},
@@ -319,17 +324,18 @@ def test_every_season_panel_column_but_the_keys_is_in_the_catalogue():
 
 def test_experiment_148s_lists_append_box_adjs_two_matchup_inputs_to_the_defensive_list():
     """The box-score prior offered what Box Adj was (2026-12-08): the panel's two names are Box Adj's, the arm's list
-    is the shipped one with them appended on defense, its control the same with each shuffled, and the shipped lists
-    read none of the four."""
+    is the one shipped then with them appended on defense, its control the same with each shuffled, and the shipped
+    lists read none of the four."""
     from openrapm import second_prior
     from openrapm.settings import PRODUCT
     shipped = feat.FEATURE_SETS[PRODUCT.prior.feature_set]
+    then = feat.FEATURE_SETS["hustle_no_three_pct_self_creation"]   # shipped until experiment 151, 2026-12-11
     arm = feat.FEATURE_SETS["hustle_no_three_pct_self_creation_matchup_defence"]
     control = feat.FEATURE_SETS["hustle_no_three_pct_self_creation_matchup_defence_placebo"]
     assert feat.MATCHUP_DEFENCE_GAME_INPUTS == second_prior.MATCHUP_DEFENCE
     assert feat.MATCHUP_DEFENCE_PLACEBO == [f"{name}_shuffled" for name in second_prior.MATCHUP_DEFENCE]
-    assert arm == {"O": shipped["O"], "D": shipped["D"] + feat.MATCHUP_DEFENCE_GAME_INPUTS}
-    assert control == {"O": shipped["O"], "D": shipped["D"] + feat.MATCHUP_DEFENCE_PLACEBO}
+    assert arm == {"O": then["O"], "D": then["D"] + feat.MATCHUP_DEFENCE_GAME_INPUTS}
+    assert control == {"O": then["O"], "D": then["D"] + feat.MATCHUP_DEFENCE_PLACEBO}
     four = set(feat.MATCHUP_DEFENCE_GAME_INPUTS + feat.MATCHUP_DEFENCE_PLACEBO)
     assert not four & (set(shipped["O"]) | set(shipped["D"])), "off by default: the shipped prior reads none"
     assert four <= set(feat.MISSING_OK) and four <= set(feat.PANEL_INPUTS) and four <= set(feat.PRIOR_FEATURES)
@@ -417,7 +423,7 @@ def test_the_glossary_has_one_row_per_name_and_escapes_bars():
 
 def test_the_glossary_marks_the_inputs_the_shipped_prior_reads():
     """The "shipped" column is written from settings and features, so the glossary's list of shipped inputs cannot go
-    stale: 18 a side as of 2026-11-16, plus the two row inputs on both."""
+    stale: 17 on offense and 16 on defense as of 2026-12-11, plus the two row inputs on both."""
     from openrapm.settings import PRODUCT
     lists = feat.FEATURE_SETS[PRODUCT.prior.feature_set]
     rows = {line.split(" | ")[0][3:-1]: line.split(" | ")[1].strip()

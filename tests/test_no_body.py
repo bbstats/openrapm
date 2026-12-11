@@ -1,6 +1,7 @@
 """Height and weight out of the box-score prior and Box Adj (experiment 150; the owner, 2026-12-10: "we need to remove
 height and weight please. only 'stuff on the court' as inputs - minutes/poss played is the only one thats a little
-different that I accept").  Both lists are off by default until the owner adopts them."""
+different that I accept").  Shipped since 2026-12-11, with experiment 151's estimate in Box Adj; SHIPPED_SET and
+SHIPPED_LIST name the lists shipped until then."""
 import numpy as np
 import pandas as pd
 
@@ -41,9 +42,10 @@ def test_box_adjs_list_is_the_shipped_one_without_height_and_weight():
     assert len(sp.box_score_positions(NO_BODY_LIST)) == len(sp.box_score_positions(SHIPPED_LIST)) - 2
 
 
-def test_the_shipped_settings_still_read_them_until_the_owner_adopts_the_change():
-    assert PRODUCT.prior.feature_set == SHIPPED_SET
-    assert PRODUCT.prior.second_prior_inputs == SHIPPED_LIST
+def test_the_shipped_settings_read_neither_listing_since_the_owner_adopted_the_change():
+    assert PRODUCT.prior.feature_set == NO_BODY_SET
+    shipped = sp.INPUT_SETS[PRODUCT.prior.second_prior_inputs]
+    assert not set(BODY) & set(shipped) and shipped[:58] == sp.INPUT_SETS[NO_BODY_LIST]
 
 
 def _inputs(input_set: str, seed: int = 150) -> dict:

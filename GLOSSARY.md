@@ -106,9 +106,9 @@ folds. Box Adj's weights and the shrink's multipliers are fitted on them.
 
 **Box Adj.** The part of a player's prior that corrects his box-score prior for who he played with and against; the
 Detail view's column, the code's second prior. The prior is a straight line over his box-score prior on both ends,
-his teammates' and opponents' box-score priors with him on and off the court, his box rates, role and body, and his
+his teammates' and opponents' box-score priors with him on and off the court, his box rates and role, his height and weight estimated from his play-by-play counts, and his
 team's shots by zone, free throws, offensive rebounds and turnovers with him on and off the court, on defense the
-opponents': 56 inputs an end and four more on defense, his offensive rebound share, his close-game share of team possessions and, from the matchup box scores of 2018 on, how much more his own man creates than the average attacker he faced and the turnovers his attackers committed against him over what their rates expect; every one from the rated season and none of them his age (`second_prior.py`). Its weights are fitted on
+opponents': 56 inputs an end and four more on defense, his offensive rebound share, his close-game share of team possessions and, from the matchup box scores of 2018 on, how much more his own man creates than the average attacker he faced and the turnovers his attackers committed against him over what their rates expect; every one from the rated season and none of them his age or his listed height and weight (`second_prior.py`). Its weights are fitted on
 held-back games through the ridge (`rating_line.py`). Each team's total is held, so Box Adj only moves credit inside a
 team. The Detail view's Box score column refits his own stats' inputs alone, and Box Adj is the rest of the same
 prior.
@@ -466,8 +466,8 @@ possession-weighted league mean subtracted, so 0 is a league-average rate; a lev
 | `seasons_before` |  | seasons played before this one | panel column | seasons | level |
 | `career_possessions_before_k` |  | career possessions before this season | panel column | thousands | level |
 | `age_at_first_season` |  | age entering the league | panel column | years | level |
-| `height_in` | defense | height | panel column | inches | level |
-| `weight_lb` | both | weight | panel column | pounds | level |
+| `height_in` |  | height | panel column | inches | level |
+| `weight_lb` |  | weight | panel column | pounds | level |
 | `draft_pick` |  | draft position | panel column | pick | level |
 | `seasons_with_team` |  | seasons with his current team | panel column | seasons | level |
 | `teams_this_season` |  | teams he played for this season | panel column | teams | level |

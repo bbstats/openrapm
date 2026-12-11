@@ -113,12 +113,13 @@ class LabelSettings:
 @dataclass(frozen=True)
 class PriorSettings:
     """Step 2: the box-score prior."""
-    # the season's box score, role and body, the hustle box score's counts summed over the games a rating is built from
+    # the season's box score and role, the hustle box score's counts summed over the games a rating is built from
     # (missing before 2017), three-point % off the offense, and on offense the owner's self-creation
-    # (notes/DECISIONS.md, experiment 110, adopted 2026-10-25, on experiments 45, 59, 76 and 77 before it);
-    # features.FEATURE_SETS says
+    # (notes/DECISIONS.md, experiment 110, adopted 2026-10-25, on experiments 45, 59, 76 and 77 before it); without
+    # height and weight since experiment 150, adopted 2026-12-11 with experiment 151 (the owner, 2026-12-10: "only
+    # 'stuff on the court' as inputs"), "hustle_no_three_pct_self_creation" before it; features.FEATURE_SETS says
     # what each list holds
-    feature_set: str = "hustle_no_three_pct_self_creation"
+    feature_set: str = "hustle_no_three_pct_self_creation_no_body"
     # the career row plus every run of 1, 2 and 3 consecutive seasons (notes/DECISIONS.md, experiment 3)
     chunk_sizes: tuple = (1, 2, 3)
     # the seasons so far whose rows join each training season's: its first quarter, half and three quarters, each a
@@ -170,13 +171,15 @@ class PriorSettings:
     row_labels: str = "career"
     # Box Adj: step 3 reads the box-score prior corrected for who a player played with and against, by the line whose
     # sums are under outputs/second_prior/<tag>/ (second_prior.py, rating_line.py; notes/DECISIONS.md, experiment 81).
-    # wing149_line since 2026-12-09: the line without age (experiment 142) that reads his offensive rebound share and
-    # his close-game share of team possessions on the defense end (experiment 143) and, from the matchup box scores of
-    # 2018 on, how much harder his cover is and the turnovers he forces on his own man, on the defense end too
-    # (notes/DECISIONS.md, experiment 149); weights fitted on the within-season test through the ridge (experiment
-    # 134), the team's shots counted by five zones (experiment 139), on the held-back games of the rebuild of
-    # 2026-11-17 without Box Adj.  rd143_line before it.  "" reads the box-score prior itself
-    second_prior: str = "wing149_line"
+    # est151a_line since 2026-12-11: the line without age (experiment 142) that reads his offensive rebound share and
+    # his close-game share of team possessions on the defense end (experiment 143), from the matchup box scores of
+    # 2018 on how much harder his cover is and the turnovers he forces on his own man, on the defense end too
+    # (experiment 149), and in place of his listed height and weight the two estimated from his play-by-play counts
+    # (notes/DECISIONS.md, experiments 150 and 151); weights fitted on the within-season test through the ridge
+    # (experiment 134), the team's shots counted by five zones (experiment 139), on the held-back games of experiment
+    # 150's base, the box-score prior without height and weight and without Box Adj.  wing149_line before it.  ""
+    # reads the box-score prior itself
+    second_prior: str = "est151a_line"
     # the line's player folds (player_id % 5) and its ridge penalty relative to the mean diagonal of its Gram matrix:
     # step 5's type model's, the method the line borrows
     second_prior_folds: int = 5
@@ -197,8 +200,10 @@ class PriorSettings:
     # his own man creates than the average attacker he faced, and the turnovers his attackers committed against him
     # over what their rates expect, a player of few matchup possessions padded (config.yaml's
     # matchup_defence_few_possessions).  A season before 2018 has no matchup box scores: its line is solved without
-    # the two and its ratings do not read them
-    second_prior_inputs: str = "context_types_no_age_team_zones_defence_only_matchups_centred"
+    # the two and its ratings do not read them.  Since experiment 151, adopted 2026-12-11: no listed height or weight,
+    # and in their place the two estimated from his play-by-play counts (features.BODY_ESTIMATE; the panel built
+    # under config.yaml's panel_body_estimate)
+    second_prior_inputs: str = "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred"
     # 0: each season's line is fitted on every season the setting allows.  K: on only the K nearest of them, as step 4
     # fits its multipliers (experiment 85: experiment 82 won 1997-2016 and lost 2017-2026 with one line for all eras)
     second_prior_nearest: int = 0
@@ -217,9 +222,9 @@ class PriorSettings:
     # outputs/early_columns/<tag>/ (`openrapm early-columns`).  A finished season never reads them, and "" reads none.
     # On since experiment 146, adopted 2026-12-01 (notes/DECISIONS.md, "The two early-season fixes built into the
     # package, switched off" and the sections under it; the owner, through the question tool, on the tests through
-    # the real build: "Credit only (Recommended)"); "" before it.  wing149_so_far since 2026-12-09, the sums fitted
-    # beside experiment 149's line on its inputs; rd143_so_far, beside experiment 143's, until then
-    early_columns: str = "wing149_so_far"
+    # the real build: "Credit only (Recommended)"); "" before it.  est151a_so_far since 2026-12-11, the sums fitted
+    # beside experiment 151's line on its inputs; wing149_so_far, beside experiment 149's, until then
+    early_columns: str = "est151a_so_far"
     # which early columns, a key of early_columns.SETS.  "missed_games", shipped: the offense's missed-games gap alone,
     # better than the rating without it at every share of a season from 0.05 to a half, in every era (-0.39 at a
     # tenth, -0.28 at a quarter).  "twos_and_missed_games" adds the offense's made and missed twos, which gained beside
@@ -290,9 +295,8 @@ class ShrinkSettings:
     # season since experiment 55 (adopted 2026-10-12); 2017-2026 before
     fold_seasons: tuple = (1997, 2026)
     # the within-season folds the factors are fitted on, comma-separated folders, 1997-2016 and 2017-2026: every adopted
-    # build brings its own, experiment 149's since 2026-12-09; the method is experiment 33b's.  Its files of the
-    # seasons before 2018, which the two matchup inputs do not reach, are experiment 143's own, copied
-    folds_tag: str = "wing149_early,wing149_within"
+    # build brings its own, experiment 151's since 2026-12-11; the method is experiment 33b's
+    folds_tag: str = "est151a_early,est151a_within"
     # each season's factors from only the K fold seasons nearest it (prior_shrink.fold_seasons_used): the defensive
     # prior part holds up less in older seasons, 0.79 in 1997-2006 against 0.95 in 2017-2026 (notes/DECISIONS.md,
     # "Era drift" and experiment 55, adopted 2026-10-12: "yes. build."); 0 would use every fold season the rule allows
@@ -301,8 +305,8 @@ class ShrinkSettings:
     # straight line through the two holdout sizes at nothing held back, as the full-season ratings are built
     # (Richardson extrapolation, prior_shrink.full_season_multipliers; notes/DECISIONS.md, experiment 101, adopted
     # 2026-10-22: "we are going to do it"); "" fits on folds_tag alone, as the experiment chain does.  Experiment
-    # 149's own since 2026-12-09, its files of the seasons before 2018 experiment 143's, copied
-    extrapolate_folds_tag: str = "wing149_k10"
+    # 151's own since 2026-12-11, every season built
+    extrapolate_folds_tag: str = "est151a_k10"
     # a multiplier on the games' part too, fitted beside the prior's (prior_shrink, "The games' part freed";
     # notes/DECISIONS.md, experiment 65, adopted 2026-10-15: "Adopt one multiplier as the new incumbent")
     free_games_part: bool = True

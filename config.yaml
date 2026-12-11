@@ -27,7 +27,14 @@ pad_bin_target: league        # each possession bin's own rate is padded toward 
                               # 2026-11-01 (from the first 88 games of a season a bin's steal rate rests on about 50
                               # steals; the season so far better in every era), or used as counted ("none", before it)
 body_inputs: season_listing   # height and weight: each season's own listing on the barefoot ruler, as shipped since
-                              # experiment 99, or each player's median listing over his career ("career_median")
+                              # experiment 99, or each player's median listing over his career ("career_median").  No
+                              # rating reads a listing since experiment 150: only the estimate's lines below are
+                              # fitted to them
+panel_body_estimate: true     # the season panel's height and weight estimated from the play-by-play counts
+                              # (data/panel.py, features.BODY_ESTIMATE), which Box Adj reads in place of the listings
+                              # since experiment 151, adopted 2026-12-11; `openrapm data panel` fits the lines on the
+                              # finished seasons and writes them beside the panel.  false or unset leaves the four
+                              # columns empty
 matchup_defence_few_possessions: padded   # Box Adj's two matchup inputs for a player of few matchup possessions
                               # (data/matchups.py): each bin's average padded toward the season's before it serves as
                               # a target, and his harder cover padded toward it as his turnovers forced are, as

@@ -769,8 +769,9 @@ SIMILARITY_MIN_POSSESSIONS = 1000         # the ratings page's default minimum (
 SIMILARITY_MATCHES = 10                   # a player's page shows a season's 10 nearest (the owner, 2026-12-07)
 SIMILARITY_DEFAULT = (1627780, 2022)      # Gary Payton II, 2021-22: the console report's player (the owner, 2026-10-12)
 # the inputs: the box-score prior's lists before experiment 76 added the hustle counts, which are missing before 2017
-# and so cannot place a 1998 season beside a 2020 one; the lists are unchanged by that adoption
-SIMILARITY_FEATURE_SET = "no_career_counts"
+# and so cannot place a 1998 season beside a 2020 one; the lists are unchanged by that adoption.  Without height and
+# weight since 2026-12-11 (the owner, 2026-12-10: "Yes, out of Similarity too (Recommended)")
+SIMILARITY_FEATURE_SET = "no_career_counts_no_body"
 SIMILARITY_FOLDER = "similarity"
 SIMILARITY_FIELDS = ["id", "n", "s", "p", "o", "d", "t"]
 SIMILARITY_LIST_FIELDS = ["k", "d"]

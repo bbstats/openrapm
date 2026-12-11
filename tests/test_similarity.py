@@ -192,3 +192,13 @@ def test_a_pool_row_without_a_side_row_is_refused():
     with pytest.raises(ValueError, match="no D panel row"):
         similarity_inputs(rows, gone, SHIPPED)
 
+
+def test_the_similarity_pool_reads_neither_listing():
+    """The owner, 2026-12-10, on height and weight: "Yes, out of Similarity too (Recommended)"; adopted 2026-12-11."""
+    from openrapm.commands.site import SIMILARITY_FEATURE_SET
+    from openrapm.features import FEATURE_SETS, LISTED_BODY
+    lists = FEATURE_SETS[SIMILARITY_FEATURE_SET]
+    assert SIMILARITY_FEATURE_SET == "no_career_counts_no_body"
+    assert not set(LISTED_BODY) & set(lists["O"] + lists["D"])
+    assert lists == {side: [name for name in FEATURE_SETS["no_career_counts"][side] if name not in LISTED_BODY]
+                     for side in ("O", "D")}
