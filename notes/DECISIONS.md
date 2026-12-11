@@ -19077,3 +19077,11 @@ so whatever they hold is published by the next 6 AM run, as the owner chose.
   and 17.5% held and 25%, 50%, 62.5% and 75% on the line, under the names `est151a_power_cut*`.  Its rule of
   2026-11-09 decides: the weights are written only if it holds at both test days, 17.5% and 62.5%; otherwise they
   stay, as they did on `fade141`.  Reported: the rule's two lines and the refitted knots beside those in place.
+
+**The noise control and the chain's incumbent, 2026-12-11 evening.**  `noise_est151a` ran 3:56 to 6:09 PM as one
+process below normal priority, status 0: -0.006 on the within-season test against `est151a`, z -0.87, 18 of 30
+seasons, by era -0.022 at z -2.94, -0.001 and +0.003, so 1997-2006 is read beside it as before; `noise_wing149` read
+-0.012, z -1.40, 17 of 30.  `tonight151.sh` then named `est151a` and it as the chain's incumbent (`incumbent151.py`,
+1c9f335); every test passes, 1,211, and the lint check is clean.  The code push at 4:12 PM went without
+`scripts/publish_check.sh` on a clone, which the push of 2026-12-09 ran first; GitHub's own run of the same three jobs
+on main e22e643 passed, tests and the Pages build.

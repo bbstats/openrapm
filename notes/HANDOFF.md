@@ -45,13 +45,8 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   About page's three listing rows removed, 442d005.  Every step and its reading: `notes/DECISIONS.md`, "Result of
   the full build `product151`" and "Experiment 151: published".  A regular's total moves 0.069 at the median, 3 of 31
   top-rated players and 1 WOSA leader change.
-- **Running from 3:56 PM:** the noise control, `scratch/2026-12-10_body_estimate/noise_est151a.sh`, one process
-  below normal priority, about 2.3 hours, how it ended in `outputs/product151/noise_est151a.out`, its log
-  `outputs/noise_est151a_chain.log`; it waits for the morning job's lock and hours on its own.  No edit under `src/`
-  or `scripts/` until it ends.  Then, with no build running, `scratch/2026-12-10_body_estimate/incumbent151.py`
-  names `est151a` and `noise_est151a` as the chain's incumbent, reading the control's numbers from its own file.
-  Until then a new experiment sets `INC_NAME`, `INC_SYSTEM`, `INC_FOLDS` and `CONTROL_NAME` as the control's
-  driver does.
+- **Done 6:09 PM:** the noise control `noise_est151a`, -0.006 on the within-season test, z -0.87, 18 of 30; the
+  chain's incumbent is `est151a` and it since 1c9f335, every test passing.
 - **The owner's answers, about 4:15 PM:** the Changelog row "Removed height and weight from inputs; box-adj now
   estimates both from play-by-play.", live on main 8ddf8e8; the code pushed to GitHub's main, e22e643 at 4:12 PM,
   its tests and the Pages build passed; the Power page's weights and the Bias page's column redone tonight.
