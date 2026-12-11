@@ -18979,3 +18979,44 @@ before any file is written); the main panel and its lines; the standard errors o
 `est151a_k10`; seasons built alone with no flag against the full build; every test and the lint check; the morning
 job as a dry run and the site check; then the publish by the morning job run by hand; then the noise control and the
 chain's incumbent.
+
+### Result of the full build `product151` (2026-12-11; tenth folds 10:13 AM to 12:09 PM, the build 12:09 to 3:01 PM, one process below normal priority; `outputs/product151/leaders151p.log`): every registered reading read; reading 3 a hair outside its range on the total, explained before the copy
+
+The pre-check passed at 10:13 AM: 2019 rated alone at the test setting under the side config is `est151a`'s step-3
+rows, largest gap 2.6e-13.  The tenth folds `est151a_k10`: 900 folds, 930 player files over 30 seasons, every one
+with the estimate filled.
+
+**Reading 1.**  The 15,071 player-seasons are the published ones, none in one table alone.  The final table, median
+and largest move: the total 0.100 and 1.31 in 1997-2006, 0.078 and 1.11 in 2007-2016, 0.066 and 0.78 in 2017-2026,
+0.070 and 0.50 in 2026-27; defense 0.114 and 1.44, 0.099 and 1.81, 0.099 and 1.17, 0.142 and 1.09.  The largest moves
+are the listings' extremes on few possessions: Sim Bhullar 2014-15, listed 7'5", 5 defensive possessions, defense
+-1.81; Gheorghe Muresan 1998-99 on 2, -1.44; Tacko Fall in three seasons, -1.09 to -1.17, 2026-27 among them; Earl
+Boykins 2011-12, listed 5'5", +1.13.
+
+**Reading 2.**  The top-rated player changes in 3 of 31 seasons: 2002-03 Kevin Garnett 8.153 to 8.026, Tim Duncan
+8.092 to 8.210; 2014-15 Stephen Curry 8.797 to 8.735, James Harden 8.681 to 8.841; 2018-19 James Harden 8.538 to
+8.065, Giannis Antetokounmpo 8.245 to 8.186.  The WOSA leader in 1 of 31: 2005-06 Dirk Nowitzki 13.269 to 12.718,
+Dwyane Wade 12.742 to 13.094.  The test build's 2002-03 and 2018-19 changes happen here too; its 1997-98, 2012-13 and
+2019-20 changes do not, and 2014-15 is new, a gap of 0.12 turned into one of 0.11.
+
+**Reading 3, outside its range on the total.**  The 10,160 regulars of 1997-2026, this build's move beside the test
+build's: correlation 0.894 on the total, under the registered 0.9; 0.928 on offense and 0.970 on defense; standard
+deviation 0.113 against 0.110 on the total, 1.03 times.  Looked into before the copy: the two ends move in opposite
+directions, correlation -0.58 here and -0.56 in the test build, so the total is the small difference of two larger
+moves and each end's difference between the published and the test setting weighs more in it.  Each end agrees as
+experiment 149's build did on its ends, 0.934 and 0.969; among the tenth of regulars with the largest test-build moves
+the total's correlation is 0.965 and 99.7% move the same way; by era 0.914, 0.888 and 0.873.  Not a fault: the
+pre-check found the test setting's 2019 equal to 2.6e-13.  The size told to the owner is this build's: a regular's
+total moves 0.069 at the median, 0.181 at the 90th percentile and 0.736 at most, 14 of 10,160 by 0.5 or more.
+
+**Reading 4.**  By listed height, band by band as the test build: 6'10" or taller -0.047 on defense over 30 seasons,
+-0.042 in the test build, -0.075 in 1997-2006; 6'2" or shorter +0.047 on defense and -0.042 on offense, +0.042 and
+-0.040 in the test build.
+
+**Reading 5.**  2025-26: Ajay Mitchell 20th to 22nd leaves the top 20 and Amen Thompson 22nd to 20th enters; nobody of
+either top 20 moves 0.5.  2026-27, 250 or more offensive possessions: Donovan Clingan 18th to 23rd, defense 3.30 to
+2.79, and Stephon Castle 20th to 22nd leave; Deni Avdija 24th to 19th and Jamal Murray 23rd to 20th enter; nobody
+moves 0.5.  The largest falls of 2026-27: Luka Dončić -0.35, Franz Wagner -0.29, Anthony Edwards -0.26, Aday Mara and
+Zach Edey -0.25, mostly on defense.
+
+**Next**, as registered: the copy under the lock, the switch, the checks, the dry run, the publish.
