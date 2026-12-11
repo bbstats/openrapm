@@ -18847,5 +18847,34 @@ all of it.  The 2026 top 20 keeps its names against `oncourt150`, wrong by one, 
 **Not run:** the season so far, where the removal cost most and where the estimate reads the fewest games; offered
 with the report.
 
-**Status, 2026-12-11 about 7:45 AM:** reported to the owner through the question tool.  Nothing published, nothing
+**Status, 2026-12-11 about 9:01 AM:** reported to the owner through the question tool.  Nothing published, nothing
 pushed, the defaults untouched.
+
+### Experiment 151: the season so far (the owner, 2026-12-11, about 9:02 AM, through the question tool, on the results: "Season-so-far check (Recommended)"; registered 9:10 AM before any result)
+
+The option he picked: "About 1 hour as one low-priority process. Rates 2017-18 to 2025-26 from their first 10%, 25%
+and 50% of games with the estimate, and scores each on the rest. That is where removing the listings cost most, and
+few games make the estimate noisy, as with Ty Jerome. I report, then stop."
+
+**What runs**, experiment 150's reading 6 for `est151a` under the side config, by
+`scratch/2026-12-10_body_estimate/sofar151.sh`, one process below normal priority, log `outputs/est151/sofar.log`:
+1. The three season-so-far fold sets of 1997-2026 on `oncourt150_base`, `est151a_cut25_held`, `est151a_cut10_held`
+   and `est151a_cut50_held`.  Each is checked against experiment 150's `oncourt150_cut*_held` by `cutcheck151.py`
+   before the next step: every column the two share equal on every player file, and the four estimate columns
+   filled.  A gap stops the run.
+2. Box Adj's early columns `est151a_so_far`, fitted on them beside `est151a_line`.
+3. Each season of 2018-2026 from its first 10%, 25% and 50%, `est151a_cut10` and so on, on `est151a`'s saved models
+   and `est151a_so_far`.
+
+**Readings:**
+1. Check 151 on each cut, 2018-2026, reference `oncourt150_cut*`, with `wing149_cut*` beside it, each scored with
+   the step 4 of its own full build: the change, standard error and seasons better.
+2. The share of the removal's cost back at each cut: the estimate's change against `oncourt150_cut*` over
+   experiment 150's +0.162, +0.194 and +0.189.
+
+Not run: a shuffled copy of the season so far, about another hour; the season in progress, which needs a line of its
+own fitted through 2025 and rows the side panel does not hold.
+
+**Prediction, written before any result:** the estimate reads fewer games, so it gets back less than its whole-season
+50% in 2017-2026.  10%: -0.03, between +0.02 and -0.08, about a fifth of the cost.  25%: -0.05, between 0 and -0.10.
+50%: -0.07, between -0.02 and -0.12.  Better than the removal in at least 6 of 9 seasons at 25% and at 50%.

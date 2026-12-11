@@ -38,7 +38,13 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## WAITING ON THE OWNER since 2026-12-11, about 7:45 AM: experiment 151, height and weight estimated from the counts; the estimate in Box Adj passes, in the box-score prior it does nothing; nothing published
+## RUNNING since 2026-12-11, about 9:15 AM: experiment 151's season so far, the owner's "Season-so-far check (Recommended)" of about 9:02 AM; the estimate in Box Adj passed on whole seasons; report and stop, nothing published
+
+- **The run:** `scratch/2026-12-10_body_estimate/sofar151.sh`, one process below normal priority, about 45 minutes;
+  log `outputs/est151/sofar.log`, readings `outputs/est151/sofar_readings.log`, markers in `outputs/est151/done/`.
+  Registered in `notes/DECISIONS.md`, "Experiment 151: the season so far".  If it stopped, start it again with
+  `nohup bash scratch/2026-12-10_body_estimate/sofar151.sh > /dev/null 2>&1 &`: done steps are skipped.
+- **Then:** the share of the removal's early-season cost back at 10%, 25% and 50%, the report, and stop.
 
 - **The record:** `notes/DECISIONS.md`, "Experiment 151", ending "Experiment 151: results".  Code 617e868, off by
   default: the morning job and the shipped build read none of it.  Row 151 of `experiments/runs.csv`, sheet row 162
