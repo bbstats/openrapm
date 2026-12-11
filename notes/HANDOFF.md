@@ -72,8 +72,10 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   Register it in `DECISIONS.md` before any result.  Measured at one process: a base rating of 30 seasons 80 minutes,
   its folds 34, a line 17, the chain 131.
 - **On "publish now":** step 3 of the approved plan, as written there.
-- **Open:** the chain's readings 151, 63 and 66 printed nothing on 2026-12-10 and no FAILED line ("Results" in
-  `DECISIONS.md`); check a chain's log for each reading's output before trusting "chain done".
+- **Found 2026-12-11:** the chain's readings 151, 63 and 66 printed nothing because line 46 of
+  `scripts/experiment_chain.sh` has no space before a `#` and its apostrophe swallows the `reading` function
+  (`DECISIONS.md`, "The chain's silent readings").  Fix it, a space before the `#`, once no chain is running, and
+  test with a traced run on a copy; until then check a chain's log for each reading's output.
 
 ## PUBLISHED 2026-12-09, site commit 40a2e2f: the two wing-defense inputs in Box Adj (experiment 149), adopted by the owner that afternoon ("Adopt and publish (Recommended)"); nothing left; the code is on GitHub's main at a7e605c since 7:08 PM (branch `bugfix-pass-2026-10-22`)
 

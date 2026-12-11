@@ -18760,3 +18760,19 @@ report.
 equals `oncourt150_base`'s step 3, and under config.yaml at the shipped lists equals `rebuilt_base`'s, 530 rows and 26
 columns each, largest gap 0; so the new code leaves the shipped path where it was.  The four lanes started at 11:11
 PM, one process each below normal priority, about 1 to 1.4 GB each.
+
+**The chain's silent readings: the cause, found 2026-12-11 at about 2:40 AM.**  `scripts/experiment_chain.sh` line 46,
+since 49f3065 (2026-12-09, 7:05 PM), reads `CONTROL_NAME=${CONTROL_NAME:-noise_wing149}# the noise control's folds
+...` with no space before its `#`.  So bash takes the rest of the line as a command, `the`, and the apostrophe of
+"control's" opens a quote that swallows lines 46 to 67: `INC_FOLDS`, `AUDIT_REF`, `INC`, `BASE_FLAGS`, the usage and
+readings checks, `FAILED` and the `reading` function.  Every reading then fails with "reading: command not found" on
+the chain's own error stream, which the drivers send to /dev/null, and no FAILED line is written.  Traced on a copy
+of the chain with python replaced by `echo` (`bash -x`): "line 46: the: command not found", then "reading: command
+not found" at lines 148, 152 and 154.  This is experiment 150's anomaly ("Results" above).  What it touched: the
+readings of `oncourt150`, `est151a` and `est151as`, and of `est151p` and `est151s` when they end; nothing else of
+those builds, since each rate step read `params/booster_params_lgb1_tune2.json`, the default and the incumbent's (each
+chain log's third line), and each chain gave `--features` itself.  Experiment 150's numbers stand: its readings were
+run again by hand with the names written out.  The two finished chains' readings were run again at 2:41 AM by
+`scratch/2026-12-10_body_estimate/chainreads151.sh`, appended to their logs; `read151.sh` does the same for the
+other two.  The fix, a space before the `#`, waits until the two running chains end: bash reads a script from disk
+as it runs.
