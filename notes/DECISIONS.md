@@ -18850,7 +18850,7 @@ with the report.
 **Status, 2026-12-11 about 9:01 AM:** reported to the owner through the question tool.  Nothing published, nothing
 pushed, the defaults untouched.
 
-### Experiment 151: the season so far (the owner, 2026-12-11, about 9:02 AM, through the question tool, on the results: "Season-so-far check (Recommended)"; registered 9:10 AM before any result)
+### Experiment 151: the season so far (the owner, 2026-12-11, about 9:02 AM, through the question tool, on the results: "Season-so-far check (Recommended)"; registered 9:05 AM before any result)
 
 The option he picked: "About 1 hour as one low-priority process. Rates 2017-18 to 2025-26 from their first 10%, 25%
 and 50% of games with the estimate, and scores each on the rest. That is where removing the listings cost most, and
@@ -18878,3 +18878,33 @@ own fitted through 2025 and rows the side panel does not hold.
 **Prediction, written before any result:** the estimate reads fewer games, so it gets back less than its whole-season
 50% in 2017-2026.  10%: -0.03, between +0.02 and -0.08, about a fifth of the cost.  25%: -0.05, between 0 and -0.10.
 50%: -0.07, between -0.02 and -0.12.  Better than the removal in at least 6 of 9 seasons at 25% and at 50%.
+
+### Experiment 151: the season so far, results (2026-12-11, run 9:05 to 9:51 AM as one process below normal priority; `outputs/est151/sofar.log`, `outputs/est151/sofar_readings.log`, `outputs/csv/wowy_est151a_cut*_seasons.csv`; the results sheet's tab "Season so far"; entry written about 10:00 AM)
+
+**The fold sets.**  `est151a_cut25_held`, `est151a_cut10_held` and `est151a_cut50_held` equal experiment 150's
+`oncourt150_cut*_held` on every column the two share, 60 player files each, largest gap 0, with the four estimate
+columns filled (`cutcheck151.py`).
+
+**Reading 1**, check 151 at the shipped stage, 2018-2026, against `oncourt150_cut*`; below 0 is better:
+
+| share rated | `est151a_cut*` | standard error | seasons better | `wing149_cut*` | standard error | seasons better |
+|---|---|---|---|---|---|---|
+| 10% | +0.063 | 0.058 | 2 of 9 | -0.162 | 0.069 | 7 |
+| 25% | -0.141 | 0.037 | 8 | -0.194 | 0.070 | 6 |
+| 50% | -0.068 | 0.053 | 6 | -0.189 | 0.063 | 6 |
+
+`wing149_cut*` against `oncourt150_cut*` gives back experiment 150's reading 6 to the third decimal.  The estimate
+against `wing149_cut*`, paired by season: 10% +0.225, standard error 0.085, better in 2 of 9; 25% +0.053, standard
+error 0.080, 4 of 9; 50% +0.121, standard error 0.061, 2 of 9.
+
+**Reading 2, the share of the removal's cost back:** 10% -39%, 25% 73%, 50% 36%.  At 10% the estimate is worse than
+the removal in 7 of 9 seasons, by as much as +0.33 in 2023-24; 2025-26 +0.24.  This morning the morning job rated
+2026-27 from 28.8% of its regular season.  Not measured: why 10% loses.  A reading to test, not a finding: the
+counts of a few games read a player's size loosely, and Box Adj weighs the estimate as it does on whole seasons.
+
+**The predictions:** 10% -0.03, between +0.02 and -0.08: wrong, +0.063, outside on the worse side.  25% -0.05,
+between 0 and -0.10: wrong, -0.141, outside on the better side.  50% -0.07, between -0.02 and -0.12: right, -0.068.
+Better than the removal in at least 6 of 9 seasons at 25% and at 50%: right, 8 and 6.
+
+**Status, 2026-12-11 about 10:05 AM:** reported to the owner through the question tool.  Nothing published, nothing
+pushed, the defaults untouched.
