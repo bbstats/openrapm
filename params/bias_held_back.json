@@ -1,68 +1,68 @@
 {
  "first": 2017,
  "last": 2026,
- "build": "rd143",
+ "build": "est151a",
  "source": "scratch/2026-11-24_bias_heldback/heldback_lean.py, notes/DECISIONS.md, \"The Bias page's leans on held-back games\"",
  "rows": {
   "threes_made_per100": [
-   0.106,
-   0.0964
+   0.0839,
+   0.0957
   ],
   "threes_missed_per100": [
-   0.1475,
-   0.0841
-  ],
-  "twos_made_per100": [
-   -0.0751,
-   0.0768
-  ],
-  "twos_missed_per100": [
-   0.0306,
-   0.0742
-  ],
-  "free_throws_made_per100": [
-   -0.0264,
-   0.0801
-  ],
-  "free_throws_missed_per100": [
-   0.0381,
+   0.1234,
    0.0813
   ],
+  "twos_made_per100": [
+   -0.1022,
+   0.0765
+  ],
+  "twos_missed_per100": [
+   0.0037,
+   0.0736
+  ],
+  "free_throws_made_per100": [
+   -0.0595,
+   0.0794
+  ],
+  "free_throws_missed_per100": [
+   0.0235,
+   0.0814
+  ],
   "off_rebounds_per100": [
-   -0.2761,
-   0.1254
+   -0.2756,
+   0.1295
   ],
   "def_rebounds_per100": [
-   -0.1537,
-   0.1109
+   -0.185,
+   0.1171
   ],
   "assists_per100": [
-   0.0009,
-   0.0907
+   -0.0011,
+   0.0936
   ],
   "turnovers_per100": [
-   0.0585,
-   0.0734
+   0.047,
+   0.0732
   ],
   "steals_per100": [
-   0.0653,
-   0.0954
+   0.0853,
+   0.0936
   ],
   "blocks_per100": [
-   -0.083,
-   0.0841
+   -0.0942,
+   0.0905
   ],
   "fouls_per100": [
-   -0.0253,
-   0.0687
+   0.0069,
+   0.069
   ],
   "on_court_plus_minus_per100": [
-   0.1116,
-   0.1068
+   0.1134,
+   0.1054
   ],
   "off_court_plus_minus_per100": [
-   -0.316,
-   0.1001
+   -0.3163,
+   0.1011
   ]
  }
 }
