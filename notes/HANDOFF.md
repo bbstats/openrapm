@@ -38,16 +38,27 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## RUNNING since 2026-12-11, 10:11 AM: experiment 151 adopted by the owner, about 10:01 AM ("Adopt and publish both (Recommended)"); the full build `product151` done, the copy and the publish under way
+## PUBLISHED 2026-12-11, site commit 3aedf53 at 3:55 PM: experiment 151 adopted by the owner, about 10:01 AM ("Adopt and publish both (Recommended)"): height and weight out of every input, Box Adj on the estimate from the play-by-play counts
 
-- **Done:** the full build `product151`, 10:13 AM to 3:01 PM, by `scratch/2026-12-10_body_estimate/product151.sh`,
-  log `outputs/product151/product151.log`.  Read in `notes/DECISIONS.md`, "Result of the full build `product151`":
-  3 of 31 top-rated players and 1 WOSA leader change; a regular's total moves 0.069 at the median.
-- **Under way from 3:06 PM:** `scratch/2026-12-10_body_estimate/copy151.sh` under the morning job's lock, log
-  `outputs/product151/copy151.log`: the published tables, the panel and the estimate's lines, then the standard
-  errors.  Then every other step of `notes/DECISIONS.md`, "Experiment 151: adopted", After the build, ending in the
-  publish; the owner's word covers it.  Not covered, so asked after the publish: the Changelog row, any new About
-  page wording, the push to GitHub's main, the Power weights and the Bias page's column.
+- **Done:** the full build `product151`, 10:13 AM to 3:01 PM; the copy, the switch (9c8ac5a), the defaults check,
+  the dry run and the publish, 3:06 to 3:55 PM; openrapm.com served the new ratings byte for byte at 3:56 PM; the
+  About page's three listing rows removed, 442d005.  Every step and its reading: `notes/DECISIONS.md`, "Result of
+  the full build `product151`" and "Experiment 151: published".  A regular's total moves 0.069 at the median, 3 of 31
+  top-rated players and 1 WOSA leader change.
+- **Running from 3:56 PM:** the noise control, `scratch/2026-12-10_body_estimate/noise_est151a.sh`, one process
+  below normal priority, about 2.3 hours, how it ended in `outputs/product151/noise_est151a.out`, its log
+  `outputs/noise_est151a_chain.log`; it waits for the morning job's lock and hours on its own.  No edit under `src/`
+  or `scripts/` until it ends.  Then, with no build running, `scratch/2026-12-10_body_estimate/incumbent151.py`
+  names `est151a` and `noise_est151a` as the chain's incumbent, reading the control's numbers from its own file.
+  Until then a new experiment sets `INC_NAME`, `INC_SYSTEM`, `INC_FOLDS` and `CONTROL_NAME` as the control's
+  driver does.
+- **Waiting on the owner:** the Changelog row, any new About wording, the push of the code to GitHub's main, a refit
+  of the Power page's weights, a refresh of the Bias page's game-results column.
+- **To undo the publish:** tell the owner first.  Then `git revert` 9c8ac5a, each `*_before_est151*` file and
+  `outputs/season_panel_before_est151.parquet` copied back under the lock, `outputs/body_estimate.json` removed, and
+  the morning job run; the site's commits 3aedf53 and 442d005 reverted on main.
+- **Later:** a fix for a season's first tenth, where the estimate did worse than none in 7 of 9 seasons, tested before
+  October 2027.
 - **The season so far**, `notes/DECISIONS.md`, "Experiment 151: the season so far, results"; the results sheet's
   tab "Season so far".  Against the removal, 2018-2026: 10% +0.063, worse in 7 of 9 seasons; 25% -0.141, better in
   8 of 9, 73% of the removal's cost back, level with today's; 50% -0.068, 36% back.  2026-27 stood at 28.8% of its

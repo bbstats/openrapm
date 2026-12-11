@@ -19020,3 +19020,37 @@ moves 0.5.  The largest falls of 2026-27: Luka Dončić -0.35, Franz Wagner -0.2
 Zach Edey -0.25, mostly on defense.
 
 **Next**, as registered: the copy under the lock, the switch, the checks, the dry run, the publish.
+
+### Experiment 151: published (2026-12-11, site commit 3aedf53 at 3:55 PM; the About page's three listing rows removed in 442d005), on the owner's word of about 10:01 AM
+
+Each step of "After the build", in order, nothing failed:
+
+1. **The copy**, `scratch/2026-12-10_body_estimate/copy151.sh` under the morning job's lock, 3:06 PM: every
+   published table, its multipliers and wins take the full build's rows of every season from 1997, the seasons
+   before as published; the files before are `*_before_est151*`.  The panel with the estimate and its lines,
+   `outputs/season_panel.parquet` and `outputs/body_estimate.json`, are the full build's byte for byte; the panel
+   before is `outputs/season_panel_before_est151.parquet`.  The standard errors of 1997-2026 made again from
+   `est151a_k10`: a player's standard error moves a median +0.003 on offense and on defense, 0.000 on the total.
+2. **The switch**, `switch151.py`, commit 9c8ac5a: the shipped settings name
+   `hustle_no_three_pct_self_creation_no_body`, `est151a_line` on
+   `context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred`,
+   `est151a_early,est151a_within`, `est151a_k10` and `est151a_so_far`; `config.yaml` sets `panel_body_estimate:
+   true`; Similarity reads `no_career_counts_no_body`.  Two tests that pinned experiment 149's lists were adapted:
+   experiment 148's arm is compared with the list shipped then, and the shipped Box Adj list must read the two
+   matchup inputs.  Every test passes, 1,211; the lint check is clean.
+3. **The defaults check**, `check151_defaults.sh`, 3:12 to 3:24 PM: 2026-27 and 2023-24 each built alone with no
+   flag on the shipped settings are the full build's rows in every table, largest difference 0.
+4. **The dry run**, `dry151.sh`, 3:24 to 3:40 PM, status 0: the panel built under `panel_body_estimate` refits the
+   lines to within 4.2e-11 of the full build's; the site's offense, defense and total are within 0.005 of the
+   published table in all 14,361 rows; Similarity's ten nearest change for 10,493 of 10,501 player-seasons
+   (`site_check151.py`, `outputs/product151/site_check151_dry.log`).
+5. **The publish**, `publish151.sh`, the morning job as one process below normal priority, 3:41 to 3:55 PM: site
+   commit 3aedf53, its ratings file equal to the dry run's; openrapm.com served it byte for byte at 3:56 PM, and
+   Similarity's 2025-26 file too.  The About page lost its rows Weight under Offense, Height and Weight under
+   Defense, commit 442d005, pushed to main.
+
+**Started 3:56 PM:** the noise control `noise_est151a`, `noise_est151a.sh`, one process below normal priority,
+about 2.3 hours; then `incumbent151.py` names `est151a` and it as the chain's incumbent.
+
+**Not covered by the owner's word, asked after the publish:** the Changelog row, any new About wording, the push of
+the code to GitHub's main, a refit of the Power page's weights, a refresh of the Bias page's game-results column.
