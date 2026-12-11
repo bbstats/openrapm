@@ -19054,3 +19054,9 @@ about 2.3 hours; then `incumbent151.py` names `est151a` and it as the chain's in
 
 **Not covered by the owner's word, asked after the publish:** the Changelog row, any new About wording, the push of
 the code to GitHub's main, a refit of the Power page's weights, a refresh of the Bias page's game-results column.
+
+**The owner's answers to the report of the publish** (2026-12-11, about 4:15 PM, through the question tool): the
+Changelog row **"Height, weight out; estimate in"**, which reads "Removed height and weight from inputs; box-adj now
+estimates both from play-by-play."; **"Push now (Recommended)"** for the code to GitHub's main; **"Refit tonight"**
+for the Power page's weights and **"Refresh tonight"** for the Bias page's game-results column, each as one process
+below normal priority after the noise control, live with the next morning's job.
