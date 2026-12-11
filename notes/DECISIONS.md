@@ -18743,7 +18743,7 @@ of the +0.096.  The 2026 top 20 keeps its names against `oncourt150`.
 Run by `scratch/2026-12-10_body_estimate/build151.sh`: four processes below normal priority overnight, no step
 started between 4:30 and 7:30 AM.
 
-**The side panels, checked 2026-12-10 at 11:10 PM before any rating.**  The season panel: all 184 columns of the
+**The side panels, checked 2026-12-10 at about 11:07 PM before any rating.**  The season panel: all 184 columns of the
 shipped panel equal on its 29,158 rows; the lines equal the screen's in all 30 seasons, largest gap 0; the four
 columns filled on every row.  The estimates against each season's centered listing over every season: height
 correlation 0.822, weight 0.784.  The season so far: today's code rebuilds three playing-time columns,
@@ -18755,3 +18755,8 @@ largest gap 0); every shipped column then equals.  The rebuilt file is kept as
 and the share back, checked on experiment 150's file, where it gives back +0.062 and +0.059, +0.014, +0.114) and
 `leaders151.py`.  The row of `experiments/runs.csv` is keyed by experiment, so one row is logged by hand with the
 report.
+
+**The preflights held, 2026-12-10 at 11:10 PM:** 2019 rated alone under the side config on experiment 150's lists
+equals `oncourt150_base`'s step 3, and under config.yaml at the shipped lists equals `rebuilt_base`'s, 530 rows and 26
+columns each, largest gap 0; so the new code leaves the shipped path where it was.  The four lanes started at 11:11
+PM, one process each below normal priority, about 1 to 1.4 GB each.
