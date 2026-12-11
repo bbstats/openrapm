@@ -1,0 +1,24 @@
+outputs/daily/site_dry/data/ratings.json: built 2026-12-11, 14361 rows
+A:/code/spmm_site/docs/data/ratings.json: built 2026-12-11, 14361 rows
+  o against the published table's rating_off: largest difference 0.0050, rows off 0
+  d against the published table's rating_def: largest difference 0.0050, rows off 0
+  t against the published table's rating_total: largest difference 0.0050, rows off 0
+  rows of the site not in the published table: 0
+  rows in both files 14361, only now 0, only before 0
+  1997-2006: total changed in 4113 of 4238 rows
+  2007-2016: total changed in 4304 of 4490 rows
+  2017-2026: total changed in 4983 of 5194 rows
+  2027: total changed in 423 of 439 rows
+  Draymond Green 2016: offense 2.82 to 2.82, defense 4.46 to 4.67, total 7.29 to 7.48
+  Kevin Durant 2014: offense 6.79 to 6.91, defense -0.04 to 0.02, total 6.76 to 6.93
+  Ty Jerome 2026: offense 4.87 to 5.04, defense -1.61 to -2.11, total 3.26 to 2.93
+  Victor Wembanyama 2026: offense 3.01 to 2.98, defense 6.41 to 6.4, total 9.42 to 9.38
+  Nikola Jokić 2026: offense 6.96 to 6.87, defense 1.68 to 1.75, total 8.64 to 8.62
+  Michael Jordan 1997: offense 6.44 to 6.47, defense 1.06 to 1.13, total 7.5 to 7.6
+outputs\daily\site_dry\data\similarity: built 2026-12-11, 10501 pool rows, 10501 lists
+A:\code\spmm_site\docs\data\similarity: built 2026-12-11, 10501 pool rows, 10501 lists
+  Similarity 1997-2006: the ten nearest changed for 3105 of 3106 player-seasons
+  Similarity 2007-2016: the ten nearest changed for 3374 of 3376 player-seasons
+  Similarity 2017-2026: the ten nearest changed for 3673 of 3678 player-seasons
+  Similarity 2027: the ten nearest changed for 341 of 341 player-seasons
+ok
