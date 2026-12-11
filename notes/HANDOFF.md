@@ -38,14 +38,16 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## RUNNING since 2026-12-11, 10:11 AM: experiment 151 adopted by the owner, about 10:01 AM ("Adopt and publish both (Recommended)"); the full build `product151`, then the publish
+## RUNNING since 2026-12-11, 10:11 AM: experiment 151 adopted by the owner, about 10:01 AM ("Adopt and publish both (Recommended)"); the full build `product151` done, the copy and the publish under way
 
-- **Under way:** `scratch/2026-12-10_body_estimate/product151.sh`, one process below normal priority, log
-  `outputs/product151/product151.log`, markers in `outputs/product151/done/`; a rerun skips the finished steps.  The
-  tenth folds of 30 seasons, about 2.5 hours, then the build, about 3 hours: done about 4:30 PM.  No edit under
-  `src/` or `scripts/` until it ends.  Then every step of `notes/DECISIONS.md`, "Experiment 151: adopted", After the
-  build, ending in the publish; the owner's word covers it.  Not covered, so asked after the publish: the Changelog
-  row, any new About page wording, the push to GitHub's main, the Power weights and the Bias page's column.
+- **Done:** the full build `product151`, 10:13 AM to 3:01 PM, by `scratch/2026-12-10_body_estimate/product151.sh`,
+  log `outputs/product151/product151.log`.  Read in `notes/DECISIONS.md`, "Result of the full build `product151`":
+  3 of 31 top-rated players and 1 WOSA leader change; a regular's total moves 0.069 at the median.
+- **Under way from 3:06 PM:** `scratch/2026-12-10_body_estimate/copy151.sh` under the morning job's lock, log
+  `outputs/product151/copy151.log`: the published tables, the panel and the estimate's lines, then the standard
+  errors.  Then every other step of `notes/DECISIONS.md`, "Experiment 151: adopted", After the build, ending in the
+  publish; the owner's word covers it.  Not covered, so asked after the publish: the Changelog row, any new About
+  page wording, the push to GitHub's main, the Power weights and the Bias page's column.
 - **The season so far**, `notes/DECISIONS.md`, "Experiment 151: the season so far, results"; the results sheet's
   tab "Season so far".  Against the removal, 2018-2026: 10% +0.063, worse in 7 of 9 seasons; 25% -0.141, better in
   8 of 9, 73% of the removal's cost back, level with today's; 50% -0.068, 36% back.  2026-27 stood at 28.8% of its
