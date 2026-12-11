@@ -18742,3 +18742,16 @@ of the +0.096.  The 2026 top 20 keeps its names against `oncourt150`.
 
 Run by `scratch/2026-12-10_body_estimate/build151.sh`: four processes below normal priority overnight, no step
 started between 4:30 and 7:30 AM.
+
+**The side panels, checked 2026-12-10 at 11:10 PM before any rating.**  The season panel: all 184 columns of the
+shipped panel equal on its 29,158 rows; the lines equal the screen's in all 30 seasons, largest gap 0; the four
+columns filled on every row.  The estimates against each season's centered listing over every season: height
+correlation 0.822, weight 0.784.  The season so far: today's code rebuilds three playing-time columns,
+`garbage_time_share`, `closeness` and `mean_abs_margin`, on 6,171 rows, and the matchup columns, otherwise than the
+shipped file of 2026-11-17 that `oncourt150` and `wing149` were trained on.  So the side file is the shipped file with
+the rebuilt file's four new columns joined on by season, share, side and player (the 38 counts are the same in both,
+largest gap 0); every shipped column then equals.  The rebuilt file is kept as
+`outputs/est151/season_panel_so_far_rebuilt.parquet`.  The readings' scripts: `read151.sh`, `pairs151.py` (the rule
+and the share back, checked on experiment 150's file, where it gives back +0.062 and +0.059, +0.014, +0.114) and
+`leaders151.py`.  The row of `experiments/runs.csv` is keyed by experiment, so one row is logged by hand with the
+report.

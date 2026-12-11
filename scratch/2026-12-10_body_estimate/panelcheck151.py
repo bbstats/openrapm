@@ -5,7 +5,10 @@
    outputs/direct/oncourt150_screen/names.json), the same 38 counts in the same order.
 3. The four new columns: filled on every row of every season, each estimate the same on a player's two rows, and the
    shuffled copies the same pairs moved among the season's players.
-4. The season so far: every column the shipped one holds equals it, or the gap is printed for the preflight to judge.
+4. The season so far: every column the shipped one holds equals it.  Today's code builds three of its playing-time
+   columns and the matchup columns otherwise than the shipped file of 2026-11-17, which every build since has read,
+   so the side file is the shipped one with the four new columns of the rebuilt one joined on
+   (outputs/est151/season_panel_so_far_rebuilt.parquet; the 38 counts are the same in both).
 
     .venv/Scripts/python scratch/2026-12-10_body_estimate/panelcheck151.py [--so-far-only]
 """
@@ -24,6 +27,7 @@ NEW = [*feat.BODY_ESTIMATE, *feat.BODY_ESTIMATE_PLACEBO]
 def same_columns(side: pd.DataFrame, shipped: pd.DataFrame, keys: list, label: str) -> list:
     """The columns of `shipped` whose values differ from `side`'s on the same rows, printed with their largest gap."""
     shipped = shipped[shipped.season.astype(int) <= 2026]
+    side = side[side.season.astype(int) <= 2026]
     left = side.set_index(keys).sort_index()
     right = shipped.set_index(keys).sort_index()
     if not left.index.equals(right.index):
@@ -101,8 +105,9 @@ def main() -> int:
     keys = [k for k in ("season", "share", "side", "player_id") if k in shipped_so_far.columns]
     print(f"side season so far: {len(so_far)} rows; keys {keys}")
     bad = same_columns(so_far, shipped_so_far, keys, "season so far")
-    if so_far[NEW].isna().any().any():
-        print(f"season so far: {int(so_far[NEW].isna().any(axis=1).sum())} rows without the estimate")
+    finished = so_far[so_far.season.astype(int) <= 2026]     # 2026-27's rows are never trained on, and have no line
+    if finished[NEW].isna().any().any():
+        print(f"season so far: {int(finished[NEW].isna().any(axis=1).sum())} rows without the estimate")
         failed = True
     if bad:
         print("season so far: differs from the shipped file of 2026-11-17 in the columns above; the preflight decides")
