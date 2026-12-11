@@ -19061,7 +19061,7 @@ estimates both from play-by-play."; **"Push now (Recommended)"** for the code to
 for the Power page's weights and **"Refresh tonight"** for the Bias page's game-results column, each as one process
 below normal priority after the noise control, live with the next morning's job.
 
-### Experiment 151: the Bias page's game-results column and the Power page's weights on the new build, registered before any result (2026-12-11, about 4:40 PM; the owner: "Refresh tonight", "Refit tonight")
+### Experiment 151: the Bias page's game-results column and the Power page's weights on the new build, registered before any result (2026-12-11, about 4:17 PM; the owner: "Refresh tonight", "Refit tonight")
 
 Run by `scratch/2026-12-10_body_estimate/tonight151.sh` after the noise control, one process below normal priority,
 one step at a time; log `outputs/product151/tonight151.log`.  The morning job reads both files from the working tree,
