@@ -18679,3 +18679,66 @@ reading it.
 
 **Status, 2026-12-10 about 8 PM:** reported to the owner through the question tool, publish the removal now or hold it
 for the stand-ins.  Nothing published, nothing pushed, the defaults untouched.
+
+**2026-12-10, about 10:34 PM, the owner through the question tool, asked "Publish the removal now, or hold it until
+the estimate gets a real build?": "Hold for the estimate (Recommended)".**  Experiment 151 follows.  Nothing
+published, nothing pushed, the defaults untouched.
+
+## Experiment 151: height and weight estimated from the counts, in the box-score prior and in Box Adj (the owner, 2026-12-10, about 10:34 PM, through the question tool: "Hold for the estimate (Recommended)"; registered before any result of the build)
+
+The option he picked: "About 2 hours to add the estimate to the pipeline. Then about 5 hours of builds with 4
+processes overnight, or about 12 hours by day as one low-priority process. It is tested in both models that read
+height today, each beside a shuffled copy. I report and stop, and one publish later carries both changes. Until then
+the site keeps height and weight."
+
+**What changes.**  Code 617e868, off by default; the morning job reads none of it.  The season panel gains
+`height_in_from_stats` and `weight_lb_from_stats` and a copy of each shuffled among the season's players, filled only
+under the config key `panel_body_estimate` (`data/panel.py`).  The estimate is the screen's (experiment 150, reading
+8): a straight line from the 38 play-by-play counts of `features.BODY_ESTIMATE_COUNTS` to the listings, counts and
+listings centered within season, weighted by possessions, one line per rated season and fifth of the players by
+`player_id`, each fitted without that fifth and without the rated season and its neighbors, on finished seasons
+only.  The lines are written beside the panel (`body_estimate.json`), and every fold, cut and season so far applies
+them to the counts of its own fit games.  The panels are built under `scratch/2026-12-10_body_estimate/
+config_est151_panel.yaml` into `outputs/est151/`; the arms read `config_est151.yaml`.
+
+**The arms**, each a full build at the test setting of the 30 finished seasons, on experiment 150's lists:
+1. `est151p`: the box-score prior reads `weight_lb_from_stats` on offense and both estimates on defense, where it read
+   the listings until experiment 150 (`hustle_no_three_pct_self_creation_no_body_estimate`), with its own saved
+   models and folds; Box Adj on experiment 150's list refitted on them (`est151p_line`).
+2. `est151s`: the same with the shuffled copies (`..._no_body_estimate_placebo`).
+3. `est151a`: the box-score prior of experiment 150, `oncourt150_base`; Box Adj reads both estimates on both ends
+   (`context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred`, 60 inputs an end, 58 before
+   2018), fitted on `oncourt150_base`'s folds rebuilt from the side panels, `est151a_base_early` and
+   `est151a_base_within` (`est151a_line`).
+4. `est151as`: the same with the shuffled copies (`est151as_line`).
+
+**The rule**, the plan's: a stand-in counts if it beats `oncourt150` on the within-season test in every era,
+1997-2006, 2007-2016 and 2017-2026, by more than its shuffled copy does.  The owner's call decides adoption.
+
+**Readings**, registered now:
+1. The within-season test at the shipped stage: check 151 with the four arms, `oncourt150` and `wing149`, reference
+   `oncourt150`: change, standard error and seasons better, by era and over 30 seasons; each arm against its copy
+   paired by season.
+2. The share of the removal's cost back: the arm's change against `oncourt150` over experiment 150's +0.062.
+3. Year over year at matched width, both directions and each, as experiment 150's reading 3 (`matched150.py`,
+   `yoy150.py`), against `oncourt150` and `wing149`.
+4. The 2026 top 20 beside `oncourt150` and `wing149`; who moves, in points per 100, by listed height band.
+5. Each chain's own readings against `wing149` and `noise_wing149`, as they come; each reading's output looked for in
+   the chain's log before it is read (experiment 150's anomaly).
+Not run tonight: the season so far, where the removal cost most; offered with the report for an arm that passes.
+
+**Before anything is rated.**  `panelcheck151.py`: every column of the shipped panel equal on the side panel; the
+lines equal the screen's to 1e-8 relative; the four columns filled on every row, the same on a player's two rows,
+the copies the estimates moved among the players.  Two preflights: 2019 rated alone under the side config on
+experiment 150's lists without Box Adj equals `oncourt150_base`'s step 3; and 2019 rated alone under config.yaml at
+the shipped lists without Box Adj equals `rebuilt_base`'s, as experiment 150's preflight did, so the new code leaves
+the shipped path where it was.
+
+**Prediction, written before any result:** a screen's size shrinks when built, experiment 146's to two fifths.
+`est151a` -0.025 against `oncourt150` over 30 seasons, between -0.01 and -0.045, better in every era, its copy
+within 0.01 of 0: it passes and gets back about two fifths of the removal's cost.  `est151p` -0.01, between +0.005
+and -0.025, better than its copy in two eras of three: it fails the rule.  Year over year `est151a` gets back a third
+of the +0.096.  The 2026 top 20 keeps its names against `oncourt150`.
+
+Run by `scratch/2026-12-10_body_estimate/build151.sh`: four processes below normal priority overnight, no step
+started between 4:30 and 7:30 AM.

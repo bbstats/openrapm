@@ -38,7 +38,21 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## WAITING ON THE OWNER since 2026-12-10, about 8 PM: experiment 150, height and weight out of the box-score prior and Box Adj; the results are in and the call is his: publish the removal now, or hold it for the stand-ins
+## RUNNING since 2026-12-10, about 11:30 PM: experiment 151, height and weight estimated from the counts, the owner's "Hold for the estimate (Recommended)" of about 10:34 PM; report and stop, nothing published
+
+- **The record:** `notes/DECISIONS.md`, "Experiment 151", registered before any result.  Code 617e868, off by
+  default: the morning job and the shipped build read none of it.  Sheet row 162 of "OpenRAPM experiments".
+- **The run:** `scratch/2026-12-10_body_estimate/build151.sh`, four lanes of one process each, below normal
+  priority; log `outputs/est151/driver.log`, markers in `outputs/est151/done/`.  Arms `est151p` and `est151s`, the
+  box-score prior reading the estimate or its shuffled copy; `est151a` and `est151as`, Box Adj reading them.  The
+  panels are `outputs/est151/`, built under `config_est151_panel.yaml`; every step reads `config_est151.yaml`.
+- **If it stopped:** start the driver again (`nohup bash scratch/2026-12-10_body_estimate/build151.sh > /dev/null
+  2>&1 &`); done steps are skipped and a chain goes on with REUSE=1.  No step starts between 4:30 and 7:30 AM; by
+  day, one lane at a time as one low-priority process, or ask the owner.
+- **Then:** the readings registered in "Experiment 151", the report in four parts, and stop.  Publishing waits on
+  the owner, and one publish carries experiment 150's removal and whatever of 151 he adopts.
+
+## DECIDED 2026-12-10, about 10:34 PM: experiment 150, height and weight out of the box-score prior and Box Adj; the owner held the removal for the estimate, experiment 151 above
 
 - **The record:** `notes/DECISIONS.md`, "Experiment 150", ending "Results, read 2026-12-10".  Row 150 of
   `experiments/runs.csv`, sheet row 161; the next experiment number is 151, the next sheet row 162.  The detailed
