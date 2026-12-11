@@ -18908,3 +18908,74 @@ Better than the removal in at least 6 of 9 seasons at 25% and at 50%: right, 8 a
 
 **Status, 2026-12-11 about 9:55 AM:** reported to the owner through the question tool.  Nothing published, nothing
 pushed, the defaults untouched.
+
+### Experiment 151: adopted (the owner, 2026-12-11, about 10:01 AM, through the question tool, on the season so far: "Adopt and publish both (Recommended)"; the full build registered about 10:20 AM, after its pre-checks started and before any of its ratings)
+
+**The question he answered:** "I tested the height and weight estimate on ratings made from part of a season. From
+25% of a season on, it gets back much of what removing the listings cost: 73% at 25%, 36% at 50%. At 10% of a season
+it does worse than no estimate, in 7 of 9 seasons. This season is 29% through, past that weak spot. Adopt now and fix
+the first weeks before next October, or fix first?"  **The option he chose:** "About 7 hours as one low-priority
+process, then the publish. Height and weight leave every model and Similarity, and the estimate goes into Box Adj.
+The season in progress is past the weak spot, so a fix for a season's first tenth gets tested before next October."
+The other options were "Fix the first weeks first" and "Hold".
+
+**What his word covers.**  Experiment 150's removal and experiment 151's estimate as the test build `est151a` made
+them: the box-score prior on `hustle_no_three_pct_self_creation_no_body`, which reads neither `height_in` nor
+`weight_lb`; Box Adj on `context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred` with the line
+`est151a_line`, which reads `height_in_from_stats` and `weight_lb_from_stats` in their place; the estimate filled in
+the season panel (`panel_body_estimate: true` in `config.yaml`); Similarity's list without `height_in` and
+`weight_lb`; the published tables of every season, 1996-97 to 2026-27; the site's ratings, WOSA and Similarity; the
+morning job on the new settings; the About page's three rows that name the listings (Weight under Offense, Height
+and Weight under Defense) taken out, as the approved plan said.  Not covered by its text, so not done on it: the
+Changelog row and any new wording on the About page, which are his; the push of the code to GitHub's main; a refit of
+the Power table's weights and a refresh of the Bias page's game-results column, offered again after the publish.  A
+fix for a season's first tenth is the next work, tested before October 2027.
+
+**The full build `product151`** (`scratch/2026-12-10_body_estimate/product151.sh`, one process below normal priority,
+started 10:11 AM at 251a004, log `outputs/product151/product151.log`).  Every season changes, since the box-score
+prior and Box Adj change in every season, so no row is kept from an older build and every tenth fold is built.
+
+1. The side config `config_product151.yaml`: `config.yaml` as it stood at 10:11 AM with the panel read from
+   `outputs/product151/` and `panel_body_estimate: true`, nothing else (`panel151p.py config`).  The side panel: the
+   morning's panel of 6:06 AM with the estimate's four columns filled and the lines written beside it
+   (`panel151p.py panel`), nothing fetched.  Checked at 10:11 AM: every other column is the morning panel's; the
+   lines of 1997-2026 are the test build's to 4.2e-11 and the four columns to 2.7e-11, two fits of the same rows
+   differing in the last digits; 2026-27's 984 rows are all filled.
+2. Pre-check: 2019 rated alone at the test setting under the side config must be `est151a`'s step-3 rows to 1e-9.
+3. The tenth folds `est151a_k10` of 1997-2026, from the boosters `est151a`, which step 4 reads its multipliers to a
+   full season with; every player file must carry the four columns filled (`panel151p.py k10`).
+4. `openrapm build --name product151 --features hustle_no_three_pct_self_creation_no_body --second-prior
+   est151a_line --second-prior-inputs context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred
+   --folds est151a_early,est151a_within --extrapolate-folds est151a_k10 --early-columns est151a_so_far`: every season
+   of 1997-2027 at the published setting, with WOSA.  The prior's part-season rows read the published season-so-far
+   panel, which is the test build's on every column but the four, checked at 10:05 AM.
+5. `leaders151p.py`: `product151` against the published tables as they stood at 10:11 AM, copied to
+   `outputs/product151/published_at_start/`.
+
+**What the full build is not.**  It is not a new test of accuracy.  The evidence stays the test build's: within
+season, 93% of the removal's cost back, every era, level with today's ratings; year over year, all of the removal's
+cost back; the season so far, 73% back at 25% of a season, 36% at 50%, and worse than the removal at 10%.
+
+**Registered readings**, written before any rating of the build is seen:
+
+1. Every season moves.  The median and largest move at step 3, step 4 and in the final table, by span 1997-2006,
+   2007-2016, 2017-2026 and 2027; the player-seasons must be the published ones, none in one table alone.
+2. Every season's top-rated player and WOSA leader, published and new, all 31 seasons.  The test build changes 5
+   top-rated players of 30 against `wing149`'s: 1997-98 Robinson to Jordan, 2002-03 Garnett to Duncan, 2012-13 James
+   to Paul, 2018-19 and 2019-20 Harden to Antetokounmpo.  Every change is named with both players' numbers in both
+   tables.
+3. The size at the published setting.  Regulars of 1,000 or more offensive possessions, 1997-2026: the move of the
+   total and of each end beside the test build's, `est151a` less `wing149`.  Expected: a correlation of 0.9 or more
+   and a standard deviation within a quarter of the test build's.  Outside that, the size told to the owner is this
+   build's and the difference is said.
+4. The move by listed height band and era, each end, regulars, beside the test build's same table.
+5. The 2025-26 top 20, and the 2026-27 top 20 among players of 250 or more offensive possessions, of either table:
+   who enters, who leaves, who moves 0.5 or more.  2026-27 is the first season in progress rated with the estimate.
+
+A leader changing by a move the two changes cannot account for, or reading 3 outside its range, is looked into
+before anything is copied.  **After the build**, as at experiment 149: the tables copied under the lock, every row
+the full build's, the files before kept as `*_before_est151*`; the switch (`switch151.py`, every replacement found
+before any file is written); the main panel and its lines; the standard errors of 1997-2026 again from
+`est151a_k10`; seasons built alone with no flag against the full build; every test and the lint check; the morning
+job as a dry run and the site check; then the publish by the morning job run by hand; then the noise control and the
+chain's incumbent.

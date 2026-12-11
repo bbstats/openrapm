@@ -38,8 +38,14 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## WAITING ON THE OWNER since 2026-12-11, about 9:55 AM: experiment 151, height and weight estimated from the counts; the estimate in Box Adj passes on whole seasons and at 25% and 50% of a season, loses at 10%; nothing published
+## RUNNING since 2026-12-11, 10:11 AM: experiment 151 adopted by the owner, about 10:01 AM ("Adopt and publish both (Recommended)"); the full build `product151`, then the publish
 
+- **Under way:** `scratch/2026-12-10_body_estimate/product151.sh`, one process below normal priority, log
+  `outputs/product151/product151.log`, markers in `outputs/product151/done/`; a rerun skips the finished steps.  The
+  tenth folds of 30 seasons, about 2.5 hours, then the build, about 3 hours: done about 4:30 PM.  No edit under
+  `src/` or `scripts/` until it ends.  Then every step of `notes/DECISIONS.md`, "Experiment 151: adopted", After the
+  build, ending in the publish; the owner's word covers it.  Not covered, so asked after the publish: the Changelog
+  row, any new About page wording, the push to GitHub's main, the Power weights and the Bias page's column.
 - **The season so far**, `notes/DECISIONS.md`, "Experiment 151: the season so far, results"; the results sheet's
   tab "Season so far".  Against the removal, 2018-2026: 10% +0.063, worse in 7 of 9 seasons; 25% -0.141, better in
   8 of 9, 73% of the removal's cost back, level with today's; 50% -0.068, 36% back.  2026-27 stood at 28.8% of its
@@ -60,9 +66,11 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   the fewest games.  Offered with the report as the first step: about 1 hour as one low-priority process.
 - **On adoption:** step 3 of the approved plan with Box Adj's list
   `context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred`, the box-score prior's
-  `hustle_no_three_pct_self_creation_no_body` and `panel_body_estimate: true`.  The side panel holds 1997-2026 only:
-  the season in progress needs its own line, fitted through 2025, wherever the morning job builds its rows, and the
-  season-so-far panel needs the four columns.  One publish carries experiment 150's removal and the estimate.
+  `hustle_no_three_pct_self_creation_no_body` and `panel_body_estimate: true`.  The season in progress gets its own
+  line, fitted on 1997-2025, wherever a panel is built under the key (`data.panel.with_body_estimate`); the
+  season-so-far panel needs nothing, since the box-score prior reads neither the listings nor the estimate and the
+  published one is the test build's on every other column.  One publish carries experiment 150's removal and the
+  estimate.
 
 ## DECIDED 2026-12-10, about 10:34 PM: experiment 150, height and weight out of the box-score prior and Box Adj; the owner held the removal for the estimate, experiment 151 above
 
