@@ -38,6 +38,29 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
+## WAITING ON THE OWNER since 2026-12-10, about 8 PM: experiment 150, height and weight out of the box-score prior and Box Adj; the results are in and the call is his: publish the removal now, or hold it for the stand-ins
+
+- **The record:** `notes/DECISIONS.md`, "Experiment 150", ending "Results, read 2026-12-10".  Row 150 of
+  `experiments/runs.csv`, sheet row 161; the next experiment number is 151, the next sheet row 162.  The detailed
+  tables are in the Google Sheet "Height and weight out: results, 2026-12-10".  The new lists are off by default
+  (0f0d298): the shipped build and the morning job still read height and weight.
+- **The cost of the ruling:** within-season +0.062, standard error 0.022, worse in every era (+0.059, +0.014,
+  +0.114), the noise control -0.012; year over year +0.096 at matched width; the season so far +0.16 to +0.19 at 10%,
+  25% and 50%.  The top-rated player changes in 3 of 30 seasons, as many as in the noise control; each top 20 swaps
+  one name; regulars of 6'10" or taller lose 0.11 on defense.
+- **The stand-ins' screen**, on saved sums, not a build: the estimate `height_in_from_stats` and
+  `weight_lb_from_stats` in Box Adj -0.064, every era, 23 of 30 seasons, its shuffled copy 0.000.  The 38
+  play-by-play counts as a group gain more over 30 seasons but lose in 2017-2026.
+- **On "hold":** step 2 of the approved plan.  Put the estimate where `add_over_expected` is, `data/panel.py`, so
+  each fold rebuilds it from its fit games, its formula fitted by the box-score prior's five player groups over
+  finished seasons, never on the season in progress; `screen150.py` holds the strict cross-fit to copy.  Then the
+  estimate in the box-score prior beside the same in Box Adj, each with a shuffled copy, on the removal's lists.
+  Register it in `DECISIONS.md` before any result.  Measured at one process: a base rating of 30 seasons 80 minutes,
+  its folds 34, a line 17, the chain 131.
+- **On "publish now":** step 3 of the approved plan, as written there.
+- **Open:** the chain's readings 151, 63 and 66 printed nothing on 2026-12-10 and no FAILED line ("Results" in
+  `DECISIONS.md`); check a chain's log for each reading's output before trusting "chain done".
+
 ## PUBLISHED 2026-12-09, site commit 40a2e2f: the two wing-defense inputs in Box Adj (experiment 149), adopted by the owner that afternoon ("Adopt and publish (Recommended)"); nothing left; the code is on GitHub's main at a7e605c since 7:08 PM (branch `bugfix-pass-2026-10-22`)
 
 - **The adoption, done** (`notes/DECISIONS.md`, "Experiment 149: adopted", with "The switch", "The tables", "The

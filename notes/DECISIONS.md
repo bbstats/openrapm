@@ -18615,3 +18615,67 @@ decides nothing:** ranked by the change over 30 seasons less the shuffled copy's
 test of step 2 is the owner's word, and that test's rule decides.  **Prediction:** the 38 counts as a group get back a
 fifth to a third of Box Adj's part of the cost; the estimate less than the 38 as a group, since it packs them into
 two columns, and more than any one count; the hustle stats little; most single counts tie their shuffled copies.
+
+**Results, read 2026-12-10 between 5:29 and 8:00 PM.**  The preflight held: 2019 rated alone equals `rebuilt_base`'s
+step 3, 530 rows, largest gap 0.  Tables: the Google Sheet "Height and weight out: results, 2026-12-10", and row 161
+of "OpenRAPM experiments".
+
+The chain's three readings, checks 151, 63 and 66, each returned at 5:29:44 PM with nothing written to
+`outputs/oncourt150_chain.log` and no FAILED line, so the chain wrote "chain done", `outputs/yoy_oncourt150.parquet`
+was never made and the driver's `directions` step failed for want of it.  Rerun by hand at 7:47 PM with the chain's
+own commands, 151 and 63 ran as they always do (`outputs/oncourt150/chain151_rerun.log`, `chain63_rerun.log`); 66 was
+not rerun, since `leaders150.py` prints the same 2026 top 20.  The cause is not found: the chain's `-m openrapm` steps
+ran in the same process minutes before, and a python that exits 0 in under a second printing nothing fits an empty
+script file better than anything else.  Until it is found, check a chain's log for each reading's output before
+reading it.
+
+1. **The within-season test, the shipped stage:** +0.062, standard error 0.022, z 2.78, worse in 21 of 30 seasons; by
+   era +0.059, +0.014 and +0.114, each worse in 7 of 10.  Before the shrink +0.081, standard error 0.026, worse in 21
+   of 30.  The noise control read as registered, -0.012.  Prediction +0.045, between +0.025 and +0.07: inside the
+   range, near its top; 2017-2026 the worst era as predicted, +0.114 against +0.09.
+2. **The split.**  The box-score prior alone, both bases without Box Adj: +0.077, standard error 0.012, worse in 26
+   of 30, by era +0.064, +0.094 and +0.075.  With Box Adj, from the lines' saved sums, a total of +0.065 against the
+   build's +0.062.  Prior first: the prior +0.012, standard error 0.005, then Box Adj +0.053, standard error 0.023.
+   Box Adj first: Box Adj +0.043, standard error 0.022, as the quick look read, then the prior +0.022, standard error
+   0.007.  Box Adj with height and weight in takes back 0.065 of the prior's 0.077.  The prior's share of the total is
+   19% or 34% by the order: "under a quarter" held in one order only.
+3. **Year over year at matched width**, team-game: both directions +0.096, standard error 0.020, worse in 25 of 28;
+   predicting the next season +0.083, standard error 0.027, worse in 22; predicting the season before +0.109,
+   standard error 0.025, worse in 21.  As built, both directions +0.085, standard error 0.018.  The noise control,
+   read the same way by `yoy150.py noise_wing149 noise_wing149`: +0.007, standard error 0.008, worse in 14 of 28.
+   Prediction "worse by less than one standard error each way": wrong, 3.1 and 4.3 standard errors.
+4. **The eye check.**  The top-rated player changes in 3 of 30 seasons: 1997-98 David Robinson to Michael Jordan,
+   2012-13 LeBron James to Chris Paul, 2013-14 Kevin Durant to Chris Paul.  The noise control also changes 3:
+   2002-03, 2012-13 and 2019-20.  The 2026 top 20: Amen Thompson in at 20, Neemias Queta out to 21; the top 5 keep
+   their places.  `today150_2027` equals the published rows, every gap 0.  The 2026-27 top 20 of 250 or more
+   offensive possessions: Day'Ron Sharpe in at 18, Franz Wagner out to 22; the WOSA leader Victor Wembanyama in both,
+   4.89 to 4.79.
+5. **Who moves**, regulars of 1,000 or more possessions on the end, over 30 seasons: listed 6'10" or taller -0.114 on
+   defense and +0.027 on offense; 6'2" or shorter +0.128 on defense and -0.056 on offense; the two middle bands under
+   0.04 either way.  A regular's total moves 0.074 either way on average, the noise control's 0.057.  2026 by name,
+   the total: Kristaps Porziņģis -0.24, Rudy Gobert -0.19, Donovan Clingan -0.16, Brook Lopez -0.14; Jusuf Nurkić
+   +0.17, Ja Morant +0.13.  Prediction 6'10" or taller -0.2 to -0.4 on defense and +0.1 to +0.3 on offense: wrong,
+   about half the low end on defense and a quarter on offense.
+6. **The season so far**, 2018-2026, each cut against `wing149`'s: 10% +0.162, standard error 0.069, worse in 7 of 9;
+   25% +0.194, standard error 0.070, worse in 6; 50% +0.189, standard error 0.063, worse in 6.  Prediction "larger at
+   10% than at 50%": wrong, the three are level.
+7. **Big men's held-back lean on defense**, on the defense target: `wing149` +0.512, `oncourt150` +0.558, a change of
+   +0.046, standard error 0.009, higher in 9 of 9 seasons; the noise control moves it by -0.0001, standard error
+   0.002.  As scored +0.362 to +0.408.  Big men are rated too low on defense today and further with the removal.
+   Prediction "grows by about what they lose": half, 0.046 against the 0.096 that regulars of 6'10" or taller lose on
+   defense in 2017-2026.
+8. **The screen**, every number on `oncourt150_line`'s saved sums at the test setting, not a build.  Its first
+   columns gave back `oncourt150_line`'s sums in all 30 seasons, largest relative gap 3.5e-16.  Ranked by the change
+   less the shuffled copy's: the 38 counts as a group -0.211 over 30 seasons, its copy +0.066, but +0.031 in
+   2017-2026; `transition_attempts_per100` -0.073 and `late_clock_attempts_per100` -0.055, both level or worse in
+   2017-2026; the estimate as a group, `height_in_from_stats` and `weight_lb_from_stats`, -0.064, standard error
+   0.021, better in 23 of 30 and in every era, -0.087, -0.051 and -0.054, its copy 0.000: 121% of Box Adj's part of
+   the cost over 30 seasons and 54% in 2017-2026.  `weight_lb_from_stats` alone -0.068, every era, 24 of 30;
+   `height_in_from_stats` alone -0.049, every era, 19 of 30.  The 9 hustle stats +0.027, worse.  Predictions: the 38
+   counts a fifth to a third, wrong both ways, 274% over 30 seasons and -31% in 2017-2026; the estimate below the 38
+   over 30 seasons, right; above any one count, wrong, `transition_attempts_per100` 131%; the hustle stats little and
+   most single counts level with their copies, right.  A screen's size shrinks when built: experiment 146's screen
+   read -1.15 and its build -0.45.
+
+**Status, 2026-12-10 about 8 PM:** reported to the owner through the question tool, publish the removal now or hold it
+for the stand-ins.  Nothing published, nothing pushed, the defaults untouched.
