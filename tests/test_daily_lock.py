@@ -1,6 +1,7 @@
 """scripts/daily_lock.sh: the morning job's lock, so two runs never write the same files, and the hours a full build
 waits out.  Each test runs the sourced functions in Git's own bash, as tests/test_daily_push.py does."""
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -70,3 +71,26 @@ def test_every_script_of_the_morning_job_parses():
     for script in sorted(SCRIPTS.glob("*.sh")):
         done = subprocess.run([bash(), "-n", script.as_posix()], capture_output=True, text=True)
         assert done.returncode == 0, f"{script.name}: {done.stderr}"
+
+
+def test_the_experiment_chain_runs_every_line_and_reaches_its_readings(tmp_path):
+    """A comment glued to code, `CONTROL_NAME=${CONTROL_NAME:-noise_wing149}# the noise control's ...`, made bash read
+    its apostrophe as an open quote that swallowed the lines after it, the `reading` function among them, so every
+    reading of the chain failed unseen from 2026-12-09 to 2026-12-11; `bash -n` passed it.  A dry run on a copy, python
+    replaced by echo: no "command not found", and the within-season test called with the noise control beside the
+    incumbent and the candidate, then the year-over-year test and the top 20."""
+    (tmp_path / "scripts" / "checks").mkdir(parents=True)
+    (tmp_path / "outputs").mkdir()
+    for name in ("experiment_chain.sh", "daily_lock.sh"):
+        (tmp_path / "scripts" / name).write_bytes((SCRIPTS / name).read_bytes())
+    listed = re.search(r'^READINGS="([^"]*)"', (SCRIPTS / "experiment_chain.sh").read_text(encoding="utf-8"), re.M)
+    for check in listed.group(1).split():
+        (tmp_path / "scripts" / "checks" / f"{check}.py").write_text("", encoding="utf-8")
+    settings = {**os.environ, "PY": "echo PYTHON", "MORNING_WAIT": "0",
+                "DAILY_LOCK": (tmp_path / "running.lock").as_posix()}
+    done = subprocess.run([bash(), (tmp_path / "scripts" / "experiment_chain.sh").as_posix(), "dry", "a_target",
+                           "--features x"], env=settings, capture_output=True, text=True)
+    assert done.returncode == 0 and "command not found" not in done.stderr, done.stderr
+    log = (tmp_path / "outputs" / "dry_chain.log").read_text(encoding="utf-8")
+    assert re.search(r"scripts/checks/151_wowy\.py --systems=\w+,\w+,dry ", log), log
+    assert "scripts/checks/63_yoy.py" in log and "scripts/checks/66_compare.py" in log, log

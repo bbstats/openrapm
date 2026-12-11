@@ -43,7 +43,7 @@ LOG=outputs/${NAME}_chain.log
 # 2017-2026 folds (AUDIT_REF).
 INC_NAME=${INC_NAME:-wing149}
 INC_SYSTEM=${INC_SYSTEM:-wing149}       # the incumbent's folds (<name>_early, <name>_within) for 151
-CONTROL_NAME=${CONTROL_NAME:-noise_wing149}# the noise control's folds (<name>_early, <name>_within) for 151
+CONTROL_NAME=${CONTROL_NAME:-noise_wing149}  # the noise control's folds (<name>_early, <name>_within) for 151
 INC_FOLDS=${INC_FOLDS:-wing149_early,wing149_within}
 AUDIT_REF=${AUDIT_REF:-${INC_SYSTEM}_within}     # the held-out audit's reference: the incumbent's own folds
 INC=outputs/season_ratings_${INC_NAME}.parquet

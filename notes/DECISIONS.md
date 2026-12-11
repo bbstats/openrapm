@@ -18775,7 +18775,9 @@ chain log's third line), and each chain gave `--features` itself.  Experiment 15
 run again by hand with the names written out.  The two finished chains' readings were run again at 2:41 AM by
 `scratch/2026-12-10_body_estimate/chainreads151.sh`, appended to their logs; `read151.sh` does the same for the
 other two.  The fix, a space before the `#`, waits until the two running chains end: bash reads a script from disk
-as it runs.
+as it runs.  **Fixed 2026-12-11 at 7:30 AM**, two spaces before the `#`.  A new test in `tests/test_daily_lock.py`
+runs the chain dry on a copy, python replaced by echo; on the old line it failed with "reading: command not found"
+at lines 148, 152 and 154, on the new one it passes, and the full suite passes, 1,209 tests.
 
 ### Experiment 151: results (the four lanes ran 2026-12-10 11:11 PM to 2026-12-11 4:15 AM; `outputs/est151/readings.log`, `outputs/est151/driver.log`, each arm's chain log; the sheet "Height and weight estimate: results, 2026-12-11"; row 151 of `experiments/runs.csv`, row 162 of the experiments sheet; entry written 2026-12-11, about 7:35 AM; verdict the owner's)
 
@@ -18826,7 +18828,12 @@ experiment 150's year-over-year cost.
    Jordan, 2002-03 Kevin Garnett to Tim Duncan, 2012-13 LeBron James to Chris Paul, 2018-19 and 2019-20 James Harden
    to Giannis Antetokounmpo.  `oncourt150` changes 3 and the noise control 3, and three of the five, 2002-03,
    2012-13 and 2019-20, change in the noise control too, so they are near ties.  Harden's counts read him 5.8 inches
-   below the mean height of 2018-19, where he is listed 1.9 below.
+   below the mean height of 2018-19, where he is listed 1.9 below: his total falls from 8.25 to 7.78, 0.43 of it on
+   defense, where `oncourt150` leaves it at 8.25.
+4. The size of the moves against `wing149`, the 10,160 player-seasons of 1,000 offensive possessions or more: median
+   0.069 in total, 0.216 at the 95th percentile, 1.3% above 0.3.  The largest pull the extremes of height toward the
+   middle: Shawn Bradley -0.70 in 2001-02, Yao Ming -0.57 in 2007-08, Gheorghe Muresan -0.52 in 1996-97, Earl Boykins
+   +0.60 in 2001-02; Anthony Davis +0.58 in 2014-15.
 
 **Reading 5, the chains' own readings** against `wing149` match reading 1's: `est151a` +0.004, `est151as` +0.065,
 `est151p` +0.067, `est151s` +0.069; the noise control -0.012.
