@@ -199,13 +199,13 @@ standard error, a paired t-statistic. Below zero is better. The within-season WO
 year-over-year test its 56 readings.
 
 **Incumbent.** The table every candidate is scored against: `INC_NAME` at the top of `scripts/experiment_chain.sh`,
-today `wing149`, experiment 149 built at the test setting, with its held-back games `wing149_early` and
-`wing149_within`.
+today `est151a`, experiment 151 built at the test setting, with its held-back games `est151a_early` and
+`est151a_within`.
 
 **Noise control.** The incumbent rebuilt with nothing changed but which players share each of the box-score prior's
 five folds (`--fold-assignment 1`): `CONTROL_NAME` at the top of `scripts/experiment_chain.sh`, today
-`noise_wing149`. It shows how far every reading moves when nothing real changes: -0.012 on the within-season
-WOWY test, paired z -1.40, better in 17 of 30 seasons.
+`noise_est151a`. It shows how far every reading moves when nothing real changes: -0.006 on the within-season
+WOWY test, paired z -0.87, better in 18 of 30 seasons.
 
 **Replicate.** The same change built a second time with another random assignment of players to the prior's folds,
 so every reading is seen twice (`scripts/checks/135_robust_review.py`).
