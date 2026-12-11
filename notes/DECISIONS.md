@@ -19060,3 +19060,20 @@ Changelog row **"Height, weight out; estimate in"**, which reads "Removed height
 estimates both from play-by-play."; **"Push now (Recommended)"** for the code to GitHub's main; **"Refit tonight"**
 for the Power page's weights and **"Refresh tonight"** for the Bias page's game-results column, each as one process
 below normal priority after the noise control, live with the next morning's job.
+
+### Experiment 151: the Bias page's game-results column and the Power page's weights on the new build, registered before any result (2026-12-11, about 4:40 PM; the owner: "Refresh tonight", "Refit tonight")
+
+Run by `scratch/2026-12-10_body_estimate/tonight151.sh` after the noise control, one process below normal priority,
+one step at a time; log `outputs/product151/tonight151.log`.  The morning job reads both files from the working tree,
+so whatever they hold is published by the next 6 AM run, as the owner chose.
+
+- **The Bias page's column:** the method of 2026-11-24 unchanged ("The Bias page's leans on held-back games"), on
+  `est151a`'s held-back games of 2017-2026: `extract.py --folds=est151a`, `heldback_lean151.py`, a copy of
+  `heldback_lean.py` reading `est151a`'s folds, the career null of 200 draws with every player's career over
+  1997-2026 as before, then `write_params.py --build est151a`.  No rule: the column shows what the method gives.
+  Reported: each of the 15 stats' lean and standard error before and after, and the extract's error with team levels
+  only against check 151's file, which must agree to rounding.
+- **The Power page's weights:** check 166 unchanged, on `est151a`'s season-so-far ratings of 1997-2026 at 7.15%, 10%
+  and 17.5% held and 25%, 50%, 62.5% and 75% on the line, under the names `est151a_power_cut*`.  Its rule of
+  2026-11-09 decides: the weights are written only if it holds at both test days, 17.5% and 62.5%; otherwise they
+  stay, as they did on `fade141`.  Reported: the rule's two lines and the refitted knots beside those in place.
