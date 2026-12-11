@@ -59,6 +59,7 @@ theirs (`openrapm data panel --migrate-from outputs/role_panel_season.parquet`).
 """
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -71,6 +72,9 @@ from ..box_rates import box_rates, player_possessions, rate_table
 from ..design import AWAY_SLOTS, HOME_SLOTS, Design
 from ..features import (
     BIO,
+    BODY_ESTIMATE,
+    BODY_ESTIMATE_COUNTS,
+    BODY_ESTIMATE_PLACEBO,
     BOX_RATES,
     CAREER,
     CAREER_FROM_DEBUT,
@@ -85,6 +89,7 @@ from ..features import (
     FOUL_RATES,
     GOALTEND_INPUTS,
     GOALTENDS_FROM,
+    LISTED_BODY,
     MATCHUP_DEFENCE_GAME_INPUTS,
     MATCHUP_DEFENCE_PLACEBO,
     MATCHUP_GAME_INPUTS,
@@ -143,14 +148,15 @@ OLD_PANEL = "role_panel_season.parquet"          # the old-named panel's file na
 # the columns the old-named panel carried: every column but the play-by-play parts (added 2026-10-12), the career
 # counted from the debut (added 2026-10-13), the dashboard inputs (added 2026-10-14), the uncentered parts (added
 # 2026-10-25), experiment 119's counts and the per-game matchup inputs (added 2026-10-28) and experiment 148's four
-# columns (added 2026-12-08)
+# columns (added 2026-12-08) and experiment 151's four (added 2026-12-10)
 MIGRATED_PANEL_COLUMNS = [column for column in SEASON_PANEL_COLUMNS
                           if column not in EVENT_RATES and column not in CAREER_FROM_DEBUT
                           and column not in DASHBOARD_RATES and column not in ERA_MARKER
                           and column not in UNCENTRED_EVENT_RATES and column not in UNCENTRED_CREATION_RATES
                           and column not in CREATION_INPUTS and column not in FOUL_RATES
                           and column not in OVER_EXPECTED and column not in MATCHUP_GAME_INPUTS
-                          and column not in MATCHUP_DEFENCE_GAME_INPUTS and column not in MATCHUP_DEFENCE_PLACEBO]
+                          and column not in MATCHUP_DEFENCE_GAME_INPUTS and column not in MATCHUP_DEFENCE_PLACEBO
+                          and column not in BODY_ESTIMATE and column not in BODY_ESTIMATE_PLACEBO]
 STINT_COLUMNS = ["game_id", "period", *HOME_SLOTS, *AWAY_SLOTS, "poss_h", "poss_a", "margin_h", "is_gt"]
 # The data layer's names for the body and shot columns, against the panel's (the pairs are pinned in
 # tests/test_features.py and tests/test_panel.py); data/roles.py builds the role and career columns under the panel's
@@ -534,6 +540,140 @@ def _add_matchup_defence(rows: pd.DataFrame, cfg: dict, season: int, stints: pd.
     return pd.concat([rows, values], axis=1).copy()
 
 
+# ------------------------------------------------------------------- height and weight estimated from the counts
+# Experiment 151 (features.BODY_ESTIMATE): the line from the counts to the listings, one per rated season and player
+# group, written beside the panel by `build_panel` and read back by every other build of a season's rows (a fold's,
+# a season so far's), so each applies the lines fitted on the same finished seasons to the counts of its own games.
+BODY_ESTIMATE_FILE = "body_estimate.json"
+BODY_ESTIMATE_GROUPS = 5            # a player's group: player_id % 5; his estimate reads the line fitted without it
+BODY_ESTIMATE_PENALTY = 1e-4        # the ridge penalty, times the mean diagonal of the standardized columns
+BODY_ESTIMATE_NEAR = 1              # a rated season's line never trains on it or the seasons within 1 of it
+_BODY_LINES: dict = {}              # (path, modified) -> the lines read from it
+
+
+def _season_centred(frame: pd.DataFrame, seasons, weights) -> pd.DataFrame:
+    """`frame` less each column's possession-weighted mean within its season, over the rows that have the column; a
+    missing value stays missing.
+
+    Example: one season, two players of 300 and 100 possessions at 1.0 and 5.0: the mean is 2.0, so -1.0 and +3.0."""
+    w = pd.Series(np.asarray(weights, dtype=float), index=frame.index)
+    keys = np.asarray(seasons)
+    top = frame.fillna(0.0).mul(w, axis=0).groupby(keys).transform("sum")
+    bottom = frame.notna().astype(float).mul(w, axis=0).groupby(keys).transform("sum")
+    return frame - top / bottom.where(bottom > 0)
+
+
+def _ridge_line(x: np.ndarray, y: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """(columns x targets): the least squares of `y` on `x` weighted by `w`, both centered so no intercept, each column
+    scaled to one standard deviation and a ridge penalty of `BODY_ESTIMATE_PENALTY` x the mean diagonal; a column with
+    no spread gets 0."""
+    weighted = x * w[:, None]
+    gram = weighted.T @ x
+    spread = np.diag(gram) / w.sum()
+    scale = np.where(spread > 0, 1.0 / np.sqrt(np.where(spread > 0, spread, 1.0)), 0.0)
+    gram = gram * np.outer(scale, scale)
+    ridge = BODY_ESTIMATE_PENALTY * float(np.mean(np.diag(gram)))
+    return np.linalg.solve(gram + ridge * np.eye(len(scale)), (weighted.T @ y) * scale[:, None]) * scale[:, None]
+
+
+def body_estimate_lines(panel: pd.DataFrame, seasons, through: int) -> dict:
+    """{season: player groups x counts x 2}: for each of `seasons`, the straight line from features.BODY_ESTIMATE_COUNTS
+    to height_in and weight_lb fitted without each player group and without the season and the seasons within
+    `BODY_ESTIMATE_NEAR` of it.  Fitted by least squares weighted by possessions on `panel`'s offense rows with
+    possessions of the finished seasons, `through` the last, counts and listings centered within season; a missing
+    count (goaltends before 2002) reads 0 once centered.  The season means read every player of the season, his own
+    group too, as the screen's did, so a player's own rows reach the line that estimates him only through his
+    seasons' means.
+
+    Example: rating 2019, a player of group 3 reads the line fitted on groups 0, 1, 2 and 4 of every finished season
+    but 2018 to 2020."""
+    rows = panel[(panel["side"] == "O") & (panel["possessions"] > 0)
+                 & (panel["season"].astype(int) <= int(through))].reset_index(drop=True)
+    w = rows["possessions"].to_numpy(float)
+    years = rows["season"].to_numpy(dtype=int)
+    x = _season_centred(rows[BODY_ESTIMATE_COUNTS].astype(float), years, w).fillna(0.0).to_numpy()
+    y = _season_centred(rows[list(LISTED_BODY)].astype(float), years, w).to_numpy()
+    known = np.isfinite(y).all(axis=1)
+    group = rows["player_id"].to_numpy(dtype=np.int64) % BODY_ESTIMATE_GROUPS
+    lines = {}
+    for season in seasons:
+        far = known & (np.abs(years - int(season)) > BODY_ESTIMATE_NEAR)
+        lines[int(season)] = np.stack([_ridge_line(x[far & (group != g)], y[far & (group != g)], w[far & (group != g)])
+                                       for g in range(BODY_ESTIMATE_GROUPS)])
+    return lines
+
+
+def body_estimate_values(rows: pd.DataFrame, lines: dict) -> pd.DataFrame:
+    """player_id -> features.BODY_ESTIMATE for one season's rows, every game of it or a fold's fit games: his offense
+    row's counts, less their possession-weighted mean over those rows, through the line of his player group
+    (`body_estimate_lines`)."""
+    offence = rows[rows["side"] == "O"].drop_duplicates("player_id")
+    season = int(offence["season"].iloc[0])
+    w = offence["possessions"].to_numpy(float)
+    x = _season_centred(offence[BODY_ESTIMATE_COUNTS].astype(float), np.zeros(len(offence)), w).fillna(0.0)
+    group = offence["player_id"].to_numpy(dtype=np.int64) % BODY_ESTIMATE_GROUPS
+    values = np.einsum("ij,ijk->ik", x.to_numpy(), lines[season][group])
+    return pd.DataFrame(values, index=offence["player_id"].to_numpy(), columns=BODY_ESTIMATE)
+
+
+def _body_estimate_columns(rows: pd.DataFrame, lines: dict, season: int) -> pd.DataFrame:
+    """`rows`' index -> features.BODY_ESTIMATE and BODY_ESTIMATE_PLACEBO, a player's values on both of his rows; the
+    copies: the players trade their two among themselves by one permutation (dashboard_rates.shuffled_rows)."""
+    values = body_estimate_values(rows, lines)
+    copies = pd.DataFrame(shuffled_rows(values.to_numpy(float), season), index=values.index,
+                          columns=BODY_ESTIMATE_PLACEBO)
+    return pd.concat([values, copies], axis=1).reindex(rows["player_id"].to_numpy()).set_axis(rows.index)
+
+
+def body_estimate_path(cfg: dict) -> Path:
+    """Where `build_panel` writes the estimate's lines: beside paths.panel."""
+    return resolve(cfg, "panel").with_name(BODY_ESTIMATE_FILE)
+
+
+def read_body_estimate_lines(cfg: dict) -> dict:
+    """The lines `build_panel` wrote (`body_estimate_lines`), {season: groups x counts x 2}."""
+    path = body_estimate_path(cfg)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} does not exist: build the season panel under panel_body_estimate first "
+                                "(`openrapm data panel`), which fits the lines every other build applies")
+    key = (str(path), path.stat().st_mtime_ns)
+    if key not in _BODY_LINES:
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        if stored["counts"] != BODY_ESTIMATE_COUNTS:
+            raise ValueError(f"{path} was fitted on other counts than features.BODY_ESTIMATE_COUNTS")
+        _BODY_LINES[key] = {int(season): np.asarray(value, dtype=float) for season, value in stored["lines"].items()}
+    return _BODY_LINES[key]
+
+
+def _add_body_estimate(rows: pd.DataFrame, season: int, lines: dict | None) -> pd.DataFrame:
+    """The rows with features.BODY_ESTIMATE and BODY_ESTIMATE_PLACEBO joined on, from `lines`; all four missing
+    without them."""
+    values = pd.DataFrame(np.nan, index=rows.index, columns=[*BODY_ESTIMATE, *BODY_ESTIMATE_PLACEBO])
+    if lines is not None:
+        values = _body_estimate_columns(rows, lines, season)
+    return pd.concat([rows, values], axis=1).copy()
+
+
+def with_body_estimate(cfg: dict, panel: pd.DataFrame) -> pd.DataFrame:
+    """`panel`, every season of it, with the estimate's four columns filled: the lines fitted on its finished seasons
+    (`body_estimate_lines`) for every season it holds, written to `body_estimate_path` first."""
+    through = trainable_through(cfg)
+    seasons = sorted(int(season) for season in panel["season"].unique())
+    lines = body_estimate_lines(panel, seasons, through)
+    path = body_estimate_path(cfg)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(dict(counts=BODY_ESTIMATE_COUNTS, listings=list(LISTED_BODY),
+                                    groups=BODY_ESTIMATE_GROUPS, penalty=BODY_ESTIMATE_PENALTY,
+                                    exclude_near=BODY_ESTIMATE_NEAR, trained_through=int(through),
+                                    lines={str(season): value.tolist() for season, value in lines.items()})),
+                    encoding="utf-8")
+    columns = [*BODY_ESTIMATE, *BODY_ESTIMATE_PLACEBO]
+    filled = pd.concat([_body_estimate_columns(part, lines, int(season))
+                        for season, part in panel.groupby("season", sort=True)])
+    panel[columns] = filled.reindex(panel.index)[columns]
+    return panel
+
+
 def body_table(cfg: dict) -> pd.DataFrame:
     """player_id -> height_in, weight_lb: the body target's inputs (box_rates.body_targets), from the bio feed, a
     player the feed never listed at its medians, as the panel's own body columns (data/bio.py)."""
@@ -543,11 +683,15 @@ def body_table(cfg: dict) -> pd.DataFrame:
                         index=bio.player_id.to_numpy())
 
 
-def season_panel(season: int, cfg: dict, designs: dict, sources: SeasonSources, fit_game_ids=None) -> SeasonPanel:
+def season_panel(season: int, cfg: dict, designs: dict, sources: SeasonSources, fit_game_ids=None,
+                 body_estimate: bool = True) -> SeasonPanel:
     """One season's panel rows, every input from the fit games: all of the season's games when `fit_game_ids` is None.
 
     `designs` holds the season's `OFFENCE` and `DEFENCE_ALL` designs of the same games (`fit_designs` cuts them to
     part of a season).  The rows: offense then defense, each in the design's player order; `SEASON_PANEL_COLUMNS`.
+    Under the config key `panel_body_estimate` the estimate's four columns are filled from the lines `build_panel`
+    wrote (`read_body_estimate_lines`); `body_estimate` False leaves them missing, for `build_panel`, which fits the
+    lines once every season is built.
     """
     season = int(season)
     fit = None if fit_game_ids is None else {str(game) for game in fit_game_ids}
@@ -589,6 +733,8 @@ def season_panel(season: int, cfg: dict, designs: dict, sources: SeasonSources, 
     pairs, matchup_games = matchup_pairs(cfg, season, games)
     rows = _add_matchups(rows, pairs, parts, stints, sources.tables.games)
     rows = _add_matchup_defence(rows, cfg, season, stints)
+    estimate = cfg.get("panel_body_estimate", False) and body_estimate
+    rows = _add_body_estimate(rows, season, read_body_estimate_lines(cfg) if estimate else None)
     rows = rows.merge(score_state(stints, season), on=["player_id", "season", "side"], how="left")
     rows[PLAYOFF_SHARE[0]] = rows["player_id"].map(playoff_share(stints, sources.tables.games)).fillna(0.0)
     rows[ERA_MARKER[0]] = float(season >= 2017)
@@ -627,7 +773,9 @@ def refresh_season_in_progress(cfg: dict) -> pd.DataFrame:
 def build_panel(cfg: dict, seasons=None) -> pd.DataFrame:
     """Every season's rows from all of its games (`season_panel`), in season order, the score state filled
     (`fill_missing_score_state`).  The roles table is read from paths.cache, or built there first (data/roles.py);
-    the season in progress has its roles rows and its bio feed built again (`refresh_season_in_progress`)."""
+    the season in progress has its roles rows and its bio feed built again (`refresh_season_in_progress`).  Under
+    `panel_body_estimate`, the estimate's lines are fitted on the finished seasons built here and written beside the
+    panel, and every season's four columns filled from them (`with_body_estimate`)."""
     seasons = (range(int(cfg["first_season"]), int(cfg["last_season"]) + 1) if seasons is None else seasons)
     roles = refresh_season_in_progress(cfg)
     inputs = player_season_inputs(roles, cap=share_cap(cfg))
@@ -638,10 +786,11 @@ def build_panel(cfg: dict, seasons=None) -> pd.DataFrame:
         started = time.time()
         whole = {target: designs.season(int(season), target) for target in PANEL_TARGETS}
         parts.append(season_panel(int(season), cfg, whole, SeasonSources(SeasonTables(season, cfg), roles,
-                                                                           inputs, debut)).rows)
+                                                                           inputs, debut), body_estimate=False).rows)
         designs.clear()
         print(f"  {season}: {len(parts[-1])} rows ({time.time() - started:.1f}s)", flush=True)
-    return fill_missing_score_state(pd.concat(parts, ignore_index=True), through=trainable_through(cfg))
+    panel = fill_missing_score_state(pd.concat(parts, ignore_index=True), through=trainable_through(cfg))
+    return with_body_estimate(cfg, panel) if cfg.get("panel_body_estimate", False) else panel
 
 
 def panel_sources(cfg: dict) -> tuple:

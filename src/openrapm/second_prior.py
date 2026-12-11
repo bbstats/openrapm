@@ -214,7 +214,7 @@ import scipy.sparse as sp
 
 from . import box_prior, early_columns, rating_line, swap_adjust
 from .box_rates import shrink
-from .features import LISTED_BODY, add_features
+from .features import BODY_ESTIMATE, BODY_ESTIMATE_PLACEBO, LISTED_BODY, add_features
 from .on_court import NO_SPREAD_K
 from .settings import SECOND_PRIOR_TARGETS, TEAM_TOTALS
 from .swap_test import DEF, OFF, TEAM_COUNTS, ZONE_COUNTS, Season
@@ -284,13 +284,23 @@ INPUT_SETS["context_types_no_age_team_zones_defence_only_matchups_centred"] = [
 INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centred"] = [
     name for name in INPUT_SETS["context_types_no_age_team_zones_defence_only_matchups_centred"]
     if name not in LISTED_BODY]
+# experiment 151 (the owner, 2026-12-10: "Hold for the estimate (Recommended)"): the list above with height and weight
+# estimated from his play-by-play counts appended (features.BODY_ESTIMATE), read on both ends and standardized as
+# step 5's numbers are (`type_names`); 60 an end, 58 before 2018.  Needs a panel built with `panel_body_estimate`
+INPUT_SETS["context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred"] = [
+    *INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centred"], *BODY_ESTIMATE]
+# and its control: the two shuffled among the season's players (features.BODY_ESTIMATE_PLACEBO)
+INPUT_SETS["context_types_no_age_no_body_estimate_placebo_team_zones_defence_only_matchups_centred"] = [
+    *INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centred"], *BODY_ESTIMATE_PLACEBO]
 # applied on inputs centered on the season's average (`centred`)
 CENTRED_SETS = {"own_teammates_opponents", "context_and_types_centred", "context_types_team_rates_centred",
                 "context_types_team_profile_centred", "context_types_team_rates_zones_centred",
                 "context_types_team_zones_centred", "context_types_no_age_team_zones_centred",
                 "context_types_no_age_team_zones_defence_only_centred",
                 "context_types_no_age_team_zones_defence_only_matchups_centred",
-                "context_types_no_age_no_body_team_zones_defence_only_matchups_centred"}
+                "context_types_no_age_no_body_team_zones_defence_only_matchups_centred",
+                "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred",
+                "context_types_no_age_no_body_estimate_placebo_team_zones_defence_only_matchups_centred"}
 SIDE_KEYS = {"offense": "O", "defense": "D"}      # swap_adjust's side names -> the priors' side keys
 LINE_TARGETS = SECOND_PRIOR_TARGETS               # what the line's target adds back to a swap (module docstring)
 
@@ -304,6 +314,16 @@ def reads_types(input_set: str | None) -> bool:
     "own_teammates_opponents" do not.
     """
     return input_set is not None and bool(set(TYPES) & set(INPUT_SETS[input_set]))
+
+
+def type_names(input_set: str | None) -> list:
+    """The panel columns the line on `input_set` standardizes (`type_scale`): `TYPES`, then the estimated height and
+    weight (features.BODY_ESTIMATE) or their shuffled copies when the set reads them.
+
+    Example: experiment 150's list gives the 22 of `TYPES`; experiment 151's the same and the two estimates."""
+    extra = [*BODY_ESTIMATE, *BODY_ESTIMATE_PLACEBO]
+    reads = [] if input_set is None else [name for name in extra if name in INPUT_SETS[input_set]]
+    return [*TYPES, *reads]
 
 
 def reads_team_rates(input_set: str | None) -> bool:
@@ -689,18 +709,22 @@ def with_team_rates(frame: pd.DataFrame, rates: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def type_scale(rows: pd.DataFrame) -> dict:
-    """{name: [mean, population standard deviation]} of each of `TYPES` over `rows`, one row per player-season (the
-    panel's offense rows: its box counts, role and body are the same on both ends)."""
-    values = rows[TYPES].astype(float)
-    return {name: [float(values[name].mean()), float(values[name].std(ddof=0))] for name in TYPES}
+def type_scale(rows: pd.DataFrame, names=None) -> dict:
+    """{name: [mean, population standard deviation]} of each of `names` (`TYPES` when not given; `type_names` says
+    which a line reads) over `rows`, one row per player-season (the panel's offense rows: its box counts, role and
+    body are the same on both ends)."""
+    names = TYPES if names is None else list(names)
+    values = rows[names].astype(float)
+    return {name: [float(values[name].mean()), float(values[name].std(ddof=0))] for name in names}
 
 
 def standardised_types(rows: pd.DataFrame, scale: dict) -> pd.DataFrame:
-    """player_id -> `TYPES`, each (value - mean) / standard deviation with `scale`'s numbers; `rows` one per player."""
-    frame = rows.drop_duplicates("player_id").set_index("player_id")[TYPES].astype(float)
-    centre = pd.Series({name: scale[name][0] for name in TYPES})
-    spread = pd.Series({name: scale[name][1] for name in TYPES}).replace(0.0, 1.0)
+    """player_id -> each column `scale` names, in its order (`TYPES` for every line before experiment 151), each
+    (value - mean) / standard deviation with `scale`'s numbers; `rows` one per player."""
+    names = list(scale)
+    frame = rows.drop_duplicates("player_id").set_index("player_id")[names].astype(float)
+    centre = pd.Series({name: scale[name][0] for name in names})
+    spread = pd.Series({name: scale[name][1] for name in names}).replace(0.0, 1.0)
     return (frame - centre) / spread
 
 
@@ -718,8 +742,9 @@ def line_inputs(box: pd.Series, context: pd.DataFrame, other_box: pd.Series | No
     other = other_box.astype(float).reindex(frame.index)
     frame[OTHER_BOX] = other.fillna(other_box.astype(float).mean())
     frame = frame.join(types, how="left")
-    frame[TYPES] = frame[TYPES].fillna(0.0)
-    return frame[INPUT_SETS["context_and_types"]]
+    names = list(types.columns)
+    frame[names] = frame[names].fillna(0.0)
+    return frame[[*INPUT_SETS["context_and_types"], *(name for name in names if name not in TYPES)]]
 
 
 def three_inputs(box: pd.Series, context: pd.DataFrame, side: str) -> pd.DataFrame:

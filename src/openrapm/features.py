@@ -53,7 +53,8 @@ __all__ = ["Feature", "BOX_RATES", "UNCENTRED_RATES", "ROLE", "CLOSENESS", "SHOT
            "RATIOS", "VS_LEAGUE", "SHOTQ", "SHOTQ_PADS", "CREATION", "CREATION_ESTIMATED", "UNCENTRED_EVENT_RATES",
            "CREATION_RATES", "UNCENTRED_CREATION_RATES", "CREATION_INPUTS", "SCREEN_CANDIDATES", "FOUL_RATES",
            "OVER_EXPECTED", "GOALTENDS_FROM", "GOALTEND_INPUTS", "SCREEN_CANDIDATES_119", "MATCHUP_GAME_INPUTS",
-           "MATCHUP_DEFENCE_GAME_INPUTS", "MATCHUP_DEFENCE_PLACEBO",
+           "MATCHUP_DEFENCE_GAME_INPUTS", "MATCHUP_DEFENCE_PLACEBO", "BODY_ESTIMATE", "BODY_ESTIMATE_PLACEBO",
+           "BODY_ESTIMATE_COUNTS",
            "SCREEN_CANDIDATES_MATCHUPS",
            "PRIOR_FEATURES", "PANEL_INPUTS", "PANEL_KEYS",
            "SEASON_PANEL_COLUMNS", "ROW_FEATURES", "SHIPPED", "REBOUND_PARTS", "STEAL_PARTS", "POINTS_PARTS",
@@ -339,6 +340,33 @@ SCREEN_CANDIDATES_MATCHUPS = {"O": MATCHUP_GAME_INPUTS[1:2], "D": [MATCHUP_GAME_
 MATCHUP_DEFENCE_GAME_INPUTS = ["attackers_guarded_self_creation_over_faced_per100", "matchup_turnovers_forced_per100"]
 MATCHUP_DEFENCE_PLACEBO = [f"{name}_shuffled" for name in MATCHUP_DEFENCE_GAME_INPUTS]
 MISSING_OK.extend(MATCHUP_DEFENCE_GAME_INPUTS + MATCHUP_DEFENCE_PLACEBO)
+# Experiment 151 (the owner, 2026-12-10, through the question tool: "Hold for the estimate (Recommended)", on his ruling
+# of the same day, "only 'stuff on the court' as inputs ... i think both are decently estimable from other variables
+# anyway"): height and weight estimated from 38 play-by-play counts that no shipped list reads, by a straight line
+# fitted on finished seasons' listings (data/panel.py, `body_estimate_lines`), and each shuffled among the season's
+# players, the control.  A player's estimate comes from the line fitted without his fifth of the players (player_id %
+# 5) and without the rated season and its neighbors, applied to his counts in the games the row is built from, so his
+# own listing never reaches his number; the listings are the line's answer key and nobody's input.  A season's rows
+# hold the four only under the config key `panel_body_estimate` (data/panel.py), which config.yaml does not set:
+# without it all four are missing in every season.  The same value on his offense and defense rows.  The counts are
+# experiment 150's screen's (scratch/2026-12-10_no_body/screen150.py): every play-by-play, self-creation and foul
+# count of the panel that no shipped list reads, less three exact copies of a count already in.
+BODY_ESTIMATE = ["height_in_from_stats", "weight_lb_from_stats"]
+BODY_ESTIMATE_PLACEBO = [f"{name}_shuffled" for name in BODY_ESTIMATE]
+BODY_ESTIMATE_COUNTS = [
+    "def_rebounds_of_free_throws_per100", "def_rebounds_of_threes_per100", "def_rebounds_of_rim_twos_per100",
+    "def_rebounds_of_outside_twos_per100", "bad_pass_steals_per100", "lost_ball_steals_per100",
+    "assisted_points_per100", "unassisted_points_per100", "corner_threes_attempted_per100",
+    "above_break_threes_attempted_per100", "assisted_threes_made_per100", "unassisted_threes_made_per100",
+    "russell_blocks_per100", "rim_blocks_per100", "mid_range_blocks_per100", "three_point_blocks_per100",
+    "offensive_fouls_per100", "stolen_turnovers_per100", "assists_to_rim_per100", "assists_to_mid_range_per100",
+    "assists_to_corner_threes_per100", "assists_to_above_break_threes_per100", "trips_without_make_per100",
+    "unassisted_makes_inside_per100", "unassisted_makes_two_per100", "late_clock_attempts_per100",
+    "transition_attempts_per100", "putback_attempts_per100", "and_ones_per100",
+    "assisted_makes_inside_per100_uncentred", "assisted_makes_two_per100_uncentred",
+    "misses_inside_per100_uncentred", "misses_two_per100_uncentred", "goaltends_per100", "shooting_fouls_per100",
+    "loose_ball_fouls_per100", "shots_blocked_per100", "three_shot_trips_per100"]
+MISSING_OK.extend(BODY_ESTIMATE + BODY_ESTIMATE_PLACEBO)
 
 # Every input the prior could read (145): the rates, the role, every derived column, career, body, on-court, the
 # play-by-play parts, the ratios against the league, the career counted from the debut, the dashboard inputs with
@@ -353,12 +381,13 @@ PRIOR_FEATURES = [*BOX_RATES, *ROLE, *DERIVED, *RATIOS, *SHOTQ, *CAREER, *BIO, *
 # after them (2026-10-13), the dashboard inputs after them (2026-10-14), the two uncentered play-by-play parts and
 # self-creation's counts after them (2026-10-25), experiment 112's candidates measured from the average player, then
 # experiment 119's counts and counts over expected (2026-10-28), the per-game matchup inputs (2026-10-28), then
-# experiment 148's two matchup inputs on the defense end and their shuffled copies (2026-12-08).
+# experiment 148's two matchup inputs on the defense end and their shuffled copies (2026-12-08), then experiment 151's
+# height and weight estimated from the counts and their shuffled copies (2026-12-10).
 PANEL_INPUTS = [*BOX_RATES, *ROLE, *CLOSENESS, *UNCENTRED_RATES, *SHOT_TOTALS, *SHOT_LEAGUE, *CAREER, *BIO,
                 *ON_COURT, *OFF_COURT, *ON_MINUS_OFF, *PLAYOFF_SHARE, *EVENT_RATES, *CAREER_FROM_DEBUT,
                 *DASHBOARD_RATES, *ERA_MARKER, *UNCENTRED_EVENT_RATES, *UNCENTRED_CREATION_RATES, *CREATION_INPUTS,
                 *FOUL_RATES, *OVER_EXPECTED, *MATCHUP_GAME_INPUTS, *MATCHUP_DEFENCE_GAME_INPUTS,
-                *MATCHUP_DEFENCE_PLACEBO]
+                *MATCHUP_DEFENCE_PLACEBO, *BODY_ESTIMATE, *BODY_ESTIMATE_PLACEBO]
 # The season panel's columns, in order: who and when, the possessions behind the row (his offensive possessions
 # on an offense row, defensive on a defense row), then the inputs.
 PANEL_KEYS = ["side", "player_id", "season"]
@@ -524,6 +553,16 @@ FEATURE_SETS = {
     # the matchup arm (screen: scripts/checks/149_matchup_screen.py): one assignment per side
     "matchups": {"O": _NO_CAREER["O"] + MATCHUP_OFFENCE, "D": _NO_CAREER["D"] + MATCHUP_DEFENCE},
 }
+# experiment 151 (the owner, 2026-12-10: "Hold for the estimate (Recommended)"): experiment 150's lists with height and
+# weight estimated from the counts appended where the listings were read, weight on offense and both on defense; and
+# its control, the same with each shuffled among the season's players.  Both need a panel built with
+# `panel_body_estimate` (data/panel.py)
+FEATURE_SETS["hustle_no_three_pct_self_creation_no_body_estimate"] = {
+    "O": FEATURE_SETS["hustle_no_three_pct_self_creation_no_body"]["O"] + BODY_ESTIMATE[1:],
+    "D": FEATURE_SETS["hustle_no_three_pct_self_creation_no_body"]["D"] + BODY_ESTIMATE}
+FEATURE_SETS["hustle_no_three_pct_self_creation_no_body_estimate_placebo"] = {
+    "O": FEATURE_SETS["hustle_no_three_pct_self_creation_no_body"]["O"] + BODY_ESTIMATE_PLACEBO[1:],
+    "D": FEATURE_SETS["hustle_no_three_pct_self_creation_no_body"]["D"] + BODY_ESTIMATE_PLACEBO}
 
 
 # ------------------------------------------------------------------------------ building them
@@ -965,6 +1004,17 @@ def _catalogue() -> tuple:
                      "the column's values moved among the players who have one", "per 100 possessions", "level",
                      "matchup, per game")
              for name, (text, _) in zip(MATCHUP_DEFENCE_PLACEBO, _MATCHUP_DEFENCE_ROWS)]
+    rows += [Feature(name, f"listed {what} estimated from his play-by-play counts",
+                     f"a straight line from the {len(BODY_ESTIMATE_COUNTS)} counts of features.BODY_ESTIMATE_COUNTS, "
+                     "each less the possession-weighted mean of the rows built from the same games, fitted on "
+                     "finished seasons' listings without his fifth of the players and without the rated season and "
+                     "its neighbors (data/panel.py); missing unless the panel is built with panel_body_estimate",
+                     unit, "centered", "body, estimated")
+             for name, what, unit in zip(BODY_ESTIMATE, ("height", "weight"), ("inches", "pounds"))]
+    rows += [Feature(name, f"listed {what} estimated from his play-by-play counts, shuffled among the season's "
+                     "players (a placebo)", "the column's values moved among the players who have one", unit,
+                     "centered", "body, estimated")
+             for name, what, unit in zip(BODY_ESTIMATE_PLACEBO, ("height", "weight"), ("inches", "pounds"))]
     return tuple(rows)
 
 

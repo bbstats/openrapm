@@ -114,7 +114,17 @@ def test_the_stat_splits_lists_append_their_parts_where_the_box_count_is_read():
         # experiment 150: the shipped lists without height and weight
         "hustle_no_three_pct_self_creation_no_body": {
             side: [name for name in feat.FEATURE_SETS["hustle_no_three_pct_self_creation"][side]
-                   if name not in ("height_in", "weight_lb")] for side in ("O", "D")}}
+                   if name not in ("height_in", "weight_lb")] for side in ("O", "D")},
+        # experiment 151: experiment 150's lists with height and weight estimated from the counts, and the control
+        "hustle_no_three_pct_self_creation_no_body_estimate": {
+            "O": feat.FEATURE_SETS["hustle_no_three_pct_self_creation_no_body"]["O"] + ["weight_lb_from_stats"],
+            "D": feat.FEATURE_SETS["hustle_no_three_pct_self_creation_no_body"]["D"]
+            + ["height_in_from_stats", "weight_lb_from_stats"]},
+        "hustle_no_three_pct_self_creation_no_body_estimate_placebo": {
+            "O": feat.FEATURE_SETS["hustle_no_three_pct_self_creation_no_body"]["O"]
+            + ["weight_lb_from_stats_shuffled"],
+            "D": feat.FEATURE_SETS["hustle_no_three_pct_self_creation_no_body"]["D"]
+            + ["height_in_from_stats_shuffled", "weight_lb_from_stats_shuffled"]}}
     wider = ["russell_blocks_per100", "rim_blocks_per100", "mid_range_blocks_per100", "three_point_blocks_per100",
              "offensive_fouls_per100", "stolen_turnovers_per100", "assists_to_rim_per100",
              "assists_to_mid_range_per100", "assists_to_corner_threes_per100", "assists_to_above_break_threes_per100"]
@@ -291,18 +301,20 @@ def test_every_season_panel_column_but_the_keys_is_in_the_catalogue():
     names = {f.name for f in feat.CATALOGUE}
     assert feat.SEASON_PANEL_COLUMNS[:3] == feat.PANEL_KEYS == ["side", "player_id", "season"]
     assert not set(feat.SEASON_PANEL_COLUMNS[3:]) - names
-    assert len(feat.SEASON_PANEL_COLUMNS) == len(set(feat.SEASON_PANEL_COLUMNS)) == 187
-    assert feat.SEASON_PANEL_COLUMNS[-123:-101] == feat.EVENT_RATES, "the play-by-play parts follow every older column"
-    assert feat.SEASON_PANEL_COLUMNS[-101:-97] == feat.CAREER_FROM_DEBUT, "and the career from the debut after them"
-    assert feat.SEASON_PANEL_COLUMNS[-97:-56] == feat.DASHBOARD_RATES, "then the dashboard inputs"
-    assert feat.SEASON_PANEL_COLUMNS[-56:-55] == feat.ERA_MARKER, "and the era marker"
-    assert feat.SEASON_PANEL_COLUMNS[-55:-53] == feat.UNCENTRED_EVENT_RATES, "then the two uncentred parts"
-    assert feat.SEASON_PANEL_COLUMNS[-53:-32] == feat.UNCENTRED_CREATION_RATES, "then self-creation's counts"
-    assert feat.SEASON_PANEL_COLUMNS[-32:-24] == feat.CREATION_INPUTS, "then experiment 112's candidates"
-    assert feat.SEASON_PANEL_COLUMNS[-24:-12] == feat.FOUL_RATES + list(feat.OVER_EXPECTED), "then experiment 119's"
-    assert feat.SEASON_PANEL_COLUMNS[-12:-4] == feat.MATCHUP_GAME_INPUTS, "then the per-game matchup inputs"
-    assert feat.SEASON_PANEL_COLUMNS[-4:] == feat.MATCHUP_DEFENCE_GAME_INPUTS + feat.MATCHUP_DEFENCE_PLACEBO, (
-        "and experiment 148's two matchup inputs on the defense end with their shuffled copies last")
+    assert len(feat.SEASON_PANEL_COLUMNS) == len(set(feat.SEASON_PANEL_COLUMNS)) == 191
+    assert feat.SEASON_PANEL_COLUMNS[-127:-105] == feat.EVENT_RATES, "the play-by-play parts follow every older column"
+    assert feat.SEASON_PANEL_COLUMNS[-105:-101] == feat.CAREER_FROM_DEBUT, "and the career from the debut after them"
+    assert feat.SEASON_PANEL_COLUMNS[-101:-60] == feat.DASHBOARD_RATES, "then the dashboard inputs"
+    assert feat.SEASON_PANEL_COLUMNS[-60:-59] == feat.ERA_MARKER, "and the era marker"
+    assert feat.SEASON_PANEL_COLUMNS[-59:-57] == feat.UNCENTRED_EVENT_RATES, "then the two uncentred parts"
+    assert feat.SEASON_PANEL_COLUMNS[-57:-36] == feat.UNCENTRED_CREATION_RATES, "then self-creation's counts"
+    assert feat.SEASON_PANEL_COLUMNS[-36:-28] == feat.CREATION_INPUTS, "then experiment 112's candidates"
+    assert feat.SEASON_PANEL_COLUMNS[-28:-16] == feat.FOUL_RATES + list(feat.OVER_EXPECTED), "then experiment 119's"
+    assert feat.SEASON_PANEL_COLUMNS[-16:-8] == feat.MATCHUP_GAME_INPUTS, "then the per-game matchup inputs"
+    assert feat.SEASON_PANEL_COLUMNS[-8:-4] == feat.MATCHUP_DEFENCE_GAME_INPUTS + feat.MATCHUP_DEFENCE_PLACEBO, (
+        "then experiment 148's two matchup inputs on the defense end with their shuffled copies")
+    assert feat.SEASON_PANEL_COLUMNS[-4:] == feat.BODY_ESTIMATE + feat.BODY_ESTIMATE_PLACEBO, (
+        "and experiment 151's height and weight estimated from the counts, with their shuffled copies, last")
 
 
 def test_experiment_148s_lists_append_box_adjs_two_matchup_inputs_to_the_defensive_list():
@@ -332,7 +344,8 @@ def test_the_dashboard_arms_append_to_the_incumbents_lists_and_name_real_columns
                                     + feat.HUSTLE_PLACEBO)
     # experiment 119's goaltends may be missing too: before 2002 the feed rarely names the goaltender
     assert feat.MISSING_OK == (feat.DASHBOARD_RATES + feat.GOALTEND_INPUTS + feat.MATCHUP_GAME_INPUTS
-                               + feat.MATCHUP_DEFENCE_GAME_INPUTS + feat.MATCHUP_DEFENCE_PLACEBO)
+                               + feat.MATCHUP_DEFENCE_GAME_INPUTS + feat.MATCHUP_DEFENCE_PLACEBO
+                               + feat.BODY_ESTIMATE + feat.BODY_ESTIMATE_PLACEBO)
     assert feat.HUSTLE_PLACEBO == [f"{name}_shuffled" for name in feat.HUSTLE_RATES]
     for name, extra in (("tracking", (feat.TRACKING_OFFENCE, feat.TRACKING_DEFENCE)),
                         ("hustle", (feat.HUSTLE_OFFENCE, feat.HUSTLE_DEFENCE)),

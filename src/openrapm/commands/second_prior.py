@@ -270,7 +270,7 @@ def run_second_prior(cfg: dict, models: str, folds_tag: str, tag: str, seasons=N
     # pass of 2026-10-22)
     if second_prior.reads_types(inputs):
         panel = trainable_panel(cfg)
-        scale = second_prior.type_scale(panel[panel.side == "O"])
+        scale = second_prior.type_scale(panel[panel.side == "O"], second_prior.type_names(inputs))
     print(f"second prior: {len(folds)} folds of {folds_tag}, boosters {models}; seasons {chosen[0]}-{chosen[-1]}; "
           f"step 4 at the test setting; fitted on {target}; writing {out_dir}", flush=True)
     worst_gap = 0.0
