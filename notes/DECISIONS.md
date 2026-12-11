@@ -18776,3 +18776,69 @@ run again by hand with the names written out.  The two finished chains' readings
 `scratch/2026-12-10_body_estimate/chainreads151.sh`, appended to their logs; `read151.sh` does the same for the
 other two.  The fix, a space before the `#`, waits until the two running chains end: bash reads a script from disk
 as it runs.
+
+### Experiment 151: results (the four lanes ran 2026-12-10 11:11 PM to 2026-12-11 4:15 AM; `outputs/est151/readings.log`, `outputs/est151/driver.log`, each arm's chain log; the sheet "Height and weight estimate: results, 2026-12-11"; row 151 of `experiments/runs.csv`, row 162 of the experiments sheet; entry written 2026-12-11, about 7:35 AM; verdict the owner's)
+
+**Reading 1, the within-season test at the shipped stage**, against `oncourt150`, below 0 is better:
+
+| build | 1997-2006 | 2007-2016 | 2017-2026 | all 30 | standard error | seasons better |
+|---|---|---|---|---|---|---|
+| `est151a`, the estimate in Box Adj | -0.058 | -0.059 | -0.057 | -0.058 | 0.020 | 23 of 30 |
+| `est151as`, its shuffled copy | 0.000 | -0.009 | +0.018 | +0.003 | 0.006 | 14 |
+| `est151p`, the estimate in the box-score prior | +0.005 | +0.010 | -0.001 | +0.004 | 0.005 | 13 |
+| `est151s`, its shuffled copy | +0.013 | +0.006 | 0.000 | +0.006 | 0.003 | 10 |
+| `wing149`, today's | -0.059 | -0.014 | -0.114 | -0.062 | 0.022 | 21 |
+
+Each arm against its copy, paired by season: `est151a` -0.061, standard error 0.019, 23 of 30, by era -0.058,
+-0.050 and -0.076; `est151p` -0.002, standard error 0.005, 14 of 30, by era -0.009, +0.004 and -0.001.  Against
+`wing149`: `est151a` +0.004, standard error 0.022, 13 of 30, by era +0.001, -0.045 and +0.057, level; `est151p`
++0.067, standard error 0.021, 8 of 30; the noise control `noise_wing149` -0.012, standard error 0.009, 17 of 30.
+
+**The rule.**  `est151a` is better than `oncourt150` in every era, and by more than its copy in every era: it
+counts.  `est151p` is better in one era of three, by 0.001, and does not count.
+
+**Reading 2, the share of the removal's cost back** (`pairs151.py`, from unrounded means): `est151a` 93% over 30
+seasons, by era 98%, 426% and 50%; the removal cost only +0.014 in 2007-2016, so that era's -0.059 is four times it.
+`est151p` -7%, by era -8%, -71% and 1%.  Experiment 150's screen read the estimate in Box Adj at -0.064 over 30
+seasons, by era -0.087, -0.051 and -0.054; the build reads -0.058, nine tenths of it.  This screen's size held when
+built, where experiment 146's fell to two fifths.
+
+**Reading 3, year over year at matched width**, both directions, 28 seasons: `est151a` against `oncourt150` -0.097,
+standard error 0.020, 22 of 28, by era -0.151, -0.087 and -0.052; from the season before -0.096, from the season
+after -0.097; as built -0.065, standard error 0.018, 21 of 28.  Its copy +0.008, standard error 0.008, 11 of 28.
+`est151p` 0.000, standard error 0.006, 14 of 28; its copy -0.001.  Against `wing149`: `est151a` -0.001, standard
+error 0.024, 12 of 28, level; `est151p` +0.096, standard error 0.020, 5 of 28.  So `est151a` gets back all of
+experiment 150's year-over-year cost.
+
+**Reading 4, the eye check**, at the test setting:
+1. The 2026 top 20 against `wing149`: one name changes.  Ty Jerome falls from 13th to 21st, his defense from -1.37
+   to -1.81 and his total by 0.41; Amen Thompson rises from 21st to 19th.  The top seven keep their places.  Against
+   `oncourt150`, Jerome out and Neemias Queta in.  Jerome played 688 offensive possessions in 2025-26; his counts
+   read him 8.4 inches below the season's mean height, where he is listed 1.6 below, and his 3,281 possessions of
+   2024-25 read him 4.4 below.  The estimate's typical miss against the centered listing, offensive rows of
+   1997-2026: median 1.70 inches under 500 possessions, 1.26 from 500 to 1,000, 1.13 above 4,000.
+2. Who moves against `wing149`, player-seasons of 1,000 possessions or more, mean over 30 seasons in points per 100,
+   with the estimate and then without height and weight: defense 6'10" or taller -0.042 and -0.114, 6'2" or shorter
+   +0.042 and +0.128; offense 6'2" or shorter -0.040 and -0.056, 6'10" or taller 0.000 and +0.027.  With the
+   estimate every band of every era is under 0.1.  By name in 2025-26, defense: Gobert -0.24, Clingan -0.23, Lopez
+   -0.25, Porziņģis -0.18; Nembhard +0.26, Carter +0.29, Morant +0.31; every total within 0.22.
+3. Every season's top-rated player against `wing149` changes in 5 of 30 seasons: 1997-98 David Robinson to Michael
+   Jordan, 2002-03 Kevin Garnett to Tim Duncan, 2012-13 LeBron James to Chris Paul, 2018-19 and 2019-20 James Harden
+   to Giannis Antetokounmpo.  `oncourt150` changes 3 and the noise control 3, and three of the five, 2002-03,
+   2012-13 and 2019-20, change in the noise control too, so they are near ties.  Harden's counts read him 5.8 inches
+   below the mean height of 2018-19, where he is listed 1.9 below.
+
+**Reading 5, the chains' own readings** against `wing149` match reading 1's: `est151a` +0.004, `est151as` +0.065,
+`est151p` +0.067, `est151s` +0.069; the noise control -0.012.
+
+**The predictions:** `est151a` -0.025, between -0.01 and -0.045, wrong: -0.058, beyond the range on the better side.
+It passes, right.  Its copy within 0.01 of 0, right, +0.003.  It gets back two fifths of the cost, wrong: 93%.
+`est151p` -0.01, between +0.005 and -0.025: inside the range at +0.004, on the worse side of 0.  `est151p` better
+than its copy in two eras of three, right.  It fails the rule, right.  Year over year a third of +0.096 back, wrong:
+all of it.  The 2026 top 20 keeps its names against `oncourt150`, wrong by one, Jerome for Queta.
+
+**Not run:** the season so far, where the removal cost most and where the estimate reads the fewest games; offered
+with the report.
+
+**Status, 2026-12-11 about 7:45 AM:** reported to the owner through the question tool.  Nothing published, nothing
+pushed, the defaults untouched.

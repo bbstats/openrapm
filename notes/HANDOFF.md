@@ -38,19 +38,26 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## RUNNING since 2026-12-10, about 11:30 PM: experiment 151, height and weight estimated from the counts, the owner's "Hold for the estimate (Recommended)" of about 10:34 PM; report and stop, nothing published
+## WAITING ON THE OWNER since 2026-12-11, about 7:45 AM: experiment 151, height and weight estimated from the counts; the estimate in Box Adj passes, in the box-score prior it does nothing; nothing published
 
-- **The record:** `notes/DECISIONS.md`, "Experiment 151", registered before any result.  Code 617e868, off by
-  default: the morning job and the shipped build read none of it.  Sheet row 162 of "OpenRAPM experiments".
-- **The run:** `scratch/2026-12-10_body_estimate/build151.sh`, four lanes of one process each, below normal
-  priority; log `outputs/est151/driver.log`, markers in `outputs/est151/done/`.  Arms `est151p` and `est151s`, the
-  box-score prior reading the estimate or its shuffled copy; `est151a` and `est151as`, Box Adj reading them.  The
-  panels are `outputs/est151/`, built under `config_est151_panel.yaml`; every step reads `config_est151.yaml`.
-- **If it stopped:** start the driver again (`nohup bash scratch/2026-12-10_body_estimate/build151.sh > /dev/null
-  2>&1 &`); done steps are skipped and a chain goes on with REUSE=1.  No step starts between 4:30 and 7:30 AM; by
-  day, one lane at a time as one low-priority process, or ask the owner.
-- **Then:** the readings registered in "Experiment 151", the report in four parts, and stop.  Publishing waits on
-  the owner, and one publish carries experiment 150's removal and whatever of 151 he adopts.
+- **The record:** `notes/DECISIONS.md`, "Experiment 151", ending "Experiment 151: results".  Code 617e868, off by
+  default: the morning job and the shipped build read none of it.  Row 151 of `experiments/runs.csv`, sheet row 162
+  of "OpenRAPM experiments"; the next experiment number is 152, the next sheet row 163.  The detailed tables are in
+  the Google Sheet "Height and weight estimate: results, 2026-12-11".
+- **The result:** `est151a`, Box Adj reading `height_in_from_stats` and `weight_lb_from_stats`, beats the removal
+  `oncourt150` within-season by -0.058, standard error 0.020, in every era (-0.058, -0.059, -0.057), its shuffled
+  copy +0.003: 93% of the removal's cost back, level with today's `wing149` (+0.004).  Year over year at matched
+  width -0.097, all of the removal's cost back.  `est151p`, the box-score prior reading them, +0.004: nothing.
+- **The eye check:** the 2026 top 20 swaps one name, Ty Jerome, 688 offensive possessions, from 13th to 21st: his
+  counts read him 8.4 inches below the season's mean height, listed 1.6 below.  The top-rated player changes in 5 of
+  30 seasons, 3 of them near ties the noise control flips too.
+- **Not run:** `est151a`'s season so far, where the removal cost most (+0.16 to +0.19) and where the estimate reads
+  the fewest games.  Offered with the report as the first step: about 1 hour as one low-priority process.
+- **On adoption:** step 3 of the approved plan with Box Adj's list
+  `context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred`, the box-score prior's
+  `hustle_no_three_pct_self_creation_no_body` and `panel_body_estimate: true`.  The side panel holds 1997-2026 only:
+  the season in progress needs its own line, fitted through 2025, wherever the morning job builds its rows, and the
+  season-so-far panel needs the four columns.  One publish carries experiment 150's removal and the estimate.
 
 ## DECIDED 2026-12-10, about 10:34 PM: experiment 150, height and weight out of the box-score prior and Box Adj; the owner held the removal for the estimate, experiment 151 above
 
