@@ -38,7 +38,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## WAITING ON THE OWNER since 2026-12-11, about 10:05 AM: experiment 151, height and weight estimated from the counts; the estimate in Box Adj passes on whole seasons and at 25% and 50% of a season, loses at 10%; nothing published
+## WAITING ON THE OWNER since 2026-12-11, about 9:55 AM: experiment 151, height and weight estimated from the counts; the estimate in Box Adj passes on whole seasons and at 25% and 50% of a season, loses at 10%; nothing published
 
 - **The season so far**, `notes/DECISIONS.md`, "Experiment 151: the season so far, results"; the results sheet's
   tab "Season so far".  Against the removal, 2018-2026: 10% +0.063, worse in 7 of 9 seasons; 25% -0.141, better in

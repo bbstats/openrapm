@@ -18879,7 +18879,7 @@ own fitted through 2025 and rows the side panel does not hold.
 50% in 2017-2026.  10%: -0.03, between +0.02 and -0.08, about a fifth of the cost.  25%: -0.05, between 0 and -0.10.
 50%: -0.07, between -0.02 and -0.12.  Better than the removal in at least 6 of 9 seasons at 25% and at 50%.
 
-### Experiment 151: the season so far, results (2026-12-11, run 9:05 to 9:51 AM as one process below normal priority; `outputs/est151/sofar.log`, `outputs/est151/sofar_readings.log`, `outputs/csv/wowy_est151a_cut*_seasons.csv`; the results sheet's tab "Season so far"; entry written about 10:00 AM)
+### Experiment 151: the season so far, results (2026-12-11, run 9:05 to 9:51 AM as one process below normal priority; `outputs/est151/sofar.log`, `outputs/est151/sofar_readings.log`, `outputs/csv/wowy_est151a_cut*_seasons.csv`; the results sheet's tab "Season so far"; entry written about 9:53 AM)
 
 **The fold sets.**  `est151a_cut25_held`, `est151a_cut10_held` and `est151a_cut50_held` equal experiment 150's
 `oncourt150_cut*_held` on every column the two share, 60 player files each, largest gap 0, with the four estimate
@@ -18906,5 +18906,5 @@ counts of a few games read a player's size loosely, and Box Adj weighs the estim
 between 0 and -0.10: wrong, -0.141, outside on the better side.  50% -0.07, between -0.02 and -0.12: right, -0.068.
 Better than the removal in at least 6 of 9 seasons at 25% and at 50%: right, 8 and 6.
 
-**Status, 2026-12-11 about 10:05 AM:** reported to the owner through the question tool.  Nothing published, nothing
+**Status, 2026-12-11 about 9:55 AM:** reported to the owner through the question tool.  Nothing published, nothing
 pushed, the defaults untouched.
