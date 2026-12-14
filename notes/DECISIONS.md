@@ -19085,3 +19085,67 @@ seasons, by era -0.022 at z -2.94, -0.001 and +0.003, so 1997-2006 is read besid
 1c9f335); every test passes, 1,211, and the lint check is clean.  The code push at 4:12 PM went without
 `scripts/publish_check.sh` on a clone, which the push of 2026-12-09 ran first; GitHub's own run of the same three jobs
 on main e22e643 passed, tests and the Pages build.
+
+## Check: arena scorekeepers and the five shot zones (the owner, 2026-12-13, on Ferrigan's "NBA Court Factors", nbacouchside.net, 2022-08-01: "investigate"; read-only, `scratch/2026-12-13_court_factors/`)
+
+**The claim.** The home scorekeeper logs each shot's spot, so arenas file shots into zones differently. The article
+named Golden State and Oklahoma City as logging too few rim attempts in 2021-22. It used one season, home over road
+shares, with no control for a team's own style.
+
+**Where location enters the rating.** Box Adj's ten team zone rates, on and off, both ends (experiment 139), from
+PlayByPlayV3's `shotDistance` (`stint_parser.py`, rim 3 ft or less, short mid 4-13, long mid 14+, long three 27+).
+The targets do not read location: offense is points with expected free throws, defense prices opponents' threes flat.
+The box-score prior's shipped inputs read no zone. `shotDistance` and the x/y coordinates agree to within a foot on
+every shot looked at, so both come from the same logged spot: coordinates are no way around it.
+
+**Step 1, the size** (`court_factors.py`, `read_effects.py`). Per regular season, a quasi-binomial fit of each
+team-game's zone share, with terms for the shooting team, the defending team, home, and the arena applied to both teams
+there. Arena effects are shrunk by empirical Bayes, the way the assist check was. The arena's true spread, as a
+percent of the zone's share:
+
+| zone | 1997-2006 | 2007-2016 | 2017-2023 | 2024-2026 | placebo, arenas shuffled |
+|---|---|---|---|---|---|
+| rim, of twos | 9.7 | 7.5 | 11.6 | 19.0 | 0.7-2.1 |
+| short mid, of twos | 17.2 | 12.2 | 14.8 | 19.6 | 1.2-2.0 |
+| long mid, of twos | 8.5 | 4.8 | 6.5 | 9.9 | 0.6-1.1 |
+| long three, of threes | 67.6 | 64.3 | 51.5 | 39.0 | 2.0-9.7 |
+| threes, of all shots: the referee's call, a control | 1.8 | 1.5 | 1.3 | 0.6 | 0.1-1.0 |
+
+The article holds up: in 2021-22 Golden State logs 36% fewer rim shots than a typical arena and Oklahoma City 30%,
+the two largest. The effect grew after 2023. In 2024-2026 Utah logs 42% fewer, Golden State 35% and Sacramento 31%,
+while New York logs 27% more, Cleveland 24% and Atlanta 21%. Long threes are the biggest: 26 against 27 feet is a
+scorer's guess. An arena's effect carries to its next season at 0.55-0.92 on the rim share and about 0.9 on long threes.
+
+**Step 2, scorer or team.** Splitting the arena term into the home team's shots and the visitors' shots, the two
+correlate at about 1.0 on rim, short mid and long three in every era, so a home team's own style is not it. Arenas that
+log fewer rim shots show higher rim make rates (correlation -0.65 to -0.74 every era), with no matching move in
+two-point percentage (-0.10 to +0.22). That is relabeling, not different shooting. The deeper, harder rim shots go
+into short mid.
+
+**Step 3, what it does to the rating** (`step3_inputs.py`, `make_stints.py`, `lines152.sh`, `read_lines.py`). Each
+arena-season's made and missed shots per zone are moved to a typical arena's shares, both teams, keeping its made and
+missed twos and threes. The factors are fitted on all of a season's games: zone shares are not outcomes, and a build
+would fit them on each fold's games. These go into side stint folders, and est151a's line is refitted on them under a
+side config, on est151a's folds and boosters. With the original stints, the side config gave est151a_line's 2022 sums
+exactly. The placebo hands each season's corrections to the wrong arenas.
+
+| line against est151a_line, within-season test | 1997-2006 | 2007-2016 | 2017-2026 | all 30 | seasons better |
+|---|---|---|---|---|---|
+| corrected zones, `court152_line` | +0.019 | +0.001 | +0.101 | +0.040, standard error 0.024, z +1.69 | 13 of 30 |
+| placebo, `court152p_line` | +0.086 | -0.025 | +0.069 | +0.043, standard error 0.032, z +1.35 | 16 of 30 |
+
+**Verdict: the bias is real, large and growing, and it does not reach the rating.** Correcting it reads no better than
+correcting the wrong arenas. Before scoring, the corrected inputs moved by 30-100% of their own spread, so this is not
+a no-op. Why: the line reads every zone input moved so each team's possession-weighted total is 0
+(`rating_line.team_free`), and an arena's bias falls on all of a team's players alike, both ends, in home games. What
+the centering leaves is proportional: a scorer who relabels 40% of rim shots moves a rim-heavy lineup's count more.
+The line's weights fit on within-team differences, where that is a rescaling, and the corrections add their own noise.
+2021 and 2022 lose most (+0.39 each).
+
+Not done: a full build, the 2026 top 20, year over year. No experiment number was taken; the tags `court152*` are the
+check's only. The side folders `data/stints_court` and `data/stints_court_placebo`, 136 MB each, and
+`outputs/second_prior/court152_line`, `court152p_line` and `court152_origcheck` can be deleted.
+
+**Where the bias could still matter, not read:** inputs that are not centered within teams. The Power forecast's last-10
+team zone makes over expected (check 159) is one. Corner threes are another: shipped nowhere since experiment 55's
+stepwise pool.
