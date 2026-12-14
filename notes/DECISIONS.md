@@ -19149,3 +19149,28 @@ check's only. The side folders `data/stints_court` and `data/stints_court_placeb
 **Where the bias could still matter, not read:** inputs that are not centered within teams. The Power forecast's last-10
 team zone makes over expected (check 159) is one. Corner threes are another: shipped nowhere since experiment 55's
 stepwise pool.
+
+**Follow-up, 2026-12-14: the Power forecast** (the owner: "Carefully remove the side folders and sure you can check the
+power stuff"; `power_check.py`). The side folders were deleted that day, after a check that none was a link. The
+per-arena factors were kept in `scratch/2026-12-13_court_factors/out/factors/`. The forecast's last-10 stats are
+team totals, centered only over the 30 teams, so this is the place an arena could reach directly. For each day of check
+166 where the stats count, each team's next 10 margins were forecast on est151a's Power folders (flat shares, all 14
+stats, each season held out), from four versions of the zone counts. Change in squared error per game against the raw
+counts, all 30 seasons; below 0 is better:
+
+| day | same season's factors | last season's factors | placebo | Power alone, for scale |
+|---|---|---|---|---|
+| 7% | +0.49, z +1.82, 11 of 30 | +0.51, z +2.18 | +0.07 | +1.73 |
+| 10% | +0.18, z +1.16 | +0.34, z +2.14 | +0.35 | +1.19 |
+| 17.5% | -0.08, z -0.75 | +0.05 | -0.17 | -0.12 |
+| 25% | +0.26, z +1.84 | +0.05 | +0.05 | +0.16 |
+
+The error is about 13.3 points a game, so +0.49 in squared error is 13.32 against 13.30. **Not adopted: the correction
+never beats its placebo, and on the 7% day it loses a quarter of what the stats add over Power alone.** Why it does not
+reach the forecast either: a team's own scorer logs both its offense and its opponents' shots in the same home games,
+and the forecast weights the two ends' zone stats with nearly opposite signs (rim makes over expected +0.094 on
+offense, -0.103 for opponents, check 159). So the arena cancels between the ends, the way it cancels within teams in
+Box Adj.
+
+**Where the arena bias stands:** measured, real, and shut out of both places the zones are read. A new zone input
+should still be checked against it if it reads one end alone, or reads a team without its opponents.
