@@ -7183,6 +7183,11 @@ arXiv 1602.08754) split them; arena effects shrunk by empirical Bayes.
   differed in generosity to both teams by about 7%, a habit that carried from season to season.  Both vanished when
   the league added a stats auditor in 2017-18, while the shooting edge stayed.  The home-team-only bias is smaller,
   true spread about 3%, and carries over weakly, 0.19-0.26.
+  Source for the auditor, added 2026-12-14: Zach Kram, "The NBA's Home-Court Assist Advantage Is No More", The Ringer,
+  2020-01-21, citing an unnamed NBA spokesperson. From 2017-18 a stats auditor at the replay center in Secaucus reviews
+  plays during breaks and can recommend box-score changes; the in-arena crews still decide. The article says it was not
+  installed for assists. Its home assist edge fell from 3-4% for most of the 2010s to 2% in 2017-18 to 2019-20. No league
+  document found.
 - Utah was stingy, not generous: generosity -3% to -8% in 1997-2004 after shrinkage, for example 2001 -7.7%, a 0.4%
   chance of being above zero; its home team's total boost ranked 14th-26th of 29 arenas.  van Bommel and Bornn found
   Utah the stingiest scorekeeper in 2015-16.
