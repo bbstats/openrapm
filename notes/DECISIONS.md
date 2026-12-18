@@ -19179,3 +19179,33 @@ Box Adj.
 
 **Where the arena bias stands:** measured, real, and shut out of both places the zones are read. A new zone input
 should still be checked against it if it reads one end alone, or reads a team without its opponents.
+
+## Check: usage RAPM, and the passer's share of an assisted make (the owner, 2026-12-18: "i want to make 'usage rapm' where the target is 'who used the possession'. just the offensive players", then "FOR NOW we are going to call usage just = x * AST, (1-x) * Assisted FGM, unassisted FGA (big ol welp on unassisted misses), FTA, TOV ... force x to be between 0 and 1 ... develop some test that is predictive if only indirectly, to get x?", then "i meant play ending fta"; the screen's reading registered 2026-12-18 before any result)
+
+**The model** (`src/openrapm/usage.py`). Each player gets one score. On a play, the chance each of the five on the
+floor used it is exp(score) over the five's total, fitted by log loss with a ridge of 2 toward 0, no box-score prior.
+Usage with four average teammates is exp(score) over exp(score) plus four times the average, weighted by plays on the
+floor, so an average player is 20%. One season cannot say whether a whole team is stacked: every team's scores can
+shift together without changing a prediction, and the ridge sets each roster's average at league average.
+
+**Check 168**, shots and 0.44 of a free throw, no turnovers, 2027 so far: everyone beside Wembanyama or Dončić reads
+2 to 3 points higher with average teammates, most stars 1 to 3 lower. **Check 169**, the summer movers test, 30
+summers: season N's scores predict a player's share in N+1 from his and his new teammates' season-N numbers. Movers,
+1,593: the model 3.14 points of error, raw shares rescaled within each new lineup 3.15, last year's share 3.52.
+Stayers, 5,152: the model 2.44, rescaled 2.53, z -5.6, 24 of 30 seasons. Movers' actual changes are 68% the size the
+model predicts, 90% with each team's plays-weighted average at league average. Sampling noise alone is 1.2 points.
+The movers test cannot pick x: what it predicts changes with x.
+
+**The parser's usage counters** (43c353c): per lineup slot, made field goals, assisted makes, assists by the passer
+named in the make's text, turnovers, and free-throw trips that are attempts (no and-one, no trip after a miss the feed
+also logged, no flagrant, clear-path or away-from-play trip). Columns the design never reads. On 40 games of 2027 and
+of 1998 they match the box scores, no assist unresolved, every old column unchanged. All seasons parsed again into
+`data/stints_usage`, offline.
+
+**The screen** (`scratch/2026-12-18_usage/screen_usage.py`, tag `usage_screen`): est151a's line, folds
+`est151a_base_early,est151a_base_within`, boosters `oncourt150_base`. Candidates, each rebuilt from a fold's fit games:
+usage with four average teammates at x = 0, 0.25, 0.5, 0.75, 1, and the raw share at each x, each beside the line, on
+both ends and on the offense end alone, each with a shuffled copy. **The reading:** the x is the one whose usage column
+lowers the within-season test's error most over all 30 seasons, if it beats its shuffled copy and is better in all
+three eras; a usage column worse than its raw share at the same x means the five-way fit adds nothing there. A screen
+ranks; a full build decides.
