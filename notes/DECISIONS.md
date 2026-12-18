@@ -19260,3 +19260,26 @@ began, so the first readings had both one-story versions at the same 2.3976; `fi
 
 What could measure it instead, on disk: Synergy play types per player, 2013-2027 (spot-up, cut, off-screen, handoff
 against isolation, ball handler, post-up), and tracking touches with seconds and dribbles per touch, 2014-2027.
+
+## Check 171: the passer's share of an assisted make from a straight line on box rates (the owner, 2026-12-18: "lets just do a real quick linear regression of turnovers * X1, points from unassisted FGmakes * X2, assists * X3, points from assisted FGmakes * X4, OREB * X5, whatever I missed that is very mutually exclusive of this * Xn and then assists frac = X3/(X3+X4/(avg points on one assisted fgmake)) roughly")
+
+`scripts/checks/171_assist_credit.py`. Target: a player's offense RAPM on the other half of the season's games (ridge
+3000, points per 100), so his own makes never reach it. Rates per 100 offensive possessions in his half: turnovers,
+points from unassisted makes, assists, points from assisted makes, offensive rebounds, missed shots, made and missed
+free throws; all centered within season; weighted least squares over 19,224 player-halves of 1997-2026, weight the
+smaller half's possessions, 500 or more in both; standard errors clustered by player.
+
+| rate, per 100 | coefficient | z |
+|---|---|---|
+| turnovers | -0.263 | -16.5 |
+| unassisted points | +0.094 | +14.8 |
+| assists | +0.122 | +16.0 |
+| assisted points | +0.110 | +19.5 |
+| offensive rebounds | +0.042 | +3.9 |
+| missed shots | -0.102 | -12.0 |
+| free throws made | +0.125 | +12.0 |
+| free throws missed | -0.076 | -2.3 |
+
+X4 is per point, so one assisted make is worth X4 x 2.30 points per assisted make = 0.253, and the passer's share is
+0.122 / (0.122 + 0.253) = **0.326**, jackknife standard error over seasons 0.010; by era 0.317, 0.324, 0.327. Dividing
+by the points per make, as the request wrote it, gives 0.72, a share per point rather than per make.
