@@ -19237,3 +19237,26 @@ falls the whole way, -0.017 to -0.044, x = 1 less x = 0 -0.0266, z -3.3, 8 of 10
 z -0.5; 2017-2026 rises, -0.037 to -0.028, x = 1 less x = 0 +0.0093, z +0.4. Over all 30, x = 1 less x = 0 is -0.0080,
 z -0.9, 19 of 30. Only the oldest era tells x values apart; the best x sits at an end of the range in every era
 (`scratch/2026-12-18_usage/grid_chart.py`, outputs/direct/usage_screen_grid/grid_both.png).
+
+## Check 170: who created an assisted make, the passer or the shooter (the owner, 2026-12-18: "we just need a better target. this is just picking which of AST/Astd field goal makes is more stable", then, of a model where either can create it, scored on predicting who ended each play and who passed in held-back games: "perfect, go")
+
+**The model** (`src/openrapm/usage_creator.py`). Each play of a lineup ends one of 25 ways: one of the five alone, or
+one of 20 passer-shooter pairs on an assisted make. One of the five creates the play, exp(create) over the five; the
+creator ends it alone, passes for an assisted make, or scores with a teammate credited; the pass goes by catch weights,
+the credit by credit weights. On an assisted make the passer's term over both is x. Versions: passer only, x = 1;
+shooter only, x = 0; both. The parser gained who assisted whom by lineup slot (a2eb33b); every season parsed again,
+every old column identical in all 61 files, more than 99.9% of assists with both players in the lineup, copied over
+`data/stints`.
+
+**Not identified.** Fitted on whole seasons with a ridge of 1: the version with both terms fits better than either
+story alone, 1999's log likelihood per play -2.2978 against -2.3023 passer and -2.3019 shooter, but where it lands
+depends on where it starts. 1999: x = 0.50 from an even start, 0.38 from one leaning to the shooter at -2.2980, and
+from one leaning to the passer it falls back to x = 1 at -2.3023. 2019: two fits 0.00002 a play apart give x = 0.52 and
+0.48, and their per-player x as passer, over the 101 players with 200 or more assists, correlate 0.32. The two stories
+predict nearly the same passes and shots in the lineups real rotations play, so the lineups cannot say which one
+happened, and the better fit of both terms is a richer pass model, not a measured x. The held-back test was not run:
+it would score the richer pass model, not x. A bug found on the way: torch's L-BFGS returns the loss where a step
+began, so the first readings had both one-story versions at the same 2.3976; `fit` now reads the loss after each round.
+
+What could measure it instead, on disk: Synergy play types per player, 2013-2027 (spot-up, cut, off-screen, handoff
+against isolation, ball handler, post-up), and tracking touches with seconds and dribbles per touch, 2014-2027.
