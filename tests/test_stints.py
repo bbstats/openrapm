@@ -154,14 +154,14 @@ def test_counters_survive_the_stint_collapse():
 def test_a_stint_row_keeps_its_columns_their_order_and_their_types():
     """The stints on disk are read by name and compared file against file, so the columns, their order and their types
     are pinned: the nine of the stint's first possession, every counter home then away, the ten lineup slots, then the
-    shooters' counters by slot."""
-    from openrapm.data.stint_parser import SLOT_COLUMNS, STINT_COUNTERS
+    shooters' counters by slot, then usage's counters by slot."""
+    from openrapm.data.stint_parser import SLOT_COLUMNS, STINT_COUNTERS, USAGE_COLUMNS
     from openrapm.design import AWAY_SLOTS, HOME_SLOTS
     gp, p = _poss()
     st = gp.stints(p)
     first = ["period", "poss_h", "poss_a", "pts_h", "pts_a", "margin_h", "frac_rem", "is_gt", "start_clock"]
     counters = [f"{counter}_{side}" for counter in STINT_COUNTERS for side in ("h", "a")]
-    assert list(st.columns) == [*first, *counters, *HOME_SLOTS, *AWAY_SLOTS, *SLOT_COLUMNS]
+    assert list(st.columns) == [*first, *counters, *HOME_SLOTS, *AWAY_SLOTS, *SLOT_COLUMNS, *USAGE_COLUMNS]
     assert (st[counters].dtypes == "float64").all()
     assert (st[[*HOME_SLOTS, *AWAY_SLOTS]].dtypes == "int64").all()
     assert st["is_gt"].dtype == bool and st["frac_rem"].dtype == "float64" and st["start_clock"].dtype == "float64"
@@ -223,6 +223,37 @@ def test_shooter_counters_by_slot():
     for sh in p["shooters"]:
         for cnt in sh.values():
             assert set(cnt) == set(SHOOTER_COUNTERS)
+
+
+def test_usage_counts_by_player():
+    """Usage's per-player counts: makes, an assisted make and its passer's assist, a player's turnover, a trip that is
+    an attempt, and none for an and-one's free throw or a technical; the stints put each on the player's slot."""
+    game = synthetic_game()
+    three = game["description"] == "Atwo 25' 3PT Jump Shot (3 PTS)"
+    game.loc[three, "description"] = "Atwo 25' 3PT Jump Shot (3 PTS) (Aone 1 AST)"
+    gp = GameParser(game, _box(), HOME, AWAY, "0020000001")
+    p = gp.possessions()
+    totals = {}
+    for usage in p["usage"]:
+        for player, counts in usage.items():
+            for name, value in counts.items():
+                if value:
+                    totals[(player, name)] = totals.get((player, name), 0) + value
+    assert totals == {(1, "fgm"): 1, (12, "fgm"): 1, (12, "afgm"): 1, (11, "ast"): 1, (2, "fgm"): 1,
+                      (12, "tov"): 1, (14, "trip"): 1, (6, "fgm"): 1}
+    assert gp.diag["unresolved_assists"] == 0
+    st = gp.stints(p)
+    # the away starters, 11 to 15 sorted: Aone is slot 1, Atwo slot 2
+    assert st.loc[0, "ast_s1_a"] == 1 and st.loc[0, "afgm_s2_a"] == 1 and st.loc[0, "fgm_s2_a"] == 1
+    # after Asix for Aone, 12 to 16: Atwo is slot 1, Afour slot 3
+    assert st.loc[1, "tov_s1_a"] == 1 and st.loc[1, "trip_s3_a"] == 1
+
+
+def test_an_assist_by_a_name_that_fits_no_one_is_counted_unresolved():
+    gp, p = _parse([_ev(1, 700, HOME, 1, "Made Shot", "Jump Shot", "Hone 15' Jump Shot (2 PTS) (Nobody 1 AST)", 2,
+                        2, 0)])
+    assert gp.diag["unresolved_assists"] == 1
+    assert p.loc[0, "usage"] == {1: {"fgm": 1, "afgm": 1, "ast": 0, "tov": 0, "trip": 0}}
 
 
 # ------------------------------------------------------------------ one handler at a time

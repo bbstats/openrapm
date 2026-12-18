@@ -83,6 +83,13 @@ What a possession carries
     design.SHOOTER_COUNTERS  per-shooter counts for the possession: attempts and the league's make
                              probability summed over them.  The stint collapse files them under the
                              shooter's place in the sorted lineup (design.SLOT_COUNTERS).
+    USAGE_COUNTERS           per-player counts for usage (openrapm/usage.py), filed by lineup slot the same way
+                             in columns USAGE_COLUMNS, which the design never reads: his made field goals, the
+                             assisted ones, his assists, his turnovers, and his free-throw trips that are attempts
+                             (`attempt` above: no and-one, no trip after a miss the feed also logged, no flagrant,
+                             clear-path or away-from-play trip).  The passer is named only in the made shot's text,
+                             "(Cunningham 1 AST)", and is found by name among his team's players on the court
+                             (diagnostic `unresolved_assists` when no one, or more than one, fits).
 The parser also keeps one table for the whole game, `shots` (columns SHOT_TABLE): per shooter his two-
 and three-point attempts, makes and summed league make probability, every attempt counted.  It becomes
 the per-game shots file that data/shots.load_shots reads.
@@ -99,7 +106,7 @@ from types import MappingProxyType
 import numpy as np
 import pandas as pd
 
-from ..design import AWAY_SLOTS, HOME_SLOTS, POSS_COUNTERS, SHOOTER_COUNTERS, SLOT_COUNTERS
+from ..design import AWAY_SLOTS, HOME_SLOTS, POSS_COUNTERS, SHOOTER_COUNTERS, SLOT_COUNTERS, SLOTS
 from .shot_curves import FALLBACK
 
 CLOCK_RE = re.compile(r"PT(\d+)M(\d+(?:\.\d+)?)S")
@@ -126,6 +133,11 @@ STINT_COUNTERS = (*POSS_COUNTERS, *ZONE_COUNTERS)   # every possession counter a
 LATE_THREE_SECONDS = 2.0
 SHOT_TABLE = ("fg2a", "fg2m", "xl2", "fg3a", "fg3m", "xl3")     # the per-game shooter table
 SLOT_COLUMNS = tuple(f"{counter}_{side}" for counter in SLOT_COUNTERS for side in ("h", "a"))
+# per-player counts for usage, by lineup slot like the shooter counters (the module docstring)
+USAGE_COUNTERS = ("fgm", "afgm", "ast", "tov", "trip")
+USAGE_COLUMNS = tuple(f"{counter}_s{slot}_{side}" for counter in USAGE_COUNTERS for slot in SLOTS
+                      for side in ("h", "a"))
+AST_RE = re.compile(r"\(([^()]+?)\s+\d+\s+AST\)")
 
 # Expected free throws replace the ones that actually went in, which is the first and cleanest piece of
 # the luck adjustment: whether a free throw drops is close to pure noise, and it is a fifth of all scoring.
@@ -243,6 +255,7 @@ class Possession:
     and1: bool = False             # a made field goal is waiting for its and-one free throw
     counters: dict = field(default_factory=lambda: dict.fromkeys(STINT_COUNTERS, 0))
     shooters: dict = field(default_factory=dict)   # player id -> SHOOTER_COUNTERS
+    usage: dict = field(default_factory=dict)      # player id -> USAGE_COUNTERS
     # the rebound chain (reb_chance, reb_cont, cont_dead, att_retained: design.POSS_COUNTERS)
     pending_chance: int = 0        # a miss is waiting to be resolved into a rebound
     and1_used: bool = False        # the possession's and-one free throw has been seen
@@ -283,7 +296,8 @@ class GameParser:
         self.fetch_period_box = period_box_fetcher
         self.gt_rule = gt_rule or {}
         self.diag = dict(unresolved_subs=0, sub_out_not_on_floor=0, forced_switches=0, jump_switches=0,
-                         periods_from_box=0, periods_starters_failed=0, invalid_possessions=0, n_periods=0)
+                         periods_from_box=0, periods_starters_failed=0, invalid_possessions=0, n_periods=0,
+                         unresolved_assists=0)
         self._read_box(box)
         self.ev = clean_events(pbp)
         self._ft = self._game_free_throws(ft_rates)
@@ -578,7 +592,8 @@ class GameParser:
                     start_clock=possession.start_clock, end_clock=end_clock,
                     score_home=possession.start_score[self.home], score_away=possession.start_score[self.away],
                     home_lineup=lineups.on[self.home], away_lineup=lineups.on[self.away],
-                    valid=lineups.valid, reason=reason, shooters=dict(possession.shooters), **counters)
+                    valid=lineups.valid, reason=reason, shooters=dict(possession.shooters),
+                    usage=dict(possession.usage), **counters)
 
     def _lineups_known(self, state: PeriodState) -> bool:
         """Both teams have five known players on the court."""
@@ -739,7 +754,46 @@ class GameParser:
         if not made:
             possession.pending_chance = 1
             return
+        self._usage_of_make(state, team, int(row.personId), str(row.description))
         self._score_made_shot(state, index, row, team, first)
+
+    @staticmethod
+    def _count_usage(possession: Possession, player: int, counter: str) -> None:
+        possession.usage.setdefault(int(player), dict.fromkeys(USAGE_COUNTERS, 0))[counter] += 1
+
+    def _usage_of_make(self, state: PeriodState, team: int, shooter: int, description: str) -> None:
+        """A made field goal for usage: the shooter's make and, when the text names a passer, the shooter's
+        assisted make and the passer's assist."""
+        possession = state.possession
+        self._count_usage(possession, shooter, "fgm")
+        match = AST_RE.search(description)
+        if not match:
+            return
+        self._count_usage(possession, shooter, "afgm")
+        passer = self._passer(state, team, match.group(1), shooter)
+        if passer is None:
+            self.diag["unresolved_assists"] += 1
+            return
+        self._count_usage(possession, passer, "ast")
+
+    def _passer(self, state: PeriodState, team: int, name: str, shooter: int):
+        """The player named as the passer, "(<name> 2 AST)": looked for among the team's players on the court, then
+        on its whole roster (one the parser has off the court goes to slot x); None unless exactly one fits."""
+        key = _name_key(name)
+        roster = {player for player, of in self.roster.items() if of == team}
+        for pool in (state.on[team] - {shooter}, roster - {shooter}):
+            found = [player for player in self._name_candidates(team, key) if player in pool]
+            if len(found) > 1 and "." in name:
+                found = [player for player in found if self.name_i.get(player, "") == key]
+            if not found:
+                families = {family: [player for player in players if player in pool]
+                            for family, players in self.names.get(team, {}).items()}
+                families = {family: players for family, players in families.items() if players}
+                best = difflib.get_close_matches(key, list(families), n=1, cutoff=0.75)
+                found = families[best[0]] if best else []
+            if len(found) == 1:
+                return found[0]
+        return None
 
     def _count_shooter_attempt(self, possession: Possession, player: int, three: bool, made: bool,
                                league_p: float, first: bool, late: bool = False) -> None:
@@ -794,6 +848,9 @@ class GameParser:
             return
         self._ensure_offense(state, team, row)
         state.possession.counters["tov"] += 1
+        player = int(row.personId)
+        if self._player_team(player) == team:        # a team turnover (shot clock, eight seconds) has no player
+            self._count_usage(state.possession, player, "tov")
         self._close(state, "turnover", row.clock_s, self._other(team))
 
     def _on_rebound(self, state: PeriodState, index: int, row) -> None:
@@ -866,7 +923,8 @@ class GameParser:
             # a flagrant or clear-path trip keeps the ball, so the possession goes on and is credited where it ends
             possession.trip_lineups = None if flagrant_or_clear_path else self._trip_lineups(state, possession,
                                                                                             row.clock_s)
-            self._start_trip(state, possession, flagrant_or_clear_path or "Away From Play" in sub_type)
+            if self._start_trip(state, possession, flagrant_or_clear_path or "Away From Play" in sub_type):
+                self._count_usage(possession, int(row.personId), "trip")
         self._count_free_throw(possession, row, made, nth == trip_size)
         if made:
             state.tally.score[team] += 1
@@ -911,8 +969,8 @@ class GameParser:
         foul = state.foul_lineups
         return foul if foul is not None and foul.clock == clock else None
 
-    def _start_trip(self, state: PeriodState, possession: Possession, ball_returned: bool) -> None:
-        """The first free throw of a trip: is the trip a new attempt event?  Three kinds are not:
+    def _start_trip(self, state: PeriodState, possession: Possession, ball_returned: bool) -> bool:
+        """The first free throw of a trip: is the trip a new attempt event (the return value)?  Three kinds are not:
             and-one      the field goal it follows already counted
             fouled_fga   a shooting foul on a miss that the feed ALSO recorded as a missed field goal.  Usually
                          a shooting foul on a miss records no field-goal attempt at all, which is why trips count
@@ -925,6 +983,7 @@ class GameParser:
         """
         counters = possession.counters
         double = state.last_foul_shooting and possession.pending_chance == 1
+        attempt = False
         if possession.and1 and not possession.and1_used:
             possession.and1_used = True
             counters["and1"] += 1
@@ -934,8 +993,10 @@ class GameParser:
         elif not ball_returned:
             counters["trip_shoot" if state.last_foul_shooting else "trip_ns"] += 1
             self._note_attempt(possession, "ft")
+            attempt = True
         if ball_returned:
             possession.retain_pending = 1
+        return attempt
 
     def _count_free_throw(self, possession: Possession, row, made: bool, last_of_trip: bool) -> None:
         """The free throw in the possession's counters and the shooter's; `fta1` and `ftlast1` when it belongs to
@@ -990,8 +1051,10 @@ class GameParser:
         sums, counts = side_sums(valid, ids, self.home)
         first = valid.groupby(ids, sort=True).head(1)
         out = stint_frame(first, sums, counts, self.gt_rule)
-        block = shooter_slot_block(valid, ids, sums.index, self.home)
-        return pd.concat([out, pd.DataFrame(block, columns=list(SLOT_COLUMNS), index=out.index)], axis=1)
+        block = slot_block(valid, ids, sums.index, self.home)
+        usage = slot_block(valid, ids, sums.index, self.home, "usage", USAGE_COLUMNS)
+        return pd.concat([out, pd.DataFrame(block, columns=list(SLOT_COLUMNS), index=out.index),
+                          pd.DataFrame(usage, columns=list(USAGE_COLUMNS), index=out.index)], axis=1)
 
 
 def side_sums(valid: pd.DataFrame, ids, home: int):
@@ -1048,14 +1111,15 @@ def garbage_time(period, clock, margin_h, gt_rule: dict):
     return (period == 4) & ((margin >= gt_rule.get("q4_margin_any", 20)) | late)
 
 
-def shooter_slot_block(valid: pd.DataFrame, ids, stint_index, home: int) -> np.ndarray:
-    """The per-shooter counters summed per stint, by the shooter's slot in the stint's sorted offensive lineup
-    (columns SLOT_COLUMNS).  Every possession of a stint shares the lineup, so a player's slot is fixed within
-    it; a shooter no longer on the court when the possession closed goes to slot `x`."""
+def slot_block(valid: pd.DataFrame, ids, stint_index, home: int, per_player: str = "shooters",
+               columns=SLOT_COLUMNS) -> np.ndarray:
+    """A per-player column of the possessions (`shooters`, or `usage`) summed per stint, by the player's slot in the
+    stint's sorted offensive lineup (`columns`).  Every possession of a stint shares the lineup, so a player's slot
+    is fixed within it; a player no longer on the court when the possession closed goes to slot `x`."""
     row_of = {stint: position for position, stint in enumerate(stint_index)}
-    column_of = {column: position for position, column in enumerate(SLOT_COLUMNS)}
-    block = np.zeros((len(stint_index), len(SLOT_COLUMNS)))
-    rows = zip(ids, valid["offense"].to_numpy(), valid["home_lineup"], valid["away_lineup"], valid["shooters"])
+    column_of = {column: position for position, column in enumerate(columns)}
+    block = np.zeros((len(stint_index), len(columns)))
+    rows = zip(ids, valid["offense"].to_numpy(), valid["home_lineup"], valid["away_lineup"], valid[per_player])
     for stint, offense, home_lineup, away_lineup, shooters in rows:
         side, lineup = ("h", home_lineup) if offense == home else ("a", away_lineup)
         slot_of = {player: str(position + 1) for position, player in enumerate(lineup)}
