@@ -18,6 +18,20 @@ def test_fit_recovers_scores_on_one_team():
     assert np.allclose(got - got.mean(), want - want.mean(), atol=0.05)
 
 
+def test_credit_counts_split_an_assisted_make():
+    """Home slot 1 assists slot 2's make; slot 2 also misses once; slot 3 turns it over; slot 4 goes to the line."""
+    row = {f"{side}{k}": (k if side == "h" else 10 + k) for side in "ha" for k in range(1, 6)}
+    for side in "ha":
+        for k in range(1, 6):
+            for name in ("fg2a", "fg3a", "fgm", "afgm", "ast", "tov", "trip"):
+                row[f"{name}_s{k}_{side}"] = 0.0
+    row.update({"ast_s1_h": 1.0, "fg2a_s2_h": 2.0, "fgm_s2_h": 1.0, "afgm_s2_h": 1.0, "tov_s3_h": 1.0,
+                "trip_s4_h": 1.0})
+    lineup, used = usage.credit_counts(pd.DataFrame([row]), x=0.3)
+    assert lineup.tolist() == [[1, 2, 3, 4, 5]]             # the away side used no play, so its row is dropped
+    assert np.allclose(used, [[0.3, 0.7 + 1.0, 1.0, 1.0, 0.0]])
+
+
 def test_average_player_is_twenty_percent():
     shares = usage.usage_with_average(np.array([0.0, 0.0, 0.0]), np.array([100, 200, 300]))
     assert np.allclose(shares, 0.2)

@@ -1,10 +1,14 @@
 """Usage RAPM: which of the five on offense used each play.
 
 Each player gets one score.  On a play, the chance each of the five on the floor used it is exp(score) over the
-five exp(score)s' total, so a fit only ever compares the five on the floor.  A play is a field-goal attempt or
-0.44 of a free throw, the usage% convention.  Turnovers are not in: the stint files keep them per team, not per
-player.  Counts per lineup are all the fit needs, and the stint files hold each lineup slot's attempts
-(design.SLOT_COUNTERS, slot k = the k-th player of the lineup sorted by id).
+five exp(score)s' total, so a fit only ever compares the five on the floor.  Counts per lineup are all the fit needs,
+and the stint files hold each lineup slot's counts (slot k = the k-th player of the lineup sorted by id).  Two ways of
+counting a player's plays:
+    lineup_counts   a field-goal attempt or 0.44 of a free throw, the usage% convention, from the shooter counters
+                    (design.SLOT_COUNTERS); no turnovers.  Checks 168 and 169
+    credit_counts   x assists + (1 - x) assisted makes + unassisted attempts + play-ending free-throw trips +
+                    turnovers, from the usage counters (stint_parser.USAGE_COUNTERS): an assisted make split between
+                    passer and shooter, x the passer's share
 
 Within one season a whole team's scores can shift together without changing a single prediction, because the
 five on the floor are always teammates.  Two ways of settling it:
@@ -38,6 +42,35 @@ def lineup_counts(season: int, phase: str = "RS", stints_dir: str = "data/stints
         counts.append(np.stack([stints[f"fg2a_s{k}_{side}"] + stints[f"fg3a_s{k}_{side}"]
                                 + FT_WEIGHT * stints[f"fta_s{k}_{side}"] for k in SLOTS], axis=1))
     lineup, used = np.vstack(lineups), np.vstack(counts).astype(float)
+    keep = used.sum(1) > 0
+    return lineup[keep], used[keep]
+
+
+def credit_counts(stints: pd.DataFrame, x: float):
+    """Usage with an assisted make split between passer and shooter (the owner, 2026-12-18): each player's plays are
+        x * assists + (1 - x) * assisted makes + unassisted field-goal attempts + free-throw trips + turnovers
+    where unassisted attempts are every attempt less the assisted makes, so every miss is the shooter's (the feed never
+    says whether a miss came off a pass), and a trip is one that ends a play (stint_parser.USAGE_COUNTERS).  Each
+    stint's offense, both sides stacked: the five player ids and each one's plays.  Needs stints parsed with the usage
+    counters.
+
+    Example: a point guard's assist on a teammate's corner three at x = 0.3 is 0.3 of a play for him and 0.7 for
+    the shooter; a missed corner three is 1 play for the shooter."""
+    if not 0.0 <= x <= 1.0:
+        raise ValueError(f"x is the passer's share of an assisted make, between 0 and 1, not {x}")
+    if "ast_s1_h" not in stints.columns:
+        raise ValueError("these stints have no usage counters: parse them again (stint_parser.USAGE_COUNTERS)")
+    lineups, counts = [], []
+    for side in "ha":
+        lineups.append(stints[[f"{side}{k}" for k in SLOTS]].to_numpy(np.int64))
+        per_slot = []
+        for k in SLOTS:
+            col = lambda name: stints[f"{name}_s{k}_{side}"].to_numpy(float)
+            attempts = col("fg2a") + col("fg3a")
+            per_slot.append(x * col("ast") + (1.0 - x) * col("afgm") + (attempts - col("afgm")) + col("trip")
+                            + col("tov"))
+        counts.append(np.stack(per_slot, axis=1))
+    lineup, used = np.vstack(lineups), np.vstack(counts)
     keep = used.sum(1) > 0
     return lineup[keep], used[keep]
 
