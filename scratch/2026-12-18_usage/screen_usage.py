@@ -24,7 +24,7 @@ line's own sums: `build` checks it every season and `read` refuses a season whos
 
 `read` solves each line for every rated season on the seasons more than one from it, each counted
 second_prior.season_weight(other, rated, 8), at the line's penalty, and scores it on the rated season's own sums.  For
-each candidate on both ends and on the offense end alone, and its shuffled copy: the change in the test's error against
+each candidate on both ends, on the offense end alone and on the defense end alone, and its shuffled copy: the change in the test's error against
 the line by era and over all 30, its standard error over seasons and the seasons better.  Below 0 is better.
 
     .venv/Scripts/python -I scratch/2026-12-18_usage/screen_usage.py prepare
@@ -335,8 +335,8 @@ def read(args) -> int:
     print(f"the line {meta['line']} against its own errors: largest gap {gap:.1e} of their mean; 30 seasons built")
     rows, by_season = [], []
     for name in meta["candidates"]:
-        for ends in ("both", "offense"):
-            kinds = "OD" if ends == "both" else "O"
+        for ends in ("both", "offense", "defense"):
+            kinds = {"both": "OD", "offense": "O", "defense": "D"}[ends]
             real = screen.errors([*base, *(f"{e}:{name}" for e in kinds)]) - base_error
             null = screen.errors([*base, *(f"{e}:shuffled_{name}" for e in kinds)]) - base_error
             for era, first, last in ERAS:
@@ -350,7 +350,7 @@ def read(args) -> int:
     table = pd.DataFrame(rows)
     table.to_csv(out / "screen.csv", index=False)
     pd.DataFrame(by_season).to_csv(out / "screen_seasons.csv", index=False)
-    for ends in ("both", "offense"):
+    for ends in ("both", "offense", "defense"):
         part = table[table.ends == ends]
         wide = part.pivot(index="candidate", columns="era", values="change")[[era for era, _, _ in ERAS]]
         every = part[part.era == "all 30"].set_index("candidate")

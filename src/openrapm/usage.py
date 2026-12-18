@@ -105,7 +105,8 @@ def usage_with_average(score, on_floor):
     """Share of plays with four average teammates; average is weighted by plays on the floor, so it is 20%."""
     weight = np.exp(np.asarray(score, dtype=float))
     average = (np.asarray(on_floor) * weight).sum() / np.asarray(on_floor).sum()
-    return weight / (weight + 4 * average)
+    shares = weight / (weight + 4 * average)
+    return pd.Series(shares, index=score.index) if isinstance(score, pd.Series) else shares
 
 
 def player_teams(season: int, box_dir: str = "data/raw/box", cache_dir: str = "data/cache") -> pd.DataFrame:

@@ -19209,3 +19209,23 @@ both ends and on the offense end alone, each with a shuffled copy. **The reading
 lowers the within-season test's error most over all 30 seasons, if it beats its shuffled copy and is better in all
 three eras; a usage column worse than its raw share at the same x means the five-way fit adds nothing there. A screen
 ranks; a full build decides.
+
+**The screen's result** (2026-12-18, 30 seasons, every season's line columns within 5e-16 of est151a_line's own sums;
+the re-parsed stints copied over `data/stints` once every old column matched in all 61 files, the side folder
+deleted). Change in the within-season test's error beside the line, below 0 better:
+
+| candidate | both ends, all 30 | z | seasons better | 1997-2006 | 2007-2016 | 2017-2026 | offense end alone | defense end alone | shuffled copy, both ends |
+|---|---|---|---|---|---|---|---|---|---|
+| usage x = 0 | -0.0199 | -2.3 | 19 | -0.0173 | -0.0053 | -0.0372 | -0.0039 | -0.0161 | +0.0041 |
+| usage x = 0.25 | -0.0233 | -2.8 | 19 | -0.0268 | -0.0068 | -0.0363 | -0.0045 | -0.0189 | +0.0031 |
+| usage x = 0.5 | -0.0259 | -3.2 | 22 | -0.0350 | -0.0087 | -0.0339 | -0.0049 | -0.0211 | +0.0055 |
+| usage x = 0.75 | -0.0274 | -3.5 | 22 | -0.0408 | -0.0105 | -0.0309 | -0.0052 | -0.0223 | +0.0025 |
+| usage x = 1 | -0.0280 | -3.5 | 21 | -0.0439 | -0.0121 | -0.0279 | -0.0052 | -0.0229 | +0.0019 |
+| raw share x = 1 | -0.0124 | -1.3 | 20 | -0.0408 | -0.0199 | +0.0235 | -0.0036 | -0.0089 | +0.0004 |
+
+By the registered rule x = 1 wins, better in all three eras and well clear of its shuffled copy, but x = 0.5 to 1 are
+one reading: x = 1 less x = 0.5 is -0.0021, paired z -0.5. Only x below 0.5 is measurably worse, and only in
+1997-2006: x = 0 less x = 0.5 is +0.0177 there, z +3.2, against -0.0033, z -0.3, in 2017-2026. The five-way fit
+earns its keep: usage less the raw share at the same x is -0.0155, z -2.0, at x = 1, and the raw share loses
+2017-2026. Most of the gain is on the defense end, -0.023 of the -0.028. A screen ranks: the size is a full build's to
+give, and screens have run large before (experiment 146: -1.15 screened, -0.45 built).
