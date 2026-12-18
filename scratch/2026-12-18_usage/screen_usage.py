@@ -12,7 +12,8 @@ Words used below
 The candidates, one number per player, each rebuilt from the fold's fit games alone, from the stints parsed with the
 usage counters (`--stints`, data/stints since 2026-12-18):
     usage_x<xxx>    usage with four average teammates (openrapm/usage.py), the five-way fit of who used each play on
-                    the fit games' stints, plays counted by usage.credit_counts at x = 0, 0.25, 0.5, 0.75, 1
+                    the fit games' stints, plays counted by usage.credit_counts at each x of `--xs`, by default
+                    0, 0.25, 0.5, 0.75, 1; tag usage_screen_grid has 0 to 1 by 0.05
     raw_x<xxx>      his raw share at the same x: his plays over his team's plays while he is on the floor
 A player the fit games never saw on offense stands at the end's mean, as screen150.py fills them.  The line moves every
 input so each team's possession-weighted total is 0 (rating_line.team_free), so a team's level, which one season of
@@ -75,9 +76,8 @@ import wd  # noqa: E402  (low_priority)
 sys.stdout.reconfigure(encoding="utf-8")
 DEFAULTS = dict(models="oncourt150_base", folds="est151a_base_early,est151a_base_within", line="est151a_line",
                 inputs="context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred",
-                stints="data/stints")
+                stints="data/stints", xs="0,0.25,0.5,0.75,1")
 TAG = "usage_screen"
-XS = (0.0, 0.25, 0.5, 0.75, 1.0)
 ERAS = (("1997-2006", 1997, 2006), ("2007-2016", 2007, 2016), ("2017-2026", 2017, 2026), ("all 30", 1997, 2026))
 EXCLUDE_NEAR = 1
 PENALTY = TEST.prior.second_prior_penalty
@@ -90,7 +90,16 @@ def x_label(x: float) -> str:
     return f"x{int(round(x * 100)):03d}"
 
 
-CANDIDATES = [*(f"usage_{x_label(x)}" for x in XS), *(f"raw_{x_label(x)}" for x in XS)]
+def x_values(xs) -> list:
+    """The grid of x: "0,0.25,0.5" or a list; each between 0 and 1."""
+    values = [float(x) for x in (xs.split(",") if isinstance(xs, str) else xs)]
+    if any(not 0.0 <= x <= 1.0 for x in values) or len(set(map(x_label, values))) != len(values):
+        raise SystemExit(f"x is the passer's share, each between 0 and 1 and none repeated: {xs}")
+    return values
+
+
+def candidates_of(xs: list) -> list:
+    return [*(f"usage_{x_label(x)}" for x in xs), *(f"raw_{x_label(x)}" for x in xs)]
 
 
 def out_dir(cfg: dict, tag: str) -> Path:
@@ -145,28 +154,30 @@ def prepare(args) -> int:
     if missing:
         raise SystemExit(f"{settings['stints']} lacks the seasons {missing}")
     within = line_within_layer(cfg, out, settings["folds"])
-    per_side = [*today, *CANDIDATES, *(f"shuffled_{c}" for c in CANDIDATES)]
+    xs = x_values(settings["xs"])
+    candidates = candidates_of(xs)
+    per_side = [*today, *candidates, *(f"shuffled_{c}" for c in candidates)]
     names = ["O:fitted", "D:fitted", *(f"O:{c}" for c in per_side), *(f"D:{c}" for c in per_side)]
-    meta = dict(**settings, tag=args.tag, seasons=rated, names=names, today=today, candidates=CANDIDATES,
-                xs=list(XS), ridge=usage.RIDGE, scale=record["type_scale"])
+    meta = dict(**settings, tag=args.tag, seasons=rated, names=names, today=today, candidates=candidates,
+                x_values=xs, ridge=usage.RIDGE, scale=record["type_scale"])
     if previous is not None and any(out.glob("season_*.npz")) and json.loads(json.dumps(meta)) != previous:
         raise SystemExit(f"{out} holds seasons built on other columns: take them away first, or use another --tag")
     (out / "names.json").write_text(json.dumps(meta, indent=0), encoding="utf-8")
     print(f"the line {settings['line']}: {len(today)} inputs an end; folds {settings['folds']}, boosters "
-          f"{settings['models']}; {len(CANDIDATES)} candidates an end, {len(names)} columns; within layer "
+          f"{settings['models']}; {len(candidates)} candidates an end, {len(names)} columns; within layer "
           f"{len(within)} seasons; wrote {out}")
     return 0
 
 
-def usage_values(fit_stints: pd.DataFrame) -> pd.DataFrame:
+def usage_values(fit_stints: pd.DataFrame, xs: list, candidates: list) -> pd.DataFrame:
     """player_id -> every candidate, from the fit games' stints alone."""
     columns = {}
-    for x in XS:
+    for x in xs:
         lineup, used = usage.credit_counts(fit_stints, x)
         table = usage.fit(lineup, used).set_index("player_id")
         columns[f"usage_{x_label(x)}"] = usage.usage_with_average(table["score"], table["plays_on_floor"])
         columns[f"raw_{x_label(x)}"] = table["raw_share"]
-    return pd.DataFrame(columns)[CANDIDATES]
+    return pd.DataFrame(columns)[candidates]
 
 
 def with_candidates(inputs: dict, meta: dict, values: pd.DataFrame, rng) -> dict:
@@ -236,7 +247,7 @@ def build(args) -> int:
                     raise SystemExit(f"{fold.stem}: step 3 refitted here misses the fold's ratings by {ridge_gap:.1e}")
             tick = time.time()
             mine = usage_stints[usage_stints.game_id.astype(str).isin(set(map(str, fit_ids)))]
-            values = usage_values(mine)
+            values = usage_values(mine, meta["x_values"], meta["candidates"])
             usage_seconds += time.time() - tick
             inputs = with_candidates(inputs, meta, values, rng)
             sums = input_rating_sums(fold, directory, inputs, fit_stints, fit, shared)
