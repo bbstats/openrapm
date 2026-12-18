@@ -154,14 +154,15 @@ def test_counters_survive_the_stint_collapse():
 def test_a_stint_row_keeps_its_columns_their_order_and_their_types():
     """The stints on disk are read by name and compared file against file, so the columns, their order and their types
     are pinned: the nine of the stint's first possession, every counter home then away, the ten lineup slots, then the
-    shooters' counters by slot, then usage's counters by slot."""
-    from openrapm.data.stint_parser import SLOT_COLUMNS, STINT_COUNTERS, USAGE_COLUMNS
+    shooters' counters by slot, then usage's counters by slot, then who assisted whom by slot."""
+    from openrapm.data.stint_parser import PAIR_COLUMNS, SLOT_COLUMNS, STINT_COUNTERS, USAGE_COLUMNS
     from openrapm.design import AWAY_SLOTS, HOME_SLOTS
     gp, p = _poss()
     st = gp.stints(p)
     first = ["period", "poss_h", "poss_a", "pts_h", "pts_a", "margin_h", "frac_rem", "is_gt", "start_clock"]
     counters = [f"{counter}_{side}" for counter in STINT_COUNTERS for side in ("h", "a")]
-    assert list(st.columns) == [*first, *counters, *HOME_SLOTS, *AWAY_SLOTS, *SLOT_COLUMNS, *USAGE_COLUMNS]
+    assert list(st.columns) == [*first, *counters, *HOME_SLOTS, *AWAY_SLOTS, *SLOT_COLUMNS, *USAGE_COLUMNS,
+                                *PAIR_COLUMNS]
     assert (st[counters].dtypes == "float64").all()
     assert (st[[*HOME_SLOTS, *AWAY_SLOTS]].dtypes == "int64").all()
     assert st["is_gt"].dtype == bool and st["frac_rem"].dtype == "float64" and st["start_clock"].dtype == "float64"
@@ -247,6 +248,10 @@ def test_usage_counts_by_player():
     assert st.loc[0, "ast_s1_a"] == 1 and st.loc[0, "afgm_s2_a"] == 1 and st.loc[0, "fgm_s2_a"] == 1
     # after Asix for Aone, 12 to 16: Atwo is slot 1, Afour slot 3
     assert st.loc[1, "tov_s1_a"] == 1 and st.loc[1, "trip_s3_a"] == 1
+    # who assisted whom: Aone, slot 1, to Atwo, slot 2, and nothing else anywhere
+    from openrapm.data.stint_parser import PAIR_COLUMNS
+    assert p["pairs"].tolist()[1] == {(11, 12): 1}
+    assert st.loc[0, "astpair_s1s2_a"] == 1 and st[list(PAIR_COLUMNS)].to_numpy().sum() == 1
 
 
 def test_an_assist_by_a_name_that_fits_no_one_is_counted_unresolved():

@@ -90,6 +90,9 @@ What a possession carries
                              clear-path or away-from-play trip).  The passer is named only in the made shot's text,
                              "(Cunningham 1 AST)", and is found by name among his team's players on the court
                              (diagnostic `unresolved_assists` when no one, or more than one, fits).
+    PAIR_COLUMNS             who assisted whom: per stint and side, the assisted makes by passer slot and shooter
+                             slot, `astpair_s<passer>s<shooter>`, and `astpair_sx` when either was not in the
+                             lineup the possession is credited to.  Also never read by the design.
 The parser also keeps one table for the whole game, `shots` (columns SHOT_TABLE): per shooter his two-
 and three-point attempts, makes and summed league make probability, every attempt counted.  It becomes
 the per-game shots file that data/shots.load_shots reads.
@@ -137,6 +140,9 @@ SLOT_COLUMNS = tuple(f"{counter}_{side}" for counter in SLOT_COUNTERS for side i
 USAGE_COUNTERS = ("fgm", "afgm", "ast", "tov", "trip")
 USAGE_COLUMNS = tuple(f"{counter}_s{slot}_{side}" for counter in USAGE_COUNTERS for slot in SLOTS
                       for side in ("h", "a"))
+# who assisted whom by lineup slot (the module docstring); `sx` holds a pair with a player outside the lineup
+PAIR_SLOTS = tuple(f"s{passer}s{shooter}" for passer in range(1, 6) for shooter in range(1, 6) if passer != shooter)
+PAIR_COLUMNS = tuple(f"astpair_{pair}_{side}" for pair in (*PAIR_SLOTS, "sx") for side in ("h", "a"))
 AST_RE = re.compile(r"\(([^()]+?)\s+\d+\s+AST\)")
 
 # Expected free throws replace the ones that actually went in, which is the first and cleanest piece of
@@ -256,6 +262,7 @@ class Possession:
     counters: dict = field(default_factory=lambda: dict.fromkeys(STINT_COUNTERS, 0))
     shooters: dict = field(default_factory=dict)   # player id -> SHOOTER_COUNTERS
     usage: dict = field(default_factory=dict)      # player id -> USAGE_COUNTERS
+    pairs: dict = field(default_factory=dict)      # (passer id, shooter id) -> assisted makes
     # the rebound chain (reb_chance, reb_cont, cont_dead, att_retained: design.POSS_COUNTERS)
     pending_chance: int = 0        # a miss is waiting to be resolved into a rebound
     and1_used: bool = False        # the possession's and-one free throw has been seen
@@ -593,7 +600,7 @@ class GameParser:
                     score_home=possession.start_score[self.home], score_away=possession.start_score[self.away],
                     home_lineup=lineups.on[self.home], away_lineup=lineups.on[self.away],
                     valid=lineups.valid, reason=reason, shooters=dict(possession.shooters),
-                    usage=dict(possession.usage), **counters)
+                    usage=dict(possession.usage), pairs=dict(possession.pairs), **counters)
 
     def _lineups_known(self, state: PeriodState) -> bool:
         """Both teams have five known players on the court."""
@@ -775,6 +782,7 @@ class GameParser:
             self.diag["unresolved_assists"] += 1
             return
         self._count_usage(possession, passer, "ast")
+        possession.pairs[(passer, shooter)] = possession.pairs.get((passer, shooter), 0) + 1
 
     def _passer(self, state: PeriodState, team: int, name: str, shooter: int):
         """The player named as the passer, "(<name> 2 AST)": looked for among the team's players on the court, then
@@ -1053,8 +1061,10 @@ class GameParser:
         out = stint_frame(first, sums, counts, self.gt_rule)
         block = slot_block(valid, ids, sums.index, self.home)
         usage = slot_block(valid, ids, sums.index, self.home, "usage", USAGE_COLUMNS)
+        pairs = pair_block(valid, ids, sums.index, self.home)
         return pd.concat([out, pd.DataFrame(block, columns=list(SLOT_COLUMNS), index=out.index),
-                          pd.DataFrame(usage, columns=list(USAGE_COLUMNS), index=out.index)], axis=1)
+                          pd.DataFrame(usage, columns=list(USAGE_COLUMNS), index=out.index),
+                          pd.DataFrame(pairs, columns=list(PAIR_COLUMNS), index=out.index)], axis=1)
 
 
 def side_sums(valid: pd.DataFrame, ids, home: int):
@@ -1109,6 +1119,23 @@ def garbage_time(period, clock, margin_h, gt_rule: dict):
     margin = np.abs(margin_h)
     late = (margin >= gt_rule.get("q4_margin_late", 15)) & (clock < 60 * gt_rule.get("late_minutes", 6))
     return (period == 4) & ((margin >= gt_rule.get("q4_margin_any", 20)) | late)
+
+
+def pair_block(valid: pd.DataFrame, ids, stint_index, home: int) -> np.ndarray:
+    """Who assisted whom, summed per stint by the passer's and the shooter's slots in the stint's sorted offensive
+    lineup (columns PAIR_COLUMNS); a pair with either player off the lineup goes to `sx`."""
+    row_of = {stint: position for position, stint in enumerate(stint_index)}
+    column_of = {column: position for position, column in enumerate(PAIR_COLUMNS)}
+    block = np.zeros((len(stint_index), len(PAIR_COLUMNS)))
+    rows = zip(ids, valid["offense"].to_numpy(), valid["home_lineup"], valid["away_lineup"], valid["pairs"])
+    for stint, offense, home_lineup, away_lineup, pairs in rows:
+        side, lineup = ("h", home_lineup) if offense == home else ("a", away_lineup)
+        slot_of = {player: position + 1 for position, player in enumerate(lineup)}
+        for (passer, shooter), count in pairs.items():
+            a, s = slot_of.get(passer), slot_of.get(shooter)
+            pair = f"s{a}s{s}" if a is not None and s is not None else "sx"
+            block[row_of[stint], column_of[f"astpair_{pair}_{side}"]] += count
+    return block
 
 
 def slot_block(valid: pd.DataFrame, ids, stint_index, home: int, per_player: str = "shooters",
