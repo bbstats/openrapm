@@ -19229,3 +19229,11 @@ one reading: x = 1 less x = 0.5 is -0.0021, paired z -0.5. Only x below 0.5 is m
 earns its keep: usage less the raw share at the same x is -0.0155, z -2.0, at x = 1, and the raw share loses
 2017-2026. Most of the gain is on the defense end, -0.023 of the -0.028. A screen ranks: the size is a full build's to
 give, and screens have run large before (experiment 146: -1.15 screened, -0.45 built).
+
+**The fuller grid** (the owner: "fuller grid please"; tag `usage_screen_grid`, x = 0 to 1 by 0.05, same line and
+folds). Both ends, all 30: -0.0199 at x = 0, -0.0259 at 0.5, -0.0272 at 0.7, -0.0280 at 1, smooth, flattening above
+about 0.7, never turning back up inside 0 to 1. The eras pull opposite ways and none turns inside the range: 1997-2006
+falls the whole way, -0.017 to -0.044, x = 1 less x = 0 -0.0266, z -3.3, 8 of 10; 2007-2016 falls, -0.005 to -0.012,
+z -0.5; 2017-2026 rises, -0.037 to -0.028, x = 1 less x = 0 +0.0093, z +0.4. Over all 30, x = 1 less x = 0 is -0.0080,
+z -0.9, 19 of 30. Only the oldest era tells x values apart; the best x sits at an end of the range in every era
+(`scratch/2026-12-18_usage/grid_chart.py`, outputs/direct/usage_screen_grid/grid_both.png).
