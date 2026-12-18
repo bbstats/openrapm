@@ -10,7 +10,7 @@ Words used below
     shuffled copy   a candidate moved among the fold's players at random, each column and end by its own permutation
 
 The candidates, one number per player, each rebuilt from the fold's fit games alone, from the stints parsed with the
-usage counters (`--stints`, data/stints_usage until they replace data/stints):
+usage counters (`--stints`, data/stints since 2026-12-18):
     usage_x<xxx>    usage with four average teammates (openrapm/usage.py), the five-way fit of who used each play on
                     the fit games' stints, plays counted by usage.credit_counts at x = 0, 0.25, 0.5, 0.75, 1
     raw_x<xxx>      his raw share at the same x: his plays over his team's plays while he is on the floor
@@ -75,7 +75,7 @@ import wd  # noqa: E402  (low_priority)
 sys.stdout.reconfigure(encoding="utf-8")
 DEFAULTS = dict(models="oncourt150_base", folds="est151a_base_early,est151a_base_within", line="est151a_line",
                 inputs="context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred",
-                stints="data/stints_usage")
+                stints="data/stints")
 TAG = "usage_screen"
 XS = (0.0, 0.25, 0.5, 0.75, 1.0)
 ERAS = (("1997-2006", 1997, 2006), ("2007-2016", 2007, 2016), ("2017-2026", 2017, 2026), ("all 30", 1997, 2026))
