@@ -38,6 +38,25 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
+## PUBLISHED 2026-12-18, main at 2f34499: rUSG on the Ratings page (the owner: "Put it as a column on the site, call it rUSG", then "Publish")
+
+- **What it is:** usage with four average teammates, one season's stints alone, no prior (`src/openrapm/usage.py`,
+  `site_usage`): a play is x assists + (1 - x) assisted makes + unassisted attempts, misses included, + play-ending
+  free-throw trips + turnovers, x = 0.33 (`usage.PASSER_SHARE`, check 171).  A column after WOSA, sortable, in both
+  CSVs; 14,369 player-seasons, 2 without one.  DECISIONS.md, "Check: usage RAPM" and checks 170 and 171, has the
+  numbers.
+- **The morning job** writes it with the ratings files: `openrapm site --openrapm-decomposition` reads each season's
+  stints and fits it, about 1.5 minutes for 31 seasons.  It needs the stints' usage counters, which every season now
+  has (parsed again 2026-12-18, every old column identical); without them the field is left out.
+- **The parser's new columns,** never read by the design: per lineup slot made field goals, assisted makes, assists,
+  turnovers and play-ending trips (`USAGE_COUNTERS`), and who assisted whom (`PAIR_COLUMNS`).
+- **Waiting on the owner:** the column's hover text and a Changelog row, both his wording; whether rUSG should read a
+  dash under the season's median possessions, as WOSA does (Anthony Edwards 34.1 on 282 possessions sorts fourth
+  in 2027).
+- **The push carried** the ten commits before it that were not on main yet: the court factors check, est151a's
+  handoff notes, the Bias column script.  GitHub's tests failed twice on the way, on check 170's torch test, which
+  now skips without torch; green at 2f34499.
+
 ## PUBLISHED 2026-12-11, site commit 3aedf53 at 3:55 PM: experiment 151 adopted by the owner, about 10:01 AM ("Adopt and publish both (Recommended)"): height and weight out of every input, Box Adj on the estimate from the play-by-play counts
 
 - **Done:** the full build `product151`, 10:13 AM to 3:01 PM; the copy, the switch (9c8ac5a), the defaults check,
