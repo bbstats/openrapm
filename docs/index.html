@@ -181,9 +181,9 @@
   // the columns of each view, [key, header]: the ratings view shows each side's rating, the detail one
   // side's pieces and its WOSA's inputs
   // se is the total's standard error and sa the shown side's (meta.fields has "se" once openrapm errors has run);
-  // without them in the file the two columns are left out.  u is rUSG, usage with four average teammates, a percent
+  // without them in the file the two columns are left out.  u is aUSG, usage with four average teammates, a percent
   // (meta.fields has "u" when the stints carry the usage counters; the owner, 2026-12-18)
-  const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["u", "rUSG"],
+  const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["u", "aUSG"],
                               ["p", "Poss."]],
                     detail: [...PIECES, ["a", "OpenRAPM"], ["sa", "SE"], ["p", "Poss."], ...WOSA_COLS] };
   const ERROR_KEYS = ["se", "sa"];
@@ -196,6 +196,7 @@
                  t: "Offense plus defense, points per 100 possessions",
                  se: "Standard error: sampling noise from this season's games. Does not cover model bias.",
                  sa: "Standard error: sampling noise from this season's games. Does not cover model bias.",
+                 u: "Adjusted Usage, accounting for teammates. Includes assists.",
                  w: "Wins over starter average: wins added over the average of the 150 most-started players, regular season only",
                  p: "Offensive possessions played, regular season and playoffs",
                  box: "Rating predicted from the box score alone",
@@ -508,7 +509,7 @@
     const detailCell = (key, v) => key === "wl" ? v.toFixed(2) : fmt(v);
     // a standard error as written: no sign, a dash without one; the same with the percentiles on, which it has none of
     const errorCell = v => v === null ? "\u2014" : v.toFixed(detail ? 2 : 1);
-    // rUSG as written: a percent at one decimal, no sign, a dash without one; it has no percentile
+    // aUSG as written: a percent at one decimal, no sign, a dash without one; it has no percentile
     const usageCell = v => v === null ? "\u2014" : v.toFixed(1);
     tbody.innerHTML = rows.map(p => {
       const links = teams(p.tm, one ? String(p.s) : state.season);
@@ -559,14 +560,14 @@
                      const s = String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const rows = state.view === "ratings"
       ? [["season", "player_id", "player", "team", "offense", "defense", "total", "wosa", "possessions",
-          ...(data.errors ? ["total_standard_error"] : []), ...(data.usage ? ["rusg"] : [])],
+          ...(data.errors ? ["total_standard_error"] : []), ...(data.usage ? ["ausg"] : [])],
          ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.o, x.d, x.t, x.w, x.p, ...(data.errors ? [x.se] : []),
                                      ...(data.usage ? [x.u] : [])])]
       : [["season", "player_id", "player", "team", "possessions",
           ...["offense", "defense", "total"].flatMap(s => CSV_PIECES.map(k => s + "_" + k)),
           ...["offense", "defense", "total"].flatMap(s => CSV_WOSA.map(k => s + "_" + k)),
           ...(data.errors ? ["offense", "defense", "total"].map(s => s + "_standard_error") : []),
-          ...(data.usage ? ["rusg"] : [])],
+          ...(data.usage ? ["ausg"] : [])],
          ...pairs.map(([per, { id, n, tm, p, u, x }]) => [per, id, n, tm, p, ...csvPieces(x.o), ...csvPieces(x.d),
                                                          ...csvPieces(x.t), ...x.wo.slice(1), ...x.wd.slice(1),
                                                          ...x.wt.slice(1),

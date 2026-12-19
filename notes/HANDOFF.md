@@ -38,7 +38,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## PUBLISHED 2026-12-18, main at 2f34499: rUSG on the Ratings page (the owner: "Put it as a column on the site, call it rUSG", then "Publish")
+## PUBLISHED 2026-12-18, main at 2f34499: aUSG on the Ratings page (the owner: "Put it as a column on the site, call it rUSG", then "Publish"; renamed aUSG 2026-12-19: "Change it to say aUSG (adjusted Usage, accounting for teammates. Includes assists.)")
 
 - **What it is:** usage with four average teammates, one season's stints alone, no prior (`src/openrapm/usage.py`,
   `site_usage`): a play is x assists + (1 - x) assisted makes + unassisted attempts, misses included, + play-ending
@@ -50,7 +50,8 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   has (parsed again 2026-12-18, every old column identical); without them the field is left out.
 - **The parser's new columns,** never read by the design: per lineup slot made field goals, assisted makes, assists,
   turnovers and play-ending trips (`USAGE_COUNTERS`), and who assisted whom (`PAIR_COLUMNS`).
-- **Waiting on the owner:** the column's hover text and a Changelog row, both his wording; whether rUSG should read a
+- **Waiting on the owner:** a Changelog row, his wording (the hover text is his: "Adjusted Usage, accounting for
+  teammates. Includes assists."); whether aUSG should read a
   dash under the season's median possessions, as WOSA does (Anthony Edwards 34.1 on 282 possessions sorts fourth
   in 2027).
 - **The push carried** the ten commits before it that were not on main yet: the court factors check, est151a's

@@ -719,7 +719,7 @@ def test_the_site_reads_the_standard_errors_written_beside_the_ratings_table(ope
 
 
 def test_the_rows_end_with_rusg_after_the_standard_errors():
-    """rUSG, usage with four average teammates, one more field after the standard errors: a percent at one decimal,
+    """aUSG, usage with four average teammates, one more field after the standard errors: a percent at one decimal,
     None for a player the stints never had on offense."""
     rows = pd.DataFrame({"poss_season": [1000.0, 500.0], "wosa": [4.0, -1.0], "wosa_off": [4.0, -1.0],
                          "wosa_def": [0.0, 0.0], "minutes_rs": [2000.0, 999.0], "above_off": [5.0, -1.0],

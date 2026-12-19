@@ -314,8 +314,9 @@ OPENRAPM_FIELDS = ["n", "id", "p", "o", "d", "t", "tm", "w", "m", "wo", "wd", "w
 # null for a player without one (every game of his in one fold).  Without that file the two site files are as they
 # were, so a fresh clone and a build that never ran the errors write the same documents as before 2026-11-26.
 ERRORS_FIELD = "se"
-# rUSG, usage with four average teammates (usage.py; the owner, 2026-12-18: "Put it as a column on the site, call it
-# rUSG"): one more field at the end of each row, after the standard errors when the file has them, a percent at one
+# aUSG, usage with four average teammates (usage.py; the owner, 2026-12-18: "Put it as a column on the site, call it
+# rUSG", and 2026-12-19: "Change it to say aUSG (adjusted Usage, accounting for teammates. Includes assists.)"): one
+# more field at the end of each row, after the standard errors when the file has them, a percent at one
 # decimal from the season's regular-season stints, None for a player they never had on offense.  x, the passer's share
 # of an assisted make, is usage.PASSER_SHARE.  Stints parsed before their usage counters (stint_parser.USAGE_COUNTERS),
 # or a configuration with no data folder, leave the field out.
@@ -537,7 +538,7 @@ def error_cell(errors: dict, player_id: int) -> list | None:
 
 
 def usage_cell(values: dict, player_id: int) -> float | None:
-    """A row's `USAGE_FIELD`: rUSG as a percent at one decimal from {player_id: share}, None for a player it lacks."""
+    """A row's `USAGE_FIELD`: aUSG as a percent at one decimal from {player_id: share}, None for a player it lacks."""
     share = values.get(int(player_id))
     return None if share is None or pd.isna(share) else round(100.0 * float(share), 1)
 
@@ -653,7 +654,7 @@ def write_openrapm_file(path: Path, rows: dict, built: str, penalty: float, open
     `percentile_min`, the seasons in progress' percentile pool minimums (`percentile_minimums`), none when not given;
     `rookie_ids`, each season's rookies (data/panel.py `rookies`), kept to the players the season's rows show, none
     when not given.  `with_errors`: the rows end with their standard errors, and the fields with `ERRORS_FIELD`;
-    `with_usage`: then with rUSG, and the fields with `USAGE_FIELD`."""
+    `with_usage`: then with aUSG, and the fields with `USAGE_FIELD`."""
     seasons = sorted(rows, reverse=True)
     minimums = {str(season): int(value) for season, value in (percentile_min or {}).items()}
     shown = {season: {row[OPENRAPM_FIELDS.index("id")] for row in rows[season]} for season in seasons}
@@ -693,7 +694,7 @@ def ratings_list_document(detail: dict, through: dict | None = None) -> dict:
 
     Example: the Detail row ["Victor Wembanyama", 1641705, 620, [3.9, 0.3, 0.2, 0.0, 0.66, 5.06], [...], [...], "SAS",
     1.9, ...] gives ["Victor Wembanyama", 1641705, 620, "SAS", 5.06, 4.27, 9.33, 1.9]; ending [0.67, 0.7, 0.93], his
-    standard errors, it gives the same with 0.93 after it; rUSG, when the Detail file has it, comes last as it is."""
+    standard errors, it gives the same with 0.93 after it; aUSG, when the Detail file has it, comes last as it is."""
     fields = detail["meta"]["fields"]
     at = {name: fields.index(name) for name in RATINGS_LIST_FIELDS}
     rating = detail["meta"]["pieces"].index("rating")
@@ -746,7 +747,7 @@ def rating_errors(ratings_path: Path) -> dict | None:
 def write_openrapm_decomposition(cfg: dict, ratings_path: Path, data_dir: Path, built: str) -> None:
     """decompose_openrapm.json in `data_dir`, after its checks pass.  Solves step 3 again for every season and both
     sides, so it must run after `openrapm build`, whenever the ratings table changes.  The rows carry the ratings'
-    standard errors when `errors_path` is there, and rUSG when the stints have the usage counters."""
+    standard errors when `errors_path` is there, and aUSG when the stints have the usage counters."""
     table, step3, factors = published_parts(ratings_path, cfg)
     errors = rating_errors(ratings_path)
     usage = {season: season_usage(cfg, season) for season in sorted(int(s) for s in table.season.unique())}
@@ -774,14 +775,14 @@ def write_openrapm_decomposition(cfg: dict, ratings_path: Path, data_dir: Path, 
     document = write_openrapm_file(path, rows, built, penalty, default_season(table), percentile_minimums(cfg),
                                    rookies(cfg), with_errors=errors is not None, with_usage=with_usage)
     if errors is not None:
-        at = len(OPENRAPM_FIELDS)                 # the standard errors' place, before rUSG
+        at = len(OPENRAPM_FIELDS)                 # the standard errors' place, before aUSG
         without = {season: sum(1 for row in season_rows if row[at] is None) for season, season_rows in rows.items()}
         print(f"  standard errors from {errors_path(ratings_path).name}: {sum(without.values())} of "
               f"{sum(len(v) for v in rows.values()):,} rows without one"
               + "".join(f"; {season}: {count}" for season, count in without.items() if count > 20), flush=True)
     if with_usage:
         missing = [season for season, values in usage.items() if values is None]
-        print(f"  rUSG at x = {PASSER_SHARE}: {sum(1 for v in rows.values() for row in v if row[-1] is None)} rows "
+        print(f"  aUSG at x = {PASSER_SHARE}: {sum(1 for v in rows.values() for row in v if row[-1] is None)} rows "
               f"without one" + (f"; seasons without usage counters {missing}" if missing else ""), flush=True)
     print(f"wrote {path}: {sum(len(v) for v in rows.values()):,} rows over {len(rows)} seasons, "
           f"{path.stat().st_size / 1e6:.2f} MB ({time.time() - started:.0f}s)", flush=True)
