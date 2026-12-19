@@ -1,8 +1,10 @@
 import numpy as np
 import pandas as pd
-import torch
+import pytest
 
-from openrapm import usage_creator
+# check 170's model runs on torch, which the project's requirements leave out: GitHub's tests run without it
+torch = pytest.importorskip("torch")
+from openrapm import usage_creator  # noqa: E402
 
 
 def _simulate(rng, players, rows=3000, plays_per_row=30):
