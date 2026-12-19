@@ -633,6 +633,7 @@ The model layer, `src/openrapm/`, is handed data and returns numbers:
 | `similarity.py`, `decomposition.py` | similar seasons; the Detail view |
 | `trade_set.py`, `player_types.py` | the trade set; player types for the older checks |
 | `simulate.py` | the simulated league of the tutorial and the tests |
+| `usage.py`, `usage_creator.py` | rUSG, usage with four average teammates; check 170's passer-or-shooter model |
 
 The data layer, `src/openrapm/data/`, reads and writes the disk and the network:
 
@@ -648,6 +649,7 @@ The data layer, `src/openrapm/data/`, reads and writes the disk and the network:
 | `data/designs.py` | the design pieces on disk |
 | `data/within_folds.py`, `data/second_prior_files.py` | the held-back games and Box Adj's sums on disk |
 | `data/power_files.py`, `data/public_ratings.py`, `data/tables.py` | what the Power and Bias pages read; player names and the consensus file |
+| `data/usage_files.py` | the stints and each player's team that usage's checks read |
 | `data/legacy_names.py` | the names files carried before 2026-10-11 |
 
 The commands, `src/openrapm/commands/`, join the two:
@@ -752,6 +754,10 @@ is in `notes/DECISIONS.md` under its number, kept so it can be read again, and w
 | `164_power_next10_schedule.py` | one-off | are the last-10 stats a stand-in for an easier schedule ahead |
 | `165_power_forecast_weights.py` | one-off | the Power table's multipliers and weights by point in the season |
 | `166_power_forecast_refit.py` | by hand | the Power table's weights refitted on the ratings the page multiplies; run after every new build |
+| `168_usage_rapm.py` | by hand | one season's rUSG table, usage with four average teammates, next to raw share |
+| `169_usage_movers.py` | one-off | does a season's usage predict a player's share on his new team the next season |
+| `170_usage_creator.py` | one-off | did the passer or the shooter create an assisted make; not identified from lineups |
+| `171_assist_credit.py` | one-off | the passer's share of an assisted make, 0.33, from box rates against offense RAPM |
 
 `scripts/experiment_chain.sh` runs the build and the readings for one experiment; `README.md` and `CONTRIBUTING.md`
 say how.

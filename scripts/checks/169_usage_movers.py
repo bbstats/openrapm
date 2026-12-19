@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from openrapm import usage
+from openrapm.data import usage_files
 
 FIRST, LAST = 1997, 2027
 MIN_PLAYS_N = 600
@@ -32,8 +33,8 @@ ERAS = [(1998, 2006), (2007, 2016), (2017, 2027)]
 
 
 def season(year):
-    lineup, used = usage.lineup_counts(year)
-    table = usage.fit(lineup, used).merge(usage.player_teams(year), on="player_id", how="left")
+    lineup, used = usage.lineup_counts(usage_files.season_stints(year))
+    table = usage.fit(lineup, used).merge(usage_files.player_teams(year), on="player_id", how="left")
     table["score_plays"] = usage.plays_average(table).fillna(table["score"])
     return table.set_index("player_id"), lineup, used
 
@@ -43,7 +44,9 @@ def grade_pair(before, after, lineup, used, year):
     rows = np.isin(lineup, known.index).all(1)
     lineup, used = lineup[rows], used[rows]
     plays = used.sum(1)
-    pick = lambda col: known[col].reindex(lineup.ravel()).to_numpy().reshape(lineup.shape)
+
+    def pick(col):
+        return known[col].reindex(lineup.ravel()).to_numpy().reshape(lineup.shape)
 
     def chances(score):
         e = np.exp(score - score.max(1, keepdims=True))

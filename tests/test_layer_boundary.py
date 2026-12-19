@@ -50,6 +50,8 @@ COMMANDS_DIR = "commands"    # src/openrapm/commands/: the commands, by location
 
 # Clean on both rules: no I/O verb, no data-layer import.
 MODEL_LAYER = [
+    "usage.py",         # usage RAPM: who of the five used each play, from the stint counts it is handed
+    "usage_creator.py", # check 170's model: the passer or the shooter created an assisted make
     "player_types.py",  # the box-profile mixture and the per-type gap
     "bias.py",          # the Bias page: the consensus of outside systems, the width match, the slope per stat
     "design.py",        # the design matrix from the frames it is handed; the stint column and counter names

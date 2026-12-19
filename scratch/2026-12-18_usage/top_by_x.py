@@ -7,11 +7,12 @@ import sys
 import pandas as pd
 
 from openrapm import usage
+from openrapm.data import usage_files
 
 sys.stdout.reconfigure(encoding="utf-8")
 season, xs = int(sys.argv[1]), [float(x) for x in sys.argv[2:]]
 stints = pd.read_parquet(f"data/stints/{season}_RS.parquet")
-teams = usage.player_teams(season).set_index("player_id")
+teams = usage_files.player_teams(season).set_index("player_id")
 table = teams[["firstName", "familyName"]].copy()
 for x in xs:
     lineup, used = usage.credit_counts(stints, x)

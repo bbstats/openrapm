@@ -24,7 +24,8 @@ import numpy as np
 import pandas as pd
 import torch
 
-from openrapm import usage, usage_creator
+from openrapm import usage_creator
+from openrapm.data import usage_files
 
 OUT = Path("outputs/usage_creator")
 PARTS = 4
@@ -38,7 +39,7 @@ def subset(data: dict, keep: np.ndarray) -> dict:
 
 def build_season(season: int) -> None:
     began = time.time()
-    data = usage_creator.play_counts(pd.read_parquet(f"data/stints/{season}_RS.parquet"))
+    data = usage_creator.play_counts(usage_files.season_stints(season))
     games = np.unique(data["game_id"])
     part_of = {game: number % PARTS for number, game in enumerate(games)}
     part = np.array([part_of[game] for game in data["game_id"]])
@@ -51,7 +52,7 @@ def build_season(season: int) -> None:
             held[version]["plays"] += scored["plays"]
     whole = usage_creator.fit(data, "both")
     shares = usage_creator.passer_shares(whole, data)
-    names = usage.player_teams(season).set_index("player_id")[["firstName", "familyName"]]
+    names = usage_files.player_teams(season).set_index("player_id")[["firstName", "familyName"]]
     players = shares["players"].join(names, on="player_id").join(whole["players"], on="player_id")
     players.to_parquet(OUT / f"players_{season}.parquet", index=False)
     record = dict(season=season, held=held, x=shares["x"], league=whole["league"],

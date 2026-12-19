@@ -15,17 +15,16 @@ Output columns
 """
 import sys
 
-import pandas as pd
-
 from openrapm import usage
+from openrapm.data import usage_files
 
 sys.stdout.reconfigure(encoding="utf-8")
 SEASON = int(sys.argv[1]) if len(sys.argv) > 1 else 2027
 X = float(sys.argv[2]) if len(sys.argv) > 2 else 0.33
 MIN_PLAYS = 600
 
-lineup, used = usage.credit_counts(pd.read_parquet(f"data/stints/{SEASON}_RS.parquet"), X)
-table = usage.fit(lineup, used).merge(usage.player_teams(SEASON), on="player_id", how="left")
+lineup, used = usage.credit_counts(usage_files.season_stints(SEASON), X)
+table = usage.fit(lineup, used).merge(usage_files.player_teams(SEASON), on="player_id", how="left")
 table["usage_avg"] = usage.usage_with_average(table["score"], table["plays_on_floor"])
 table["usage_plays"] = usage.usage_with_average(usage.plays_average(table).fillna(table["score"]),
                                                 table["plays_on_floor"])

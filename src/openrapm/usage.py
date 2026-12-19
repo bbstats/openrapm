@@ -17,12 +17,9 @@ five on the floor are always teammates.  Two ways of settling it:
 Mid-season trades link teams, weakly.
 
 scripts/checks/168_usage_rapm.py prints a season's table; 169_usage_movers.py tests the scores on players who
-changed teams over the summer.
+changed teams over the summer.  The module reads no file: data/usage_files.py loads a season's stints and teams.
 """
 from __future__ import annotations
-
-import glob
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -36,9 +33,9 @@ SLOTS = range(1, 6)
 PASSER_SHARE = 0.33
 
 
-def lineup_counts(season: int, phase: str = "RS", stints_dir: str = "data/stints"):
-    """Every stint's offense, both sides stacked: the five player ids, and each one's plays."""
-    stints = pd.read_parquet(f"{stints_dir}/{season}_{phase}.parquet")
+def lineup_counts(stints: pd.DataFrame):
+    """Every stint's offense, both sides stacked: the five player ids, and each one's plays, a field-goal attempt or
+    0.44 of a free throw."""
     lineups, counts = [], []
     for side in "ha":
         lineups.append(stints[[f"{side}{k}" for k in SLOTS]].to_numpy(np.int64))
@@ -68,10 +65,9 @@ def credit_counts(stints: pd.DataFrame, x: float):
         lineups.append(stints[[f"{side}{k}" for k in SLOTS]].to_numpy(np.int64))
         per_slot = []
         for k in SLOTS:
-            col = lambda name: stints[f"{name}_s{k}_{side}"].to_numpy(float)
-            attempts = col("fg2a") + col("fg3a")
-            per_slot.append(x * col("ast") + (1.0 - x) * col("afgm") + (attempts - col("afgm")) + col("trip")
-                            + col("tov"))
+            ast, afgm, trip, tov, fg2a, fg3a = (stints[f"{name}_s{k}_{side}"].to_numpy(float)
+                                                for name in ("ast", "afgm", "trip", "tov", "fg2a", "fg3a"))
+            per_slot.append(x * ast + (1.0 - x) * afgm + (fg2a + fg3a - afgm) + trip + tov)
         counts.append(np.stack(per_slot, axis=1))
     lineup, used = np.vstack(lineups), np.vstack(counts)
     keep = used.sum(1) > 0
@@ -110,24 +106,6 @@ def usage_with_average(score, on_floor):
     average = (np.asarray(on_floor) * weight).sum() / np.asarray(on_floor).sum()
     shares = weight / (weight + 4 * average)
     return pd.Series(shares, index=score.index) if isinstance(score, pd.Series) else shares
-
-
-def player_teams(season: int, box_dir: str = "data/raw/box", cache_dir: str = "data/cache") -> pd.DataFrame:
-    """Each player's regular-season team by most games (team id, stable through a relocation), team count, name."""
-    cache = Path(cache_dir) / f"usage_teams_{season}.parquet"
-    if cache.exists():
-        return pd.read_parquet(cache)
-    box = pd.concat([pd.read_parquet(f, columns=["gameId", "teamId", "personId", "firstName", "familyName"])
-                     for f in sorted(glob.glob(f"{box_dir}/{season}/002*.parquet"))])
-    games = box.groupby(["personId", "teamId"]).size().rename("games").reset_index()
-    main = games.sort_values("games", ascending=False).drop_duplicates("personId")
-    teams = main.set_index("personId")[["teamId"]].rename(columns={"teamId": "team_id"})
-    teams["n_teams"] = games.groupby("personId").size()
-    names = box.groupby("personId")[["firstName", "familyName"]].last()
-    teams = teams.join(names).rename_axis("player_id").reset_index()
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    teams.to_parquet(cache, index=False)
-    return teams
 
 
 def plays_average(table: pd.DataFrame) -> pd.Series:

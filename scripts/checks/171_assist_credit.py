@@ -6,8 +6,8 @@ then assists frac = X3/(X3+X4/(avg points on one assisted fgmake)) roughly").
 Each finished season's games are split in its two stored halves (stints `half`).  For a player and a half:
     the rates     per 100 of his offensive possessions in that half: turnovers, points from unassisted makes, assists,
                   points from assisted makes, offensive rebounds, missed field-goal attempts, made free throws, missed
-                  free throws (makes and misses from the play-by-play's shots, data/event_counts/<season>_creation_shots,
-                  the rest from the box scores)
+                  free throws (makes and misses from the play-by-play's shots,
+                  data/event_counts/<season>_creation_shots, the rest from the box scores)
     the target    his offense RAPM fitted on the OTHER half's stints alone (points per 100 possessions, offense and
                   defense players each a column, ridge `PENALTY`), so his own made shots never reach his target
 Each rate and the target are centered within season, weighted; one weighted least squares over every player-half of
@@ -98,7 +98,8 @@ def season_rows(season: int) -> pd.DataFrame:
     other_poss = possessions.rename("other_possessions").reset_index()
     other_poss["half"] = other_poss.half.map(other)
     rows = rows.merge(other_poss, on=["player_id", "half"], how="left")
-    rows = rows[(rows.possessions >= MIN_POSSESSIONS) & (rows.other_possessions >= MIN_POSSESSIONS)].dropna(subset=["target"])
+    enough = (rows.possessions >= MIN_POSSESSIONS) & (rows.other_possessions >= MIN_POSSESSIONS)
+    rows = rows[enough].dropna(subset=["target"])
     for rate in RATES:
         rows[rate] = 100 * rows[rate] / rows.possessions
     rows["weight"] = np.minimum(rows.possessions, rows.other_possessions)

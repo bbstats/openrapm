@@ -14,8 +14,8 @@ def _simulate(rng, players, rows=3000, plays_per_row=30):
     league = {k: torch.tensor(v, dtype=torch.float64) for k, v in model["league"].items()}
     log_alone, log_pair, _ = usage_creator.log_chances(looked, league, "both")
     eye = np.eye(5, dtype=bool)
-    chances = np.concatenate([np.exp(log_alone.numpy()), np.where(eye, 0.0, np.exp(log_pair.numpy())).reshape(rows, 25)],
-                             axis=1)
+    pair_chances = np.where(eye, 0.0, np.exp(log_pair.numpy())).reshape(rows, 25)
+    chances = np.concatenate([np.exp(log_alone.numpy()), pair_chances], axis=1)
     draws = np.array([rng.multinomial(plays_per_row, row / row.sum()) for row in chances]).astype(float)
     return dict(lineup=lineup, alone=draws[:, :5], pairs=draws[:, 5:].reshape(rows, 5, 5),
                 game_id=np.array([str(i // 10) for i in range(rows)]))

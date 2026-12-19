@@ -62,7 +62,6 @@ from ..features import FEATURE_SETS, meaning
 from ..power_forecast import WEIGHTS_FILE, flat_shares, last_ten_stats, stats_parts, weights_at
 from ..prior_shrink import team_split
 from ..settings import PRODUCT
-from ..usage import PASSER_SHARE
 from ..similarity import (
     closest,
     distances,
@@ -71,6 +70,7 @@ from ..similarity import (
     similarity_inputs,
     standardise,
 )
+from ..usage import PASSER_SHARE
 
 RATINGS_TABLE = "season_ratings_product.parquet"
 SITE_FOLDER = "docs"

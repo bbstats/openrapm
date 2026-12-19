@@ -48,8 +48,10 @@ def play_counts(stints: pd.DataFrame) -> dict:
     if "astpair_s1s2_h" not in stints.columns:
         raise ValueError("these stints have no assist pairs: parse them again (stint_parser.PAIR_COLUMNS)")
     lineups, alone, pairs, games = [], [], [], []
+    def col(name):
+        return stints[name].to_numpy(float)
+
     for side in "ha":
-        col = lambda name: stints[name].to_numpy(float)
         lineups.append(stints[[f"{side}{k}" for k in SLOTS]].to_numpy(np.int64))
         alone.append(np.stack([col(f"fg2a_s{k}_{side}") + col(f"fg3a_s{k}_{side}") - col(f"afgm_s{k}_{side}")
                                + col(f"trip_s{k}_{side}") + col(f"tov_s{k}_{side}") for k in SLOTS], axis=1))
