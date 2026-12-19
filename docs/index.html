@@ -181,12 +181,15 @@
   // the columns of each view, [key, header]: the ratings view shows each side's rating, the detail one
   // side's pieces and its WOSA's inputs
   // se is the total's standard error and sa the shown side's (meta.fields has "se" once openrapm errors has run);
-  // without them in the file the two columns are left out
-  const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["p", "Poss."]],
+  // without them in the file the two columns are left out.  u is rUSG, usage with four average teammates, a percent
+  // (meta.fields has "u" when the stints carry the usage counters; the owner, 2026-12-18)
+  const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["u", "rUSG"],
+                              ["p", "Poss."]],
                     detail: [...PIECES, ["a", "OpenRAPM"], ["sa", "SE"], ["p", "Poss."], ...WOSA_COLS] };
   const ERROR_KEYS = ["se", "sa"];
   const SIDE_ERROR = { off: 0, def: 1, total: 2 };
-  const columns = () => COLUMNS[state.view].filter(([key]) => data && data.errors || !ERROR_KEYS.includes(key));
+  const columns = () => COLUMNS[state.view].filter(([key]) => (data && data.errors || !ERROR_KEYS.includes(key)) &&
+                                                               (key !== "u" || data && data.usage));
   // each column header's hover text
   const TIPS = { o: "Points per 100 possessions added on offense, vs. an average player",
                  d: "Points per 100 possessions saved on defense, vs. an average player",
@@ -281,7 +284,7 @@
   };
   async function load() {
     const doc = await (await fetch("data/ratings_list.json")).json();
-    return { meta: doc.meta, rows: rowsOf(doc), errors: doc.meta.fields.includes("se") };
+    return { meta: doc.meta, rows: rowsOf(doc), errors: doc.meta.fields.includes("se"), usage: doc.meta.fields.includes("u") };
   }
   // a Detail row keeps the list row's shape, o, d and t its three ratings, with the file's own arrays under x
   let detailed = null;                                // the Detail file's promise, once it has been asked for
@@ -293,7 +296,8 @@
         r.o = r.x.o[5]; r.d = r.x.d[5]; r.t = r.x.t[5];
         r.se = r.x.se ? r.x.se[2] : null;
       }
-      data = { meta: Object.assign({}, doc.meta, data.meta), rows, detail: true, errors: doc.meta.fields.includes("se") };
+      data = { meta: Object.assign({}, doc.meta, data.meta), rows, detail: true, errors: doc.meta.fields.includes("se"),
+               usage: doc.meta.fields.includes("u") };
       careers = careersOf(data);
       poolCache.clear(); pctCache.clear();
     }).catch(e => { detailed = null; throw e; });
@@ -313,7 +317,7 @@
   // one player's row as the table reads it: each side's rating, and the chosen side's five pieces and rating
   function onSide(r, side) {
     const row = { n: r.n, id: r.id, p: r.p, tm: r.tm, w: r.w, o: r.o, d: r.d, t: r.t, rt: r.t,
-                  se: r.se === undefined ? null : r.se, sa: null };
+                  se: r.se === undefined ? null : r.se, sa: null, u: r.u === undefined ? null : r.u };
     if (!r.x) return row;                             // a row of the list file: the ratings alone
     const v = r.x[SIDE_FIELD[side]], x = r.x[WOSA_SIDE[side]];
     if (r.x.se) row.sa = r.x.se[SIDE_ERROR[side]];
@@ -504,6 +508,8 @@
     const detailCell = (key, v) => key === "wl" ? v.toFixed(2) : fmt(v);
     // a standard error as written: no sign, a dash without one; the same with the percentiles on, which it has none of
     const errorCell = v => v === null ? "\u2014" : v.toFixed(detail ? 2 : 1);
+    // rUSG as written: a percent at one decimal, no sign, a dash without one; it has no percentile
+    const usageCell = v => v === null ? "\u2014" : v.toFixed(1);
     tbody.innerHTML = rows.map(p => {
       const links = teams(p.tm, one ? String(p.s) : state.season);
       const first = one ? `<td class="season">${p.s}</td>`
@@ -512,6 +518,7 @@
       return `<tr${one && String(p.s) === latest ? ' class="now"' : ""}><td class="rank">${p.rank}</td>${first}<td class="team">${links}</td>` + cols.map(([key]) =>
         `<td${bold.includes(key) ? ' class="total"' : ""}${p.c ? shade(p.c[key]) : ""}>${key === "p" ? whole.format(p.p)
           : ERROR_KEYS.includes(key) ? errorCell(p[key])
+          : key === "u" ? usageCell(p[key])
           : p[key] === null ? "—"
           : state.pct ? Math.round(p[key])
           : detail ? detailCell(key, p[key]) : fmt1(p[key])}</td>`).join("") + `</tr>`;
@@ -552,16 +559,19 @@
                      const s = String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const rows = state.view === "ratings"
       ? [["season", "player_id", "player", "team", "offense", "defense", "total", "wosa", "possessions",
-          ...(data.errors ? ["total_standard_error"] : [])],
-         ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.o, x.d, x.t, x.w, x.p, ...(data.errors ? [x.se] : [])])]
+          ...(data.errors ? ["total_standard_error"] : []), ...(data.usage ? ["rusg"] : [])],
+         ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.o, x.d, x.t, x.w, x.p, ...(data.errors ? [x.se] : []),
+                                     ...(data.usage ? [x.u] : [])])]
       : [["season", "player_id", "player", "team", "possessions",
           ...["offense", "defense", "total"].flatMap(s => CSV_PIECES.map(k => s + "_" + k)),
           ...["offense", "defense", "total"].flatMap(s => CSV_WOSA.map(k => s + "_" + k)),
-          ...(data.errors ? ["offense", "defense", "total"].map(s => s + "_standard_error") : [])],
-         ...pairs.map(([per, { id, n, tm, p, x }]) => [per, id, n, tm, p, ...csvPieces(x.o), ...csvPieces(x.d),
-                                                      ...csvPieces(x.t), ...x.wo.slice(1), ...x.wd.slice(1),
-                                                      ...x.wt.slice(1),
-                                                      ...(data.errors ? x.se || [null, null, null] : [])])];
+          ...(data.errors ? ["offense", "defense", "total"].map(s => s + "_standard_error") : []),
+          ...(data.usage ? ["rusg"] : [])],
+         ...pairs.map(([per, { id, n, tm, p, u, x }]) => [per, id, n, tm, p, ...csvPieces(x.o), ...csvPieces(x.d),
+                                                         ...csvPieces(x.t), ...x.wo.slice(1), ...x.wd.slice(1),
+                                                         ...x.wt.slice(1),
+                                                         ...(data.errors ? x.se || [null, null, null] : []),
+                                                         ...(data.usage ? [u === undefined ? null : u] : [])])];
     const text = "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
     const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: filename });

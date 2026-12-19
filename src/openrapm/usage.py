@@ -31,6 +31,9 @@ from scipy.optimize import minimize
 FT_WEIGHT = 0.44
 RIDGE = 2.0
 SLOTS = range(1, 6)
+# the passer's share of an assisted make on the site's rUSG: check 171, a straight line from box rates to offense RAPM
+# on the other half of each season's games, gave 0.326, standard error 0.010, and 0.317, 0.324, 0.327 by era
+PASSER_SHARE = 0.33
 
 
 def lineup_counts(season: int, phase: str = "RS", stints_dir: str = "data/stints"):
@@ -133,3 +136,14 @@ def plays_average(table: pd.DataFrame) -> pd.Series:
     weighted = table["score"] * table["plays_on_floor"]
     shift = weighted.groupby(table["team_id"]).sum() / table["plays_on_floor"].groupby(table["team_id"]).sum()
     return table["score"] - table["team_id"].map(shift)
+
+
+def site_usage(stints: pd.DataFrame, x: float = PASSER_SHARE) -> dict:
+    """{player_id: usage with four average teammates}, the site's rUSG: one season's stints counted by `credit_counts`
+    at x, fitted by `fit`, read by `usage_with_average`.
+
+    Example: 2027 to 2026-12-18, Luka Dončić 0.392, Victor Wembanyama 0.371."""
+    lineup, used = credit_counts(stints, x)
+    table = fit(lineup, used)
+    shares = usage_with_average(table["score"].to_numpy(), table["plays_on_floor"].to_numpy())
+    return {int(player): float(share) for player, share in zip(table["player_id"], shares)}

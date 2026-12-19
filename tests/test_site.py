@@ -716,3 +716,29 @@ def test_the_site_reads_the_standard_errors_written_beside_the_ratings_table(ope
     by_id = {row[1]: row[-1] for row in detail["rows"]["2002"]}
     assert by_id.pop(first) == [0.5, 0.4, 0.7] and set(by_id.values()) == {None}
     assert {row[1]: row[-1] for row in listed["rows"]["2002"]}[first] == 0.7
+
+
+def test_the_rows_end_with_rusg_after_the_standard_errors():
+    """rUSG, usage with four average teammates, one more field after the standard errors: a percent at one decimal,
+    None for a player the stints never had on offense."""
+    rows = pd.DataFrame({"poss_season": [1000.0, 500.0], "wosa": [4.0, -1.0], "wosa_off": [4.0, -1.0],
+                         "wosa_def": [0.0, 0.0], "minutes_rs": [2000.0, 999.0], "above_off": [5.0, -1.0],
+                         "above_def": [1.0, -0.5], "leverage": [1.0, 0.9], "leverage_off": [1.0, 0.9],
+                         "leverage_def": [1.0, 0.9]})
+    columns = {f"{side}_{piece}": [0.1, 0.2] for side in site.OPENRAPM_SIDES for piece in site.OPENRAPM_PIECES}
+    columns["total_rating"] = [3.0, 2.0]
+    pieces = pd.DataFrame({"player_id": [1, 2], **columns})
+    names = np.array(["A", "B"], dtype=object)
+    got = site.openrapm_rows(rows, pieces, names, errors={1: (0.6, 0.7, 0.9)}, usage={1: 0.3917})
+    assert [row[-1] for row in got] == [39.2, None]
+    assert [row[-2] for row in got] == [[0.6, 0.7, 0.9], None]
+    row = ["Victor Wembanyama", 1641705, 620, [3.9, 0.3, 0.2, 0.0, 0.66, 5.06], [3.9, -0.3, 0.6, 0.0, 0.07, 4.27],
+           [7.8, 0.0, 0.8, 0.0, 0.73, 9.33], "SAS", 1.9, 500, [4.0, 1.0, 1.0], [4.0, 1.0, 0.9], [8.0, 1.0, 1.9]]
+    detail = {"meta": {"built": "2026-12-18", "seasons": [2027], "default_season": 2027, "percentile_min": {},
+                       "rookies": {"2027": []},
+                       "fields": site.OPENRAPM_FIELDS + [site.ERRORS_FIELD, site.USAGE_FIELD],
+                       "pieces": site.OPENRAPM_PIECES},
+              "rows": {"2027": [row + [[0.67, 0.7, 0.93], 37.1], row + [None, None]]}}
+    listed = site.ratings_list_document(detail)
+    assert listed["meta"]["fields"] == site.RATINGS_LIST_FIELDS + ["se", "u"]
+    assert [r[-2:] for r in listed["rows"]["2027"]] == [[0.93, 37.1], [None, None]]
