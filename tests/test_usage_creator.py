@@ -2,12 +2,17 @@ import numpy as np
 import pandas as pd
 import pytest
 
-# check 170's model runs on torch, which the project's requirements leave out: GitHub's tests run without it
-torch = pytest.importorskip("torch")
-from openrapm import usage_creator  # noqa: E402
+
+@pytest.fixture
+def creator():
+    """(torch, usage_creator): check 170's model runs on torch, which the project's requirements leave out, so these
+    tests skip where it is not installed, as on GitHub."""
+    torch = pytest.importorskip("torch")
+    from openrapm import usage_creator
+    return torch, usage_creator
 
 
-def _simulate(rng, players, rows=3000, plays_per_row=30):
+def _simulate(torch, usage_creator, rng, players, rows=3000, plays_per_row=30):
     """Plays from known numbers: lineups of 5 from 10 teammates, each row's 25 endings drawn from the model."""
     ids = players.index.to_numpy()
     lineup = np.array([np.sort(rng.choice(ids, 5, replace=False)) for _ in range(rows)])
@@ -23,7 +28,8 @@ def _simulate(rng, players, rows=3000, plays_per_row=30):
                 game_id=np.array([str(i // 10) for i in range(rows)]))
 
 
-def test_the_fit_tells_passer_created_from_shooter_created():
+def test_the_fit_tells_passer_created_from_shooter_created(creator):
+    torch, usage_creator = creator
     rng = np.random.default_rng(1)
     ids = np.arange(1, 11)
     # players 1-3 create by passing, 4-6 create their own makes that still draw an assist, the rest in between
@@ -32,8 +38,8 @@ def test_the_fit_tells_passer_created_from_shooter_created():
                             "fed": [-2.0, -2.0, -2.0, 2.0, 2.0, 2.0, 0, 0, 0, 0],
                             "catch": rng.normal(0, 0.5, 10), "credit": rng.normal(0, 0.5, 10)},
                            index=pd.Index(ids, name="player_id"))
-    data = _simulate(rng, players)
-    test = _simulate(rng, players, rows=1000)
+    data = _simulate(torch, usage_creator, rng, players)
+    test = _simulate(torch, usage_creator, rng, players, rows=1000)
     both = usage_creator.fit(data, "both", ridge=0.1)
     shares = usage_creator.passer_shares(both, data)["players"].set_index("player_id")
     # passers' assists are mostly their own creation; self-creators' assisted makes are mostly their own too
@@ -45,7 +51,8 @@ def test_the_fit_tells_passer_created_from_shooter_created():
     assert held["both"] > held["passer"] and held["both"] > held["shooter"]
 
 
-def test_the_chances_add_to_one():
+def test_the_chances_add_to_one(creator):
+    torch, usage_creator = creator
     rng = np.random.default_rng(2)
     players = pd.DataFrame({name: rng.normal(0, 1, 7) for name in usage_creator.PLAYER_PARAMETERS},
                            index=pd.Index(np.arange(7), name="player_id"))
