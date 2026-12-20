@@ -86,6 +86,7 @@
   #similar th.yr, #similar td.yr { text-align: left; }
   .dl { color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
   .dl a { color: inherit; }
+  .controls.super { margin-top: 12px; }
   @media (max-width: 600px) {
     body { font-size: 13.5px; }
     /* the controls in full-width rows: season and team, then Find, then the buttons; the side buttons, when shown,
@@ -142,6 +143,7 @@
     <table id="table"><thead></thead><tbody><tr><td class="msg" colspan="99">Loading&hellip;</td></tr></tbody></table>
   </div>
   <p class="dl">Download CSV: <a href="#" id="csv-view">this view</a> &middot; <a href="#" id="csv-all">all seasons</a></p>
+  <div class="controls super"><button type="button" id="super" aria-pressed="false" title="Rank in the season, every player counted: #1 is 100, #5 95, #15 90, #75 85; the worst is 0, 5th worst 5, 15th worst 10, 75th worst 15; straight lines between">Super Scale</button></div>
   <section id="similar" hidden>
     <div class="controls"><h2>Most similar player-seasons</h2><select id="sim-season" aria-label="Season"></select></div>
     <div class="scroll">
@@ -300,7 +302,7 @@
       data = { meta: Object.assign({}, doc.meta, data.meta), rows, detail: true, errors: doc.meta.fields.includes("se"),
                usage: doc.meta.fields.includes("u") };
       careers = careersOf(data);
-      poolCache.clear(); pctCache.clear();
+      poolCache.clear(); pctCache.clear(); superCache.clear();
     }).catch(e => { detailed = null; throw e; });
     return detailed;
   }
@@ -341,6 +343,34 @@
   function rookiesOf(season) {
     if (!rookieSets.has(season)) rookieSets.set(season, new Set((data.meta.rookies || {})[season] || []));
     return rookieSets.get(season);
+  }
+  // the Super Scale button (the owner, 2026-12-20): each number becomes a score from its rank among every player of
+  // the season, no possessions minimum: #1 is 100, #5 95, #15 90, #75 85, and from the bottom the worst 0, 5th worst
+  // 5, 15th worst 10, 75th worst 15, on straight lines between.  It takes the percentile button's place and back.
+  // Remembered like the theme
+  try { state.sup = localStorage.getItem("super") === "1"; } catch (e) {}
+  if (state.sup) state.pct = false;
+  function superScore(rank, n) {
+    const pts = [[1, 100], [5, 95], [15, 90], [75, 85], [n - 74, 15], [n - 14, 10], [n - 4, 5], [n, 0]];
+    // a short season list keeps the anchors that still run in rank order
+    const use = pts.filter(([r], i) => r >= 1 && pts.slice(0, i).every(([q]) => q < r));
+    for (let i = 1; i < use.length; i++) {
+      const [r0, s0] = use[i - 1], [r1, s1] = use[i];
+      if (rank <= r1) return s0 + (s1 - s0) * (rank - r0) / (r1 - r0);
+    }
+    return use[use.length - 1][1];
+  }
+  const superCache = new Map();                       // "season:side" -> id -> that player's scores
+  function superScores(season, side) {
+    const key = season + ":" + side;
+    if (superCache.has(key)) return superCache.get(key);
+    const rows = data.rows[season].map(r => onSide(r, side)), out = new Map(rows.map(r => [r.id, {}]));
+    for (const k of pctKeys()) {
+      const have = rows.filter(r => r[k] !== null).sort((a, b) => b[k] - a[k]);
+      have.forEach((r, i) => { out.get(r.id)[k] = superScore(i + 1, have.length); });
+    }
+    superCache.set(key, out);
+    return out;
   }
   // the colors button: each rating cell shaded by where its number falls among the same pool the percentiles use,
   // green at the top, none at the middle, red at the bottom.  A player under the pool's minimum is shaded by where
@@ -385,6 +415,11 @@
   function shownRow(r, side, season) {
     const x = onSide(r, side);
     if (state.colors) { const vals = poolOf(season, side); x.c = {}; for (const k of pctKeys()) x.c[k] = pctIn(vals[k], x[k]); }
+    if (state.sup) {
+      const q = superScores(season, side).get(x.id);
+      for (const k of pctKeys()) x[k] = q[k] === undefined ? null : q[k];
+      return x;
+    }
     if (!state.pct) return x;
     const q = percentiles(season, side).get(x.id);
     for (const k of pctKeys()) x[k] = q ? q[k] : null;
@@ -521,7 +556,7 @@
           : ERROR_KEYS.includes(key) ? errorCell(p[key])
           : key === "u" ? usageCell(p[key])
           : p[key] === null ? "—"
-          : state.pct ? Math.round(p[key])
+          : state.pct || state.sup ? Math.round(p[key])
           : detail ? detailCell(key, p[key]) : fmt1(p[key])}</td>`).join("") + `</tr>`;
     }).join("");
 
@@ -540,6 +575,7 @@
     $("side").hidden = !detail;
     pieces.setAttribute("aria-pressed", detail);
     $("pct").setAttribute("aria-pressed", !!state.pct);
+    $("super").setAttribute("aria-pressed", !!state.sup);
     $("rookies").setAttribute("aria-pressed", !!state.rookies);
     $("colors").setAttribute("aria-pressed", !!state.colors);
     $("rookies").hidden = one;
@@ -622,7 +658,14 @@
     pieces.addEventListener(reached, () => { if (data) loadDetail().catch(() => {}); });
   $("pct").addEventListener("click", () => {
     state.pct = !state.pct;
+    if (state.pct) { state.sup = false; try { localStorage.setItem("super", "0"); } catch (e) {} }
     try { localStorage.setItem("percentile", state.pct ? "1" : "0"); } catch (e) {}
+    render();
+  });
+  $("super").addEventListener("click", () => {
+    state.sup = !state.sup;
+    if (state.sup) { state.pct = false; try { localStorage.setItem("percentile", "0"); } catch (e) {} }
+    try { localStorage.setItem("super", state.sup ? "1" : "0"); } catch (e) {}
     render();
   });
   $("colors").addEventListener("click", () => {
