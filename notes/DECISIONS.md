@@ -19414,3 +19414,43 @@ products go forward by the rule: no new learner, no random draws, one solve in c
 **The products at one fixed penalty, as built** (scaled by the players rated): at 3.2, -0.269 z -4.77, -0.232 z -3.98,
 -0.249 z -4.83, all 30 -0.250 z -8.06, 29 of 30. The gain is at its largest inside the grid, at 1.8. On shuffled inputs
 the products cost +0.129 at 3.2: 3,660 more columns are not free, and the gain is what is left after that cost.
+
+### Experiment 152, the test build `poly152`: result (built 2026-12-24 10:33 PM to 2026-12-25 12:59 AM; `outputs/poly152_chain.log`, `outputs/csv/wowy_poly152_eras.csv`; row 152; verdict the owner's)
+
+The 2-hour limit on background commands stopped the chain at 12:33 AM, halfway through the 1997-2016 folds. The rest ran
+as the chain runs it, step by step, from the files on disk (`scratch/2026-12-24_trees_on_line/finish152.py`).
+
+**The within-season WOWY test**, the shipped stage, every stint, minus `est151a`; below 0 is better:
+
+| system | 1997-2006 | z | 2007-2016 | z | 2017-2026 | z | all 30 | standard error | z | seasons better |
+|---|---|---|---|---|---|---|---|---|---|---|
+| products | -0.252 | -3.81 | -0.252 | -4.33 | -0.201 | -3.53 | -0.235 | 0.034 | -6.91 | 28 |
+| noise control | -0.022 | -2.94 | -0.000 | -0.05 | +0.003 | +0.17 | -0.006 | 0.007 | -0.87 | 18 |
+
+It passes the rule. The build kept 94% of the read's -0.250. Before the shrink -0.363, z -7.77; on the DNP team-games
+-0.272, z -5.50, 24 of 30.
+
+**Year over year**, both directions, 56 readings. As built, team-game +0.067, z +2.22, 24 of 56, and stint -0.070,
+z -1.89. The ratings are wider: matching the incumbent's spread takes 0.987 on offense and 0.979 on defense. At matched
+width team-game -0.033, z -1.14, 36 of 56, and stint -0.145, z -4.12, 41 of 56. The rule reads matched width: not worse.
+
+**Who moves.** Among the 10,160 player-seasons of 1,000 or more offensive possessions the total moves a median 0.127
+per 100, the ninetieth percentile 0.351, the largest 1.377 (JaVale McGee 2017 and Marreese Speights 2016 fall most);
+the noise control's median is 0.038. Four seasons' top-rated player changes, none in the noise control: 1998 Michael
+Jordan to David Robinson, 7.64 over 7.20; 2001 Shaquille O'Neal to Tim Duncan, 8.09 over 7.74; 2005 Manu Ginobili to
+Kevin Garnett, 8.90 over 7.97; 2019 Giannis Antetokounmpo to James Harden, 8.56 over 8.40. 2026's top 20 are the same
+20 players. WOSA is not in the test-setting tables and was not read.
+
+**What the weights say.** The gain is spread out: 178 of the 1,830 products carry half of the products' squared weight
+on offense and 177 on defense, and no single one matters much. The largest on defense all pair the turnovers a player
+forces on his own man with a big man's numbers, his defensive and offensive rebounds and his estimated height and
+weight: forced turnovers count for less when a big man has them.
+
+### Experiment 152: the season so far (registered 2026-12-25, about 1:10 AM, before any result)
+
+The tests above rate finished seasons. A season in progress has fewer games behind every input, and a product multiplies
+two noisy ones. Each season of 2018-2026 is rated from its first 10%, 25% and 50% of games, `poly152_cut*` against
+`est151a_plain_cut*`, and scored on the rest by check 151, each with the step 4 of its own full build. Both sides leave out
+the early columns, whose weights would have to be fitted again beside the products, so the two differ by the products
+alone. **The reading:** the change and seasons better at each share. The products are safe to publish for 2026-27, about
+30% played, if they are not worse at 25% and 50%; if they lose at 10%, they need a rule for a season's first weeks.
