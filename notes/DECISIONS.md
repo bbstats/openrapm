@@ -19522,3 +19522,30 @@ passed: 2019 rated alone is `poly152`'s step 3 to the last digit.
 
 **Read:** better at 10% and 25% and a tie at 50%, as without the early columns: the registered reading holds, and this is the
 comparison with what the site shows for a season in progress.
+
+### Experiment 152: the rescaling, results (2026-12-25, 8:42 to 9:17 AM; `outputs/product152/refit_new.log`, `refit_today.log`, `judge.log`, `rescale.log`; `outputs/csv/rescale152_seasons.csv`)
+
+The search's best for `poly152`, trial 39 of 40: 0.7574 and 0.9507 inside a team, 0.8692 and 0.9047 on defense. For `est151a`
+nothing under the limit beat the shipped four, so today's ratings are not left behind by a stale setting. On the search's own
+twenty readings the shipped four put `poly152` at z +3.01 on the year-over-year limit of +1.
+
+Each version of `poly152` minus `est151a` at the shipped four; below 0 is better:
+
+| version | 1997-2006 | 2007-2016 | 2017-2026 | all 30 | standard error | seasons better | the 20 seasons not searched | year over year as built | z of 56 |
+|---|---|---|---|---|---|---|---|---|---|
+| shipped | -0.252 | -0.252 | -0.201 | -0.235 | 0.034 | 28 | -0.247 | +0.067 | +2.22 |
+| halfway | -0.205 | -0.210 | -0.178 | -0.198 | 0.034 | 23 | -0.207 | +0.021 | +0.68 |
+| narrowed to today's spread | -0.174 | -0.180 | -0.140 | -0.165 | 0.035 | 22 | -0.172 | -0.012 | -0.38 |
+| the search's best | -0.150 | -0.161 | -0.155 | -0.155 | 0.035 | 21 | -0.162 | -0.024 | -0.75 |
+
+**Read by the rule:** the shipped four fail on the year-over-year test; the other three pass, better in every era. Halfway has
+the lowest within-season error of the three, so it is the one offered: within factors 0.7619 and 0.9738, defense factor 0.8687
+before 2017 and 0.8875 from 2017. It gives up 0.037 of the 0.235. Regulars' spread against today's: 1.004 on offense and 0.999
+on defense, against 1.009 and 1.014 at the shipped four. Stint by stint, year over year, it is -0.109, z -3.02.
+
+**The season so far at the halfway settings**, 2018-2026, against today's inputs at the shipped four: 10% -0.335, z -7.18, 9 of
+9; 25% -0.281, z -5.20, 8 of 9; 50% -0.092, z -1.01, 5 of 9 (`sofar_rescaled152.py`).
+
+**A change from the registration:** the choice was in before `openrapm build` started, so the build is run at the halfway settings
+from the start, not at the shipped four with step 4 done again after. The ratings are the same either way, and WOSA then needs no
+second pass.
