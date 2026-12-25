@@ -47,11 +47,12 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   seasons, better in every era (-0.252, -0.252, -0.201), the noise control -0.006.  Year over year at matched width
   -0.033, z -1.14; as built +0.067, z +2.22, the ratings 1 to 2% wider.  The 2026 top 20 are the same 20 players; the
   top-rated player changes in 1998, 2001, 2005 and 2019.
-- **The season so far:** `scratch/2026-12-24_trees_on_line/sofar152.py`, started about 1:01 AM, log
-  `outputs/direct/trees152/sofar.log`.  It skips what is on disk, so the same command finishes it.
-- **On adoption, by his word only:** the published setting's training sets, the full build, about 3 hours, the
-  season-so-far columns' weights fitted again beside the products, the switch of the settings, the noise control and
-  the Power page's weights.  `load_early_sums` would hold about 10 GB as written, so it needs a lighter path first.
+- **The season so far, 2018-2026:** -0.321 at 10% with 9 of 9 seasons better, -0.259 at 25% with 8 of 9, -0.075 at 50%
+  with 5 of 9, a tie.  Both sides without the early columns.  It passes its registered reading.
+- **On adoption, by the owner's word only:** the published setting's training sets and the full build, about 5 hours by
+  `product151`'s times; the season-so-far columns' weights fitted again beside the products and that build read on the
+  season so far; the switch of the settings, the noise control and the Power page's weights.  `load_early_sums` would
+  hold about 10 GB as written, so it needs a lighter path first.  Compare every season's WOSA leader before the publish.
 - **Not read:** the WOSA leaders, which need the full build.
 
 ## PUBLISHED 2026-12-18, main at 2f34499: aUSG on the Ratings page (the owner: "Put it as a column on the site, call it rUSG", then "Publish"; renamed aUSG 2026-12-19: "Change it to say aUSG (adjusted Usage, accounting for teammates. Includes assists.)")

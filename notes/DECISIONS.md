@@ -19454,3 +19454,20 @@ two noisy ones. Each season of 2018-2026 is rated from its first 10%, 25% and 50
 the early columns, whose weights would have to be fitted again beside the products, so the two differ by the products
 alone. **The reading:** the change and seasons better at each share. The products are safe to publish for 2026-27, about
 30% played, if they are not worse at 25% and 50%; if they lose at 10%, they need a rule for a season's first weeks.
+
+### Experiment 152: the season so far, results (2026-12-25, run 1:01 to 1:43 AM as one process below normal priority; `outputs/direct/trees152/sofar.log`, `outputs/csv/wowy_poly152_cut*_eras.csv` and `_seasons.csv`)
+
+The products minus today's inputs, both without the early columns, 2018-2026; below 0 is better:
+
+| share of the season rated from | change | standard error | z | seasons better of 9 |
+|---|---|---|---|---|
+| 10% | -0.321 | 0.049 | -6.53 | 9 |
+| 25% | -0.259 | 0.056 | -4.60 | 8 |
+| 50% | -0.075 | 0.091 | -0.82 | 5 |
+
+**Read:** not worse at any share, so by the registered rule the products are safe for a season in progress, and no rule for
+a season's first weeks is needed. The 50% reading is a tie: without 2026, the season it helps most at -0.490, it is
+-0.023. Why the gain is smaller at 50% than at 25% and over a full season was not looked into.
+
+**Not measured:** the products beside the early columns, which the site uses for a season in progress and which need their
+weights fitted again on adoption. No shuffled copy of the season so far was run.
