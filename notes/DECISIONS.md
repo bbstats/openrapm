@@ -19364,7 +19364,7 @@ rating already has at hand. *The read:* the products so scaled, at the same six 
 read worse than the first scale by a paired z of +2. The build's penalty is one number for every season, 3.2: 1.8 reads
 level with it, and the heavier one is better in more seasons and does less harm on shuffled inputs.
 
-### Experiment 152: the test build of the products, `poly152` (2026-12-24, 10:45 PM; registered before its result)
+### Experiment 152: the test build of the products, `poly152` (2026-12-24, 10:33 PM; registered before its result)
 
 **The scale read:** each input scaled by the players being rated, against the line: 1.8 -0.266, 3.2 -0.250 with 29 of 30
 seasons and every era better, 5.6 -0.212 with 30. Against the first scale at 3.2, -0.007, z -0.63: level, so the
@@ -19380,3 +19380,37 @@ per-player sums (`scratch/2026-12-24_trees_on_line/line152.py`); 2019's from `op
 paired z of +2; every season's top-rated player and the 2026 top 20 shown. The read overstates a build by an unknown
 amount: earlier ones kept two thirds to all of it, so -0.17 to -0.25 is expected. Nothing is adopted or published
 without the owner's word.
+
+### Experiment 152, the reads: result (2026-12-24, 9:01 to 10:40 PM; `scratch/2026-12-24_trees_on_line/`; `outputs/direct/trees152/`; `outputs/csv/trees152.csv`, `trees152_seasons.csv`)
+
+**The tool holds.** `est151a_players`, 360 sets, 8 minutes: over the line's columns they give back `est151a_line`'s sums,
+the largest relative gap of any season 5e-14. The slope the trees grow on matches a finite difference of the test's own
+error to nine digits. The line reads 3,660.351.
+
+**Every arm against the line, paired by season, the number of trees or the penalty chosen from the other seasons**
+(below 0 is better):
+
+| arm | 1997-2006 | 2007-2016 | 2017-2026 | all 30 | z | seasons better | shuffled, all 30 | z |
+|---|---|---|---|---|---|---|---|---|
+| old | -0.073 | -0.100 | -0.011 | -0.061 | -2.23 | 20 | not run | |
+| alone, averaged | +0.009 | -0.038 | +0.018 | -0.004 | -0.20 | 19 | not run | |
+| alone | -0.265 | -0.077 | -0.251 | -0.198 | -5.76 | 27 | +0.002 | +0.67 |
+| together | -0.315 | -0.129 | -0.223 | -0.222 | -6.27 | 27 | +0.008 | +1.63 |
+| products, penalties ten times apart | -0.304 | -0.227 | -0.113 | -0.215 | -3.47 | 20 | +0.002 | +0.63 |
+| products, finer penalties | -0.288 | -0.243 | -0.202 | -0.244 | -5.61 | 27 | +0.018 | +1.73 |
+| products, scaled by the players rated | -0.301 | -0.251 | -0.245 | -0.266 | -6.26 | 26 | not run | |
+| products and the 400 trees grown together | -0.386 | -0.186 | -0.243 | -0.272 | -7.44 | 27 | not run | |
+
+**What was wrong with the earlier reads: the second fault, not the first.** The same LightGBM fitted one player at a
+time reads -0.004 on inputs averaged over the 12 sets and -0.198 on each set's own, z -5.45 between them. Solving the
+players together adds -0.024 to that, z -1.92. *Measurement trap:* a season's sets share games, so an input averaged
+over them holds the held-back games of each; anything trained on it learns one game counted twice. Check 167 and
+experiment 143's read 4 understated trees by two thirds for this reason.
+
+**Trees or products.** Level: together less products +0.022 on the finer penalties. Both in one solve against the
+products alone -0.028, z -0.70, and -0.006, z -0.15, against the products as built. They find the same thing, so the
+products go forward by the rule: no new learner, no random draws, one solve in closed form.
+
+**The products at one fixed penalty, as built** (scaled by the players rated): at 3.2, -0.269 z -4.77, -0.232 z -3.98,
+-0.249 z -4.83, all 30 -0.250 z -8.06, 29 of 30. The gain is at its largest inside the grid, at 1.8. On shuffled inputs
+the products cost +0.129 at 3.2: 3,660 more columns are not free, and the gain is what is left after that cost.
