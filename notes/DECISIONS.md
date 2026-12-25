@@ -19446,7 +19446,7 @@ on offense and 177 on defense, and no single one matters much. The largest on de
 forces on his own man with a big man's numbers, his defensive and offensive rebounds and his estimated height and
 weight: forced turnovers count for less when a big man has them.
 
-### Experiment 152: the season so far (registered 2026-12-25, about 1:10 AM, before any result)
+### Experiment 152: the season so far (registered 2026-12-25, about 1:01 AM, before any result)
 
 The tests above rate finished seasons. A season in progress has fewer games behind every input, and a product multiplies
 two noisy ones. Each season of 2018-2026 is rated from its first 10%, 25% and 50% of games, `poly152_cut*` against

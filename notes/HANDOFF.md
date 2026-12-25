@@ -38,6 +38,22 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
+## WAITING ON THE OWNER 2026-12-25: experiment 152, Box Adj reads every product of two of its inputs
+
+- **The record:** `notes/DECISIONS.md`, "Experiment 152".  Row 152 of `experiments/runs.csv`, sheet row 163; the next
+  experiment number is 153, the next sheet row 164.  Off by default: the shipped build and the morning job read none
+  of it.  Nothing is pushed.
+- **The result:** the test build `poly152` against `est151a`, within-season -0.235, standard error 0.034, 28 of 30
+  seasons, better in every era (-0.252, -0.252, -0.201), the noise control -0.006.  Year over year at matched width
+  -0.033, z -1.14; as built +0.067, z +2.22, the ratings 1 to 2% wider.  The 2026 top 20 are the same 20 players; the
+  top-rated player changes in 1998, 2001, 2005 and 2019.
+- **The season so far:** `scratch/2026-12-24_trees_on_line/sofar152.py`, started about 1:01 AM, log
+  `outputs/direct/trees152/sofar.log`.  It skips what is on disk, so the same command finishes it.
+- **On adoption, by his word only:** the published setting's training sets, the full build, about 3 hours, the
+  season-so-far columns' weights fitted again beside the products, the switch of the settings, the noise control and
+  the Power page's weights.  `load_early_sums` would hold about 10 GB as written, so it needs a lighter path first.
+- **Not read:** the WOSA leaders, which need the full build.
+
 ## PUBLISHED 2026-12-18, main at 2f34499: aUSG on the Ratings page (the owner: "Put it as a column on the site, call it rUSG", then "Publish"; renamed aUSG 2026-12-19: "Change it to say aUSG (adjusted Usage, accounting for teammates. Includes assists.)")
 
 - **What it is:** usage with four average teammates, one season's stints alone, no prior (`src/openrapm/usage.py`,
