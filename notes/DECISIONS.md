@@ -19283,3 +19283,57 @@ smaller half's possessions, 500 or more in both; standard errors clustered by pl
 X4 is per point, so one assisted make is worth X4 x 2.30 points per assisted make = 0.253, and the passer's share is
 0.122 / (0.122 + 0.253) = **0.326**, jackknife standard error over seasons 0.010; by era 0.317, 0.324, 0.327. Dividing
 by the points per make, as the request wrote it, gives 0.72, a share per point rather than per make.
+
+## Experiment 152: trees on what Box Adj's line leaves, grown with all players solved together (the owner, 2026-12-24, on the ranked list of open research items, the first of which was this: "ok - get to cooking on #1 please"; registered before any result)
+
+**A correction to that list.** It offered the tree step "in several rounds" and quoted -0.100. Experiment 143's read 4
+had already run the rounds: one round read -0.085 on one random draw and -0.054 on another, and rounds 2 to 5 added
+nothing. What is open is how the trees are fitted.
+
+**Two faults in the earlier reads** (check 167; experiment 143, read 4).
+
+1. *One player at a time.* Each player's target was the step his own prior would take alone. Players share stints, so
+   the targets ignore teammates. Check 167 measured what that loses on a straight line: fitted so, the line recovers 11%
+   of what it gets when every player is solved together.
+2. *Inputs that hold the answer.* A season has 12 sets of fit games and held-back games. Each player's inputs were
+   averaged over the 12 before the trees were trained, so a held-back game of one set was in the inputs through the
+   other 11. Example: a player's hot night held back in set 1 raises his averaged makes and his target in set 1 alike,
+   and the trees learn a link that is one game counted twice. The scoring was clean, since each set was predicted from
+   its own fit games; the training was not.
+
+**The base of every read** is the shipped line, `est151a_line`, 60 inputs an end, 58 for a rated season before 2018, its
+weights for each rated season solved on the seasons more than one from it with the half-life of 8 and the penalty
+0.0001. `scratch/2026-12-24_trees_on_line/player_sums.py` gives each of the 360 sets' sums with a column per player
+(`outputs/second_prior/est151a_players`), and must give back the line's own sums.
+
+**The arms.** Each makes one new number per player and end from the line's own 60 inputs, 58 for a rated season before
+2018. That number joins the line as one more input an end, moved to a team total of 0 as the others are, and every
+weight is solved again on the seasons more than one away. Seasons go in ten blocks of three; a block's trees train on
+the seasons two or more from every season of the block, so no season's number comes from trees that saw it.
+
+| arm | learner | players solved | inputs in training |
+|---|---|---|---|
+| old | ChimeraBoost at its defaults, 3 random draws averaged | one at a time | averaged over the 12 sets |
+| alone, averaged | LightGBM | one at a time | averaged over the 12 sets |
+| alone | LightGBM | one at a time | each set's own |
+| together | LightGBM | together: every round's slope is the test's own, teammates included | each set's own |
+| curves and products | no trees: every product of two of the line's inputs and every square, added to the line and solved with it under a heavier penalty of their own | together | each set's own |
+
+LightGBM's settings are fixed here and not tuned: 8 leaves, depth 3, learning rate 0.05, at least 2,000 rows a leaf,
+which is about 170 player-seasons, 30% of the inputs offered to each tree, 3 random draws averaged. It is read after
+50, 100, 200 and 400 trees, and the products at five penalties, 0.01 to 100. The number of trees, or the penalty, for a
+rated season is the one with the lowest mean error on the seasons more than one from it; the whole grid is reported.
+
+**Controls.** Each of the last three arms again with the players' input rows shuffled among the players of a season and
+end, the same shuffle in all 12 sets, for the new number alone.
+
+**The rule** (experiment 140's). An arm goes forward when it is better than the line in every era, 1997-2006, 2007-2016
+and 2017-2026, and by more than 0.042 over the 30 seasons, with its shuffled copy at nothing: a paired z inside +-2 and
+under 0.042. In 1997-2006 the noise control alone reads 0.031 better, so a gain of that size there is not one. Of two
+arms that pass, the simpler one goes forward unless the other beats it at a paired z of -2: curves and products first,
+since it needs no new learner, then alone, then together. Five arms are read, so the best one's size is flattered; the
+full test build gives the size.
+
+**Then**, on a pass, the test build against `est151a` with `noise_est151a` beside it: check 151 by era, check 63 at
+matched width, every season's top-rated player, the 2026 top 20. Nothing is adopted or published without the owner's
+word.
