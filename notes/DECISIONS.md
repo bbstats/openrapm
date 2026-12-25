@@ -19351,3 +19351,15 @@ What was seen first, all 30 seasons against the line: together -0.222, alone -0.
    already written.
 
 No other setting is read before a build.
+
+### Experiment 152: the products' scale, one more read before the build (2026-12-24, about 10:20 PM; registered before it ran)
+
+The finer penalties read, against the line over the 30 seasons: 1.8 -0.250 with 27 seasons better, 3.2 -0.243 with 29,
+5.6 -0.211 with 30; chosen season by season -0.244. So the products are the leading candidate by the rule, unless the
+trees and the products together beat them.
+
+The reads scaled each input by its standard deviation over all 360 sets. A build would have to carry that scale with the
+line. It is simpler to scale each input by its own standard deviation among the players being rated, which every
+rating already has at hand. *The read:* the products so scaled, at the same six penalties. They are built so unless they
+read worse than the first scale by a paired z of +2. The build's penalty is one number for every season, 3.2: 1.8 reads
+level with it, and the heavier one is better in more seasons and does less harm on shuffled inputs.
