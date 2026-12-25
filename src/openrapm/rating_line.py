@@ -66,8 +66,8 @@ from scipy.linalg import cho_factor, cho_solve
 
 from .rapm import normal_equations, solve_ridge
 
-__all__ = ["RatingSums", "HeldBack", "HeavyColumns", "FITTED_PARTS", "ridge_parts", "team_free", "prior_columns", "team_levels",
-           "held_back_sums", "coefficients", "first_stage", "every_weight", "beside_held"]
+__all__ = ["RatingSums", "HeldBack", "HeavyColumns", "FITTED_PARTS", "ridge_parts", "team_free", "prior_columns",
+           "team_levels", "held_back_sums", "coefficients", "first_stage", "every_weight", "beside_held"]
 
 FITTED_PARTS = 2                 # the columns before the inputs: each end's fitted part
 NO_SPREAD = 1e-14                # a column's possession-weighted mean square at or below this has no spread

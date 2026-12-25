@@ -19363,3 +19363,20 @@ line. It is simpler to scale each input by its own standard deviation among the 
 rating already has at hand. *The read:* the products so scaled, at the same six penalties. They are built so unless they
 read worse than the first scale by a paired z of +2. The build's penalty is one number for every season, 3.2: 1.8 reads
 level with it, and the heavier one is better in more seasons and does less harm on shuffled inputs.
+
+### Experiment 152: the test build of the products, `poly152` (2026-12-24, 10:45 PM; registered before its result)
+
+**The scale read:** each input scaled by the players being rated, against the line: 1.8 -0.266, 3.2 -0.250 with 29 of 30
+seasons and every era better, 5.6 -0.212 with 30. Against the first scale at 3.2, -0.007, z -0.63: level, so the
+simpler one is built.
+
+**The line**, `poly152_line`: the shipped 60 inputs an end and their 1,830 products (`second_prior.PRODUCT_NAMES`), the
+products under a penalty of 3.2 (`rating_line.HeavyColumns`), 119 products an end fewer before 2018. Its sums come from the
+per-player sums (`scratch/2026-12-24_trees_on_line/line152.py`); 2019's from `openrapm second-prior` itself agree to
+1e-7, and the package's solve gives the read's error for 2005, 2015 and 2026 to 2e-7.
+
+**The build:** the chain `poly152` against `est151a`, everything else as shipped. **The rule** is the standing one: check
+151 better in every era beside the noise control, `noise_est151a`, -0.006; check 63 at matched width not worse at a
+paired z of +2; every season's top-rated player and the 2026 top 20 shown. The read overstates a build by an unknown
+amount: earlier ones kept two thirds to all of it, so -0.17 to -0.25 is expected. Nothing is adopted or published
+without the owner's word.

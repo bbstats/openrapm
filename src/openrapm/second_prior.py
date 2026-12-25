@@ -199,9 +199,10 @@ beside the two without having the two.
 Example: a defender whose attackers average 11.0 self-created shots per 100 while the fives he defended against
 average 8.5 reads +2.5 on the first.
 
-The products of two inputs (`INPUT_SETS` "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred", experiment 152): the list
-above and, after it, every product of two of its inputs, each input's square among them (`PRODUCT_NAMES`), 1,830 more
-an end.  A line gives each input one weight whoever the player is; a product lets one input count more, or less, beside
+The products of two inputs (`INPUT_SETS`
+"context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred", experiment 152): the shipped
+list and, after it, every product of two of its inputs, each input's square among them (`PRODUCT_NAMES`), 1,830 more an
+end.  A line gives each input one weight whoever the player is; a product lets one input count more, or less, beside
 another.  Each input is first put at mean 0 and standard deviation 1 over the players being rated and held inside
 +-`PRODUCT_CAP` (`with_products`), and the products are solved with the line under a heavier penalty of their own,
 `PRODUCT_PENALTY` (rating_line.HeavyColumns).
@@ -853,6 +854,12 @@ def side_inputs(box: dict, context: pd.DataFrame, types: pd.DataFrame | None = N
     if reads_matchup_defence(input_set):
         inputs = {side: with_defence_only(frame, matchup_defence, side, MATCHUP_DEFENCE)
                   for side, frame in inputs.items()}
+    return _in_the_sets_order(inputs, input_set)
+
+
+def _in_the_sets_order(inputs: dict, input_set: str | None) -> dict:
+    """`side_inputs`' last step: the products of two inputs added when `input_set` reads them, and each end's columns
+    in the set's order."""
     if reads_products(input_set):
         inputs = {side: with_products(frame) for side, frame in inputs.items()}
     if reads_team_rates(input_set) or reads_defence_only(input_set) or reads_matchup_defence(input_set):
