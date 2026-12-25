@@ -23,6 +23,9 @@ The early columns' files (early_columns.py; `openrapm early-columns --tag TAG`) 
                                 <folds> is the fold set's tag under outputs/within/
     run.json                    the line they stand beside, the fold sets and boosters read, the inputs in order
 
+A large Q (beside a line of the products of two inputs) is a file of its own here too, sums_<folds>_<season>_Q.npy:
+ninety of them are 10 GB on the disk, read one at a time.
+
 Example: outputs/early_columns/est151a_so_far/sums_est151a_cut25_held_2019.npz is 2019 rated from its first quarter.
 """
 from __future__ import annotations
@@ -154,14 +157,20 @@ def early_sums_path(directory: Path, folds_tag: str, season: int) -> Path:
 
 
 def write_early_sums(path: Path, sums: RatingSums, share: float) -> None:
-    """One season-so-far fold's `RatingSums` and the share of the season it was rated from, to `path`."""
+    """One season-so-far fold's `RatingSums` and the share of the season it was rated from, to `path`, a large Q beside
+    it."""
+    if len(sums.c) > LARGE:
+        np.save(_large_path(path), np.asarray(sums.Q, dtype=float))
+        np.savez(path, c=sums.c, yy=sums.yy, sw=sums.sw, share=float(share))
+        return
     np.savez(path, Q=sums.Q, c=sums.c, yy=sums.yy, sw=sums.sw, share=float(share))
 
 
 def load_early_sums(cfg: dict, tag: str, inputs: list) -> dict:
     """{season: [(share, RatingSums), ...]} from outputs/early_columns/<tag>/, a season's fold sets in the order
     run.json names them; stops when there are none, when they were written for other inputs than `inputs`, the line's
-    in order, or when a file does not hold one column per input and one for the gap on each end."""
+    in order, or when a file does not hold one column per input and one for the gap on each end.  A large Q stays on the
+    disk until it is used."""
     directory = early_directory(cfg, tag)
     record = read_run(directory)
     if not record:
@@ -175,10 +184,9 @@ def load_early_sums(cfg: dict, tag: str, inputs: list) -> dict:
             path = early_sums_path(directory, folds_tag, season)
             if not path.exists():
                 raise SystemExit(f"{path} is missing: `openrapm early-columns --tag {tag}` stopped before it")
-            stored = np.load(path)
-            if stored["Q"].shape[0] != size:
-                raise SystemExit(f"{path} holds {stored['Q'].shape[0]} columns where {size} are expected: two fitted "
+            sums = read_rating_sums(path)
+            if len(sums.c) != size or sums.Q.shape != (size, size):
+                raise SystemExit(f"{path} holds {len(sums.c)} columns where {size} are expected: two fitted "
                                  f"parts, and {len(inputs)} inputs and the gap on each end")
-            sums = RatingSums(Q=stored["Q"], c=stored["c"], yy=float(stored["yy"]), sw=float(stored["sw"]))
-            out.setdefault(int(season), []).append((float(stored["share"]), sums))
+            out.setdefault(int(season), []).append((float(np.load(path)["share"]), sums))
     return out

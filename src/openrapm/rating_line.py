@@ -296,15 +296,15 @@ def _weights_on(total: RatingSums, at: np.ndarray, penalty: float, heavy: HeavyC
     return weights
 
 
-def beside_held(parts: list, held: np.ndarray, penalty: float) -> np.ndarray:
+def beside_held(parts, held: np.ndarray, penalty: float) -> np.ndarray:
     """The weights of the columns after the first len(`held`), fitted with the first columns' weights held at `held`:
     the ridge of `_solve` on those columns alone, the target less what the held columns already explain.  `parts` are
     sums over [the held columns, the added columns]; early_columns.py fits its early weights this way, beside a line
-    that is not refitted.
+    that is not refitted.  `parts` is any iterable, read once, as in `coefficients`.
 
     Example: the held column x1 has weight 1.0 and y = x1 + 0.5 x2 + noise: x2 is fitted to y - 1.0 x1 and gets 0.5,
     whatever x1 and x2 share, where a joint fit would also have moved x1's weight."""
-    total = sum(parts[1:], parts[0])
+    total = _total(parts)
     held = np.asarray(held, dtype=float)
     first = np.arange(len(held))
     left = RatingSums(Q=total.Q, c=total.c - total.Q[:, first] @ held, yy=total.yy, sw=total.sw)

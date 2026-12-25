@@ -1041,8 +1041,8 @@ def season_early_weights(grams: dict, early: dict, season: int, trainable: set, 
     chosen = early_columns.SETS[early_set]
     held = rating_line.every_weight(_line_parts(grams, season, train, half_life), penalty,
                                     missing_columns(grams, season, input_set), heavy_columns(input_set))
-    parts = [early_columns.faded_sums(sums, share, names, chosen).scaled(season_weight(other, season, half_life))
-             for other in train for share, sums in early[other]]
+    parts = (early_columns.faded_sums(sums, share, names, chosen).scaled(season_weight(other, season, half_life))
+             for other in train for share, sums in early[other])
     fitted = rating_line.beside_held(parts, held, penalty)
     out = {"O": {}, "D": {}}
     for (side, name, _), weight in zip(early_columns.early_positions(names, chosen), fitted):

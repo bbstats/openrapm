@@ -19471,3 +19471,40 @@ a season's first weeks is needed. The 50% reading is a tie: without 2026, the se
 
 **Not measured:** the products beside the early columns, which the site uses for a season in progress and which need their
 weights fitted again on adoption. No shuffled copy of the season so far was run.
+
+### Experiment 152: the full build, on the owner's word (2026-12-25, about 7:30 AM: "You can start the full build. I'm assuming we all need to do some rescaling?"; registered before any of its results)
+
+**What his word covers.** The early columns fitted again beside the products, the full build and the rescaling. Publishing,
+the switch of the settings and a push are asked for again with the results.
+
+**The rescaling, what is fitted by itself and what is not.** Step 4 fits its multipliers on a build's own held-back games,
+so they are the products' own in the test build and in the full build. On top of them sit four fixed numbers
+(`ShrinkSettings.within_factors` 0.7663 and 0.9968, `defence_factors` 0.8682 before 2017 and 0.8704 from 2017), set
+2026-11-04 on an older build and never fitted again. The products' ratings are wider, 0.987 on offense and 0.979 on defense
+to match today's spread, and as built the year-over-year test reads +0.067, z +2.22, past its limit of +2; it passed at
+matched width alone. So the four numbers are fitted again:
+
+1. Check 156's search, 40 trials, on `poly152` and, for a fair comparison, on `est151a`: ten seasons, the year-over-year
+   limit paired against `est151a` (the check's `--today`, which still named `fade141`).
+2. Four versions of `poly152`'s step 4 at the test setting: the shipped factors; the search's best; halfway between them, as
+   experiment 136 did; and the shipped ones narrowed to today's spread, 0.7563 and 0.9968, 0.8500 and 0.8521.
+3. **The rule:** a version passes if its year-over-year team-game change against `est151a`, as built, on all 56 readings, is
+   at z +2 or under, and its within-season change is better in every era. Of those that pass, the one with the lowest
+   within-season error over 30 seasons is offered to the owner. The twenty seasons the search did not see are shown beside.
+
+Step 4 is the last step that moves a rating, so the full build is run at the shipped factors and the chosen ones are put on
+its step-3 table with `openrapm shrink`.
+
+**The early columns:** `poly152_so_far`, on the season-so-far folds `est151a_cut10_held`, `est151a_cut25_held` and
+`est151a_cut50_held`, which were rated by the boosters `poly152_line` was fitted on. Each fold's sums hold 3,784 columns;
+their Q is kept on the disk and read one at a time. The shipped early weight of 2027 is the same to the last digit under
+the new code (`early_same.py`). **The reading:** 2018-2026 rated from 10%, 25% and 50% with the products and their early
+columns against `est151a_cut*`, today's inputs with theirs, which is what the site shows. It should be better at 10% and
+25% and not worse at 50%.
+
+**The full build `product152`:** the pre-check, 2019 alone at the test setting against `poly152`'s step 3; the tenth folds
+`poly152_k10` of 1997-2026; `openrapm build` of 1997-2011 and of 2012-2027, the second put into the first's tables; then
+the comparison with the published tables as they stood at the start. Registered readings: the size of the moves by era;
+every season's top-rated player and WOSA leader; regulars' moves beside the test build's, expected to correlate at 0.9 or
+more on each end; the 2026 and 2027 top 20. Run by `scratch/2026-12-24_trees_on_line/product152.py`, each part under the
+2-hour limit, two processes below normal priority at most.

@@ -57,7 +57,7 @@ NAMES = ("within_off", "within_def", "def_early", "def_late")
 WITHIN_RANGE = (0.4, 1.3)
 DEFENCE_RANGE = (0.6, 1.2)
 GUARD_Z_LIMIT = 1.0                                 # check 152's: about z +1.7 on 63's fifty-six readings
-TODAY = "fade141"                                   # the published ratings the guard is paired against
+TODAY = "est151a"                                   # the ratings the limit is paired against (`--today`)
 
 
 def _load(name: str, file: str):
@@ -113,7 +113,7 @@ class Refit:
     """One system's step 4 fitted once with the four settings at 1, then multiplied by a trial's settings: its
     within-season WOWY error on the tune seasons, and its whole tune seasons for the next-season check."""
 
-    def __init__(self, system: str):
+    def __init__(self, system: str, today_name: str = TODAY):
         from openrapm.commands.build import step4_multipliers
         from openrapm.data.config import load_config
         from openrapm.data.designs import DesignCache
@@ -137,7 +137,7 @@ class Refit:
         step3 = pd.read_parquet(outputs_dir() / f"season_ratings_{system}_step3.parquet")
         self.step3 = step3[step3.season.isin(TUNE_SEASONS)].reset_index(drop=True)
         self.main_teams = main_teams(self.cfg)
-        today = pd.read_parquet(outputs_dir() / f"season_ratings_{TODAY}.parquet")
+        today = pd.read_parquet(outputs_dir() / f"season_ratings_{today_name}.parquet")
         self.today_rows = self.year_rows("today", today[today.season.isin(TUNE_SEASONS)])
         print(f"{system}: {len(self.folds)} tune folds, step 4 fitted once ({time.time() - started:.0f}s)", flush=True)
 
@@ -222,7 +222,7 @@ def check_fast_path(refit: Refit) -> None:
 
 def run_search(args) -> int:
     import optuna
-    refit = Refit(args.system)
+    refit = Refit(args.system, args.today)
     check_fast_path(refit)
     path = study_path(args.system)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -334,6 +334,7 @@ def main(argv=None) -> int:
     search.add_argument("--trials", type=int, default=40)
     search.add_argument("--startup", type=int, default=10)
     search.add_argument("--seed", type=int, default=0)
+    search.add_argument("--today", default=TODAY, help="the test-setting ratings the limit is paired against")
     search.set_defaults(run=run_search)
     judge = commands.add_parser("judge")
     judge.add_argument("--systems", required=True)

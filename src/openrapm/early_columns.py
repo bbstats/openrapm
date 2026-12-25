@@ -147,10 +147,10 @@ def faded_sums(sums: rating_line.RatingSums, share: float, names: list, chosen: 
     is 0.444 x that column's, and its product with any of the line's columns 0.667 x that column's."""
     base = base_positions(len(names))
     early = np.array([position for _, _, position in early_positions(names, chosen)], dtype=int)
-    select = np.zeros((sums.Q.shape[0], len(base) + len(early)))
-    select[base, np.arange(len(base))] = 1.0
-    select[early, len(base) + np.arange(len(early))] = fade(share)
-    return rating_line.RatingSums(Q=select.T @ sums.Q @ select, c=select.T @ sums.c, yy=sums.yy, sw=sums.sw)
+    at = np.concatenate([base, early])
+    times = np.concatenate([np.ones(len(base)), np.full(len(early), fade(share))])
+    return rating_line.RatingSums(Q=np.asarray(sums.Q)[np.ix_(at, at)] * times[:, None] * times,
+                                  c=sums.c[at] * times, yy=sums.yy, sw=sums.sw)
 
 
 def extended_line(line: dict, weights: dict, share: float, names: list) -> dict:

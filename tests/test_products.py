@@ -3,8 +3,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from openrapm import early_columns as ec
 from openrapm import rating_line as rl
 from openrapm import second_prior as sp
+from openrapm.data import second_prior_files as files
 from openrapm.data.second_prior_files import read_rating_sums, write_rating_sums
 from openrapm.settings import PRODUCT, SECOND_PRIOR_INPUTS
 
@@ -90,3 +92,22 @@ def test_large_sums_keep_their_q_in_a_file_of_its_own(tmp_path):
         back = read_rating_sums(path)
         assert np.array_equal(back.Q, sums.Q) and np.array_equal(back.c, sums.c) and back.sw == sums.sw
         assert (tmp_path / f"sums_{size}_Q.npy").exists() == (size == 1200)
+
+
+def test_large_season_so_far_sums_read_back_from_the_disk(tmp_path):
+    cfg = {"_root": str(tmp_path), "paths": {"outputs": str(tmp_path)}}
+    names = [f"input_{at}" for at in range(600)]
+    size = rl.FITTED_PARTS + 2 * (len(names) + 1)
+    directory = files.early_directory(cfg, "large")
+    directory.mkdir(parents=True)
+    files.write_run(directory, {"inputs": names, "folds": ["cut25"], "seasons": [2019]})
+    rng = np.random.default_rng(2)
+    sums = _sums(rng.normal(size=(40, size)), rng.normal(size=40))
+    files.write_early_sums(files.early_sums_path(directory, "cut25", 2019), sums, 0.25)
+    (share, back), = files.load_early_sums(cfg, "large", names)[2019]
+    assert share == 0.25 and isinstance(back.Q, np.memmap) and np.array_equal(back.Q, sums.Q)
+    faded = ec.faded_sums(back, 0.25, names, ec.SETS["missed_games"])
+    gap = rl.FITTED_PARTS + len(names)
+    assert faded.Q.shape == (size - 1, size - 1)                  # the line's columns and one early column
+    assert faded.Q[-1, -1] == pytest.approx(sums.Q[gap, gap] * ec.fade(0.25) ** 2)
+    assert faded.c[-1] == pytest.approx(sums.c[gap] * ec.fade(0.25))
