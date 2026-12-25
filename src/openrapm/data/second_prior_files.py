@@ -10,7 +10,9 @@
     run.json                  the command that wrote them and the folds and boosters it read
 
 A line fitted on the rating (rating_line.py, `openrapm second-prior --target rating`) has sums_<season>.npz in place of
-the grams: Q, c, yy and sw of rating_line.RatingSums, both ends in one file.
+the grams: Q, c, yy and sw of rating_line.RatingSums, both ends in one file.  A line of more than LARGE columns (the
+products of two inputs, experiment 152, 3,782) keeps Q beside it as sums_<season>_Q.npy, which is read off the disk as
+it is used: thirty seasons of it are 3.4 GB.
 
 Example: outputs/second_prior/ctx81/grams_2019.npz holds 2019's share of both lines, from its twelve folds.
 
@@ -39,6 +41,7 @@ __all__ = ["SIDES", "grams_directory", "grams_path", "write_grams", "read_grams"
            "early_directory", "early_sums_path", "write_early_sums", "load_early_sums"]
 
 SIDES = ("offense", "defense")
+LARGE = 1000                     # columns above which a season's Q is a file of its own
 FIELDS = ("G", "b", "G_fold", "b_fold", "n")
 
 
@@ -69,14 +72,23 @@ def rating_sums_path(directory: Path, season: int) -> Path:
 
 
 def write_rating_sums(path: Path, sums: RatingSums) -> None:
-    """One season's `RatingSums` to `path`."""
+    """One season's `RatingSums` to `path`, a large Q beside it."""
+    if len(sums.c) > LARGE:
+        np.save(_large_path(path), np.asarray(sums.Q, dtype=float))
+        np.savez(path, c=sums.c, yy=sums.yy, sw=sums.sw)
+        return
     np.savez(path, Q=sums.Q, c=sums.c, yy=sums.yy, sw=sums.sw)
 
 
 def read_rating_sums(path: Path) -> RatingSums:
-    """One season's `RatingSums` from `path`."""
+    """One season's `RatingSums` from `path`; a large Q stays on the disk until it is used."""
     stored = np.load(path)
-    return RatingSums(Q=stored["Q"], c=stored["c"], yy=float(stored["yy"]), sw=float(stored["sw"]))
+    Q = stored["Q"] if "Q" in stored.files else np.load(_large_path(path), mmap_mode="r")
+    return RatingSums(Q=Q, c=stored["c"], yy=float(stored["yy"]), sw=float(stored["sw"]))
+
+
+def _large_path(path: Path) -> Path:
+    return Path(path).with_name(f"{Path(path).stem}_Q.npy")
 
 
 def load_grams(cfg: dict, tag: str, padded: bool | None = True) -> dict:
@@ -114,7 +126,7 @@ def line_setup(cfg: dict, tag: str, inputs: list) -> dict:
         raise SystemExit(f"outputs/second_prior/{tag} was fitted on the inputs {record.get('inputs')}, not {inputs}")
     rating_paths = sorted(directory.glob("sums_*.npz"))
     if rating_paths:
-        size = (int(np.load(rating_paths[0])["Q"].shape[0]) - FITTED_PARTS) // 2
+        size = (len(np.load(rating_paths[0])["c"]) - FITTED_PARTS) // 2
         if size != len(inputs):
             raise SystemExit(f"outputs/second_prior/{tag} holds sums on {size} inputs a side where its run.json names "
                              f"{len(inputs)}; write them again with `openrapm second-prior`")

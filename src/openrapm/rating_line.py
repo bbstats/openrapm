@@ -62,10 +62,11 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
+from scipy.linalg import cho_factor, cho_solve
 
 from .rapm import normal_equations, solve_ridge
 
-__all__ = ["RatingSums", "HeldBack", "FITTED_PARTS", "ridge_parts", "team_free", "prior_columns", "team_levels",
+__all__ = ["RatingSums", "HeldBack", "HeavyColumns", "FITTED_PARTS", "ridge_parts", "team_free", "prior_columns", "team_levels",
            "held_back_sums", "coefficients", "first_stage", "every_weight", "beside_held"]
 
 FITTED_PARTS = 2                 # the columns before the inputs: each end's fitted part
@@ -216,20 +217,33 @@ def held_back_sums(held: HeldBack, fitted: tuple, priors: np.ndarray, explained:
     return RatingSums(Q=matrix.T @ matrix, c=matrix.T @ aim, yy=float(aim @ aim), sw=float(w.sum()))
 
 
-def coefficients(parts: list, n_folds: int, penalty: float, left_out=()) -> dict:
+@dataclass
+class HeavyColumns:
+    """Columns of the sums solved under a penalty of their own beside the line's (experiment 152: the products of two
+    inputs, second_prior.PRODUCT_NAMES).  The ridge added to each, once every column is at one standard deviation, is
+    `penalty` x how many of them are in the solve / 1,000, so the penalty means the same with some left out.
+
+    Example: penalty 3.2 on 3,660 products adds 3.2 x 3.66 = 11.7 to a diagonal of 1, so a product keeps about a
+    twelfth of the weight it would earn alone; an input of the line, at 0.0001, keeps all of its own."""
+    columns: np.ndarray
+    penalty: float
+
+
+def coefficients(parts, n_folds: int, penalty: float, left_out=(), heavy: HeavyColumns | None = None) -> dict:
     """{"O", "D"}: the rated season's line, an array (n_folds + 1, K) like second_prior.season_coefficients', every row
     the same (the module docstring: no player folds), from both ends solved together on `parts`, the seasons it may
     train on.  Each column is scaled to one standard deviation over those stints; lambda = `penalty` x the mean
     diagonal, so the penalty means the same at any number of seasons and on any input's unit.
 
     `left_out` are columns of the sums the solve does not see, weight 0: the inputs the rated season does not have
-    (second_prior.missing_columns).  The line is then the one of the sums without those columns.
+    (second_prior.missing_columns).  The line is then the one of the sums without those columns.  `heavy` are columns
+    under a penalty of their own.  `parts` is any iterable, read once, so large sums need not all be in memory.
 
     Example: a column with no spread gets weight 0, and leaves the others as they would be without it.
     Example: y = x1 + x2 + noise and x2 = 0.8 x1 + noise.  Both columns in, the weights are 1.0 and 1.0; x2 left out,
     x1 gets 1.8 and x2 0."""
-    total = sum(parts[1:], parts[0])
-    return _as_line(_weights_on(total, _all_but(total, left_out), penalty), n_folds)
+    total = _total(parts)
+    return _as_line(_weights_on(total, _all_but(total, left_out), penalty, heavy), n_folds)
 
 
 def first_stage(parts: list, n_folds: int, penalty: float, box_score: list, left_out=()) -> dict:
@@ -245,7 +259,7 @@ def first_stage(parts: list, n_folds: int, penalty: float, box_score: list, left
     Example: x2 = 0.8 x1 + noise and y = x1 + x2 + noise.  One regression gives weights 1.0 and 1.0.  x1 alone gets 1.8,
     and the 0.8 it took is x2's: x1's column reads 1.8 x x1, the rest reads 1.0 x (x2 - 0.8 x x1), and they add to the
     same fit."""
-    total = sum(parts[1:], parts[0])
+    total = _total(parts)
     n_inputs = (total.Q.shape[0] - FITTED_PARTS) // 2
     chosen = np.asarray(box_score, dtype=int)
     at = np.concatenate([np.arange(FITTED_PARTS), FITTED_PARTS + chosen, FITTED_PARTS + n_inputs + chosen])
@@ -253,12 +267,20 @@ def first_stage(parts: list, n_folds: int, penalty: float, box_score: list, left
     return _as_line(_weights_on(total, at, penalty), n_folds)
 
 
-def every_weight(parts: list, penalty: float, left_out=()) -> np.ndarray:
+def every_weight(parts, penalty: float, left_out=(), heavy: HeavyColumns | None = None) -> np.ndarray:
     """One weight per column of `parts`, the two fitted parts' first: what `coefficients` solves, before it throws the
     fitted parts' weights away, 0 on the columns `left_out` as there.  `beside_held` needs them, since the columns it
     adds are fitted on what the whole line leaves, fitted parts included."""
-    total = sum(parts[1:], parts[0])
-    return _weights_on(total, _all_but(total, left_out), penalty)
+    total = _total(parts)
+    return _weights_on(total, _all_but(total, left_out), penalty, heavy)
+
+
+def _total(parts) -> RatingSums:
+    """The sums of `parts` added up in order, one at a time."""
+    total = None
+    for part in parts:
+        total = part if total is None else total + part
+    return total
 
 
 def _all_but(total: RatingSums, left_out) -> np.ndarray:
@@ -267,10 +289,10 @@ def _all_but(total: RatingSums, left_out) -> np.ndarray:
     return columns[~np.isin(columns, np.asarray(left_out, dtype=int))]
 
 
-def _weights_on(total: RatingSums, at: np.ndarray, penalty: float) -> np.ndarray:
+def _weights_on(total: RatingSums, at: np.ndarray, penalty: float, heavy: HeavyColumns | None = None) -> np.ndarray:
     """One weight per column of `total`: `_solve` on the columns `at`, 0 on the others."""
     weights = np.zeros(total.Q.shape[0])
-    weights[at] = _solve(total, at, penalty)
+    weights[at] = _solve(total, at, penalty, heavy)
     return weights
 
 
@@ -289,9 +311,11 @@ def beside_held(parts: list, held: np.ndarray, penalty: float) -> np.ndarray:
     return _solve(left, np.arange(len(held), total.Q.shape[0]), penalty)
 
 
-def _solve(total: RatingSums, at: np.ndarray, penalty: float) -> np.ndarray:
+def _solve(total: RatingSums, at: np.ndarray, penalty: float, heavy: HeavyColumns | None = None) -> np.ndarray:
     """The ridge on the columns `at` of `total`: each scaled to one standard deviation, lambda = `penalty` x the mean
-    diagonal; a column with no spread gets 0."""
+    diagonal; a column with no spread gets 0.  The `heavy` columns among them get their own lambda."""
+    if heavy is not None:
+        return _solve_heavy(total, np.asarray(at), penalty, heavy)
     Q = total.Q[np.ix_(at, at)]
     mean_square = np.diag(Q) / total.sw
     has_spread = mean_square > NO_SPREAD
@@ -299,6 +323,21 @@ def _solve(total: RatingSums, at: np.ndarray, penalty: float) -> np.ndarray:
     gram = Q * np.outer(scale, scale)
     ridge = float(penalty) * float(np.mean(np.diag(gram)))
     return np.linalg.solve(gram + ridge * np.eye(len(scale)), total.c[at] * scale) * scale
+
+
+def _solve_heavy(total: RatingSums, at: np.ndarray, penalty: float, heavy: HeavyColumns) -> np.ndarray:
+    """`_solve` with `heavy`'s columns under their own penalty; the columns with no spread leave the solve first, so
+    every diagonal left is 1."""
+    mean_square = np.diag(total.Q)[at] / total.sw
+    has_spread = mean_square > NO_SPREAD
+    kept, scale = at[has_spread], 1.0 / np.sqrt(mean_square[has_spread])
+    gram = total.Q[np.ix_(kept, kept)] * np.outer(scale, scale) / total.sw
+    is_heavy = np.isin(kept, np.asarray(heavy.columns, dtype=int))
+    ridge = np.where(is_heavy, float(heavy.penalty) * is_heavy.sum() / 1000.0, float(penalty))
+    gram[np.diag_indices_from(gram)] += ridge
+    out = np.zeros(len(at))
+    out[has_spread] = cho_solve(cho_factor(gram, check_finite=False), total.c[kept] * scale / total.sw) * scale
+    return out
 
 
 def _as_line(weights: np.ndarray, n_folds: int) -> dict:

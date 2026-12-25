@@ -109,8 +109,10 @@ def fold_grams(fold, directory: Path, stints: pd.DataFrame, saved: dict, factors
 
 
 def inputs_frame(inputs: dict, fold) -> pd.DataFrame:
-    """A fold's line inputs in one frame: season, repeat, fold, side, player_id and the inputs."""
-    frame = pd.concat([inputs[side].reset_index().assign(side=side) for side in SIDES], ignore_index=True)
+    """A fold's line inputs in one frame: season, repeat, fold, side, player_id and the inputs, the products of two of
+    them left out, since they are made from the rest."""
+    kept = {side: inputs[side].drop(columns=second_prior.PRODUCT_NAMES, errors="ignore") for side in SIDES}
+    frame = pd.concat([kept[side].reset_index().assign(side=side) for side in SIDES], ignore_index=True)
     return frame.assign(season=fold.season, repeat=fold.repeat, fold=fold.fold)
 
 

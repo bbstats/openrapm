@@ -199,6 +199,16 @@ beside the two without having the two.
 Example: a defender whose attackers average 11.0 self-created shots per 100 while the fives he defended against
 average 8.5 reads +2.5 on the first.
 
+The products of two inputs (`INPUT_SETS` "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred", experiment 152): the list
+above and, after it, every product of two of its inputs, each input's square among them (`PRODUCT_NAMES`), 1,830 more
+an end.  A line gives each input one weight whoever the player is; a product lets one input count more, or less, beside
+another.  Each input is first put at mean 0 and standard deviation 1 over the players being rated and held inside
++-`PRODUCT_CAP` (`with_products`), and the products are solved with the line under a heavier penalty of their own,
+`PRODUCT_PENALTY` (rating_line.HeavyColumns).
+
+Example: a player 1.0 standard deviations up in assists and 2.0 up in turnovers reads 2.0 on their product, and one 1.0
+down in both reads 1.0.
+
 Early in a season (early_columns.py; settings.PriorSettings.early_columns, the missed-games gap alone since
 2026-12-01): a season in progress short of three quarters reads the line with early weights laid on it, fitted
 beside the line on season-so-far folds (`season_early_weights`), and one more input after the line's own, the
@@ -229,7 +239,7 @@ __all__ = ["CONTEXT", "BOX", "INPUTS", "OTHER_BOX", "TYPES", "INPUT_SETS", "type
            "season_first_stage", "season_weight", "DEFENCE_ONLY", "CLOSE_GAME_SHARE", "reads_defence_only",
            "close_game_shares", "defence_only_numbers", "season_early_weights", "MATCHUP_DEFENCE",
            "GUARDED_OVER_FACED", "TURNOVERS_FORCED", "reads_matchup_defence", "faced_self_creation",
-           "missing_columns"]
+           "missing_columns", "PRODUCT_NAMES", "reads_products", "with_products", "heavy_columns"]
 
 CONTEXT = ["teammates_offence_on", "teammates_defence_on", "opponents_offence_on", "opponents_defence_on",
            "teammates_offence_bench", "teammates_defence_bench", "opponents_offence_bench", "opponents_defence_bench"]
@@ -293,6 +303,14 @@ INPUT_SETS["context_types_no_age_no_body_estimate_team_zones_defence_only_matchu
 # and its control: the two shuffled among the season's players (features.BODY_ESTIMATE_PLACEBO)
 INPUT_SETS["context_types_no_age_no_body_estimate_placebo_team_zones_defence_only_matchups_centred"] = [
     *INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centred"], *BODY_ESTIMATE_PLACEBO]
+# experiment 152: every product of two inputs of the shipped list, squares among them (module docstring)
+PRODUCT_BASE = "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred"
+PRODUCT_PAIRS = [(a, b) for a in range(len(INPUT_SETS[PRODUCT_BASE])) for b in range(a, len(INPUT_SETS[PRODUCT_BASE]))]
+PRODUCT_NAMES = [f"{INPUT_SETS[PRODUCT_BASE][a]} x {INPUT_SETS[PRODUCT_BASE][b]}" for a, b in PRODUCT_PAIRS]
+PRODUCT_CAP = 3.0                 # standard deviations an input is held inside before it is multiplied
+PRODUCT_PENALTY = 3.2             # rating_line.HeavyColumns.penalty
+INPUT_SETS["context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred"] = [
+    *INPUT_SETS[PRODUCT_BASE], *PRODUCT_NAMES]
 # applied on inputs centered on the season's average (`centred`)
 CENTRED_SETS = {"own_teammates_opponents", "context_and_types_centred", "context_types_team_rates_centred",
                 "context_types_team_profile_centred", "context_types_team_rates_zones_centred",
@@ -301,7 +319,8 @@ CENTRED_SETS = {"own_teammates_opponents", "context_and_types_centred", "context
                 "context_types_no_age_team_zones_defence_only_matchups_centred",
                 "context_types_no_age_no_body_team_zones_defence_only_matchups_centred",
                 "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred",
-                "context_types_no_age_no_body_estimate_placebo_team_zones_defence_only_matchups_centred"}
+                "context_types_no_age_no_body_estimate_placebo_team_zones_defence_only_matchups_centred",
+                "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred"}
 SIDE_KEYS = {"offense": "O", "defense": "D"}      # swap_adjust's side names -> the priors' side keys
 LINE_TARGETS = SECOND_PRIOR_TARGETS               # what the line's target adds back to a swap (module docstring)
 
@@ -395,6 +414,34 @@ def reads_matchup_defence(input_set: str | None) -> bool:
     """Whether the line on `input_set` reads `MATCHUP_DEFENCE`, so its inputs need
     data/matchups.matchup_defence_inputs."""
     return input_set is not None and bool(set(MATCHUP_DEFENCE) & set(INPUT_SETS[input_set]))
+
+
+def reads_products(input_set: str | None) -> bool:
+    """Whether the line on `input_set` reads the products of two inputs (`PRODUCT_NAMES`)."""
+    return input_set is not None and PRODUCT_NAMES[0] in INPUT_SETS[input_set]
+
+
+def with_products(frame: pd.DataFrame) -> pd.DataFrame:
+    """`frame`, one end's `PRODUCT_BASE` inputs with a row per player, and `PRODUCT_NAMES` after them.  Each input is
+    first put at mean 0 and standard deviation 1 over the rows and held inside +-`PRODUCT_CAP`; one that is the same
+    for everybody reads 0 in every product.
+
+    Example: assists of 2, 4 and 6 per 100 become -1.22, 0 and +1.22, and their squares 1.5, 0 and 1.5."""
+    values = frame[INPUT_SETS[PRODUCT_BASE]].to_numpy(float)
+    spread = values.std(axis=0)
+    unit = np.clip((values - values.mean(axis=0)) / np.where(spread > 1e-9, spread, 1.0), -PRODUCT_CAP, PRODUCT_CAP)
+    first, second = np.array(PRODUCT_PAIRS).T
+    products = pd.DataFrame(unit[:, first] * unit[:, second], index=frame.index, columns=PRODUCT_NAMES)
+    return pd.concat([frame, products], axis=1)
+
+
+def heavy_columns(input_set: str | None) -> rating_line.HeavyColumns | None:
+    """Both ends' columns of the products in the line's sums, with their penalty; None for a list without them."""
+    if not reads_products(input_set):
+        return None
+    names = INPUT_SETS[input_set]
+    at = rating_line.FITTED_PARTS + names.index(PRODUCT_NAMES[0]) + np.arange(len(PRODUCT_NAMES))
+    return rating_line.HeavyColumns(columns=np.concatenate([at, at + len(names)]), penalty=PRODUCT_PENALTY)
 
 
 def faced_self_creation(stints: pd.DataFrame, creation: pd.Series, by_game: bool = False) -> pd.Series:
@@ -806,6 +853,8 @@ def side_inputs(box: dict, context: pd.DataFrame, types: pd.DataFrame | None = N
     if reads_matchup_defence(input_set):
         inputs = {side: with_defence_only(frame, matchup_defence, side, MATCHUP_DEFENCE)
                   for side, frame in inputs.items()}
+    if reads_products(input_set):
+        inputs = {side: with_products(frame) for side, frame in inputs.items()}
     if reads_team_rates(input_set) or reads_defence_only(input_set) or reads_matchup_defence(input_set):
         return {side: frame[INPUT_SETS[input_set]] for side, frame in inputs.items()}
     return inputs
@@ -873,6 +922,9 @@ def missing_columns(grams: dict, season: int, input_set: str | None) -> list:
         defence = offence + len(names)
         if own.Q[defence, defence] <= rating_line.NO_SPREAD * own.sw:
             out += [offence, defence]
+            if reads_products(input_set):       # and every product he is in
+                at = [names.index(product) for product in PRODUCT_NAMES if name in product.split(" x ")]
+                out += [rating_line.FITTED_PARTS + end * len(names) + k for end in (0, 1) for k in at]
     return out
 
 
@@ -901,7 +953,7 @@ def season_coefficients(grams: dict, season: int, trainable: set, exclude_near: 
         return None
     if isinstance(grams[train[0]], rating_line.RatingSums):
         return rating_line.coefficients(_line_parts(grams, season, train, half_life), n_folds, penalty,
-                                        missing_columns(grams, season, input_set))
+                                        missing_columns(grams, season, input_set), heavy_columns(input_set))
     if half_life:
         raise ValueError("a half-life is for a line fitted on the rating; this one was fitted on lineup swaps")
     return {key: np.vstack([swap_adjust.type_coefficients([grams[other][side] for other in train], fold, penalty)
@@ -929,17 +981,18 @@ def season_weight(other: int, season: int, half_life: float) -> float:
     return float(0.5 ** (abs(int(other) - int(season)) / float(half_life)))
 
 
-def _line_parts(grams: dict, season: int, train: list, half_life: float) -> list:
-    """The sums of the seasons `train`, each counted `season_weight`: as they are without a half-life."""
-    if not half_life:
-        return [grams[other] for other in train]
-    return [grams[other].scaled(season_weight(other, season, half_life)) for other in train]
+def _line_parts(grams: dict, season: int, train: list, half_life: float):
+    """The sums of the seasons `train`, one at a time, each counted `season_weight`: as they are without a
+    half-life."""
+    for other in train:
+        yield grams[other].scaled(season_weight(other, season, half_life)) if half_life else grams[other]
 
 
 def box_score_positions(input_set: str) -> list:
     """Where the inputs read from a player's own stats sit in the line: everything but his teammates' and opponents'
-    priors and the team rates.  `team_possession_share` is his own share of his team's possessions, so it is here."""
-    others = {*CONTEXT, *ALL_TEAM_RATES, *ZONE_RATES, *SHUFFLED_ZONE_RATES}
+    priors, the team rates and the products of two inputs.  `team_possession_share` is his own share of his team's
+    possessions, so it is here."""
+    others = {*CONTEXT, *ALL_TEAM_RATES, *ZONE_RATES, *SHUFFLED_ZONE_RATES, *PRODUCT_NAMES}
     return [at for at, name in enumerate(INPUT_SETS[input_set]) if name not in others]
 
 
@@ -980,7 +1033,7 @@ def season_early_weights(grams: dict, early: dict, season: int, trainable: set, 
     names = list(INPUT_SETS[input_set])
     chosen = early_columns.SETS[early_set]
     held = rating_line.every_weight(_line_parts(grams, season, train, half_life), penalty,
-                                    missing_columns(grams, season, input_set))
+                                    missing_columns(grams, season, input_set), heavy_columns(input_set))
     parts = [early_columns.faded_sums(sums, share, names, chosen).scaled(season_weight(other, season, half_life))
              for other in train for share, sums in early[other]]
     fitted = rating_line.beside_held(parts, held, penalty)
