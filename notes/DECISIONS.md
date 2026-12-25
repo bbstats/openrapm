@@ -19508,3 +19508,17 @@ the comparison with the published tables as they stood at the start. Registered 
 every season's top-rated player and WOSA leader; regulars' moves beside the test build's, expected to correlate at 0.9 or
 more on each end; the 2026 and 2027 top 20. Run by `scratch/2026-12-24_trees_on_line/product152.py`, each part under the
 2-hour limit, two processes below normal priority at most.
+
+### Experiment 152: the season so far with the early columns fitted beside the products, results (2026-12-25, run 7:37 to 8:41 AM; `outputs/product152/cut*.log`, `outputs/csv/wowy_poly152_early_cut*_eras.csv`)
+
+`poly152_early_cut*` against `est151a_cut*`, each with its own early columns, 2018-2026; below 0 is better. The pre-check
+passed: 2019 rated alone is `poly152`'s step 3 to the last digit.
+
+| share of the season rated from | change | standard error | z | seasons better of 9 |
+|---|---|---|---|---|
+| 10% | -0.309 | 0.048 | -6.44 | 9 |
+| 25% | -0.263 | 0.056 | -4.70 | 8 |
+| 50% | -0.079 | 0.091 | -0.88 | 5 |
+
+**Read:** better at 10% and 25% and a tie at 50%, as without the early columns: the registered reading holds, and this is the
+comparison with what the site shows for a season in progress.
