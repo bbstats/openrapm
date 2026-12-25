@@ -38,22 +38,23 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## WAITING ON THE OWNER 2026-12-25: experiment 152, Box Adj reads every product of two of its inputs
+## WAITING ON THE OWNER 2026-12-25: experiment 152, Box Adj reads every product of two of its inputs; the full build is done, publishing asked about 1:05 PM
 
-- **The record:** `notes/DECISIONS.md`, "Experiment 152".  Row 152 of `experiments/runs.csv`, sheet row 163; the next
-  experiment number is 153, the next sheet row 164.  Off by default: the shipped build and the morning job read none
-  of it.  Nothing is pushed.
-- **The result:** the test build `poly152` against `est151a`, within-season -0.235, standard error 0.034, 28 of 30
-  seasons, better in every era (-0.252, -0.252, -0.201), the noise control -0.006.  Year over year at matched width
-  -0.033, z -1.14; as built +0.067, z +2.22, the ratings 1 to 2% wider.  The 2026 top 20 are the same 20 players; the
-  top-rated player changes in 1998, 2001, 2005 and 2019.
-- **The season so far, 2018-2026:** -0.321 at 10% with 9 of 9 seasons better, -0.259 at 25% with 8 of 9, -0.075 at 50%
-  with 5 of 9, a tie.  Both sides without the early columns.  It passes its registered reading.
-- **On adoption, by the owner's word only:** the published setting's training sets and the full build, about 5 hours by
-  `product151`'s times; the season-so-far columns' weights fitted again beside the products and that build read on the
-  season so far; the switch of the settings, the noise control and the Power page's weights.  `load_early_sums` would
-  hold about 10 GB as written, so it needs a lighter path first.  Compare every season's WOSA leader before the publish.
-- **Not read:** the WOSA leaders, which need the full build.
+- **The record:** `notes/DECISIONS.md`, "Experiment 152", its last entry "result of the full build `product152`".  Row 152
+  of `experiments/runs.csv`, sheet row 163; the next experiment number is 153, the next sheet row 164.  Off by default: the
+  shipped build and the morning job read none of it.  Nothing is pushed or published.
+- **What is offered:** `product152` = the products (`poly152_line`, the list `..._products_centred`), their early columns
+  `poly152_so_far`, the folds `poly152_early,poly152_within` and `poly152_k10`, and the width settings halfway to check 156's
+  best: within factors 0.7619 and 0.9738, defense factor 0.8687 and, from 2017, 0.8875.
+- **Its evidence, against `est151a`:** within-season -0.198, z -5.74, 23 of 30, better in every era (-0.205, -0.210, -0.178);
+  year over year as built +0.021, z +0.68; the season so far -0.335 at 10%, -0.281 at 25%, -0.092 at 50%, the last a tie.  At
+  the shipped width settings -0.235 within-season but +0.067, z +2.22, year over year, past its limit.
+- **What changes:** the top-rated player in 5 of 31 seasons, the WOSA leader in 7; the 2025-26 top 20 are the same players.
+- **On his word:** as at experiment 151 (`scratch/2026-12-10_body_estimate/copy151.py`, `switch151.py`,
+  `check151_defaults.sh`, `dry151.sh`, `publish151.sh`): the copy under the lock, the switch with the four width settings, the
+  standard errors from `poly152_k10`, seasons built alone against the full build, every test, the dry run, the publish; it took
+  50 minutes then.  The morning job will read 10 GB of season-so-far sums off the disk: time it in the dry run.  Then the noise
+  control, the chain's incumbent and the Power page's weights; the Changelog row and the push are asked for apart.
 
 ## PUBLISHED 2026-12-18, main at 2f34499: aUSG on the Ratings page (the owner: "Put it as a column on the site, call it rUSG", then "Publish"; renamed aUSG 2026-12-19: "Change it to say aUSG (adjusted Usage, accounting for teammates. Includes assists.)")
 

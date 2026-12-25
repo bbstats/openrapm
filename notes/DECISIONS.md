@@ -19567,3 +19567,26 @@ with the team levels and each group's own level on each end taken out. 1 says th
 **Read:** the moves hold up in full in every group and era, the top ten's with a wide error. **A trap on the way:** the first
 run left each group's level in and split the top ten by the sign of the move, and read 3.34 for those up and -2.09 for those
 down: both systems rate the top ten too low together, and that level went into the moves.
+
+### Experiment 152: result of the full build `product152` (2026-12-25; the tenth folds 7:41 to 9:50 AM, the ratings 9:52 AM to 12:57 PM, two processes below normal priority at most; `outputs/product152/leaders152.log`, `outputs/csv/leaders_product152.csv`, `moves_product152.csv`)
+
+Built at the halfway width settings, 1997-2027, WOSA included, against the published tables as they stood at 7:37 AM. The
+15,083 player-seasons are the published ones. Every registered reading read:
+
+1. **The size.** The final total moves a median 0.153 in 1997-2006, 0.145 in 2007-2016, 0.143 in 2017-2026 and 0.152 in
+   2026-27; the largest 1.28. The 10,160 regulars of 1997-2026: median 0.133, ninetieth percentile 0.357, largest 1.218, 363
+   by 0.5 or more.
+2. **The leaders.** The top-rated player changes in 5 of 31 seasons: 2000-01 Shaquille O'Neal to Tim Duncan, 2007-08 Chris Paul
+   to LeBron James, 2012-13 LeBron James to Chris Paul, 2018-19 Giannis Antetokounmpo to James Harden, 2019-20 James Harden to
+   Kawhi Leonard. The WOSA leader in 7: 1997-98 Karl Malone to David Robinson, 2000-01 Shaquille O'Neal to Tim Duncan, 2002-03
+   Dirk Nowitzki to Kevin Garnett, 2005-06 Dwyane Wade to Kevin Garnett, 2007-08 Chris Paul to Kobe Bryant, 2010-11 Dwight Howard
+   to LeBron James, 2012-13 LeBron James to Kevin Durant. Experiment 151's build changed 3 and 1.
+3. **Beside the test build's move** (`poly152` at the shipped four less `est151a`), regulars: correlation 0.900 on the total,
+   0.915 on offense, 0.901 on defense; standard deviation 1.02 times. Inside its range.
+4. **The top 20.** 2025-26: the same 20 players, Cunningham +0.74, Leonard +0.62 and Antetokounmpo +0.60 the moves of 0.5 or
+   more. 2026-27, 250 or more offensive possessions: Cunningham 27th to 19th enters, Gilgeous-Alexander 17th to 21st leaves;
+   Daniels -0.84 and Wembanyama +0.52. The early columns count 0.510 of their weights at 36.7% of the season, the gap's +8.112.
+
+**Not done, waiting on the owner's word:** the copy into the published tables, the switch of the settings, the standard errors
+again from `poly152_k10`, the dry run, the publish, the push of the code; then the noise control, the chain's incumbent and the
+Power page's weights.
