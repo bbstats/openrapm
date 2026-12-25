@@ -19549,3 +19549,21 @@ on defense, against 1.009 and 1.014 at the shipped four. Stint by stint, year ov
 **A change from the registration:** the choice was in before `openrapm build` started, so the build is run at the halfway settings
 from the start, not at the shipped four with step 4 done again after. The ratings are the same either way, and WOSA then needs no
 second pass.
+
+### Experiment 152: do the stars' moves hold up on the held-back games? (2026-12-25, 11:22 to 11:27 AM, read-only, not registered: asked after the first half of the full build changed the WOSA leader in 6 of 15 seasons; `scratch/2026-12-24_trees_on_line/moves_hold152.py`, `outputs/csv/moves_hold152_levels.csv`)
+
+On every held-back stint, today's miss regressed on the lineups' summed moves, products at the halfway settings less today's,
+one column a group of players by their rating in the fold's own fit games among those with 750 or more offensive possessions,
+with the team levels and each group's own level on each end taken out. 1 says the whole move holds up, 0 none of it; above
+0.5 the new number is the closer one. Standard errors by drawing seasons again.
+
+| group by rating | all 30 | standard error | 1997-2006 | 2007-2016 | 2017-2026 |
+|---|---|---|---|---|---|
+| top 10 | 1.36 | 0.53 | 1.18 | 1.49 | 1.50 |
+| 11 to 50 | 1.04 | 0.27 | 0.82 | 1.57 | 0.88 |
+| 51 to 150 | 1.03 | 0.17 | 1.32 | 0.92 | 0.90 |
+| the rest | 1.13 | 0.11 | 1.18 | 1.17 | 1.06 |
+
+**Read:** the moves hold up in full in every group and era, the top ten's with a wide error. **A trap on the way:** the first
+run left each group's level in and split the top ten by the sign of the move, and read 3.34 for those up and -2.09 for those
+down: both systems rate the top ten too low together, and that level went into the moves.
