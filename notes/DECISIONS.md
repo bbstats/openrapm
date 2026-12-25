@@ -19337,3 +19337,17 @@ full test build gives the size.
 **Then**, on a pass, the test build against `est151a` with `noise_est151a` beside it: check 151 by era, check 63 at
 matched width, every season's top-rated player, the 2026 top 20. Nothing is adopted or published without the owner's
 word.
+
+### Experiment 152: two reads added after the first results (2026-12-24, about 9:55 PM; registered before either ran, after the arms "together", "alone" and "curves and products" and two of the shuffled controls were read)
+
+What was seen first, all 30 seasons against the line: together -0.222, alone -0.198, products -0.215; shuffled, together
++0.008 and products +0.002. The products' penalties were ten times apart, and the two best behave differently: at 1.0
+-0.215, better in 20 of 30 seasons with single seasons from -1.0 to +0.2; at 10 -0.165, better in 30 of 30.
+
+1. *Finer penalties:* the products at 1, 1.8, 3.2, 5.6, 10 and 18, chosen for a rated season from the seasons more than
+   one from it as before, and the same six on the shuffled inputs.
+2. *Both:* the 400 trees grown together and the products in one solve, at the same six penalties. It is worth the second
+   piece only if it beats the better single arm at a paired z of -2; otherwise the simpler one goes forward by the rule
+   already written.
+
+No other setting is read before a build.
