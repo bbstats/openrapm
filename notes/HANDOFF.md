@@ -50,10 +50,12 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - **What changes:** the top-rated player in 5 of 31 seasons, the WOSA leader in 7; the 2025-26 top 20 are the same players.
 - **The code is on GitHub's main**, d4f7693 at 8:32 PM (the owner: "yes push to github"), after `scripts/publish_check.sh`
   passed on a clone; GitHub's tests and the Pages build passed.
-- **Waiting on the owner:** the Power page's weights, plan sent about 8:40 PM: check 166's seven season-so-far folders on
-  `poly152`, a sixth knot at 62.5%, test days at 17.5%, 56% and 69%, each judged on its own. The weights in place are of
-  2026-11-09, `zones139`; the refits on `fade141` and `est151a` failed at 62.5% at z +1.004 and +1.014 and were not written.
-  Then the Bias page's column on the new build, about 15 minutes.
+- **Done 1:44 AM, 2026-12-26** (the owner: "Do whatever you want just do all of it"): the Power page's weights refitted on
+  `poly152_power_cut*`, six knots, every test day passing, and the Bias page's column on `poly152`; both files go live with the
+  6 AM run of 2026-12-26. `notes/DECISIONS.md`, "Check 166 on experiment 152's build: result".
+- **Waiting on the owner:** whether the Power knot at 62.5% stays. It passed the registered rule by 0.046 and helps in 2017-2026
+  alone; it plays from half a season on, about the middle of January. To take it out: remove its entry from
+  `params/power_forecast.json`.
 - **Done 10:50 PM:** the noise control `noise_poly152`, -0.005 on the within-season test, z -0.71, 18 of 30; the
   chain's incumbent is `poly152`, its tables built again at the shipped width settings, and it.
 - **To undo the publish:** tell the owner first. Then `git revert` ac51118, each `*_before_poly152*` file copied back under the

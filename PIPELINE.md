@@ -482,8 +482,8 @@ them that a peak season comes back down the year after, so the misses come from 
   player's rating is shifted so the average team reads 0. That is Power. The page's one rating is Power times a
   multiplier, plus the team's last-10 stats times their weights: attempts per 100 and makes over expected from five
   zones, offensive rebounds over expected, turnovers, free-throw attempts and makes over expected, each centered over
-  the 30 teams; on defense its opponents'. The multipliers and weights are fitted at five points of the regular season,
-  `params/power_forecast.json`'s knots, at 7.5%, 10%, 25%, 50% and 75% of it, and read on the straight line between;
+  the 30 teams; on defense its opponents'. The multipliers and weights are fitted at six points of the regular season,
+  `params/power_forecast.json`'s knots, at 7.5%, 10%, 25%, 50%, 62.5% and 75% of it, and read on the straight line between;
   the stats help a forecast of the next 10 games early and fade later.
 - **Writes:** `docs/data/power.json`. The tab is hidden until every team has played 8 games.
 - **Command:** `python -m openrapm site --power --power-forecast`. After a new build of the ratings, refit the

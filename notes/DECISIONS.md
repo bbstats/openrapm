@@ -19654,3 +19654,51 @@ in for the new test days, a check of the code whose readings mean nothing.
 **The Bias page's column:** the method of 2026-11-24 unchanged, on `poly152`'s held-back games of 2017-2026 at the shipped width
 settings, as for `est151a` on 2026-12-11. No rule: the column shows what the method gives. The extract's error with team levels only
 must agree with the noise control's reading of `poly152` (`outputs/csv/wowy_noise_poly152_seasons.csv`) to rounding.
+
+### Check 166 on experiment 152's build: result (2026-12-26, 1:29 AM; the ten folders 10:55 PM to 1:28 AM, `outputs/product152/leftovers152.log`; `outputs/csv/check166_line.csv`, `check166_knots.csv`)
+
+**Every registered reading.** Squared error per game, each season held out, below 0 better.
+
+| day | the line against | all 30 | z | seasons better | 1997-2006 | 2007-2016 | 2017-2026 |
+|---|---|---|---|---|---|---|---|
+| 17.5% | direct fit | -0.869 | -3.10 | 19 | -0.528 | -0.610 | -1.470 |
+| 17.5% | Power alone at its own scale | -0.681 | -2.11 | 21 | -0.571 | -0.502 | -0.970 |
+| 37.5% | direct fit | -0.093 | -0.32 | 15 | -0.147 | +0.324 | -0.454 |
+| 37.5% | Power alone at its own scale | -0.039 | -0.12 | 15 | -0.347 | +0.904 | -0.673 |
+| 56.25% | direct fit | -0.104 | -1.77 | 15 | -0.118 | -0.006 | -0.188 |
+| 56.25% | the line without the sixth knot | -0.123 | -0.56 | 14 | +0.348 | +0.451 | -1.168 |
+| 68.75% | direct fit | +0.019 | +0.13 | 18 | +0.126 | +0.181 | -0.250 |
+| 68.75% | the line without the sixth knot | +0.032 | +0.16 | 17 | +0.264 | +0.247 | -0.415 |
+
+1. **The sixth knot goes in,** -0.046 over the two days. All of it is 2017-2026, z -2.76 at 56.25%; it is worse in both earlier
+   eras at both days, so it would not pass the every-era rule the ratings are held to, which was not registered here.
+2. **All four test days pass,** so all six knots are written.
+
+| knot | offense multiplier | before | defense multiplier | before |
+|---|---|---|---|---|
+| 7.5% | 1.645 | 1.369 | 2.312 | 1.751 |
+| 10% | 1.617 | 1.383 | 2.364 | 1.883 |
+| 25% | 1.269 | 1.176 | 1.555 | 1.463 |
+| 50% | 0.957 | 0.931 | 1.316 | 1.290 |
+| 62.5% | 1.150 | 0.952 | 1.196 | 1.227 |
+| 75% | 0.974 | 0.973 | 1.150 | 1.163 |
+
+**Against the weights they replace** (`scratch/2026-12-24_trees_on_line/power_after152.py`; not registered). Check 166's own table
+scores the old weights on seasons they were fitted on, so both were fitted on every season here:
+
+| day | new less old, all 30 | z | seasons better | 2017-2026 |
+|---|---|---|---|---|
+| 17.5% | -0.342 | -1.09 | 19 | -0.805 |
+| 37.5% | +0.220 | +2.07 | 13 | +0.024 |
+| 56.25% | -0.230 | -0.92 | 14 | -1.367 |
+| 68.75% | -0.042 | -0.20 | 17 | -0.475 |
+
+At 37.5%, where 2026-27 stands now, the new weights forecast a hair worse, 0.008 points on an error of 13.24 a game, and level in
+2017-2026. **The refit buys nothing today; what it may buy is in November and from the middle of January.**
+
+**The 30 teams, games through 2026-12-23,** the published ratings under each file: the order does not change at all; the largest
+moves are Sacramento -8.60 to -9.04, Milwaukee -8.22 to -8.65 and Houston +5.71 to +6.05; the spread 3.80 to 3.99.
+
+**The Bias page's column on `poly152`,** 2017-2026: no stat moves by more than 0.017 from `est151a`'s, each with a standard error of
+0.07 to 0.13. Off-court plus-minus -0.316 as before and offensive rebounds -0.286, -0.276 before, are still the two past twice their
+standard error. The extract agrees with check 151's file to 7.1e-6.
