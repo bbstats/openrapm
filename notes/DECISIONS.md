@@ -19618,3 +19618,32 @@ at the new width settings, then the chain's incumbent.
 
 **The code pushed** (2026-12-25, 8:32 PM; the owner: "yes push to github"): main d4f7693, after `scripts/publish_check.sh` passed
 on a clone; GitHub's own tests and the Pages build passed, and openrapm.com serves the same ratings file as before the push.
+
+### Check 166 on experiment 152's build, and the Bias page's column (registered 2026-12-25, about 10:52 PM, before any rating of it; the owner, on the Power plan and with both refits named to him: "Do whatever you want just do all of it")
+
+**Why the rule changes.** The weights in place are of 2026-11-09, on `zones139`. The refits on `fade141` and `est151a` each failed
+at the 62.5% day alone, z +1.004 and +1.014 against the limit of +1, and the one failure threw out every knot, the early ones
+among them. The stretch from half a season to three quarters was to be read again with a knot at 62.5% before the season gets
+there (the first entry on check 166); it stands at 36.7% now and reaches 62.5% about early February.
+
+**The ratings.** `poly152`'s season-so-far folders of 1997-2026, `poly152_power_cut*`, built with the early columns
+`poly152_so_far`, since the page's ratings of a season in progress read them; the earlier refits did not. Prior scales as
+before: held in full through a quarter, on the line to three quarters after. Shrink: the published multipliers, `product152`'s.
+
+**The knots:** 7.15%, 10%, 25%, 50%, 62.5%, 75%. **The test days**, which feed no knot: 17.5%, 37.5%, 56.25%, 68.75%.
+
+1. **The sixth knot** goes in if the six-knot line's squared error per game less the five-knot line's, averaged over the 56.25% and
+   68.75% days and all seasons, each season held out, is below 0. If it stays out, 62.5% is a test day again and rules the 50% and
+   75% knots.
+2. **A test day passes** by the rule of 2026-11-09, unchanged: the line not worse than a direct fit at the day by a paired z of +1,
+   and, on the two days fitted with the stats, lower than Power alone at its own scale on the mean.
+3. **A knot is written** when every test day beside it passes: 7.15% and 10% by 17.5%; 25% by 17.5% and 37.5%; 50% by 37.5% and
+   56.25%; 62.5% by 56.25% and 68.75%; 75% by 68.75%. A knot not written keeps the published weights read at its share.
+
+Reported beside it, not ruled on: the line against the published weights, which were fitted on every season, the held-out one
+among them; each era; the 30 teams before and after. The code was first run through on `est151a`'s folders with knot days standing
+in for the new test days, a check of the code whose readings mean nothing.
+
+**The Bias page's column:** the method of 2026-11-24 unchanged, on `poly152`'s held-back games of 2017-2026 at the shipped width
+settings, as for `est151a` on 2026-12-11. No rule: the column shows what the method gives. The extract's error with team levels only
+must agree with the noise control's reading of `poly152` (`outputs/csv/wowy_noise_poly152_seasons.csv`) to rounding.
