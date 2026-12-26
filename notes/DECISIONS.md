@@ -19619,6 +19619,13 @@ at the new width settings, then the chain's incumbent.
 **The code pushed** (2026-12-25, 8:32 PM; the owner: "yes push to github"): main d4f7693, after `scripts/publish_check.sh` passed
 on a clone; GitHub's own tests and the Pages build passed, and openrapm.com serves the same ratings file as before the push.
 
+**The noise control and the chain's incumbent, 2026-12-25 evening.** `poly152`'s tables were built again at the shipped width
+settings, step 4 equal to `poly152_halfway_step4` to the last digit; the ones before are `season_ratings_poly152_oldwidth*`, which
+row 152's numbers were read on. `noise_poly152` ran 8:12 to 10:50 PM, stopped at 10:12 PM by the two-hour limit on background
+commands and gone on with from its saved folds: -0.005 on the within-season test against `poly152`, z -0.71, 18 of 30 seasons, by era
+-0.018 at z -2.69, +0.001 and +0.003, so 1997-2006 is read beside it as before. Year over year 8.6920 against `poly152`'s 8.6918.
+The chain's incumbent is `poly152` and it (`scratch/2026-12-24_trees_on_line/incumbent152.py`).
+
 ### Check 166 on experiment 152's build, and the Bias page's column (registered 2026-12-25, about 10:52 PM, before any rating of it; the owner, on the Power plan and with both refits named to him: "Do whatever you want just do all of it")
 
 **Why the rule changes.** The weights in place are of 2026-11-09, on `zones139`. The refits on `fade141` and `est151a` each failed

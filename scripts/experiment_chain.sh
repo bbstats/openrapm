@@ -34,18 +34,18 @@ NAME=$1
 TARGET=$2
 EXTRA=${3:-}          # extra flags for `openrapm rate`, e.g. --fold-assignment 1 or --features <set>
 LOG=outputs/${NAME}_chain.log
-# The incumbent: experiment 151, est151a, adopted 2026-12-11 (notes/DECISIONS.md, "Experiment 151: adopted"): Box
-# Adj's line on the height and weight estimated from the play-by-play counts, the box-score prior without the
-# listings, its own folds est151a_early and est151a_within.  Its noise control noise_est151a
-# (--fold-assignment 1): -0.006, z -0.87, 18 of 30, built 2026-12-11.  Each adoption
+# The incumbent: experiment 152, poly152, adopted 2026-12-25 (notes/DECISIONS.md, "Experiment 152: adopted and
+# published"): Box Adj's line on its 60 inputs and every product of two of them, its own folds poly152_early and
+# poly152_within, its tables at the width settings shipped that day.  Its noise control noise_poly152
+# (--fold-assignment 1): -0.005, z -0.71, 18 of 30, built 2026-12-25.  Each adoption
 # names its build here; the earlier incumbents are in notes/DECISIONS.md and in git.  The incumbent's rate settings ride
 # in BASE_FLAGS, BEFORE the experiment's own EXTRA flags, because the command line keeps the LAST occurrence of a flag:
 # an experiment's --features or --booster-params wins.  The held-out audit pairs a candidate with the incumbent's
 # 2017-2026 folds (AUDIT_REF).
-INC_NAME=${INC_NAME:-est151a}
-INC_SYSTEM=${INC_SYSTEM:-est151a}       # the incumbent's folds (<name>_early, <name>_within) for 151
-CONTROL_NAME=${CONTROL_NAME:-noise_est151a}  # the noise control's folds (<name>_early, <name>_within) for 151
-INC_FOLDS=${INC_FOLDS:-est151a_early,est151a_within}
+INC_NAME=${INC_NAME:-poly152}
+INC_SYSTEM=${INC_SYSTEM:-poly152}       # the incumbent's folds (<name>_early, <name>_within) for 151
+CONTROL_NAME=${CONTROL_NAME:-noise_poly152}  # the noise control's folds (<name>_early, <name>_within) for 151
+INC_FOLDS=${INC_FOLDS:-poly152_early,poly152_within}
 AUDIT_REF=${AUDIT_REF:-${INC_SYSTEM}_within}     # the held-out audit's reference: the incumbent's own folds
 INC=outputs/season_ratings_${INC_NAME}.parquet
 BASE_FLAGS=${BASE_FLAGS:---booster-params lgb1_tune2 --features hustle_no_three_pct_self_creation_no_body}
