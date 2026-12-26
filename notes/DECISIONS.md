@@ -19702,3 +19702,21 @@ moves are Sacramento -8.60 to -9.04, Milwaukee -8.22 to -8.65 and Houston +5.71 
 **The Bias page's column on `poly152`,** 2017-2026: no stat moves by more than 0.017 from `est151a`'s, each with a standard error of
 0.07 to 0.13. Off-court plus-minus -0.316 as before and offensive rebounds -0.286, -0.276 before, are still the two past twice their
 standard error. The extract agrees with check 151's file to 7.1e-6.
+
+### Experiment 152: the gain late in a season, all 30 seasons (2026-12-26, a read of saved ratings; `scratch/2026-12-24_trees_on_line/half30.py`, `outputs/csv/half30_products.csv`)
+
+Not registered: asked while ranking what to work on next, because the products' gain at 50% was a tie on nine seasons.
+`poly152_power_cut*` against `est151a_power_cut*`, each at its own four width numbers, scored on the rest of the season by
+check 151, 1997-2026; below 0 is better.
+
+| share of the season rated from | change | standard error | z | seasons better of 30 | what differs |
+|---|---|---|---|---|---|
+| 10% | -0.591 | 0.091 | -6.47 | 27 | products, width and early columns |
+| 25% | -0.491 | 0.066 | -7.47 | 29 | products, width and early columns |
+| 50% | -0.313 | 0.057 | -5.51 | 25 | products, width and early columns |
+| 62.5% | -0.198 | 0.063 | -3.14 | 21 | products, width and early columns |
+| 75% | -0.107 | 0.053 | -2.03 | 21 | products and width |
+
+**Read:** only the 75% row is like for like, since `est151a_power_cut*` lacks the early columns, which count until three
+quarters of a season. There the gain is smaller than the full build's -0.198 and still a gain. The tie at 50% on 2018-2026
+is not settled by this: that needs `est151a` rated at 50% with its early columns over 1997-2017.
