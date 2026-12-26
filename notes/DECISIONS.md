@@ -19590,3 +19590,28 @@ Built at the halfway width settings, 1997-2027, WOSA included, against the publi
 **Not done, waiting on the owner's word:** the copy into the published tables, the switch of the settings, the standard errors
 again from `poly152_k10`, the dry run, the publish, the push of the code; then the noise control, the chain's incumbent and the
 Power page's weights.
+
+### Experiment 152: adopted and published (2026-12-25, site commit 308eec4 at 8:10 PM; the Changelog row in 8dd1338), on the owner's word of about 7:04 PM: "Publish, switch morning job, write changelog line (simple)"
+
+Each step in order, nothing failed; the scripts are in `scratch/2026-12-24_trees_on_line/`:
+
+1. **The copy**, `copy152.sh` under the morning job's lock, about 7:05 PM: every published table, its multipliers and wins take
+   `product152`'s rows of every season from 1997; the files before are `*_before_poly152*`. The standard errors of 1997-2026
+   made again from `poly152_k10`.
+2. **The switch**, `switch152.py`, commit ac51118: `poly152_line` on
+   `context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred`, `poly152_so_far`,
+   `poly152_early,poly152_within`, `poly152_k10`, within factors 0.7619 and 0.9738, defense factors 0.8687 and, from 2017,
+   0.8875. Every test passes, 1,231; the lint check is clean.
+3. **The defaults check**, `tonight152.sh`, 7:14 to 7:28 PM: 2026-27 and 2023-24 each built alone with no flag are the full
+   build's rows in every table, largest difference 0.
+4. **The dry run**, 7:28 to 7:49 PM, status 0: the site's offense, defense and total are within 0.005 of the published table in
+   all 14,380 rows; Similarity's ten nearest change for 10,440 of 10,508 player-seasons (`site_check152.py`,
+   `outputs/product152/site_check152_dry.log`). The morning job takes 21 minutes with the 10 GB of season-so-far sums, its
+   standard-error folds 3 of their 15.
+5. **The publish**, `publish152.sh`, the morning job as one process below normal priority, ended 8:10 PM: site commit 308eec4;
+   openrapm.com served its ratings file byte for byte at 8:11 PM.
+6. **The Changelog row**, commit 8dd1338 on main: "Box-adj now reads pairs of inputs together."
+
+**Not covered by the owner's word, asked after the publish:** the push of the code to GitHub's main, a refit of the Power page's
+weights, a refresh of the Bias page's game-results column, any About wording. **Left to do without asking:** the noise control
+at the new width settings, then the chain's incumbent.

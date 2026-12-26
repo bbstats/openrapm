@@ -12,7 +12,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - No step numbers in messages.  The names: **box-score prior** (the LightGBM); **Box Adj** (the line on his teammates'
   and opponents' priors and his team's shooting with him on and off the court, added before the games are weighed);
   **+/-** (what the season's games add on top of the prior); **the shrink** (both parts multiplied by what holds up on
-  held-back games); **defense factor** (the shrink's extra factor on defense, 0.8682 before 2017 and 0.8704 from 2017;
+  held-back games); **defense factor** (the shrink's extra factor on defense, 0.8687 before 2017 and 0.8875 from 2017;
   never "dial").  Define each the first time it appears.
 - Experiments by what they changed, never by number or code name; numbers only in the record files.
 - Answer exactly what is asked.  Results as tables, one quantity per column, no parentheses, one TL;DR sentence.
@@ -38,23 +38,23 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## WAITING ON THE OWNER 2026-12-25: experiment 152, Box Adj reads every product of two of its inputs; the full build is done, publishing asked about 1:05 PM
+## PUBLISHED 2026-12-25, site commit 308eec4: experiment 152 adopted by the owner, about 7:04 PM ("Publish, switch morning job, write changelog line (simple)"): Box Adj reads every product of two of its inputs
 
-- **The record:** `notes/DECISIONS.md`, "Experiment 152", its last entry "result of the full build `product152`".  Row 152
-  of `experiments/runs.csv`, sheet row 163; the next experiment number is 153, the next sheet row 164.  Off by default: the
-  shipped build and the morning job read none of it.  Nothing is pushed or published.
-- **What is offered:** `product152` = the products (`poly152_line`, the list `..._products_centred`), their early columns
-  `poly152_so_far`, the folds `poly152_early,poly152_within` and `poly152_k10`, and the width settings halfway to check 156's
-  best: within factors 0.7619 and 0.9738, defense factor 0.8687 and, from 2017, 0.8875.
+- **Done:** the full build `product152`, the copy, the switch (ac51118), the defaults check, the dry run, the publish and the
+  Changelog row "Box-adj now reads pairs of inputs together." (8dd1338). Every step and its reading: `notes/DECISIONS.md`,
+  "Experiment 152: adopted and published". Row 152 of `experiments/runs.csv`, sheet row 163; the next experiment number is
+  153, the next sheet row 164.
 - **Its evidence, against `est151a`:** within-season -0.198, z -5.74, 23 of 30, better in every era (-0.205, -0.210, -0.178);
   year over year as built +0.021, z +0.68; the season so far -0.335 at 10%, -0.281 at 25%, -0.092 at 50%, the last a tie.  At
   the shipped width settings -0.235 within-season but +0.067, z +2.22, year over year, past its limit.
 - **What changes:** the top-rated player in 5 of 31 seasons, the WOSA leader in 7; the 2025-26 top 20 are the same players.
-- **On his word:** as at experiment 151 (`scratch/2026-12-10_body_estimate/copy151.py`, `switch151.py`,
-  `check151_defaults.sh`, `dry151.sh`, `publish151.sh`): the copy under the lock, the switch with the four width settings, the
-  standard errors from `poly152_k10`, seasons built alone against the full build, every test, the dry run, the publish; it took
-  50 minutes then.  The morning job will read 10 GB of season-so-far sums off the disk: time it in the dry run.  Then the noise
-  control, the chain's incumbent and the Power page's weights; the Changelog row and the push are asked for apart.
+- **Waiting on the owner:** the push of the code to GitHub's main; then the Power page's weights and the Bias page's column on
+  the new build.
+- **Next, no word needed:** the noise control for the incumbent, about 2.3 hours as one low-priority process.
+  `season_ratings_poly152*` was built at the old width settings, so the incumbent is built again at the shipped ones first
+  (`poly152_halfway_step4` exists); then the chain's names, `101_log_run.py`, check 156's TODAY, GLOSSARY and CONTRIBUTING.
+- **To undo the publish:** tell the owner first. Then `git revert` ac51118, each `*_before_poly152*` file copied back under the
+  lock, and the morning job run; the site's commits 308eec4 and 8dd1338 reverted on main.
 
 ## PUBLISHED 2026-12-18, main at 2f34499: aUSG on the Ratings page (the owner: "Put it as a column on the site, call it rUSG", then "Publish"; renamed aUSG 2026-12-19: "Change it to say aUSG (adjusted Usage, accounting for teammates. Includes assists.)")
 
