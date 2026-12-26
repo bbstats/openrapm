@@ -298,13 +298,14 @@ INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centre
 # experiment 151 (the owner, 2026-12-10: "Hold for the estimate (Recommended)"): the list above with height and weight
 # estimated from his play-by-play counts appended (features.BODY_ESTIMATE), read on both ends and standardized as
 # step 5's numbers are (`type_names`); 60 an end, 58 before 2018.  Needs a panel built with `panel_body_estimate`.
-# Shipped since 2026-12-11 (the owner: "Adopt and publish both (Recommended)")
+# Shipped 2026-12-11 (the owner: "Adopt and publish both (Recommended)") to 2026-12-25
 INPUT_SETS["context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred"] = [
     *INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centred"], *BODY_ESTIMATE]
 # and its control: the two shuffled among the season's players (features.BODY_ESTIMATE_PLACEBO)
 INPUT_SETS["context_types_no_age_no_body_estimate_placebo_team_zones_defence_only_matchups_centred"] = [
     *INPUT_SETS["context_types_no_age_no_body_team_zones_defence_only_matchups_centred"], *BODY_ESTIMATE_PLACEBO]
-# experiment 152: every product of two inputs of the shipped list, squares among them (module docstring)
+# experiment 152, shipped since 2026-12-25: the list above and every product of two of its inputs, squares among
+# them (module docstring)
 PRODUCT_BASE = "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred"
 PRODUCT_PAIRS = [(a, b) for a in range(len(INPUT_SETS[PRODUCT_BASE])) for b in range(a, len(INPUT_SETS[PRODUCT_BASE]))]
 PRODUCT_NAMES = [f"{INPUT_SETS[PRODUCT_BASE][a]} x {INPUT_SETS[PRODUCT_BASE][b]}" for a, b in PRODUCT_PAIRS]

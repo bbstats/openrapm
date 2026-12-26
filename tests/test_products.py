@@ -24,7 +24,7 @@ def test_the_list_is_the_shipped_one_and_every_product_of_two():
     assert PRODUCTS in sp.CENTRED_SETS and PRODUCTS in SECOND_PRIOR_INPUTS
     assert sp.reads_products(PRODUCTS) and not sp.reads_products(sp.PRODUCT_BASE) and not sp.reads_products(None)
     assert sp.heavy_columns(sp.PRODUCT_BASE) is None
-    assert not sp.reads_products(PRODUCT.prior.second_prior_inputs)      # off until it is adopted
+    assert PRODUCT.prior.second_prior_inputs == PRODUCTS                 # adopted 2026-12-25
     # the Box score column reads his own stats alone, not their products
     assert sp.box_score_positions(PRODUCTS) == sp.box_score_positions(sp.PRODUCT_BASE)
 

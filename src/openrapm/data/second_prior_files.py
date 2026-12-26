@@ -26,7 +26,7 @@ The early columns' files (early_columns.py; `openrapm early-columns --tag TAG`) 
 A large Q (beside a line of the products of two inputs) is a file of its own here too, sums_<folds>_<season>_Q.npy:
 ninety of them are 10 GB on the disk, read one at a time.
 
-Example: outputs/early_columns/est151a_so_far/sums_est151a_cut25_held_2019.npz is 2019 rated from its first quarter.
+Example: outputs/early_columns/poly152_so_far/sums_est151a_cut25_held_2019.npz is 2019 rated from its first quarter.
 """
 from __future__ import annotations
 

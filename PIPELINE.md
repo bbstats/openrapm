@@ -208,7 +208,8 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
   `outputs/second_prior/<TAG>/`.
 - **Writes:** each player's prior per side, handed to step 3; the build records Box Adj's part of it as `box_adj_off`
   and `box_adj_def` in the tables.
-- **How:** one straight line per side over 60 inputs, 58 in a season before 2018, every one from the rated season:
+- **How:** one straight line per side over 60 inputs, 58 in a season before 2018, and every product of two of them,
+  1,830 more (last below), every one from the rated season:
   - his box-score prior on this side and on the other;
   - eight context numbers: his teammates' and his opponents' offensive and defensive box-score priors,
     possession-weighted, with him on the court and on the bench, each padded toward his team's level;
@@ -238,6 +239,11 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
     what the line is fitted to. `openrapm data panel` writes the lines beside the panel, `body_estimate.json`, and a
     fold or a season so far applies them to the counts of its own games; config.yaml's `panel_body_estimate` fills
     the columns.
+  - every product of two of those inputs, squares among them (experiment 152, adopted 2026-12-25;
+    `second_prior.with_products`): each input put at mean 0 and standard deviation 1 over the players being rated and
+    held inside 3 standard deviations, then multiplied. Example: the turnovers a player forces on his own man times his
+    defensive rebounds, whose weight is negative, so forced turnovers count for less on a big man. The products are
+    solved with the 60 under a penalty of their own, 3.2 for every 1,000 of them (`rating_line.HeavyColumns`).
 
   Every input is centered on the season's possession-weighted average. Each team's possession-weighted total is held
   at its box-score part's, so the line only moves credit between teammates. The weights are fitted on held-back games
@@ -246,18 +252,19 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
   (`rating_line.py`). Both ends are solved together, each input scaled to one standard deviation, penalty 1e-4 times
   the mean diagonal. A season of the line's sums counts 0.5 to the power of its distance from the rated one over 8
   seasons.
-- **Settings:** `PriorSettings.second_prior`, the sums `est151a_line`; `second_prior_inputs`,
-  `context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred` (experiments 134, 139, 142, 143,
-  149, 150 and 151);
+- **Settings:** `PriorSettings.second_prior`, the sums `poly152_line`; `second_prior_inputs`,
+  `context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred` (experiments 134, 139,
+  142, 143, 149, 150, 151 and 152);
   `second_prior_team_totals`, `held`
   (experiment 81);
   `second_prior_halflife`, 8 (experiment 141). The line trains on finished seasons only, at the test setting without
   the rated season's neighbors. `--second-prior ""` reads the box-score prior alone.
-- **The shipped sums:** since 2026-12-11, `openrapm second-prior --models oncourt150_base --folds
-  est151a_base_early,est151a_base_within --tag est151a_line --target rating --inputs
-  context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred`, on the held-back games of experiment 150's
+- **The shipped sums:** since 2026-12-25, `openrapm second-prior --models oncourt150_base --folds
+  est151a_base_early,est151a_base_within --tag poly152_line --target rating --inputs
+  context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred`, on the held-back games of experiment 150's
   base, the box-score prior without height and weight and without Box Adj, its folds' player files carrying the
-  estimate (`scratch/2026-12-10_body_estimate/build151.sh`).
+  estimate (`scratch/2026-12-10_body_estimate/build151.sh`). The files on the disk were added up from the same folds'
+  per-player sums (`scratch/2026-12-24_trees_on_line/line152.py`); the command's own 2019 agrees to 1.4e-7.
 - **The Detail view's split:** `PriorSettings.box_first` takes the Box score column from the line's fit on his own
   stats' inputs alone, `rating_line.first_stage`, and Box Adj is the rest of the same prior. No rating reads the
   split.
@@ -270,7 +277,7 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
   a player's share of his team's possessions in the games he has played less his share of all of them.  Its weight is
   fitted beside the season's line, the line held as fitted (`rating_line.beside_held`), on folds that rate each
   season from its first tenth, quarter and half (`openrapm folds --cut`, then `openrapm early-columns`); the shipped
-  sums are `PriorSettings.early_columns` `est151a_so_far`.  The Detail view shows it in the Box score column.  A
+  sums are `PriorSettings.early_columns` `poly152_so_far`, 10 GB on the disk, read one at a time.  The Detail view shows it in the Box score column.  A
   finished season never reads it, and `--early-columns ""` reads none.  Not shipped: `twos_and_missed_games`, which
   also counts the offense's made and missed twos for less early; through the real build that gained beside the gap
   only in a season's first tenth.
@@ -315,12 +322,12 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
 - **Settings:**
   - the method (experiment 33b), with the games' part multiplied too (experiment 65,
     `ShrinkSettings.free_games_part`) and the two layers (experiment 106, `within_team_layer`).
-  - the defense factor: both defensive multipliers times 0.8682 before 2017 and 0.8704 from 2017; the within layer
-    times 0.7663 on offense and 0.9968 on defense (experiment 136, `defence_factors` and `within_factors`).
-  - the held-back games `est151a_early,est151a_within`, experiment 151's, seasons 1997-2026 pinned
+  - the defense factor: both defensive multipliers times 0.8687 before 2017 and 0.8875 from 2017; the within layer
+    times 0.7619 on offense and 0.9738 on defense (experiment 152, `defence_factors` and `within_factors`).
+  - the held-back games `poly152_early,poly152_within`, experiment 152's, seasons 1997-2026 pinned
     (`folds_tag`, `fold_seasons`): every adopted build brings its own.
   - each season's multipliers from the 8 fold seasons nearest it (experiment 55, `nearest`).
-  - each multiplier read to a full season: fitted again on sets holding back a tenth of the games, `est151a_k10`, and
+  - each multiplier read to a full season: fitted again on sets holding back a tenth of the games, `poly152_k10`, and
     read off the straight line through the two holdout sizes at nothing held back, because a fold's ratings are built
     from part of a season and the published ones from all of it (experiment 101, `extrapolate_folds_tag`).
 - **Command:** `python -m openrapm shrink --base season_ratings_NAME_step3`.
@@ -393,7 +400,7 @@ them that a peak season comes back down the year after, so the misses come from 
 
 - **For:** how far a rating would land from the one shown had the season's games come out as another draw of the same
   schedule. No rating moves.
-- **Reads:** the held-back games with a tenth held back, `outputs/within/est151a_k10/`, and each season's published
+- **Reads:** the held-back games with a tenth held back, `outputs/within/poly152_k10/`, and each season's published
   step-4 multipliers; for the season in progress, its own set, `outputs/within/daily_k10/`.
 - **Writes:** `outputs/rating_errors_product.parquet`: player_id, season, se_off, se_def, se_total, repeats.
 - **How:** the delete-a-group jackknife over games. Each of a season's 30 folds is the season rated without a tenth of
@@ -417,7 +424,7 @@ them that a peak season comes back down the year after, so the misses come from 
 - **Commands:**
 
   ```bash
-  python -m openrapm errors                                    # 1997-2026 from est151a_k10, 22 seconds
+  python -m openrapm errors                                    # 1997-2026 from poly152_k10, 22 seconds
   python -m openrapm folds --models daily --base season_ratings_product_step3 --seasons 2027 --tag daily_k10 \
       --folds-per-repeat 10 --in-progress                      # 2 minutes on 2026-11-26
   python -m openrapm errors --seasons 2027 --folds daily_k10

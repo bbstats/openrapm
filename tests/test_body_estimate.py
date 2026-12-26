@@ -41,7 +41,9 @@ def test_box_adj_reads_the_estimate_on_both_ends_after_experiment_150s_list():
     assert sp.type_names(PLACEBO_LIST) == [*sp.TYPES, *feat.BODY_ESTIMATE_PLACEBO]
     assert PRODUCT.prior.second_prior_inputs != PLACEBO_LIST
     assert all(sp.box_score_positions(ESTIMATE_LIST).count(names.index(name)) == 1 for name in feat.BODY_ESTIMATE)
-    assert PRODUCT.prior.second_prior_inputs == ESTIMATE_LIST       # shipped since 2026-12-11
+    assert sp.PRODUCT_BASE == ESTIMATE_LIST                         # shipped since 2026-12-11, the products beside it
+    assert sp.INPUT_SETS[PRODUCT.prior.second_prior_inputs][:len(sp.INPUT_SETS[ESTIMATE_LIST])] == \
+        sp.INPUT_SETS[ESTIMATE_LIST]
 
 
 def test_the_counts_are_panel_columns_that_no_shipped_list_reads():

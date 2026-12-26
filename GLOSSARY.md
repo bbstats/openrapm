@@ -108,7 +108,7 @@ folds. Box Adj's weights and the shrink's multipliers are fitted on them.
 Detail view's column, the code's second prior. The prior is a straight line over his box-score prior on both ends,
 his teammates' and opponents' box-score priors with him on and off the court, his box rates and role, his height and weight estimated from his play-by-play counts, and his
 team's shots by zone, free throws, offensive rebounds and turnovers with him on and off the court, on defense the
-opponents': 56 inputs an end and four more on defense, his offensive rebound share, his close-game share of team possessions and, from the matchup box scores of 2018 on, how much more his own man creates than the average attacker he faced and the turnovers his attackers committed against him over what their rates expect; every one from the rated season and none of them his age or his listed height and weight (`second_prior.py`). Its weights are fitted on
+opponents': 56 inputs an end and four more on defense, his offensive rebound share, his close-game share of team possessions and, from the matchup box scores of 2018 on, how much more his own man creates than the average attacker he faced and the turnovers his attackers committed against him over what their rates expect; every one from the rated season and none of them his age or his listed height and weight (`second_prior.py`). It also reads every product of two of those inputs, under a heavier penalty. Its weights are fitted on
 held-back games through the ridge (`rating_line.py`). Each team's total is held, so Box Adj only moves credit inside a
 team. The Detail view's Box score column refits his own stats' inputs alone, and Box Adj is the rest of the same
 prior.
@@ -148,8 +148,8 @@ layer's prior multiplier runs 0.600 to 0.707 on offense and 0.629 to 0.799 on de
 1.439 and 1.224 to 1.309. Each season's multipliers come from the 8 fold seasons nearest it. The code calls it the
 prior shrink.
 
-**Defense factor.** One more factor on the shrink's two defensive team multipliers: 0.8682 before 2017 and 0.8704 from
-2017. The within layer's multipliers take 0.7663 on offense and 0.9968 on defense.
+**Defense factor.** One more factor on the shrink's two defensive team multipliers: 0.8687 before 2017 and 0.8875 from
+2017. The within layer's multipliers take 0.7619 on offense and 0.9738 on defense.
 
 **Read to a full season.** A fold's rating is built from three quarters of a season, the published one from all of it.
 So each multiplier is fitted twice, on folds holding back a quarter and on folds holding back a tenth, and read off

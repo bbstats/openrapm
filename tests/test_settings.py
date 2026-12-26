@@ -35,13 +35,13 @@ def test_the_targets_prior_and_ridge():
     assert PRODUCT.prior.booster_file == "params/booster_params_lgb1_tune2.json"
     assert PRODUCT.prior.era_halflife == 0.0                 # every training season counts the same
     assert PRODUCT.prior.bags == 10                          # experiment 78, adopted 2026-10-17
-    assert PRODUCT.prior.second_prior == "est151a_line"     # experiment 151, the estimate in Box Adj
+    assert PRODUCT.prior.second_prior == "poly152_line"     # experiment 152, the products of two inputs
     assert PRODUCT.prior.second_prior_team_totals == "held"
-    assert PRODUCT.prior.second_prior_inputs == (            # experiment 151
-        "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred")
+    assert PRODUCT.prior.second_prior_inputs == (            # experiment 152
+        "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred")
     assert PRODUCT.prior.second_prior_nearest == 0 and PRODUCT.prior.second_prior_halflife == 8.0   # experiment 141
     assert PRODUCT.prior.part_season_shares == (0.25, 0.5, 0.75)             # experiment 107, adopted 2026-10-23
-    assert PRODUCT.prior.early_columns == "est151a_so_far"   # experiment 146, adopted 2026-12-01:
+    assert PRODUCT.prior.early_columns == "poly152_so_far"   # experiment 146, adopted 2026-12-01:
     assert PRODUCT.prior.early_columns_set == "missed_games"   # the offense's missed-games gap alone
     assert PRODUCT.ridge.penalty == 13037.0
     assert PRODUCT.exclude_neighbours == 0
@@ -56,12 +56,12 @@ def test_each_distinct_target_is_fitted_once():
 
 def test_the_shrink_and_swap_settings():
     assert PRODUCT.shrink.fold_seasons == (1997, 2026) and PRODUCT.shrink.nearest == 8
-    assert PRODUCT.shrink.folds_tag == "est151a_early,est151a_within"     # experiment 151's
-    assert PRODUCT.shrink.defence_factors == ((0, 0.8682), (2017, 0.8704))    # experiment 136, adopted 2026-11-04
-    assert PRODUCT.shrink.within_factors == (0.7663, 0.9968)                  # experiment 136, adopted 2026-11-04
-    assert PRODUCT.shrink.extrapolate_folds_tag == "est151a_k10"           # experiments 101 and 151
-    assert [PRODUCT.shrink.defence_factor_for(s) for s in (1997, 2016, 2017, 2026, 2027)] == [0.8682, 0.8682, 0.8704,
-                                                                                              0.8704, 0.8704]
+    assert PRODUCT.shrink.folds_tag == "poly152_early,poly152_within"     # experiment 152's
+    assert PRODUCT.shrink.defence_factors == ((0, 0.8687), (2017, 0.8875))    # experiment 152, adopted 2026-12-25
+    assert PRODUCT.shrink.within_factors == (0.7619, 0.9738)                  # experiment 152, adopted 2026-12-25
+    assert PRODUCT.shrink.extrapolate_folds_tag == "poly152_k10"           # experiments 101 and 152
+    assert [PRODUCT.shrink.defence_factor_for(s) for s in (1997, 2016, 2017, 2026, 2027)] == [0.8687, 0.8687, 0.8875,
+                                                                                              0.8875, 0.8875]
     swap = PRODUCT.swap
     assert (swap.applied_share, swap.type_model_penalty, swap.n_folds) == (0.0, 1e-4, 5)   # step 5 off, experiment 82
 

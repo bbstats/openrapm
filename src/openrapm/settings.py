@@ -178,8 +178,10 @@ class PriorSettings:
     # (notes/DECISIONS.md, experiments 150 and 151); weights fitted on the within-season test through the ridge
     # (experiment 134), the team's shots counted by five zones (experiment 139), on the held-back games of experiment
     # 150's base, the box-score prior without height and weight and without Box Adj.  wing149_line before it.  ""
-    # reads the box-score prior itself
-    second_prior: str = "est151a_line"
+    # reads the box-score prior itself.
+    # poly152_line since 2026-12-25: the same line and every product of two of its inputs, on the same held-back games
+    # (notes/DECISIONS.md, experiment 152); est151a_line before it
+    second_prior: str = "poly152_line"
     # the line's player folds (player_id % 5) and its ridge penalty relative to the mean diagonal of its Gram matrix:
     # step 5's type model's, the method the line borrows
     second_prior_folds: int = 5
@@ -202,8 +204,11 @@ class PriorSettings:
     # matchup_defence_few_possessions).  A season before 2018 has no matchup box scores: its line is solved without
     # the two and its ratings do not read them.  Since experiment 151, adopted 2026-12-11: no listed height or weight,
     # and in their place the two estimated from his play-by-play counts (features.BODY_ESTIMATE; the panel built
-    # under config.yaml's panel_body_estimate)
-    second_prior_inputs: str = "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_centred"
+    # under config.yaml's panel_body_estimate).  Since experiment 152, adopted 2026-12-25: every product of two of
+    # those inputs too, squares among them, under a penalty of their own (second_prior.PRODUCT_NAMES,
+    # rating_line.HeavyColumns)
+    second_prior_inputs: str = \
+        "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred"
     # 0: each season's line is fitted on every season the setting allows.  K: on only the K nearest of them, as step 4
     # fits its multipliers (experiment 85: experiment 82 won 1997-2016 and lost 2017-2026 with one line for all eras)
     second_prior_nearest: int = 0
@@ -223,8 +228,9 @@ class PriorSettings:
     # On since experiment 146, adopted 2026-12-01 (notes/DECISIONS.md, "The two early-season fixes built into the
     # package, switched off" and the sections under it; the owner, through the question tool, on the tests through
     # the real build: "Credit only (Recommended)"); "" before it.  est151a_so_far since 2026-12-11, the sums fitted
-    # beside experiment 151's line on its inputs; wing149_so_far, beside experiment 149's, until then
-    early_columns: str = "est151a_so_far"
+    # beside experiment 151's line on its inputs; wing149_so_far, beside experiment 149's, until then.  poly152_so_far
+    # since 2026-12-25, fitted beside experiment 152's line
+    early_columns: str = "poly152_so_far"
     # which early columns, a key of early_columns.SETS.  "missed_games", shipped: the offense's missed-games gap alone,
     # better than the rating without it at every share of a season from 0.05 to a half, in every era (-0.39 at a
     # tenth, -0.28 at a quarter).  "twos_and_missed_games" adds the offense's made and missed twos, which gained beside
@@ -296,8 +302,8 @@ class ShrinkSettings:
     # season since experiment 55 (adopted 2026-10-12); 2017-2026 before
     fold_seasons: tuple = (1997, 2026)
     # the within-season folds the factors are fitted on, comma-separated folders, 1997-2016 and 2017-2026: every adopted
-    # build brings its own, experiment 151's since 2026-12-11; the method is experiment 33b's
-    folds_tag: str = "est151a_early,est151a_within"
+    # build brings its own, experiment 152's since 2026-12-25; the method is experiment 33b's
+    folds_tag: str = "poly152_early,poly152_within"
     # each season's factors from only the K fold seasons nearest it (prior_shrink.fold_seasons_used): the defensive
     # prior part holds up less in older seasons, 0.79 in 1997-2006 against 0.95 in 2017-2026 (notes/DECISIONS.md,
     # "Era drift" and experiment 55, adopted 2026-10-12: "yes. build."); 0 would use every fold season the rule allows
@@ -306,8 +312,8 @@ class ShrinkSettings:
     # straight line through the two holdout sizes at nothing held back, as the full-season ratings are built
     # (Richardson extrapolation, prior_shrink.full_season_multipliers; notes/DECISIONS.md, experiment 101, adopted
     # 2026-10-22: "we are going to do it"); "" fits on folds_tag alone, as the experiment chain does.  Experiment
-    # 151's own since 2026-12-11, every season built
-    extrapolate_folds_tag: str = "est151a_k10"
+    # 152's own since 2026-12-25, every season built
+    extrapolate_folds_tag: str = "poly152_k10"
     # a multiplier on the games' part too, fitted beside the prior's (prior_shrink, "The games' part freed";
     # notes/DECISIONS.md, experiment 65, adopted 2026-10-15: "Adopt one multiplier as the new incumbent")
     free_games_part: bool = True
@@ -315,8 +321,10 @@ class ShrinkSettings:
     # holding from its first season until the next pair's (`factor_for`).  The held-back games set the defense's width
     # within a season, and the year-over-year test wants it narrower (experiments 76 and 98).  Since experiment 136,
     # adopted 2026-11-04: halfway from experiment 98's 0.89 and 0.84 to what check 156 found for experiment 134's line,
-    # 0.8464 and 0.9007, which went past the year-over-year limit.  ((0, 1.0),) is no factor
-    defence_factors: tuple = ((0, 0.8682), (2017, 0.8704))
+    # 0.8464 and 0.9007, which went past the year-over-year limit.  Since experiment 152, adopted 2026-12-25: halfway
+    # from experiment 136's 0.8682 and 0.8704 to check 156's best for its line, 0.8692 and 0.9047; at the old four that
+    # line's ratings were too wide for the year-over-year test.  ((0, 1.0),) is no factor
+    defence_factors: tuple = ((0, 0.8687), (2017, 0.8875))
     # two layers (prior_shrink, "Since experiment 106"): each part split into his team's mean, multiplied as above, and
     # his deviation from it, with four multipliers of its own fitted on the held-back stints within games
     # (notes/DECISIONS.md, experiment 106, adopted 2026-10-23: "please adopt, yes - D"); False is one layer
@@ -324,8 +332,8 @@ class ShrinkSettings:
     # the within layer's multipliers times these, offense then defense: (0.75, 1.0), version D of experiment 106, until
     # experiment 136, adopted 2026-11-04: halfway from those to check 156's (0.7826, 0.9935).  Rounding them is not
     # free: (0.77, 1.0) with a defense factor of 0.87 moves the year-over-year test from z +1.46 to z +1.83 (experiment
-    # 137)
-    within_factors: tuple = (0.7663, 0.9968)
+    # 137).  Since experiment 152, adopted 2026-12-25: halfway from 0.7663 and 0.9968 to check 156's 0.7574 and 0.9507
+    within_factors: tuple = (0.7619, 0.9738)
     # the within layer's fold seasons: None the team layer's `nearest`, as shipped; K its K nearest; 0 every fold season
     # the rule allows.  Experiment 123 (registered 2026-10-30): fitted on one season alone the within layer's
     # offensive games' multiplier runs from 0.23 (2020) to 2.50 (2011), so the 8-season window jumps as a season
