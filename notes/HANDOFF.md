@@ -53,6 +53,8 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - **Done 1:44 AM, 2026-12-26** (the owner: "Do whatever you want just do all of it"): the Power page's weights refitted on
   `poly152_power_cut*`, six knots, every test day passing, and the Bias page's column on `poly152`; both files go live with the
   6 AM run of 2026-12-26. `notes/DECISIONS.md`, "Check 166 on experiment 152's build: result".
+- **Live, checked 6:45 AM 2026-12-26:** the 6 AM run published 04aa854 at 6:21 AM, games through 2026-12-25; openrapm.com serves its
+  Power file, equal to the six-knot weights' own, and its Bias file, built from `poly152`.
 - **Waiting on the owner:** whether the Power knot at 62.5% stays. It passed the registered rule by 0.046 and helps in 2017-2026
   alone; it plays from half a season on, about the middle of January. To take it out: remove its entry from
   `params/power_forecast.json`.
