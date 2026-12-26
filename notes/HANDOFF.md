@@ -48,8 +48,12 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
   year over year as built +0.021, z +0.68; the season so far -0.335 at 10%, -0.281 at 25%, -0.092 at 50%, the last a tie.  At
   the shipped width settings -0.235 within-season but +0.067, z +2.22, year over year, past its limit.
 - **What changes:** the top-rated player in 5 of 31 seasons, the WOSA leader in 7; the 2025-26 top 20 are the same players.
-- **Waiting on the owner:** the push of the code to GitHub's main; then the Power page's weights and the Bias page's column on
-  the new build.
+- **The code is on GitHub's main**, d4f7693 at 8:32 PM (the owner: "yes push to github"), after `scripts/publish_check.sh`
+  passed on a clone; GitHub's tests and the Pages build passed.
+- **Waiting on the owner:** the Power page's weights, plan sent about 8:40 PM: check 166's seven season-so-far folders on
+  `poly152`, a sixth knot at 62.5%, test days at 17.5%, 56% and 69%, each judged on its own. The weights in place are of
+  2026-11-09, `zones139`; the refits on `fade141` and `est151a` failed at 62.5% at z +1.004 and +1.014 and were not written.
+  Then the Bias page's column on the new build, about 15 minutes.
 - **Next, no word needed:** the noise control for the incumbent, about 2.3 hours as one low-priority process.
   `season_ratings_poly152*` was built at the old width settings, so the incumbent is built again at the shipped ones first
   (`poly152_halfway_step4` exists); then the chain's names, `101_log_run.py`, check 156's TODAY, GLOSSARY and CONTRIBUTING.

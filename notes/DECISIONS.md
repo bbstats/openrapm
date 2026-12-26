@@ -19615,3 +19615,6 @@ Each step in order, nothing failed; the scripts are in `scratch/2026-12-24_trees
 **Not covered by the owner's word, asked after the publish:** the push of the code to GitHub's main, a refit of the Power page's
 weights, a refresh of the Bias page's game-results column, any About wording. **Left to do without asking:** the noise control
 at the new width settings, then the chain's incumbent.
+
+**The code pushed** (2026-12-25, 8:32 PM; the owner: "yes push to github"): main d4f7693, after `scripts/publish_check.sh` passed
+on a clone; GitHub's own tests and the Pages build passed, and openrapm.com serves the same ratings file as before the push.
