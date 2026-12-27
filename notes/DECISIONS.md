@@ -19736,3 +19736,44 @@ weights, on columns at one standard deviation, beside draws from one normal dist
 the tail is a little longer. It does not prove the pairs are alike, since noise makes weights look normal. The same run gave
 back the pairs' own read: line 3,660.351, pairs -0.250, z -8.06, 29 of 30. The next piece of work, `notes/HANDOFF.md` "NEXT",
 asks instead whether kinds of pairs differ.
+
+## Experiment 153: how hard each pair of Box Adj's inputs is held back (the owner, 2026-12-27, about 5 PM: "begin handoff", on `notes/HANDOFF.md` "NEXT"; registered 5:10 PM before any result)
+
+**The question.** Box Adj holds all 1,830 pairs an end back equally hard, 3.2. Does holding some kinds of pairs back harder
+than others predict better on the within-season test? A read from saved sums, `outputs/second_prior/poly152_line`; nothing
+is built, no setting changes.
+
+**The tool.** `scratch/2026-12-26_quiet_pairs/start.py`: its solve, one strength per pair, gives the package's weights for
+2005, 2015 and 2026 with a largest gap of 0 (run 5:02 PM). It counts the pairs in the solve before any is held harder, so
+holding one pair harder never makes the others lighter.
+
+**The arms.** Every setting is solved on the seasons more than one from the rated one, each counted half for every 8
+seasons away, the inputs missing before 2018 left out.
+
+| arm | what differs | values | settings |
+|---|---|---|---|
+| by end | offense's pairs and defense's | 1.8, 3.2, 5.6, 10 on each | 16 |
+| by kind | his own x his own, 300 pairs; own x surroundings, 864; surroundings x surroundings, 666 | 1.8, 3.2, 5.6, 10 on each | 64 |
+| by input | a pair's strength is 3.2 / (v_a v_b)^g, then scaled within its end to a geometric mean of 1.8, 3.2 or 5.6 | g 0.5, 1, 2 | 9 |
+
+- "Surroundings" are the 36 inputs on his teammates, his opponents and his team's shooting; the other 24 are his own.
+- *By input:* v of an input is the mean squared weight of its pairs, a pair with itself among them, weights on columns at
+  one standard deviation, in a first solve at 3.2 on the same training seasons, over the mean of v across its end's
+  inputs. Pairs left out of the solve do not count; an input with none left gets v = 1.
+- *The reference:* one strength for all, chosen season by season from 1.0, 1.8, 3.2, 5.6, 10 and 18, as experiment 152's
+  scale read had it (-0.266 there), solved again in the same run.
+- *Chosen:* each arm's setting for a rated season is the one with the lowest mean error on the seasons more than one from
+  it (`chosen` of `scratch/2026-12-24_trees_on_line/read.py`). The whole grid is reported too.
+- *The controls,* for "by kind" and "by input" only, three random draws each: the same strengths handed to other inputs,
+  the 36 "surroundings" drawn at random from the 60, or each end's v shuffled among its inputs, then chosen the same way.
+  Run only for an arm that passes the rest of the rule.
+
+**The rule.** An arm goes forward if, against the reference, paired by season, it is better in every era (1997-2006,
+2007-2016, 2017-2026), better by 0.02 or more over the 30 seasons, at a paired z of -3 or lower, and each of its three
+control draws reads inside z +-2 against the reference. Under 0.02 a build could not show it: the noise control's
+standard error is about 0.007. If two pass, the simpler goes, in the table's order. If none passes, it is recorded, the
+owner is told, and the work stops. A pass leads to a setting off as shipped and a test build against `poly152`, each on
+the owner's word.
+
+**The run.** `scratch/2026-12-26_quiet_pairs/arms.py`, one process below normal priority, 6 threads; each rated season's
+errors kept in `outputs/direct/quiet153/` as they come.
