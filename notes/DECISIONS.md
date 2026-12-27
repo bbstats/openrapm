@@ -19737,7 +19737,7 @@ the tail is a little longer. It does not prove the pairs are alike, since noise 
 back the pairs' own read: line 3,660.351, pairs -0.250, z -8.06, 29 of 30. The next piece of work, `notes/HANDOFF.md` "NEXT",
 asks instead whether kinds of pairs differ.
 
-## Experiment 153: how hard each pair of Box Adj's inputs is held back (the owner, 2026-12-27, about 5 PM: "begin handoff", on `notes/HANDOFF.md` "NEXT"; registered 5:10 PM before any result)
+## Experiment 153: how hard each pair of Box Adj's inputs is held back (the owner, 2026-12-27, about 5 PM: "begin handoff", on `notes/HANDOFF.md` "NEXT"; registered 5:05 PM before any result, commit cc85db2)
 
 **The question.** Box Adj holds all 1,830 pairs an end back equally hard, 3.2. Does holding some kinds of pairs back harder
 than others predict better on the within-season test? A read from saved sums, `outputs/second_prior/poly152_line`; nothing
