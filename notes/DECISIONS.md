@@ -19805,3 +19805,44 @@ Each arm's setting chosen season by season, below 0 is better:
   pair of inputs that carried weight in the first solve held lighter, power 1, picked in 27 seasons.
 - Both ties fall inside the guess written before the run, 0 to -0.03, and under the 0.02 a test build could tell from
   noise. One strength for all stays.
+
+## Experiment 154: off-court plus-minus offered to Box Adj (the owner, 2026-12-27: "go for it", on the read proposed for the Bias page's off-court lean; registered before any result)
+
+**Why.** On games the ratings never saw, OpenRAPM rates a player whose team did well with him on the bench too low: -0.344 per
+standard deviation stretched to the games, z -7.1, every era, two thirds of it on defense ("The page's two plus-minus rows on
+held-back games", 2026-11-24); -0.316 on `poly152`, 2017-2026. On 2026-11-03 on-court and off-court plus-minus offered to a
+29-input line tied, -0.011, z -0.47. This read asks whether today's line, with its pairs, can use it.
+
+**The input.** Off-court plus-minus per 100, his team's points scored less allowed with him off the court, from each set's
+own fit games: `off_court_scored_per100 - off_court_allowed_per100` of `outputs/within/est151a_base_{early,within}/players_*`,
+the mean of his two rows, as the Bias page builds it. It changes from set to set of a season, so it holds no held-back game.
+Put at mean 0 and standard deviation 1 over the set's players of its end and held inside +-3, as `second_prior.with_products`
+treats every input before a product; a player without a value reads 0. Its pairs: it times each of its end's 60 inputs and
+times itself, 61 an end, made as the package makes the others.
+
+**The arms**, each against today's line with its pairs (`poly152_line`'s columns), from `est151a_players`' per-player sums:
+
+| arm | columns added | an end |
+|---|---|---|
+| alone, defense | off-court plus-minus on defense | 1 |
+| with pairs, defense | the same and its 61 pairs on defense | 62 |
+| with pairs, both ends | the same on offense too | 124 |
+
+- Every arm solved on the seasons more than one from the rated one, each counted half for every 8 seasons away; the new input
+  at the line's penalty, its pairs at 3.2 like the others. The ridge on every pair counts the pairs of today's line alone, so
+  the new pairs never make the old ones heavier or lighter.
+- *The shuffled control* of each arm: each player's value handed to another player of his season and end, the same handing in
+  all 12 sets, as experiment 152's shuffled inputs were.
+- *The check before any arm:* the sums' columns of today's line give `poly152_line`'s sums, and the reference gives
+  `start.py`'s errors for 2005, 2015 and 2026.
+
+**The rule**, as experiment 153's. An arm goes forward if, against today's line, paired by season, it is better in every era,
+by 0.02 or more over the 30 seasons, at a paired z of -3 or lower, and its shuffled control reads inside z +-2. If two pass,
+the simpler, in the table's order. If none passes, it is recorded, the owner is told, and the work stops.
+
+**A second reading, which decides nothing:** where the lean sits. For each set and end, the share of off-court plus-minus's
+spread among its players, weighted by their possessions, that a straight line on the end's 60 inputs already carries. A high
+share says Box Adj already reads it and the lean sits in what the season's games add; a low share, that the inputs miss it.
+
+**What the read cannot say.** The sums give the within-season test's error, not the Bias page's lean itself. The lean is read
+again only on a test build, and only if an arm passes.
