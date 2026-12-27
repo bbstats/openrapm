@@ -158,14 +158,15 @@ def build() -> None:
 
 
 def left_out(season: int) -> np.ndarray:
-    """What a season before the matchup box scores is solved without: both matchup inputs on defense and every pair with
+    """What a season before the matchup box scores is solved without: both matchup inputs on each end and every pair with
     either, old and new, shuffled too (second_prior.missing_columns' rule)."""
     if season >= trees.FIRST_MATCHUPS:
         return np.array([], dtype=int)
-    out = [F + K + np.array(MATCHUPS)]
-    out.append(LINE + P + np.flatnonzero(np.isin(FIRST, MATCHUPS) | np.isin(SECOND, MATCHUPS)))
-    for shuffled in (False, True):
-        out.append(new_columns(shuffled)["pairs D"][MATCHUPS])
+    with_matchup = np.flatnonzero(np.isin(FIRST, MATCHUPS) | np.isin(SECOND, MATCHUPS))
+    out = []
+    for half, side in enumerate(SIDES):         # offense's are 0 in every season; the package leaves both ends out
+        out += [F + half * K + np.array(MATCHUPS), LINE + half * P + with_matchup]
+        out += [new_columns(shuffled)[f"pairs {side}"][MATCHUPS] for shuffled in (False, True)]
     return np.concatenate(out).astype(int)
 
 
