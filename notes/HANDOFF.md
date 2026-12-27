@@ -38,13 +38,34 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
+## DONE 2026-12-27, read only: off-court plus-minus offered to Box Adj (experiment 154): none passes, the lean is not in the prior
+
+**The question.** The Bias page's one steady lean: on games the ratings never saw, OpenRAPM rates a player whose team did well
+with him on the bench too low, -0.34 per standard deviation over 30 seasons, z -7.1, every era. Can today's Box Adj use
+off-court plus-minus to fix it? The owner, 2026-12-27: "go for it". Registered 5:33 PM before any result (9411ddf), run 5:35 to
+5:41 PM from the per-player sums, nothing built. Record: `notes/DECISIONS.md`, "Experiment 154" and its result. Row 154 of
+`experiments/runs.csv`, sheet row 165; **the next experiment number is 155, the next sheet row 166.**
+
+| arm | 1997-2006 | 2007-2016 | 2017-2026 | all 30 | z | seasons better | shuffled copy, z |
+|---|---|---|---|---|---|---|---|
+| alone, defense | +0.003 | +0.003 | +0.003 | +0.003 | +1.85 | 10 | -0.15 |
+| with its pairs, defense | +0.003 | -0.007 | -0.008 | -0.004 | -1.48 | 16 | +0.92 |
+| with its pairs, both ends | +0.013 | -0.018 | +0.000 | -0.002 | -0.23 | 17 | +1.84 |
+
+- **Why nothing:** Box Adj's 60 inputs already carry 0.79 to 0.83 of off-court plus-minus's spread, every era and both ends,
+  through his teammates' priors and his team's shooting with him off; the rest predicts nothing.
+- **So the lean is not something a prior can fix.** It sits in what the season's games add, or in what the Bias read's free
+  terms take out (team levels, home, playoffs, garbage time, margin, playing time). Not settled; no read registered.
+- **Files.** `scratch/2026-12-27_offcourt/` (`offcourt.py build|score|read`, `run.sh`), `outputs/direct/offcourt154/`
+  (sums of 4,030 columns a season, 3.9 GB: today's line, its pairs, the new columns and their shuffled copies),
+  `outputs/csv/offcourt154.csv`. The build is 3 minutes, the scores 2: a template for any per-player input beside today's line.
+
 ## DONE 2026-12-27, read only: how hard each pair of inputs is held back in Box Adj (experiment 153): none passes, one strength stays
 
 **The question.** Box Adj holds all 1,830 pairs of its inputs an end back equally hard, 3.2. Does holding some kinds of pairs
 back harder predict better? The owner, 2026-12-27 about 5 PM: "begin handoff". Registered before any result (cc85db2),
 run 5:07 to 5:15 PM from the saved sums, nothing built, no setting changed. Record: `notes/DECISIONS.md`, "Experiment 153"
-and "Experiment 153: result". Row 153 of `experiments/runs.csv`, sheet row 164; **the next experiment number is 154, the
-next sheet row 165.**
+and "Experiment 153: result". Row 153 of `experiments/runs.csv`, sheet row 164.
 
 **The result**, each arm's setting chosen season by season, against one strength for all chosen the same way (-0.266
 against the line, 1.8 in all 30 seasons):

@@ -19846,3 +19846,39 @@ share says Box Adj already reads it and the lean sits in what the season's games
 
 **What the read cannot say.** The sums give the within-season test's error, not the Bias page's lean itself. The lean is read
 again only on a test build, and only if an arm passes.
+
+### Experiment 154: result (2026-12-27; build 5:35 to 5:38 PM, scores 5:39 to 5:41 PM, one process below normal priority; `outputs/direct/offcourt154/run.log`; `outputs/csv/offcourt154.csv`; row 154 of `experiments/runs.csv`)
+
+**None of the three arms passes. Recorded; the owner is told; the work stops here.**
+
+**The checks held:** the sums' columns of today's line equal `poly152_line`'s to 2.6e-16 relative in every season; today's line
+gives `start.py`'s error for 2005, 2015 and 2026 to under 1e-6, with the package's own left-out columns. The first scoring run
+stopped at that check: the read left out only defense's matchup columns before 2018, the package both ends'; offense's are 0
+in every season and drop out of the solve either way. Scored again from the start with the package's list (33f2cbe).
+No player lacked a value.
+
+Each arm less today's line with its pairs, paired by season, below 0 is better:
+
+| arm | 1997-2006 | 2007-2016 | 2017-2026 | all 30 | standard error | z | seasons better | its shuffled copy, all 30 | z |
+|---|---|---|---|---|---|---|---|---|---|
+| alone, defense | +0.003 | +0.003 | +0.003 | +0.003 | 0.002 | +1.85 | 10 | -0.000 | -0.15 |
+| with pairs, defense | +0.003 | -0.007 | -0.008 | -0.004 | 0.003 | -1.48 | 16 | +0.002 | +0.92 |
+| with pairs, both ends | +0.013 | -0.018 | +0.000 | -0.002 | 0.007 | -0.23 | 17 | +0.010 | +1.84 |
+
+The weight on off-court plus-minus alone, per standard deviation, median over seasons: -0.0006, nothing.
+
+**Where the lean sits**, the share of off-court plus-minus's spread a straight line on the end's 60 inputs carries, mean over
+the sets, weighted by possessions:
+
+| era | offense | defense |
+|---|---|---|
+| 1997-2006 | 0.79 | 0.82 |
+| 2007-2016 | 0.83 | 0.82 |
+| 2017-2026 | 0.83 | 0.79 |
+
+**Read:** Box Adj already carries about four fifths of off-court plus-minus, through his teammates' priors and his team's
+shooting with him off the court, and the fifth it does not carry predicts nothing on the within-season test, alone or in
+pairs. November's tie holds on today's line. So the Bias page's lean is not something a prior can fix: whatever it is, it
+sits in what the season's games add, or in what the Bias read's free terms take out (team levels, home, playoffs, garbage
+time, the margin and its time left, the fives' playing time), which the within-season test does not hold. That is not
+settled here and no read of it is registered.
