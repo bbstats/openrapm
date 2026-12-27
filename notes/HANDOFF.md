@@ -42,7 +42,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 
 **The question.** Box Adj reads 1,830 pairs of its inputs an end, all held back equally hard (`PRODUCT_PENALTY` 3.2). Does
 holding some kinds of pairs back harder than others predict better? The owner, 2026-12-26: "just pick one and write a handoff
-for it"; this was rank 2 of that day's list, picked because its first read takes minutes. It is experiment 153, sheet row 164.
+for it"; this was rank 2 of that day's list, picked because its first read takes about an hour. It is experiment 153, sheet row 164.
 **He has not said to run it: ask before the first read.**
 
 **What is known**
@@ -79,8 +79,10 @@ error is about 0.007. If two pass, the simpler goes, in the table's order. **If 
 1. Ask the owner, then register the arms and the rule in `notes/DECISIONS.md`.
 2. `.venv/Scripts/python scratch/2026-12-26_quiet_pairs/start.py`: must print a gap to the package of 0 for 2005, 2015 and
    2026. It holds `read`, `training`, `solve` (one strength per pair) and the kinds.
-3. Write the arms on it. The 30 seasons took 66 seconds for two solves each, so about 90 settings is about an hour in one
-   process; sum the training seasons once per rated season. Keep each season's errors on disk as they come.
+3. Write the arms on it. The 30 seasons took 66 seconds for two solves each, about a second a solve, so the 89 settings are
+   about 45 minutes in one process; sum the training seasons once per rated season. Keep each season's errors on disk as
+   they come. Run the control only for an arm that passes the rest of the rule: three draws of "by kind" are about 95
+   minutes more, of "by input" about 15.
 4. On a pass: let `rating_line.HeavyColumns.penalty` take an array, choose it by a setting that is **off as shipped**, add a
    test beside `tests/test_products.py`, run the whole test suite, commit.
 5. The test build against `poly152`, about 2.5 hours on two processes, longer than one background command may run: start it
