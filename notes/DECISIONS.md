@@ -19720,3 +19720,19 @@ check 151, 1997-2026; below 0 is better.
 **Read:** only the 75% row is like for like, since `est151a_power_cut*` lacks the early columns, which count until three
 quarters of a season. There the gain is smaller than the full build's -0.198 and still a gain. The tie at 50% on 2018-2026
 is not settled by this: that needs `est151a` rated at 50% with its early columns over 1997-2017.
+
+### Experiment 152: are a few pairs doing the work? (2026-12-26, read-only, not registered: asked while writing the handoff; `scratch/2026-12-24_trees_on_line/handoff_check.py`, `outputs/direct/trees152/handoff_check.log`)
+
+"What the weights say" above notes that 178 pairs carry half the squared weight on offense and 177 on defense. The ranked list
+of 2026-12-26 used it as evidence that weak pairs should be held back harder. It is not evidence. Each of the 30 rated seasons'
+weights, on columns at one standard deviation, beside draws from one normal distribution:
+
+| end | share of pairs carrying half the squared weight | the same for one normal | fourth moment | the same for one normal |
+|---|---|---|---|---|
+| offense | 0.123 | 0.124 | 3.01 | 3.00 |
+| defense | 0.105 | 0.124 | 3.66 | 3.00 |
+
+**Read:** on offense the weights look like one normal distribution, the case where one strength for all is right; on defense
+the tail is a little longer. It does not prove the pairs are alike, since noise makes weights look normal. The same run gave
+back the pairs' own read: line 3,660.351, pairs -0.250, z -8.06, 29 of 30. The next piece of work, `notes/HANDOFF.md` "NEXT",
+asks instead whether kinds of pairs differ.
