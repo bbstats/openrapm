@@ -19777,3 +19777,31 @@ the owner's word.
 
 **The run.** `scratch/2026-12-26_quiet_pairs/arms.py`, one process below normal priority, 6 threads; each rated season's
 errors kept in `outputs/direct/quiet153/` as they come.
+
+### Experiment 153: result (2026-12-27, run 5:07 to 5:15 PM, one process below normal priority; `outputs/direct/quiet153/run.log`, `read.log`; `outputs/csv/quiet153.csv`, `quiet153_picks.csv`; row 153 of `experiments/runs.csv`)
+
+**None of the three arms passes. Recorded; the owner is told; the work stops here.** The controls were not run: the rule
+runs them only for an arm that passes the rest of it.
+
+**The tool held:** the first season's prepared solve equals `start.py`'s to under 1e-9, no ridge needed the floor, and the
+reference gives back experiment 152's -0.266 against the line, 1.8 chosen in all 30 seasons.
+
+Each arm's setting chosen season by season, below 0 is better:
+
+| arm | against | 1997-2006 | 2007-2016 | 2017-2026 | all 30 | standard error | z | seasons better | setting chosen most |
+|---|---|---|---|---|---|---|---|---|---|
+| reference | the line | -0.301 | -0.251 | -0.245 | -0.266 | 0.042 | -6.26 | 26 | 1.8, all 30 seasons |
+| by end | the reference | +0.002 | +0.008 | -0.002 | +0.003 | 0.007 | +0.35 | 12 | offense 1.8, defense 3.2, 26 seasons |
+| by kind | the reference | +0.004 | +0.001 | -0.046 | -0.014 | 0.015 | -0.89 | 16 | own x own 1.8, mixed 5.6, surroundings 3.2, 22 seasons |
+| by input | the reference | -0.016 | -0.012 | -0.014 | -0.014 | 0.013 | -1.05 | 17 | power 1, level 3.2, 27 seasons |
+
+**Read:**
+- *By end* is nothing: defense a little heavier than offense, and it gains nothing over one strength.
+- *By kind* is a tie, all of it in 2017-2026: -0.046 there at z -1.71, level before 2017. Its choice is steady, the pairs
+  of a player's own inputs held lightest and the mixed pairs heaviest. The best fixed setting of its 64, own x own 1.8,
+  mixed 5.6, surroundings 3.2, reads -0.286 against the line, -0.020 beyond the reference, but it is picked after seeing
+  every season and is not the test.
+- *By input* is a tie, better in every era by 0.012 to 0.016, 17 of 30, half the 0.02 the rule asks and at z -1.05: a
+  pair of inputs that carried weight in the first solve held lighter, power 1, picked in 27 seasons.
+- Both ties fall inside the guess written before the run, 0 to -0.03, and under the 0.02 a test build could tell from
+  noise. One strength for all stays.
