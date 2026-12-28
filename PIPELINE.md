@@ -257,6 +257,7 @@ fetch caches each file, so a stopped run resumes; with `OPENRAPM_OFFLINE=1` a mi
   142, 143, 149, 150, 151 and 152);
   `second_prior_team_totals`, `held`
   (experiment 81);
+  `product_share`, 1, the products' weights as solved (experiment 155, `--product-share`);
   `second_prior_halflife`, 8 (experiment 141). The line trains on finished seasons only, at the test setting without
   the rated season's neighbors. `--second-prior ""` reads the box-score prior alone.
 - **The shipped sums:** since 2026-12-25, `openrapm second-prior --models oncourt150_base --folds

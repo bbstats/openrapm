@@ -67,6 +67,59 @@ def test_the_heavy_columns_get_their_own_ridge():
     assert without[5] == 0.0 and not np.allclose(without[:4], got[:4])
 
 
+def test_a_share_multiplies_the_heavy_columns_weights_and_no_other():
+    """Experiment 155."""
+    rng = np.random.default_rng(155)
+    matrix = rng.normal(size=(400, 6))
+    sums = [_sums(matrix, matrix @ np.array([1.0, 1.0, 0.5, 1.0, 0.0, 0.2]) + rng.normal(size=400))]
+    at = np.array([3, 5])
+    whole = rl.every_weight(sums, 1e-4, heavy=rl.HeavyColumns(columns=at, penalty=500.0))
+    part = rl.every_weight(sums, 1e-4, heavy=rl.HeavyColumns(columns=at, penalty=500.0, scale=0.8))
+    others = np.setdiff1d(np.arange(6), at)
+    assert np.array_equal(part[others], whole[others])
+    assert part[at] == pytest.approx(0.8 * whole[at]) and (whole[at] != 0.0).all()
+    assert np.array_equal(rl.every_weight(sums, 1e-4, heavy=rl.HeavyColumns(at, 500.0, scale=1.0)), whole)
+
+
+def test_the_products_share_is_the_settings_and_only_for_a_line_that_reads_them():
+    whole, part = sp.heavy_columns(PRODUCTS), sp.heavy_columns(PRODUCTS, 0.8)
+    assert whole.scale == 1.0 and part.scale == 0.8 and part.penalty == whole.penalty
+    assert np.array_equal(whole.columns, part.columns)
+    with pytest.raises(ValueError):
+        sp.heavy_columns(sp.PRODUCT_BASE, 0.8)
+
+
+def test_the_share_reaches_a_seasons_line_and_the_line_its_early_weights_stand_beside(monkeypatch):
+    size = rl.FITTED_PARTS + 2 * len(sp.INPUT_SETS[PRODUCTS])
+    empty = rl.RatingSums(np.zeros((1, 1)), np.zeros(1), 1.0, 1.0)
+    grams = {season: empty for season in range(2008, 2016)}
+    seen = []
+
+    def solved(parts, *args):
+        seen.append(args[-1].scale)
+        return np.zeros(size)
+    monkeypatch.setattr(sp, "missing_columns", lambda *args: [])
+    monkeypatch.setattr(rl, "coefficients", solved)
+    monkeypatch.setattr(rl, "every_weight", solved)
+    monkeypatch.setattr(rl, "beside_held", lambda parts, held, penalty: np.zeros(1))
+    for share in (1.0, 0.8):
+        sp.season_coefficients(grams, 2012, set(grams), 1, 5, 1e-4, 0, 8.0, PRODUCTS, share)
+        sp.season_early_weights(grams, {season: [(0.25, empty)] for season in grams}, 2012, set(grams), 1, 1e-4, 0,
+                                PRODUCTS, 8.0, "missed_games", share)
+    assert seen == [1.0, 1.0, 0.8, 0.8]
+
+
+def test_the_folds_rate_at_the_share_their_boosters_were_saved_with(monkeypatch):
+    """`openrapm folds` reads the share off the saved boosters' settings; a file from before the setting has none."""
+    from openrapm.commands import within_season as ws
+    record = {"nearest": 0, "half_life": 8.0}
+    monkeypatch.setattr(ws, "second_prior_lines", lambda cfg, meta: ({}, 5, 1e-4, "held", record))
+    monkeypatch.setattr(ws, "trainable", lambda cfg: type("Seasons", (), {"seasons": [2015]})())
+    prior = {"second_prior": "poly152_line", "second_prior_inputs": PRODUCTS}
+    assert ws.fold_lines({}, {"settings": {"prior": prior}}, False).product_share == 1.0
+    assert ws.fold_lines({}, {"settings": {"prior": {**prior, "product_share": 0.8}}}, False).product_share == 0.8
+
+
 def test_a_season_without_the_matchups_is_solved_without_their_products():
     names = sp.INPUT_SETS[PRODUCTS]
     size = rl.FITTED_PARTS + 2 * len(names)

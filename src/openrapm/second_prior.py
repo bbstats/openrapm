@@ -437,13 +437,18 @@ def with_products(frame: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([frame, products], axis=1)
 
 
-def heavy_columns(input_set: str | None) -> rating_line.HeavyColumns | None:
-    """Both ends' columns of the products in the line's sums, with their penalty; None for a list without them."""
+def heavy_columns(input_set: str | None, share: float = 1.0) -> rating_line.HeavyColumns | None:
+    """Both ends' columns of the products in the line's sums, with their penalty and the share of their solved weights
+    the line keeps (settings.PriorSettings.product_share); None for a list without them, which takes no share."""
     if not reads_products(input_set):
+        if share != 1.0:
+            raise ValueError(f"a share of the products' weights, {share:g}, is for a line that reads them; "
+                             f"{input_set} does not")
         return None
     names = INPUT_SETS[input_set]
     at = rating_line.FITTED_PARTS + names.index(PRODUCT_NAMES[0]) + np.arange(len(PRODUCT_NAMES))
-    return rating_line.HeavyColumns(columns=np.concatenate([at, at + len(names)]), penalty=PRODUCT_PENALTY)
+    return rating_line.HeavyColumns(columns=np.concatenate([at, at + len(names)]), penalty=PRODUCT_PENALTY,
+                                    scale=float(share))
 
 
 def faced_self_creation(stints: pd.DataFrame, creation: pd.Series, by_game: bool = False) -> pd.Series:
@@ -938,7 +943,7 @@ def missing_columns(grams: dict, season: int, input_set: str | None) -> list:
 
 def season_coefficients(grams: dict, season: int, trainable: set, exclude_near: int, n_folds: int,
                         penalty: float, nearest: int = 0, half_life: float = 0.0,
-                        input_set: str | None = None) -> dict | None:
+                        input_set: str | None = None, product_share: float = 1.0) -> dict | None:
     """{"O", "D"}: the rated season's line, an array (n_folds + 1, len(INPUTS)): row k fitted without player fold k's
     swaps, the last row on every swap.  None when no season may train it.
 
@@ -951,7 +956,8 @@ def season_coefficients(grams: dict, season: int, trainable: set, exclude_near: 
     With `half_life` = H seasons, a line fitted on the rating counts each of them 0.5 ** (its distance from the rated
     season / H): the far seasons stay in and weigh less (`_line_parts`; experiment 141).  With `input_set`, the list
     the sums are over, a line fitted on the rating leaves out the inputs the rated season does not have
-    (`missing_columns`).
+    (`missing_columns`).  With `product_share`, the products' weights are that share of what the solve gives them
+    (`heavy_columns`).
 
     Example: rating 2020 in the test setting with nearest 8 trains on 2015-2018 and 2022-2025.
     Example: rating 2026 with a half-life of 8 counts 2018 a half and 2010 a quarter.
@@ -961,7 +967,8 @@ def season_coefficients(grams: dict, season: int, trainable: set, exclude_near: 
         return None
     if isinstance(grams[train[0]], rating_line.RatingSums):
         return rating_line.coefficients(_line_parts(grams, season, train, half_life), n_folds, penalty,
-                                        missing_columns(grams, season, input_set), heavy_columns(input_set))
+                                        missing_columns(grams, season, input_set),
+                                        heavy_columns(input_set, product_share))
     if half_life:
         raise ValueError("a half-life is for a line fitted on the rating; this one was fitted on lineup swaps")
     return {key: np.vstack([swap_adjust.type_coefficients([grams[other][side] for other in train], fold, penalty)
@@ -1019,7 +1026,7 @@ def season_first_stage(grams: dict, season: int, trainable: set, exclude_near: i
 
 def season_early_weights(grams: dict, early: dict, season: int, trainable: set, exclude_near: int, penalty: float,
                          nearest: int, input_set: str, half_life: float = 0.0,
-                         early_set: str = "twos_and_missed_games") -> dict:
+                         early_set: str = "twos_and_missed_games", product_share: float = 1.0) -> dict:
     """{"O", "D"}: {input or early_columns.GAP: early weight} for the rated season (early_columns.py): the early
     columns of `early_set` fitted beside the season's line, the line held as fitted (rating_line.beside_held), on the
     season-so-far folds of the seasons the line itself trains on, each counted as the line counts it.
@@ -1027,7 +1034,8 @@ def season_early_weights(grams: dict, early: dict, season: int, trainable: set, 
     `grams` is {season: rating_line.RatingSums}, the line's own; `early` {season: [(share, RatingSums), ...]}, each
     season's season-so-far folds over each end's inputs and its gap (data.second_prior_files.load_early_sums).  A
     season the line trains on without such folds stops the fit: the early weights and the line must have seen the same
-    seasons.
+    seasons.  `product_share` is the line's own (`season_coefficients`), so the line held is the one the season is
+    rated on.
 
     Example: rating 2027 in the product setting with a half-life of 8, the early weights come from the first tenth,
     quarter and half of each season 1997-2026, 2026 counted 0.92 and 2019 a half."""
@@ -1041,7 +1049,8 @@ def season_early_weights(grams: dict, early: dict, season: int, trainable: set, 
     names = list(INPUT_SETS[input_set])
     chosen = early_columns.SETS[early_set]
     held = rating_line.every_weight(_line_parts(grams, season, train, half_life), penalty,
-                                    missing_columns(grams, season, input_set), heavy_columns(input_set))
+                                    missing_columns(grams, season, input_set),
+                                    heavy_columns(input_set, product_share))
     parts = (early_columns.faded_sums(sums, share, names, chosen).scaled(season_weight(other, season, half_life))
              for other in train for share, sums in early[other])
     fitted = rating_line.beside_held(parts, held, penalty)

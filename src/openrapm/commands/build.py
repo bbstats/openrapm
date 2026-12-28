@@ -90,6 +90,8 @@ def describe(settings, seasons) -> str:
     second = (f"; step 3 reads the second prior, its line from outputs/second_prior/{prior.second_prior} on the "
               f"inputs {prior.second_prior_inputs}, team totals {prior.second_prior_team_totals}{fade}"
               if prior.second_prior else "")
+    if prior.second_prior and prior.product_share != 1.0:
+        second += f"; the products of two inputs at {prior.product_share:g} of their solved weights"
     if prior.second_prior and prior.early_columns:
         second += (f"; a season in progress short of {early_columns.FULL_SHARE:g} of its games also reads the early "
                    f"columns {prior.early_columns_set} from outputs/early_columns/{prior.early_columns}")
@@ -208,7 +210,7 @@ def rated_second_prior(cfg: dict, season: int, panel: pd.DataFrame, priors: dict
     coefficients = second_prior.season_coefficients(lines.grams, season, lines.trainable, settings.exclude_neighbours,
                                                     prior.second_prior_folds, prior.second_prior_penalty,
                                                     prior.second_prior_nearest, prior.second_prior_halflife,
-                                                    prior.second_prior_inputs)
+                                                    prior.second_prior_inputs, prior.product_share)
     if coefficients is None:
         raise SystemExit(f"{season}: no season of outputs/second_prior/{prior.second_prior} may train its line")
     early = early_weights(season, lines, settings, share)
@@ -257,7 +259,8 @@ def early_weights(season: int, lines: SecondPriorLines, settings, share: float) 
     weights = second_prior.season_early_weights(lines.grams, lines.early, season, lines.trainable,
                                                 settings.exclude_neighbours, prior.second_prior_penalty,
                                                 prior.second_prior_nearest, prior.second_prior_inputs,
-                                                prior.second_prior_halflife, prior.early_columns_set)
+                                                prior.second_prior_halflife, prior.early_columns_set,
+                                                prior.product_share)
     words = "; ".join(f"{side} " + ", ".join(f"{name} {weight:+.3f}" for name, weight in weights[side].items())
                       for side in SIDES if weights[side])
     print(f"    {season}: {share:.1%} of the season played, so the early columns count {early_columns.fade(share):.3f} "

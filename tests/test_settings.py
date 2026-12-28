@@ -40,6 +40,7 @@ def test_the_targets_prior_and_ridge():
     assert PRODUCT.prior.second_prior_inputs == (            # experiment 152
         "context_types_no_age_no_body_estimate_team_zones_defence_only_matchups_products_centred")
     assert PRODUCT.prior.second_prior_nearest == 0 and PRODUCT.prior.second_prior_halflife == 8.0   # experiment 141
+    assert PRODUCT.prior.product_share == 1.0                # the products' weights as solved (experiment 155)
     assert PRODUCT.prior.part_season_shares == (0.25, 0.5, 0.75)             # experiment 107, adopted 2026-10-23
     assert PRODUCT.prior.early_columns == "poly152_so_far"   # experiment 146, adopted 2026-12-01:
     assert PRODUCT.prior.early_columns_set == "missed_games"   # the offense's missed-games gap alone

@@ -129,6 +129,8 @@ def chosen_settings(args: argparse.Namespace) -> Settings:
     if args.second_prior_halflife < 0:
         raise SystemExit("--second-prior-halflife is 0 (every season counts the same, shipped) or a positive number "
                          "of seasons")
+    if args.product_share < 0:
+        raise SystemExit("--product-share is 1 (the products' weights as solved, shipped) or another share, 0 or more")
     if args.bags < 0:
         raise SystemExit("--bags is 0 (one booster per side) or a positive number of bags")
     if args.bag_draw < 0:
@@ -156,6 +158,7 @@ def chosen_settings(args: argparse.Namespace) -> Settings:
                                  second_prior_inputs=args.second_prior_inputs,
                                  second_prior_nearest=int(args.second_prior_nearest),
                                  second_prior_halflife=float(args.second_prior_halflife),
+                                 product_share=float(args.product_share),
                                  box_first=bool(args.box_first),
                                  early_columns=args.early_columns, early_columns_set=args.early_columns_set))
 
@@ -360,6 +363,9 @@ def _add_setting_options(parser) -> None:
                         metavar="H",
                         help="0: every season the line is fitted on counts the same.  A positive H: a season counts "
                              "half as much for every H seasons between it and the rated one (default %(default)s)")
+    parser.add_argument("--product-share", type=float, default=PRODUCT.prior.product_share, metavar="S",
+                        help="the share of their solved weights the products of two inputs keep in Box Adj's line, "
+                             "every other weight as solved (default %(default)s, shipped)")
     parser.add_argument("--box-first", action=argparse.BooleanOptionalAction, default=PRODUCT.prior.box_first,
                         help="the Detail view's Box score column from his own stats' weights learned alone, Box Adj "
                              "the rest of the same prior; no rating moves (default %(default)s)")

@@ -218,6 +218,10 @@ class PriorSettings:
     # the 16 nearest seasons gained both ends of the 30 seasons and lost 2007-2016, and a fade held the middle).
     # 8 since experiment 141, adopted 2026-11-10 (the owner: "adopt and update the site"); 0 before it
     second_prior_halflife: float = 8.0
+    # the share of their solved weights the products of two inputs keep in the line, the same on both ends, every other
+    # weight as solved (rating_line.HeavyColumns.scale; notes/DECISIONS.md, experiment 155).  1, shipped, is the line
+    # as solved
+    product_share: float = 1.0
     # how the Detail view divides the prior; no rating reads this.  False: the Box score column is the line's own weight
     # on the box-score prior.  True: it is his own stats' weights learned alone, and Box Adj is the rest of the same
     # prior (rating_line.first_stage; the owner's choice of 2026-11-05, published the same day)

@@ -224,9 +224,14 @@ class HeavyColumns:
     `penalty` x how many of them are in the solve / 1,000, so the penalty means the same with some left out.
 
     Example: penalty 3.2 on 3,660 products adds 3.2 x 3.66 = 11.7 to a diagonal of 1, so a product keeps about a
-    twelfth of the weight it would earn alone; an input of the line, at 0.0001, keeps all of its own."""
+    twelfth of the weight it would earn alone; an input of the line, at 0.0001, keeps all of its own.
+
+    `scale` multiplies these columns' weights once the line is solved, the other weights left as solved (experiment
+    155, settings.PriorSettings.product_share): 1 as shipped.
+    Example: at 0.8 a product solved at +0.010 counts +0.008."""
     columns: np.ndarray
     penalty: float
+    scale: float = 1.0
 
 
 def coefficients(parts, n_folds: int, penalty: float, left_out=(), heavy: HeavyColumns | None = None) -> dict:
@@ -290,9 +295,12 @@ def _all_but(total: RatingSums, left_out) -> np.ndarray:
 
 
 def _weights_on(total: RatingSums, at: np.ndarray, penalty: float, heavy: HeavyColumns | None = None) -> np.ndarray:
-    """One weight per column of `total`: `_solve` on the columns `at`, 0 on the others."""
+    """One weight per column of `total`: `_solve` on the columns `at`, 0 on the others, the `heavy` columns' times their
+    `scale`."""
     weights = np.zeros(total.Q.shape[0])
     weights[at] = _solve(total, at, penalty, heavy)
+    if heavy is not None and heavy.scale != 1.0:
+        weights[np.asarray(heavy.columns, dtype=int)] *= float(heavy.scale)
     return weights
 
 

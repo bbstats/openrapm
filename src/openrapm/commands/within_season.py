@@ -947,6 +947,7 @@ class FoldLines:
     # columns (early_columns.SETS), with the early columns on; None and the shipped set when off
     early: dict | None = None
     early_set: str = PRODUCT.prior.early_columns_set
+    product_share: float = 1.0   # PriorSettings.product_share of the saved boosters' build
 
 
 def fold_lines(cfg: dict, meta: dict, whole_season_context: bool, early_tag: str | None = None,
@@ -966,6 +967,10 @@ def fold_lines(cfg: dict, meta: dict, whole_season_context: bool, early_tag: str
         return None
     half_life = float(record.get("half_life", 0.0))
     fade = f", a training season counted half for every {half_life:g} seasons from the rated one" if half_life else ""
+    # boosters saved before the share was a setting were rated with the line as solved
+    product_share = float(saved_prior_settings.get("product_share", 1.0))
+    if product_share != 1.0:
+        fade += f", the products of two inputs at {product_share:g} of their solved weights"
     print(f"the second prior: step 3 reads it, each season's line from the grams of "
           f"{meta['settings']['prior']['second_prior']} more than {SETTINGS.exclude_neighbours} season away, "
           f"team totals {team_totals}{fade}"
@@ -978,7 +983,7 @@ def fold_lines(cfg: dict, meta: dict, whole_season_context: bool, early_tag: str
         print(f"the early columns {early_set}: a rating of a season short of {early_columns.FULL_SHARE:g} of its "
               f"games reads them, their weights from outputs/early_columns/{early_tag}", flush=True)
     return FoldLines(grams, line_folds, line_penalty, team_totals, record.get("type_scale"), record["nearest"],
-                     input_set, set(trainable(cfg).seasons), half_life, early, early_set)
+                     input_set, set(trainable(cfg).seasons), half_life, early, early_set, product_share)
 
 
 def attach_line(run: SeasonRun, lines: FoldLines, whole_season_context: bool,
@@ -988,7 +993,7 @@ def attach_line(run: SeasonRun, lines: FoldLines, whole_season_context: bool,
     neighbours = SETTINGS.exclude_neighbours if neighbours is None else neighbours
     run.line = second_prior.season_coefficients(lines.grams, run.season, lines.trainable, neighbours,
                                                 lines.folds, lines.penalty, lines.nearest, lines.half_life,
-                                                lines.input_set)
+                                                lines.input_set, lines.product_share)
     run.line_folds, run.line_team_totals, run.line_type_scale = lines.folds, lines.team_totals, lines.type_scale
     run.line_input_set = lines.input_set
     run.stints = season_lineup_rows(run.cfg, run.season)
@@ -997,7 +1002,7 @@ def attach_line(run: SeasonRun, lines: FoldLines, whole_season_context: bool,
     if lines.early is not None:
         run.early = second_prior.season_early_weights(lines.grams, lines.early, run.season, lines.trainable,
                                                       neighbours, lines.penalty, lines.nearest, lines.input_set,
-                                                      lines.half_life, lines.early_set)
+                                                      lines.half_life, lines.early_set, lines.product_share)
     if whole_season_context:
         run.context_panel = run.world(set(run.game_ids)).panel
 

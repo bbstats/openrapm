@@ -93,6 +93,15 @@ def test_the_second_priors_half_life_reaches_the_line_and_a_negative_one_is_refu
         cli.chosen_settings(_parse("rate", "--second-prior-halflife", "-1"))
 
 
+def test_the_products_share_reaches_the_line_and_a_negative_one_is_refused():
+    """Experiment 155: on rate and build alike; 1, the products' weights as solved, unless asked."""
+    for command in ("rate", "build"):
+        assert cli.chosen_settings(_parse(command)).prior.product_share == 1.0
+        assert cli.chosen_settings(_parse(command, "--product-share", "0.8")).prior.product_share == 0.8
+    with pytest.raises(SystemExit):
+        cli.chosen_settings(_parse("rate", "--product-share", "-0.1"))
+
+
 def test_the_team_season_penalties_reach_the_labels_and_a_half_pair_is_refused():
     """Experiment 60: on rate and build alike; 0,0 (the default) is the shipped setting."""
     for command in ("rate", "build"):
