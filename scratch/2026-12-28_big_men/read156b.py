@@ -98,6 +98,23 @@ def main() -> int:
                 rows.append(dict(sort=sort, scored_on=target, era=era, level=np.mean(list(levels.values())), **summary(v)))
     print(pd.DataFrame(rows).round(3).to_string(index=False))
     pd.DataFrame(saved).to_csv(r.OUT / "level_change_seasons.csv", index=False)
+    # added after reads 5 to 7, no rule on it: the level fitted as scored instead, and the best any one level could do
+    rows = []
+    for sort in SORTS:
+        k = (sort, "scored")
+        ratio = lambda keep: (sum(sums[(s, *k)][1] / sums[(s, *k)][2] for s in keep)               # noqa: E731
+                              / sum(sums[(s, *k)][0] / sums[(s, *k)][2] for s in keep))
+        out = {}
+        for s in SEASONS:
+            level = ratio([o for o in SEASONS if o != s])
+            s2, sy, sw, _ = sums[(s, *k)]
+            out[s] = (level ** 2 * s2 - 2 * level * sy) / sw
+        best = ratio(SEASONS)
+        top = {s: (best ** 2 * sums[(s, *k)][0] - 2 * best * sums[(s, *k)][1]) / sums[(s, *k)][2] for s in SEASONS}
+        for era, v in by_era(pd.Series(out)).items():
+            rows.append(dict(sort=sort, era=era, level=-best, **summary(v), best_in_hindsight=by_era(pd.Series(top))[era].mean()))
+    print("\nafter the fact: the level fitted as scored on the other 29 seasons, scored as scored")
+    print(pd.DataFrame(rows).round(3).to_string(index=False))
     print(f"done in {time.time() - started:.0f}s")
     return 0
 
