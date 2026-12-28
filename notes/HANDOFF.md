@@ -38,7 +38,7 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
-## NEXT, APPROVED, not started (written 2026-12-28, about 3 AM): why big men are rated too low on defense
+## NEXT, APPROVED, under way, registered as experiment 156 in `notes/DECISIONS.md` (2026-12-28): why big men are rated too low on defense
 
 **The owner's word:** 2026-12-28, "Ok go for it (but compact/clear out first)", on "look into why big men are rated too low on
 defense, using saved games only, with nothing built or published". **Start without asking again.** It covers reads alone: no
