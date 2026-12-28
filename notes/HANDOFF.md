@@ -38,6 +38,82 @@ each word means, `CONTRIBUTING.md` the writing rules, `CLAUDE.md` the owner's st
 - Before asking for a verdict, compare every season's top-rated player and WOSA leader in both tables, not 2026's
   alone: on 2026-11-19 two old seasons' WOSA leaders changed and the owner had answered on 2026.
 
+## NEXT, not started (written 2026-12-27): narrow only the pairs' part of the ratings, not every rating
+
+**The question.** Reading pairs of inputs made the ratings wider, so on 2026-12-25 every rating was pulled in halfway to pass
+the year-over-year test, and that cost 0.037 of the pairs' gain on the within-season test. Can the pairs' part of Box Adj be
+held smaller instead, with every other part at its old width, and keep more of the gain? Rank 3 of the 2026-12-26 list; the
+owner, 2026-12-27: "Make Handoff text for #3 please". It is experiment 155, sheet row 166. **He has not said to run it:
+ask before the first read.**
+
+**What is known**, every number in `notes/DECISIONS.md`, "Experiment 152: the rescaling, results":
+
+| version of `poly152`, against `est151a` | within-season, all 30 | z of the year-over-year test as built | regulars' spread, offense | defense |
+|---|---|---|---|---|
+| the old four width settings | -0.235 | +2.22, past the limit of +2 | 1.009 | 1.014 |
+| halfway, shipped | -0.198 | +0.68 | 1.004 | 0.999 |
+| narrowed to today's spread | -0.165 | -0.38 | | |
+
+- *The failure was width alone:* at matched width the pairs read -0.033, z -1.14, year over year.
+- *So the room is 0.037 at most:* a version with the pairs held smaller and the old four width settings cannot beat -0.235.
+- *Why it could work:* the within-season test likes the pairs at full size, and scaling a fitted part down costs roughly the
+  square of the cut. Holding the pairs at three quarters of their size should cost about a sixteenth of their gain, near
+  0.016, if that narrows the ratings enough. Whether it does is the unknown, and only a build measures it.
+- *Routes not worth an arm:* a heavier penalty on the pairs, 5.6, already costs 0.038 before the shrink, experiment 153's
+  read, about what the halfway width cost. Scaling the pairs inside the shrink alone, without rating again, leaves the
+  season's games leaning on the full pairs.
+- *Expected gain:* 0 to -0.02, my guess. The last two guesses on this list ran high: 153's was -0.02 to -0.06, it read -0.014.
+
+**The design.** One new setting, the pairs' share: Box Adj's weights on its 3,660 pairs times one number before the prior is
+made, the same number on both ends, since the reason is the same on both. 1.0 is today and is the shipped default. Every
+version runs at the old four width settings, `--within-factors 0.7663,0.9968 --defence-factor 0.8682,2017:0.8704`.
+
+**First, a read from the saved sums, about 15 minutes.** On `scratch/2026-12-26_quiet_pairs/start.py`: each rated season's
+error with the pairs' weights at 3.2 times 1.0, 0.9, 0.8, 0.7, 0.6 and 0.5, the other weights as solved, by era. It gives the
+cost curve before the shrink. Pick the two shares whose cost is nearest 0.01 and 0.02 for the builds. If even 0.9 costs more
+than 0.037, record it, tell the owner and stop.
+
+**Then two test builds**, one at a time, about 2.5 hours each on two processes, so overnight:
+
+    SHRINK_FLAGS="--within-factors 0.7663,0.9968 --defence-factor 0.8682,2017:0.8704" OPENRAPM_JOBS=2 \
+      bash scripts/experiment_chain.sh share155a points_with_expected_opponent_threes_late_as_scored "--product-share 0.8"
+
+**The rule, my proposal: write it into `notes/DECISIONS.md` before the first build.** A version goes forward if:
+- check 151 against `poly152` is better in every era, beside `noise_poly152` (-0.005 over 30 seasons; -0.018 in 1997-2006
+  alone, which that era must beat);
+- check 63 *as built*, all 56 readings, is at z +2 or under against `est151a`, the bar the pairs cleared on 2026-12-25, and
+  against `poly152`;
+- every season's top-rated player and WOSA leader and the 2026 top 20 are shown beside `poly152`'s.
+
+If both pass, the lower within-season error goes. **If neither passes, record it, tell the owner and stop.**
+
+**Steps**
+1. Ask the owner, then register the read, the builds and the rule in `notes/DECISIONS.md`.
+2. The read, from the saved sums. Commit its script and its table.
+3. The setting: a `scale` on `rating_line.HeavyColumns`, applied to the pairs' weights wherever the line's weights are
+   returned; `PriorSettings.product_share`, 1.0 as shipped; a flag on `openrapm rate`, carried by the saved models into
+   `openrapm folds --models` as the early columns' setting is. Add a test beside `tests/test_products.py`: at 1.0, 2019
+   rated alone equals `poly152`'s step 3 to the byte. Run the whole test suite, commit.
+4. The two builds, started detached; the chain goes on with `REUSE=1` if one stops.
+5. Judge by the rule, read the regulars' spread against `poly152`'s by `matched152.py`'s method, then ask the owner before
+   any full build.
+
+**Traps**
+- **The 6 AM job runs from this working tree.** The share stays 1.0 and the four width settings stay as shipped in
+  `settings.py`; the builds get the old four through `SHRINK_FLAGS` alone, which reach check 151 by themselves.
+- Read the year-over-year test *as built*. At matched width the width problem disappears, and width is the point.
+- Step 4 fits its multipliers on each build's own held-back games, so a smaller pairs' part moves them too: the width a build
+  ends at is not the share alone.
+- `openrapm folds` must rate with the same share as `openrapm rate`, or the within-season test scores one prior and the table
+  another. The step 3 test above catches only the 1.0 case: check one fold at 0.8 by hand.
+- On adoption, these follow: the four width settings back to the old four in `settings.py`, the full build, the season so
+  far with the early columns, the Power weights by check 166 and the Bias column. Seasons 2014 to 2017 move by up to 0.013
+  in a full build unless their rows are held, as "What ships" says.
+
+**Files.** Sums: `outputs/second_prior/poly152_line`. The incumbent's test tables and folds: `outputs/season_ratings_poly152*`,
+`poly152_early`, `poly152_within`; at the old width, `season_ratings_poly152_oldwidth*`. The 2026-12-25 versions:
+`scratch/2026-12-24_trees_on_line/rescale152.py`, `outputs/csv/rescale152_seasons.csv`.
+
 ## DONE 2026-12-27, read only: off-court plus-minus offered to Box Adj (experiment 154): none passes, the lean is not in the prior
 
 **The question.** The Bias page's one steady lean: on games the ratings never saw, OpenRAPM rates a player whose team did well
@@ -86,9 +162,9 @@ lightest and the mixed pairs heaviest. Not a lead on this evidence.
 the low-priority runner), `outputs/direct/quiet153/`, `outputs/csv/quiet153.csv` and `quiet153_picks.csv`. Sums:
 `outputs/second_prior/poly152_line`, 3.2 GB; 30 seasons x 95 settings took 8 minutes at 6 threads.
 
-**The next piece of work is the owner's pick.** The ranked list of 2026-12-26, from which this was rank 2, is in that
-day's chat, not in the repository; "Leads, none started" below has the recorded leads. Still waiting on him: whether
-the Power knot at 62.5% stays (it plays from about the middle of January 2027).
+**The ranked list of 2026-12-26**, from which this was rank 2, is in that day's chat; its ranks 1, 3, 4 and 5 were new
+inputs in pairs, narrowing only the pairs' part (NEXT above), the off-court lean (experiment 154 above) and big men rated
+too low. The Power knot at 62.5% stays unless the owner says "drop it".
 
 ## PUBLISHED 2026-12-25, site commit 308eec4: experiment 152 adopted by the owner, about 7:04 PM ("Publish, switch morning job, write changelog line (simple)"): Box Adj reads every product of two of its inputs
 
