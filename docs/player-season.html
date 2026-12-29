@@ -121,11 +121,12 @@
     }).sort(bySize);
     const vs = s => s.v === null ? "" : sign(s.v) + (s.decimals ? Math.abs(s.v).toFixed(s.decimals) : whole.format(Math.abs(s.v))) +
       (s.percent ? "%" : "");
+    const alone = stats.filter(s => s.group < 0);                     // the team's two rows, always last
     const line = (cls, label, shown, x) => `<tr class="${cls}"><td>${esc(label)}</td><td class="vs">${shown}</td>` +
       `<td>${points(x.o)}</td><td>${points(x.d)}</td><td class="total">${points(x.t)}</td></tr>`;
     const all = added(stats), [o, d, t] = rating.map(hundredths);
     tbody.innerHTML = groups.map(g => line("group", g.label, "", g) + g.stats.map(s => line("stat", s.label, vs(s), s)).join(""))
-      .join("") + line("adjustment", "Total RAPM adjustment", "", { o: o - all.o, d: d - all.d, t: t - all.t }) +
+      .join("") + alone.map(s => line("group", s.label, "", s)).join("") + line("adjustment", "Total RAPM adjustment", "", { o: o - all.o, d: d - all.d, t: t - all.t }) +
       line("rating", "Total", "", { o, d, t });
   }
 

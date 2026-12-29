@@ -21,6 +21,8 @@ nearest the next hundredth going up.  No number moves by a whole hundredth.
     {"meta": {"season": 2003, "groups": ["Scoring", ...], "stats": [[label, group, decimals, percent sign], ...]},
      "rows": {"2203": [[offense, defense, total], [the stats vs the league], [their offense], [their defense]]}}
 
+A stat in no group has -1.
+
 The ratings are the ratings pages' two decimals; a stat's offense and defense are whole hundredths, 51 for +0.51.  The
 file carries no date: a season whose ratings did not change is the same file, byte for byte.  The page shows a
 player-season only when its ratings here are the ratings list's, so a file left from an earlier build shows nothing
@@ -44,69 +46,69 @@ FOLDER = "player_seasons"
 TOLERANCE = 1e-8          # points per 100: a season whose stats are not this ratings table's is not written
 
 # Each group's stats, in the ratings pages' words: (input, label, what its number is multiplied by, decimals, percent
-# sign).  The labels are the About page's without "per 100"; the inputs that page leaves out are named as the Bias page
+# sign).  The labels are the About page's; the inputs that page leaves out are named as the Bias page
 # and features.py name them.
 RATE, SHARE = (1.0, 1, False), (100.0, 1, True)
 PERCENT = (100.0, 1, False)       # the label has the sign
 RELATIVE = (100.0, 0, True)       # already his rate over the league's, less 1
 GROUPS = {
     "Scoring": [
-        ("points_per100", "Points", *RATE),
-        ("shots_per100", "Field-goal attempts", *RATE),
-        ("free_throw_attempts_per100", "Free-throw attempts", *RATE),
-        ("used_possessions_per100", "Possessions used", *RATE),
-        ("self_creation_per100", "Self-created shots", *RATE),
+        ("points_per100", "Points per 100", *RATE),
+        ("shots_per100", "Field-goal attempts per 100", *RATE),
+        ("free_throw_attempts_per100", "Free-throw attempts per 100", *RATE),
+        ("used_possessions_per100", "Possessions used per 100", *RATE),
+        ("self_creation_per100", "Self-created shots per 100", *RATE),
         ("true_shooting_pct", "True shooting %", *PERCENT),
         ("effective_fg_pct", "Effective field-goal %", *PERCENT),
         ("three_point_attempt_share", "Three-point attempt rate", *SHARE),
-        ("twos_made_per100", "Made twos", *RATE),
-        ("twos_missed_per100", "Missed twos", *RATE),
-        ("threes_made_per100", "Made threes", *RATE),
-        ("threes_missed_per100", "Missed threes", *RATE),
-        ("free_throws_made_per100", "Made free throws", *RATE),
-        ("free_throws_missed_per100", "Missed free throws", *RATE)],
+        ("twos_made_per100", "Made twos per 100", *RATE),
+        ("twos_missed_per100", "Missed twos per 100", *RATE),
+        ("threes_made_per100", "Made threes per 100", *RATE),
+        ("threes_missed_per100", "Missed threes per 100", *RATE),
+        ("free_throws_made_per100", "Made free throws per 100", *RATE),
+        ("free_throws_missed_per100", "Missed free throws per 100", *RATE)],
     "Assists and turnovers": [
-        ("assists_per100", "Assists", *RATE),
-        ("turnovers_per100", "Turnovers", *RATE),
-        ("assists_minus_turnovers_per100", "Assists minus turnovers", *RATE)],
+        ("assists_per100", "Assists per 100", *RATE),
+        ("turnovers_per100", "Turnovers per 100", *RATE),
+        ("assists_minus_turnovers_per100", "Assists minus turnovers per 100", *RATE)],
     "Rebounds": [
-        ("off_rebounds_per100", "Offensive rebounds", *RATE),
-        ("def_rebounds_per100", "Defensive rebounds", *RATE),
-        ("off_rebound_share", "Offensive rebound share", *SHARE)],
+        ("off_rebounds_per100", "Offensive rebounds per 100", *RATE),
+        ("def_rebounds_per100", "Defensive rebounds per 100", *RATE),
+        ("off_rebound_share", "OREB / (OREB + DREB)", *SHARE)],
     "Steals, blocks and fouls": [
-        ("steals_per100", "Steals", *RATE),
-        ("blocks_per100", "Blocks", *RATE),
-        ("steals_plus_blocks_per100", "Steals plus blocks", *RATE),
-        ("fouls_per100", "Personal fouls", *RATE)],
+        ("steals_per100", "Steals per 100", *RATE),
+        ("blocks_per100", "Blocks per 100", *RATE),
+        ("steals_plus_blocks_per100", "Steals plus blocks per 100", *RATE),
+        ("fouls_per100", "Personal fouls per 100", *RATE)],
     "Hustle": [
-        ("screen_assists_vs_league_avg", "Screen assists", *RELATIVE),
-        ("screen_assist_points_vs_league_avg", "Points from screen assists", *RELATIVE),
-        ("off_box_outs_vs_league_avg", "Offensive box-outs", *RELATIVE),
-        ("def_box_outs_vs_league_avg", "Defensive box-outs", *RELATIVE),
-        ("deflections_vs_league_avg", "Deflections", *RELATIVE),
-        ("contested_twos_vs_league_avg", "Contested twos", *RELATIVE),
-        ("contested_threes_vs_league_avg", "Contested threes", *RELATIVE),
-        ("charges_drawn_vs_league_avg", "Charges drawn", *RELATIVE),
-        ("loose_balls_recovered_vs_league_avg", "Loose balls recovered", *RELATIVE)],
+        ("screen_assists_vs_league_avg", "Screen assists per 100", *RELATIVE),
+        ("screen_assist_points_vs_league_avg", "Points from screen assists per 100", *RELATIVE),
+        ("off_box_outs_vs_league_avg", "Offensive box-outs per 100", *RELATIVE),
+        ("def_box_outs_vs_league_avg", "Defensive box-outs per 100", *RELATIVE),
+        ("deflections_vs_league_avg", "Deflections per 100", *RELATIVE),
+        ("contested_twos_vs_league_avg", "Contested twos per 100", *RELATIVE),
+        ("contested_threes_vs_league_avg", "Contested threes per 100", *RELATIVE),
+        ("charges_drawn_vs_league_avg", "Charges drawn per 100", *RELATIVE),
+        ("loose_balls_recovered_vs_league_avg", "Loose balls recovered per 100", *RELATIVE)],
     "Matchups": [
-        (second_prior.GUARDED_OVER_FACED, "Self-created shots of players guarded", *RATE),
-        (second_prior.TURNOVERS_FORCED, "Turnovers forced", *RATE)],
+        (second_prior.GUARDED_OVER_FACED, "Self-created shots per 100 of players guarded, vs. lineups faced", *RATE),
+        (second_prior.TURNOVERS_FORCED, "Turnovers forced per 100, vs. expected", *RATE)],
     "Playing time": [
         ("team_possession_share", "Share of team possessions", *SHARE),
         ("games_started_share", "Share of games started", *SHARE),
-        (second_prior.CLOSE_GAME_SHARE, "Extra playing time in close games", *SHARE),
+        (second_prior.CLOSE_GAME_SHARE, "Close-game share minus overall share of possessions", *SHARE),
         ("garbage_time_share", "Share of possessions in garbage time", *SHARE),
         ("row_possessions", "Possessions played", 1.0, 0, False),
         ("row_seasons", "Share of league games played", *SHARE),
         (GAP, "Missed games", *SHARE)],
     "Size, from stats": [
-        ("height_in_from_stats", "Height", *RATE),
-        ("weight_lb_from_stats", "Weight", *RATE)],
+        ("height_in_from_stats", "Box height, inches", *RATE),
+        ("weight_lb_from_stats", "Box weight, pounds", *RATE)],
 }
-# the inputs shown as one row each, without a number of their own
-TEAM_GROUP = "Team"
-TEAM_ROWS = {"His team with him on and off the court": second_prior.TEAM_ZONE_RATES,
-             "Teammates and opponents": second_prior.CONTEXT}
+# the inputs shown as one row each, without a number of their own and in no group: the page keeps them in this order at
+# the bottom, over the adjustment (the owner's names and place, 2026-12-29)
+TEAM_ROWS = {"Luck-adjusted on/off": second_prior.TEAM_ZONE_RATES,
+             "Prior for teammates and opponents": second_prior.CONTEXT}
 
 
 def credits_file(ratings_path: Path) -> Path:
@@ -136,7 +138,7 @@ def season_columns(stats) -> list:
     have = set(stats) - {APART}
     out = [(label, group, scale, decimals, percent, [stat]) for group, rows in GROUPS.items()
            for stat, label, scale, decimals, percent in rows if stat in have]
-    out += [(label, TEAM_GROUP, None, 0, False, [stat for stat in inputs if stat in have])
+    out += [(label, None, None, 0, False, [stat for stat in inputs if stat in have])
             for label, inputs in TEAM_ROWS.items() if have & set(inputs)]
     unnamed = have - {stat for *_, inputs in out for stat in inputs}
     if unnamed:
@@ -169,8 +171,9 @@ def season_document(credits: pd.DataFrame, ratings: pd.DataFrame, minimum: int) 
         rating = [round(float(number), 2) for number in (player.rating_off, player.rating_def, player.rating_total)]
         rows[str(int(player.player_id))] = [
             rating, values, ends["offense"][at].tolist(), ends["defense"][at].tolist()]
-    groups = list(dict.fromkeys(group for _, group, *_ in columns))
-    stats = [[label, groups.index(group), decimals, int(percent)] for label, group, _, decimals, percent, _ in columns]
+    groups = list(dict.fromkeys(group for _, group, *_ in columns if group))
+    stats = [[label, groups.index(group) if group else -1, decimals, int(percent)]
+             for label, group, _, decimals, percent, _ in columns]
     return dict(meta=dict(season=int(ratings.season.iloc[0]), groups=groups, stats=stats), rows=rows)
 
 

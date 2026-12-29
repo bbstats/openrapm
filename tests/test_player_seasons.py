@@ -53,15 +53,18 @@ def test_a_season_shows_each_stat_once_and_the_team_inputs_as_two_rows():
     credits, ratings = _season()
     document = player_seasons.season_document(credits, ratings, minimum=60)
     labels = [label for label, *_ in document["meta"]["stats"]]
-    assert labels == ["True shooting %", "Assists", "Steals", "Possessions played", *player_seasons.TEAM_ROWS]
-    groups = [document["meta"]["groups"][group] for _, group, *_ in document["meta"]["stats"]]
-    assert groups == ["Scoring", "Assists and turnovers", "Steals, blocks and fouls", "Playing time", "Team", "Team"]
+    assert labels == ["True shooting %", "Assists per 100", "Steals per 100", "Possessions played",
+                      *player_seasons.TEAM_ROWS]
+    assert document["meta"]["groups"] == ["Scoring", "Assists and turnovers", "Steals, blocks and fouls",
+                                          "Playing time"]
+    assert [group for _, group, *_ in document["meta"]["stats"]] == [0, 1, 2, 3, -1, -1]      # the team's: no group
     assert sorted(document["rows"]) == [str(player) for player in range(101, 108)]       # 12 possessions: not shown
     rating, values, offense, defense = document["rows"]["101"]
     row = ratings.iloc[0]
     assert rating == [round(row.rating_off, 2), round(row.rating_def, 2), round(row.rating_total, 2)]
     his = credits[credits.player_id == 101].set_index("stat")
-    assert values[labels.index("Assists")] == round(his.value["assists_per100"], 1) and values[-2:] == [None, None]
+    assert values[labels.index("Assists per 100")] == round(his.value["assists_per100"], 1)
+    assert values[-2:] == [None, None]
     assert values[labels.index("True shooting %")] == pytest.approx(his.value["true_shooting_pct"] * 100, abs=0.051)
     # the columns add up to the stats' sum, what two different boosters left kept out of it for the adjustment
     for shown, end in ((offense, "offense"), (defense, "defense")):
