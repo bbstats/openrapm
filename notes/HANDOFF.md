@@ -45,6 +45,21 @@ The next experiment number is 157, the next sheet row 169. Open and not approved
 - A lead from experiment 156, not a finding: among big men, the ones with more blocks are rated further too low on defense,
   0.73 against 0.38, 7 of 9 seasons.
 
+## WAITING ON THE OWNER 2026-12-29: the player-season page, built and on a local preview, not published
+
+The owner, 2026-12-28: "I want a player level breakdown of any season they played ... HYPER-CLEAR about what stats contributed to
+their total", every stat a row, then "a single number for 'Total RAPM adjustment'"; "key test here is shane battier in 2003".
+Record: `notes/DECISIONS.md`, "The player-season page"; how it works: `PIPELINE.md`, the section of that name. No rating moves.
+- **Built:** `docs/player-season.html`, opened by a click on a season on a player's page; 31 season files, 6 MB,
+  `docs/data/player_seasons/`; `openrapm stat-credits` and `openrapm site --player-seasons`; the morning job's two calls,
+  which wait until main has the season's file.
+- **To publish, on the owner's word:** the page, `docs/index.html` and the season files onto main. The season in progress moves
+  every morning, so make its file again from that morning's build first: `openrapm stat-credits --models daily --seasons
+  2027`, then `openrapm site --player-seasons --out-dir FOLDER`.
+- **Asked:** publish, push the code, a Changelog row. The labels the About page does not have are mine, his to change.
+- **Files:** `outputs/prior_models_product152_{y2003,a,b,c}.pkl`, 2.2 GB, the published build's boosters: keep them until
+  the next build, then save that build's.
+
 ## DONE 2026-12-28: why big men are rated too low on defense (experiment 156, read only; nothing built, published or pushed)
 
 `notes/DECISIONS.md`, "Experiment 156"; scripts in `scratch/2026-12-28_big_men/`, tables in `outputs/bigmen156/`.

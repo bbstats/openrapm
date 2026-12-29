@@ -20173,3 +20173,58 @@ prior's scale, and count 0 for the one player in each of six seasons with no def
 **The guesses.** Right: it stands at +0.35 to +0.55; the three-point part about 0.15; the box-score prior under half; every
 era above 0 on the target; the own part 0.7 to 0.85. Wrong: the pulls under half, they are 54%; the group part 1.2 to 1.5, it
 is 1.05; both corrections gaining as scored; a kept gap near 0.3. Not settled: the first big man against the second.
+
+## The player-season page: what each stat adds to a rating (the owner, 2026-12-28: "I want a player level breakdown of any season they played ... HYPER-CLEAR about what stats contributed to their total ... EACH BOX PRIOR STAT INDIVIDUALLY then at the end a single number for 'Total RAPM adjustment'", "key test here is shane battier in 2003"; plan approved the same day; no rating moves)
+
+The owner's choices, through the question tool: the stats "Grouped, with subtotals"; the 36 team inputs of Box Adj as "Two rows".
+
+**What is built.** `docs/player-season.html`, opened by a click on a season on a player's page; `openrapm stat-credits`
+(`stat_credit.py`), which splits the box-score prior and Box Adj over the stats they read; `openrapm site
+--player-seasons`; the morning job's two calls for the season in progress. `PIPELINE.md`, "The player-season page", has each
+in full.
+
+**The owner's guess, "shap + linear coef", and where it needed care.**
+- LightGBM's own SHAP refuses the box-score prior: "not implemented for linear trees". The same Shapley values are written
+  out leaf by leaf instead, exactly, each player against every other player of his season.
+- Box Adj has not been a plain line since 2026-12-25: it reads every product of two inputs. A product's points go half to
+  each input by the same rule, in closed form.
+- The box-score prior is itself an input of Box Adj, on its own end and on the other, so its points are handed on to its stats.
+- The team totals, the prior scale and the shrink act on each stat's column alone, so the sum survives them.
+
+**The published build's boosters had not been saved.** Steps 1 to 3 were run again at the published setting under a side name,
+and every row is the published step-3 table's, largest difference 0.
+
+**The checks.**
+
+| check | result |
+|---|---|
+| the split against a count over every order the stats can be handed over in, on a small made-up model with missing values | equal, 1e-10 |
+| stats plus games' part plus one constant against every published rating | largest miss under 0.000000000001 points per 100, 15,084 players |
+| shown player-seasons whose file carries the site's rating | 14,388 of 14,388, 31 seasons |
+| the constant, by season, offense | -0.086 to -0.006 |
+| the constant, by season, defense | -0.070 to +0.001 |
+| what different boosters leave past 1,000 possessions, the largest | 0.038 on offense, 0.020 on defense |
+
+**Shane Battier, 2003:**
+
+| row | offense | defense | total |
+|---|---|---|---|
+| his stats | +1.40 | +2.02 | +3.42 |
+| Total RAPM adjustment | -0.62 | -0.52 | -1.14 |
+| rating | +0.78 | +1.50 | +2.28 |
+
+His largest rows: turnovers +0.70, 1.5 fewer per 100 than average; assists -0.63, 2.3 fewer; his team with him on and off the
+court +0.55; true shooting +0.51; steals plus blocks +0.51.
+
+**How to read a row.**
+- It is what the model credits, not what the stat is worth alone. Points, makes, attempts and true shooting overlap, and a
+  stat's points are shared among the ones that say the same thing, so the subtotal is the number to read first.
+- Every row is against the average player of that season, so a stat a player has less of can add: Battier's missed twos +0.29.
+- Total RAPM adjustment reads -1.14 for Battier where the Detail view's On adj + Off adj + Team SOS reads -1.11: the season's
+  constant and what different boosters leave are in it.
+- *A player listed with no possession* has no stats and is left out: JamesOn Curry's 2010, the only one since 1997. He has no
+  team, so the shrink gives the re-centering's constant another multiplier than everyone's, and the first run stopped on him.
+
+**Where it stands.** Built and on a local preview; publishing, the push and a Changelog row wait for the owner's word. After any
+build of every season its boosters must be saved, `openrapm build --save-models NAME`, and the two commands run, or the page shows
+nothing for the seasons whose ratings moved.

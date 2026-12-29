@@ -530,7 +530,7 @@ them that a peak season comes back down the year after, so the misses come from 
   rating does. Steals are an input alone and inside steals plus blocks, so they fill two rows.
 - **Total RAPM adjustment:** the rating less the sum of his stats. It is the games' part, against the average player as
   every stat is, so it differs from On adj + Off adj + Team SOS by one constant a season and end, 0.00 to 0.09; and it
-  holds what is left when different boosters answered for two players, under 0.03 an end past 1,000 possessions in 2003.
+  holds what is left when different boosters answered for two players, 0.04 an end at most past 1,000 possessions.
 - **Guards:** `stat-credits` writes nothing unless the saved boosters and line give back their own priors on today's data
   and every player's stats add up to the published prior part within 1e-8. `site --player-seasons` leaves out, and
   names, a season whose stats are not the published ratings', and refuses an input with no row of its own. The page shows
