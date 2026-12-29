@@ -521,7 +521,8 @@ them that a peak season comes back down the year after, so the misses come from 
 - **Reads:** the build's boosters and Box Adj's line, `outputs/prior_models_<NAME>.pkl`; the ratings table, its step-3
   table and step 4's multipliers; the season's panel rows, stints and matchups.
 - **Writes:** `outputs/stat_credits_product.parquet`, a row per player, season and stat; then
-  `docs/data/player_seasons/<season>.json`, which the page asks for one season at a time.
+  `docs/data/player_seasons/<season>.json`, which the page asks for one season at a time, and
+  `totals.json` beside them, every group's total, which the Ratings page's Detail view shows.
 - **How:** each stat's points are Shapley's: what the prior moves by when an average player of the season is handed his
   stat, averaged over every order the stats can be handed over in and over the season's players, each counted by his
   possessions. LightGBM's own SHAP refuses trees whose leaves hold lines, so the sums are written out leaf by leaf; Box
@@ -586,9 +587,11 @@ them that a peak season comes back down the year after, so the misses come from 
 
 ## The Detail view (`decomposition.py`)
 
-- **For:** the Ratings page's Detail button: every published rating split, offense and defense separately, into Box
-  score + Box Adj + On adj + Off adj + Team SOS, which add up to the rating; a click on a player draws them as a
-  waterfall (the owner's design, 2026-10-13; the names of 2026-11-03).
+- **On the site:** since 2026-12-29 the Ratings page's Detail button shows each group of stats' total from the
+  player-season page's `docs/data/player_seasons/totals.json` (`commands/player_seasons.py`), offense and defense
+  together, not this split (the owner: "take these headlines and make them the 'detail' page instead").
+- **For:** every published rating split, offense and defense separately, into Box score + Box Adj + On adj + Off adj +
+  Team SOS, which add up to the rating (the owner's design, 2026-10-13; the names of 2026-11-03).
 - **Reads:** the ratings table and its step-3 table, each season's two designs, and the box scores' teams.
 - **Writes:** `docs/data/decompose_openrapm.json`, one row per player-season of `ratings.json`, with the player's teams
   in the order he joined them, "SAC/IND"; and `docs/data/ratings_list.json`, the ratings alone with each player's

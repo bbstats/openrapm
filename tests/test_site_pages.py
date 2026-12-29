@@ -88,11 +88,12 @@ def test_the_tab_bars_two_buttons_and_a_phones_headers_are_forty_pixel_targets()
 # ------------------------------------------------------------------ the ratings page's two files
 def test_the_ratings_page_opens_on_the_list_file_and_asks_for_the_detail_file_only_when_detail_is_shown():
     """The page read the Detail file for everything, 1.0 MB compressed before its first row was drawn; the list file
-    is 0.3 MB.  The similar seasons' two files, which only a player's page reads, wait for one to be drawn."""
+    is 0.3 MB, and Detail's own since 2026-12-29 the player-season page's totals.  The similar seasons' two files, which
+    only a player's page reads, wait for one to be drawn."""
     page = _page("index.html")
     load = page[page.index("async function load() {"):page.index("let detailed = null;")]
     assert 'fetch("data/ratings_list.json")' in load and "decompose_openrapm" not in load
-    assert page.count('fetch("data/decompose_openrapm.json")') == 1
+    assert page.count('fetch("data/player_seasons/totals.json")') == 1 and "decompose_openrapm.json" not in page
     render = page[page.index("function render() {"):page.index("// the CSV:")]
     waits = render.index("if (detail && !data.detail) {")
     assert waits < render.index("loadDetail().then(render") < render.index("let rows;")

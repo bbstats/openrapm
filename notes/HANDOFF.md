@@ -56,6 +56,9 @@ Record: `notes/DECISIONS.md`, "The player-season page"; how it works: `PIPELINE.
 - **The morning job's dry run of 2026-12-29, 1:45 to 2:08 AM, ended clean:** both new calls ran in 84 seconds, all 14,388
   player-seasons match that run's ratings, and the finished seasons checked came out byte for byte the same. The league's log
   listed no game of December 28.
+- **Detail replaced, 2026-12-29:** the Ratings page's Detail button shows each group's total, no split by end, from
+  `player_seasons/totals.json`; Box score, Box Adj, On adj, Off adj, SOS, Leverage, SE and the Offense/Defense buttons left it.
+  `decompose_openrapm.json` is still written, since `ratings_list.json` is cut from it, but no page reads it.
 - **To publish, on the owner's word:** the page, `docs/index.html` and the season files onto main. The season in progress moves
   every morning, so make its file again from that morning's build first: `openrapm stat-credits --models daily --seasons
   2027`, then `openrapm site --player-seasons --out-dir FOLDER`.

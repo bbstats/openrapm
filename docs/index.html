@@ -29,7 +29,6 @@
   nav.site .colors[aria-pressed="true"] { border-color: var(--muted); }
   body { color: var(--ink); font: 14px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
   #find { width: 210px; }
-  /* the side buttons sit left of Detail, so the button stays under the pointer when they appear */
   .cols { display: inline-flex; gap: 8px; margin-left: auto; }
   .controls #pct, .controls #rookies { width: 40px; padding: 0; }
   .controls #rookies { font-size: 18px; }
@@ -66,6 +65,10 @@
   th[aria-sort="ascending"]::after { content: "\2191"; visibility: visible; }
   th[aria-sort="descending"], th[aria-sort="ascending"] { color: var(--accent); }
   td.total { font-weight: 700; }
+  /* Detail's twelve columns inside the page's width: a header of two words takes two lines */
+  table.detail th, table.detail td { padding-left: 5px; padding-right: 5px; }
+  table.detail th[data-k] { white-space: normal; }
+  table.detail th.season { white-space: nowrap; }
   /* in a player's seasons, the latest season: its season and team cells tinted orange, over Canvas since the season
      cell is sticky */
   tr.now td.season, tr.now td.team { background: linear-gradient(rgb(245 140 30 / 0.16) 0 0), Canvas; }
@@ -73,11 +76,13 @@
   td a { color: inherit; text-decoration: none; }
   td a:hover, td a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   /* a name, a season or a lone team is a link the size of its cell; two teams share theirs */
-  td.name > a, td.season > a, td.team a:only-child { display: block; margin: -9px -8px; padding: 9px 8px; }
+  td.name > a, td.season > a, td.open > a, td.team a:only-child { display: block; margin: -9px -8px; padding: 9px 8px; }
   /* each code of SAC/IND reaches the cell's edges and meets the slash, so its letters sit where a lone team's do */
   td.team a { display: inline-block; margin: -9px -2px; padding: 9px 2px; }
   td.team a:first-child { margin-left: -8px; padding-left: 8px; }
   td.team a:last-child { margin-right: -8px; padding-right: 8px; }
+  /* a season and a Total open the player-season page: lightly underlined, since a phone has no hover */
+  td.season > a, td.open > a { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
   td.name .tm { display: none; }
   /* a player's similar seasons, under his own */
   #similar .controls { margin: 28px 0 8px; }
@@ -89,15 +94,12 @@
   .controls.super { margin-top: 12px; }
   @media (max-width: 600px) {
     body { font-size: 13.5px; }
-    /* the controls in full-width rows: season and team, then Find, then the buttons; the side buttons, when shown,
-       take a row of their own above Detail and %ile */
+    /* the controls in full-width rows: season and team, then Find, then the buttons */
     .controls { gap: 8px; }
     .controls [data-list] { flex: 1 1 auto; }
     .controls .step { flex: 0 0 auto; }
     #find { width: 100%; flex-basis: 100%; }
     .cols { width: 100%; flex-wrap: wrap; margin-left: 0; }
-    .cols .seg { flex: 1 1 100%; }
-    .cols .seg button { flex: 1; padding: 0 8px; }
     #pieces { flex: 1; }
     th, td { padding: 7px 5px; }
     th { padding-top: 11px; padding-bottom: 11px; }     /* a header is a 40 px target for a thumb */
@@ -106,7 +108,7 @@
     td.name { width: 110px; max-width: 110px; }          /* a long name is cut with an ellipsis, as on a desktop */
     /* the name's tap area reaches the top and the sides of its cell and the teams' its bottom; nothing moves */
     td.name > a { margin: -7px -5px 0; padding: 7px 5px 2px; }
-    td.season > a { margin: -7px -5px; padding: 7px 5px; }
+    td.season > a, td.open > a { margin: -7px -5px; padding: 7px 5px; }
     th.team, td.team { display: none; }                 /* the team goes under the name instead */
     td.name .tm { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
     td.name .tm a { display: inline-block; margin: -2px 0 -7px; padding: 2px 0 7px; }
@@ -134,7 +136,6 @@
     <input id="find" type="search" placeholder="Find player" aria-label="Find player" autocomplete="off" spellcheck="false" data-list>
     <a class="chip" id="chip" href="#" hidden><span id="chip-name"></span><span class="x" aria-hidden="true">&#x2715;</span></a>
     <span class="cols">
-      <span class="seg" id="side" role="group" aria-label="Side" hidden><button type="button" data-side="off" aria-pressed="false">Offense</button><button type="button" data-side="def" aria-pressed="false">Defense</button><button type="button" data-side="total" aria-pressed="true">Total</button></span>
       <button type="button" id="pieces" aria-pressed="false">Detail</button>
       <button type="button" id="rookies" aria-pressed="false" title="Rookies" aria-label="Rookies">&#x265C;</button>
       <button type="button" id="pct" aria-pressed="false" title="Percentile among players with 500 or more possessions, fewer while a season is in progress">%ile</button>
@@ -173,43 +174,31 @@
     .replace(/['\u2018\u2019.]/g, "").replace(/[-\s]+/g, " ").trim();
   const option = (value, text) => Object.assign(document.createElement("option"), { value, textContent: text });
 
-  // the data file's three sides; each holds the five pieces and the rating, in the order PIECES lists them
   const SIDE_FIELD = { off: "o", def: "d", total: "t" };
   const FIELD_SIDE = { o: "off", d: "def", t: "total" };
-  const PIECES = [["box", "Box score"], ["adj", "Box Adj"], ["on", "On adj"], ["off", "Off adj"], ["sos", "SOS Adj"]];
-  // the side's leverage and WOSA (meta.wosa_parts; src/openrapm/wins.py says how they multiply).  The owner,
-  // 2026-11-07: Minutes and vs starter avg off the page, Leverage kept
-  const WOSA_SIDE = { off: "wo", def: "wd", total: "wt" };
-  const WOSA_COLS = [["wl", "Leverage"], ["ws", "WOSA"]];
-  // the columns of each view, [key, header]: the ratings view shows each side's rating, the detail one
-  // side's pieces and its WOSA's inputs
-  // se is the total's standard error and sa the shown side's (meta.fields has "se" once openrapm errors has run);
-  // without them in the file the two columns are left out.  u is aUSG, usage with four average teammates, a percent
+  // the Detail view: what each group of stats adds to the total, offense and defense together, in the order of
+  // data/player_seasons/totals.json (openrapm site --player-seasons); they add up to Total (the owner, 2026-12-29)
+  const GROUPS = [["g0", "Scoring"], ["g1", "AST/TOV"], ["g2", "REB"], ["g3", "Est Size"], ["g4", "Def Box"], ["g5", "PT"],
+                  ["g6", "Matchup"], ["g7", "Hustle"], ["g8", "LA On/Off"], ["g9", "Tm/Opp Prior"], ["g10", "RAPM adj"]];
+  // the columns of each view, [key, header].  se is the total's standard error, left out without them in the file
+  // (meta.fields has "se" once openrapm errors has run).  u is aUSG, usage with four average teammates, a percent
   // (meta.fields has "u" when the stints carry the usage counters; the owner, 2026-12-18)
   const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["u", "aUSG"],
                               ["p", "Poss."]],
-                    detail: [...PIECES, ["a", "OpenRAPM"], ["sa", "SE"], ["p", "Poss."], ...WOSA_COLS] };
-  const ERROR_KEYS = ["se", "sa"];
-  const SIDE_ERROR = { off: 0, def: 1, total: 2 };
-  const columns = () => COLUMNS[state.view].filter(([key]) => (data && data.errors || !ERROR_KEYS.includes(key)) &&
+                    detail: [...GROUPS, ["t", "Total"]] };
+  const columns = () => COLUMNS[state.view].filter(([key]) => (key !== "se" || data && data.errors) &&
                                                                (key !== "u" || data && data.usage));
   // each column header's hover text
   const TIPS = { o: "Points per 100 possessions added on offense, vs. an average player",
                  d: "Points per 100 possessions saved on defense, vs. an average player",
                  t: "Offense plus defense, points per 100 possessions",
                  se: "Standard error: sampling noise from this season's games. Does not cover model bias.",
-                 sa: "Standard error: sampling noise from this season's games. Does not cover model bias.",
                  u: "Adjusted Usage, accounting for teammates. Includes assists.",
                  w: "Wins over starter average: wins added over the average of the 150 most-started players, regular season only",
                  p: "Offensive possessions played, regular season and playoffs",
-                 box: "Rating predicted from the box score alone",
-                 adj: "Single-season box score adjustment",
-                 on: "Adjustment from the player's own possessions on court",
-                 off: "Adjustment from the team's possessions without the player",
-                 sos: "Adjustment from other teams' games: strength of schedule",
-                 a: "The full rating: the five columns before it, summed",
-                 wl: "How much his possessions could swing games: 1 is an average possession, above 1 is more time in close games",
-                 ws: "Wins over starter average: wins added over the average of the 150 most-started players, regular season only" };
+                 g1: "Assists and turnovers", g2: "Rebounds", g3: "Est Size from stats", g4: "Steals, blocks and fouls",
+                 g5: "Playing time", g6: "Matchups", g8: "Luck-adjusted on/off", g9: "Prior for teammates and opponents",
+                 g10: "Total RAPM adjustment" };
 
   // the season list and a player's seasons keep a sort each, so the way back finds the list sorted as it was
   const state = { view: "ratings", side: "total", season: null, team: "", q: "", player: null,
@@ -276,10 +265,10 @@
   // a date as the Power and Bias pages write it: Nov 8, 2026
   const day = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-  // Two files, each with its rows by season under the fields its meta names.  The list file, ratings_list.json, holds
-  // what the page first draws: each player-season's team, three ratings, WOSA and possessions, a third of the Detail
-  // file's megabyte.  The Detail file, decompose_openrapm.json, adds each side's pieces and WOSA inputs, and is
-  // fetched the first time Detail is shown, or as the pointer reaches its button
+  // Two files.  The list file, ratings_list.json, holds what the page first draws: each player-season's team, three
+  // ratings, WOSA and possessions, its rows by season under the fields its meta names.  The Detail file,
+  // player_seasons/totals.json, adds each group's total and is fetched the first time Detail is shown, or as the
+  // pointer reaches its button
   const rowsOf = doc => {
     const f = doc.meta.fields, rows = {};
     for (const [k, list] of Object.entries(doc.rows))
@@ -290,19 +279,16 @@
     const doc = await (await fetch("data/ratings_list.json")).json();
     return { meta: doc.meta, rows: rowsOf(doc), errors: doc.meta.fields.includes("se"), usage: doc.meta.fields.includes("u") };
   }
-  // a Detail row keeps the list row's shape, o, d and t its three ratings, with the file's own arrays under x
+  // each row's group totals in points, under g.  Totals that do not add up to the rating are another build's, and the
+  // row then shows dashes
   let detailed = null;                                // the Detail file's promise, once it has been asked for
   function loadDetail() {
-    if (!detailed) detailed = fetch("data/decompose_openrapm.json").then(r => r.json()).then(doc => {
-      const rows = rowsOf(doc);
-      for (const list of Object.values(rows)) for (const r of list) {
-        r.x = { o: r.o, d: r.d, t: r.t, wo: r.wo, wd: r.wd, wt: r.wt, se: r.se || null };
-        r.o = r.x.o[5]; r.d = r.x.d[5]; r.t = r.x.t[5];
-        r.se = r.x.se ? r.x.se[2] : null;
+    if (!detailed) detailed = fetch("data/player_seasons/totals.json").then(r => r.json()).then(doc => {
+      for (const [s, list] of Object.entries(data.rows)) for (const r of list) {
+        const g = (doc.rows[s] || {})[r.id];
+        r.g = g && g.reduce((sum, v) => sum + v, 0) === Math.round(r.t * 100) ? g.map(v => v === null ? null : v / 100) : null;
       }
-      data = { meta: Object.assign({}, doc.meta, data.meta), rows, detail: true, errors: doc.meta.fields.includes("se"),
-               usage: doc.meta.fields.includes("u") };
-      careers = careersOf(data);
+      data.detail = true;
       poolCache.clear(); pctCache.clear(); superCache.clear();
     }).catch(e => { detailed = null; throw e; });
     return detailed;
@@ -318,22 +304,20 @@
     return m;
   }
 
-  // one player's row as the table reads it: each side's rating, and the chosen side's five pieces and rating
-  function onSide(r, side) {
+  // one player's row as the table reads it: his ratings, and his group totals once the Detail file is in
+  function shape(r) {
     const row = { n: r.n, id: r.id, p: r.p, tm: r.tm, w: r.w, o: r.o, d: r.d, t: r.t, rt: r.t,
-                  se: r.se === undefined ? null : r.se, sa: null, u: r.u === undefined ? null : r.u };
-    if (!r.x) return row;                             // a row of the list file: the ratings alone
-    const v = r.x[SIDE_FIELD[side]], x = r.x[WOSA_SIDE[side]];
-    if (r.x.se) row.sa = r.x.se[SIDE_ERROR[side]];
-    return Object.assign(row, { box: v[0], adj: v[4], on: v[1], off: v[2], sos: v[3], a: v[5], wl: x[1], ws: x[2] });
+                  se: r.se === undefined ? null : r.se, u: r.u === undefined ? null : r.u };
+    if (data.detail) GROUPS.forEach(([key], j) => { row[key] = r.g ? r.g[j] : null; });
+    return row;
   }
 
   // the percentile button: each number becomes its percentile among the season's players with 500 or more
   // possessions, or in a season in progress 500 times the share of the season played, never under the 60 shown
   // (meta.percentile_min, written by openrapm site); a player under the pool's minimum gets none.  Remembered like
   // the theme
-  const LIST_KEYS = ["o", "d", "t", "w"];               // the list file's numbers; the Detail file's rows have them all
-  const ALL_KEYS = [...LIST_KEYS, "box", "adj", "on", "off", "sos", "a", "wl", "ws"];
+  const LIST_KEYS = ["o", "d", "t", "w"];               // the list file's numbers, then the Detail file's
+  const ALL_KEYS = [...LIST_KEYS, ...GROUPS.map(([key]) => key)];
   const pctKeys = () => data.detail ? ALL_KEYS : LIST_KEYS;
   const poolMin = season => (data.meta.percentile_min || {})[season] || 500;
   try { state.pct = localStorage.getItem("percentile") === "1"; } catch (e) {}
@@ -361,31 +345,29 @@
     }
     return use[use.length - 1][1];
   }
-  const superCache = new Map();                       // "season:side" -> id -> that player's scores
-  function superScores(season, side) {
-    const key = season + ":" + side;
-    if (superCache.has(key)) return superCache.get(key);
-    const rows = data.rows[season].map(r => onSide(r, side)), out = new Map(rows.map(r => [r.id, {}]));
+  const superCache = new Map();                       // season -> id -> that player's scores
+  function superScores(season) {
+    if (superCache.has(season)) return superCache.get(season);
+    const rows = data.rows[season].map(shape), out = new Map(rows.map(r => [r.id, {}]));
     for (const k of pctKeys()) {
       const have = rows.filter(r => r[k] !== null).sort((a, b) => b[k] - a[k]);
       have.forEach((r, i) => { out.get(r.id)[k] = superScore(i + 1, have.length); });
     }
-    superCache.set(key, out);
+    superCache.set(season, out);
     return out;
   }
   // the colors button: each rating cell shaded by where its number falls among the same pool the percentiles use,
   // green at the top, none at the middle, red at the bottom.  A player under the pool's minimum is shaded by where
   // his number would fall in it.  Remembered like the theme
   try { state.colors = localStorage.getItem("colors") === "1"; } catch (e) {}
-  const poolCache = new Map();                        // "season:side" -> key -> the pool's numbers, low to high
-  function poolOf(season, side) {
-    const key = season + ":" + side;
-    if (!poolCache.has(key)) {
-      const pool = data.rows[season].filter(r => r.p >= poolMin(season)).map(r => onSide(r, side)), out = {};
+  const poolCache = new Map();                        // season -> key -> the pool's numbers, low to high
+  function poolOf(season) {
+    if (!poolCache.has(season)) {
+      const pool = data.rows[season].filter(r => r.p >= poolMin(season)).map(shape), out = {};
       for (const k of pctKeys()) out[k] = pool.map(r => r[k]).filter(v => v !== null).sort((a, b) => a - b);
-      poolCache.set(key, out);
+      poolCache.set(season, out);
     }
-    return poolCache.get(key);
+    return poolCache.get(season);
   }
   // the share of the pool below v, ties counted half; none for a WOSA the file leaves out
   function pctIn(vals, v) {
@@ -398,14 +380,13 @@
     while (lo < hi) { const m = (lo + hi) >> 1; if (vals[m] <= v) lo = m + 1; else hi = m; }
     return 100 * (below + (lo - below) / 2) / n;
   }
-  const pctCache = new Map();                         // "season:side" -> id -> that player's percentiles
-  function percentiles(season, side) {
-    const key = season + ":" + side;
-    if (pctCache.has(key)) return pctCache.get(key);
-    const vals = poolOf(season, side), out = new Map();
-    for (const r of data.rows[season].filter(r => r.p >= poolMin(season)).map(r => onSide(r, side)))
+  const pctCache = new Map();                         // season -> id -> that player's percentiles
+  function percentiles(season) {
+    if (pctCache.has(season)) return pctCache.get(season);
+    const vals = poolOf(season), out = new Map();
+    for (const r of data.rows[season].filter(r => r.p >= poolMin(season)).map(shape))
       out.set(r.id, Object.fromEntries(pctKeys().map(k => [k, pctIn(vals[k], r[k])])));
-    pctCache.set(key, out);
+    pctCache.set(season, out);
     return out;
   }
   // a cell's shade from its percentile: clear at the 50th, strongest at the 0th and 100th
@@ -413,16 +394,16 @@
     : ` style="background: rgb(var(${q > 50 ? "--good" : "--bad"}) / ${(0.6 * Math.abs(q - 50) / 50).toFixed(3)})"`;
   // a row as shown: the numbers, or their percentiles with null under the pool's minimum; with the colors on, each
   // number's percentile for its shade in c
-  function shownRow(r, side, season) {
-    const x = onSide(r, side);
-    if (state.colors) { const vals = poolOf(season, side); x.c = {}; for (const k of pctKeys()) x.c[k] = pctIn(vals[k], x[k]); }
+  function shownRow(r, season) {
+    const x = shape(r);
+    if (state.colors) { const vals = poolOf(season); x.c = {}; for (const k of pctKeys()) x.c[k] = pctIn(vals[k], x[k]); }
     if (state.sup) {
-      const q = superScores(season, side).get(x.id);
+      const q = superScores(season).get(x.id);
       for (const k of pctKeys()) x[k] = q[k] === undefined ? null : q[k];
       return x;
     }
     if (!state.pct) return x;
-    const q = percentiles(season, side).get(x.id);
+    const q = percentiles(season).get(x.id);
     for (const k of pctKeys()) x[k] = q ? q[k] : null;
     return x;
   }
@@ -430,7 +411,7 @@
   const byKey = (k, dir) => (a, b) => (a[k] === null) - (b[k] === null) || (a[k] - b[k]) * dir || b.rt - a.rt;
 
   // an address: a place (season, team, player) and the two buttons as they are now, in the order old links have:
-  // #season=2026&view=detail&side=off&team=SAS&player=1641705.  With a player, the season and team are the
+  // #season=2026&view=detail&team=SAS&player=1641705.  With a player, the season and team are the
   // list the cross goes back to.  The sort is not in it.  Built as a string: a redraw writes about 2,000 of them
   const addr = (season, team, player) => "#season=" + season +
     (state.view !== "ratings" ? "&view=" + state.view : "") + (state.side !== "total" ? "&side=" + state.side : "") +
@@ -459,16 +440,13 @@
   function buttons(h) {
     // "decomposition" is the view's old name, which old links carry
     const view = h.get("view") === "detail" || h.get("view") === "decomposition" ? "detail" : "ratings",
-          side = SIDE_FIELD[h.get("side")] ? h.get("side") : "total";
+          side = view === "ratings" && SIDE_FIELD[h.get("side")] ? h.get("side") : "total";     // Detail has no sides
     if (view !== state.view || side !== state.side) setView(view, side);
   }
-  // the two column sets share the sort where they can: a side's rating is that side's OpenRAPM column, and back;
-  // both tables' sorts move.  Turning the pieces on takes the side from the rating the shown table is sorted on
-  function setView(view, side = (view === "detail" && FIELD_SIDE[sorting().k]) || state.side) {
-    for (const s of Object.values(state.sort))
-      if (view === "ratings" ? s.k === "ws" : s.k === "w") s.k = view === "ratings" ? "w" : "ws";
-      else if (view === "ratings" ? s.k === "sa" : s.k === "se") s.k = view === "ratings" ? "se" : "sa";
-      else if (view === "ratings" ? s.k !== "p" && s.k !== "s" : FIELD_SIDE[s.k]) s.k = view === "ratings" ? SIDE_FIELD[side] : "a";
+  // both tables keep their sort where the view has its column, and go to Total, or the side asked for, where it has not
+  function setView(view, side = "total") {
+    const has = new Set(["s", ...COLUMNS[view].map(([key]) => key)]);
+    for (const s of Object.values(state.sort)) if (!has.has(s.k)) s.k = SIDE_FIELD[side];
     state.view = view;
     state.side = side;
   }
@@ -482,7 +460,7 @@
       ? (dir < 0 ? "descending" : "ascending") : "none"}">${name}</th>`;
     thead.innerHTML = `<tr><th class="rank">#</th>` + (one ? th("s", "Season", "season") : `<th class="name">Player</th>`) +
       `<th class="team">Team</th>` + columns().map(([key, name]) => th(key, name)).join("") + `</tr>`;
-    table.className = one ? "career" : "";
+    table.className = (one ? "career" : "") + (state.view === "detail" ? " detail" : "");
   }
   thead.addEventListener("click", e => {
     const th = e.target.closest("th[data-k]");
@@ -511,11 +489,11 @@
     $("through").textContent = through ? " · through " + day(through) : "";
     let rows;
     if (!one) {
-      // every player of the season is ranked first, high to low on the rating (OpenRAPM on the chosen side, whatever
-      // column is sorted), and the team and name filters come after, so a player found either way keeps his rank
+      // every player of the season is ranked first, high to low on the rating (whatever column is
+      // sorted), and the team and name filters come after, so a player found either way keeps his rank
       const q = fold(state.q);
-      const all = data.rows[state.season].map(r => shownRow(r, state.side, state.season));
-      all.sort(byKey(detail ? "a" : SIDE_FIELD[state.side], -1));
+      const all = data.rows[state.season].map(r => shownRow(r, state.season));
+      all.sort(byKey(SIDE_FIELD[state.side], -1));
       all.forEach((r, i) => { r.rank = i + 1; });
       all.sort(byKey(k, dir));
       const rookieIds = rookiesOf(state.season);
@@ -524,11 +502,11 @@
     } else {
       // his rank each season: that season sorted high to low on the sorted column (on the bold one when sorted by
       // season) with the list's tie-break; a stable sort numbers ties as the list does
-      const rk = k === "s" ? (detail ? "a" : SIDE_FIELD[state.side]) : k;
+      const rk = k === "s" ? SIDE_FIELD[state.side] : k;
       rows = careers.get(state.player).map(([s]) => {
-        const them = data.rows[s].map(r => shownRow(r, state.side, s)).sort(byKey(rk, -1));
+        const them = data.rows[s].map(r => shownRow(r, s)).sort(byKey(rk, -1));
         const i = them.findIndex(r => r.id === state.player);
-        const unranked = (rk === "w" || rk === "ws") && them[i][rk] === null;      // sorted on a WOSA he does not have
+        const unranked = them[i][rk] === null;          // sorted on a number he does not have
         return Object.assign(them[i], { rank: unranked ? "\u2014" : i + 1, s: +s });
       });
       rows.sort((a, b) => (a[k] === null) - (b[k] === null) || (a[k] - b[k]) * dir || b.s - a.s);
@@ -537,29 +515,26 @@
     // a team code opens its season on that team; in the season list the chosen team's code clears it
     const teams = (tm, at) => tm.split("/").map(c =>
       `<a href="${esc(addr(at, one || c !== state.team ? c : "", null))}">${esc(c)}</a>`).join("/");
-    const cols = columns(), bold = detail ? ["a", "ws"] : [SIDE_FIELD[state.side]];
+    const cols = columns(), bold = SIDE_FIELD[state.side];
     const latest = String(data.meta.seasons[0]);      // a player's latest-season row is marked: meta.seasons runs latest first
     // a WOSA is null, and a dash here, for a player under the season's median possessions, every player of it counted
     // (the owner, 2026-12-03; openrapm site, wosa_minimum)
-    // a detail cell as written: leverage without a sign, the rest signed at two decimals
-    const detailCell = (key, v) => key === "wl" ? v.toFixed(2) : fmt(v);
     // a standard error as written: no sign, a dash without one; the same with the percentiles on, which it has none of
-    const errorCell = v => v === null ? "\u2014" : v.toFixed(detail ? 2 : 1);
+    const errorCell = v => v === null ? "\u2014" : v.toFixed(1);
     // aUSG as written: a percent at one decimal, no sign, a dash without one; it has no percentile
     const usageCell = v => v === null ? "\u2014" : v.toFixed(1);
+    const cell = (p, key) => key === "p" ? whole.format(p.p) : key === "se" ? errorCell(p.se) : key === "u" ? usageCell(p.u)
+      : p[key] === null ? "\u2014" : state.pct || state.sup ? Math.round(p[key]) : detail ? fmt(p[key]) : fmt1(p[key]);
     tbody.innerHTML = rows.map(p => {
+      // a season, and any Total, opens the player-season page: what each stat adds to that rating (player-season.html)
+      const open = (s, text) => `<a href="player-season.html#player=${p.id}&amp;season=${s}">${text}</a>`;
       const links = teams(p.tm, one ? String(p.s) : state.season);
-      // a player's season opens its own page: what each stat adds to that rating (player-season.html)
-      const first = one ? `<td class="season"><a href="player-season.html#player=${p.id}&amp;season=${p.s}">${p.s}</a></td>`
+      const first = one ? `<td class="season">${open(p.s, p.s)}</td>`
         : `<td class="name"><a href="${esc(addr(state.season, state.team, p.id))}" title="${esc(p.n)}">${esc(p.n)}</a>` +
           (phone.matches ? `<span class="tm">${links}</span>` : "") + `</td>`;
       return `<tr${one && String(p.s) === latest ? ' class="now"' : ""}><td class="rank">${p.rank}</td>${first}<td class="team">${links}</td>` + cols.map(([key]) =>
-        `<td${bold.includes(key) ? ' class="total"' : ""}${p.c ? shade(p.c[key]) : ""}>${key === "p" ? whole.format(p.p)
-          : ERROR_KEYS.includes(key) ? errorCell(p[key])
-          : key === "u" ? usageCell(p[key])
-          : p[key] === null ? "—"
-          : state.pct || state.sup ? Math.round(p[key])
-          : detail ? detailCell(key, p[key]) : fmt1(p[key])}</td>`).join("") + `</tr>`;
+        `<td class="${key === bold ? "total" : ""}${key === "t" ? " open" : ""}"${p.c ? shade(p.c[key]) : ""}>${key === "t"
+          ? open(one ? p.s : state.season, cell(p, key)) : cell(p, key)}</td>`).join("") + `</tr>`;
     }).join("");
 
     // the controls: the season list's, or the player's name with the cross back to the list
@@ -574,7 +549,6 @@
     const seasons = data.meta.seasons.map(String);
     $("older").disabled = state.season === seasons[seasons.length - 1];
     $("newer").disabled = state.season === seasons[0];
-    $("side").hidden = !detail;
     pieces.setAttribute("aria-pressed", detail);
     $("pct").setAttribute("aria-pressed", !!state.pct);
     $("super").setAttribute("aria-pressed", !!state.sup);
@@ -582,16 +556,14 @@
     $("colors").setAttribute("aria-pressed", !!state.colors);
     $("rookies").hidden = one;
     drawSimilar(one);
-    document.querySelectorAll("[data-side]").forEach(b => b.setAttribute("aria-pressed", b.dataset.side === state.side));
     writeAddress();
   }
 
-  // the CSV: the ratings view gives each side's rating, the detail view every side's pieces; both carry
+  // the CSV: the ratings view gives each side's rating, the detail view its columns; both carry
   // the NBA player id, which the table leaves out.  UTF-8 with a byte-order mark so a spreadsheet opens names like
   // Jokić as written
-  const CSV_PIECES = ["box_score", "box_adj", "on_adj", "off_adj", "team_sos_adjustment", "openrapm"];
-  const csvPieces = v => [v[0], v[4], v[1], v[2], v[3], v[5]];
-  const CSV_WOSA = ["leverage", "wosa"];
+  const CSV_GROUPS = ["scoring", "ast_tov", "reb", "est_size", "def_box", "pt", "matchup", "hustle", "la_on_off",
+                      "tm_opp_prior", "rapm_adj"];
   function downloadCSV(filename, pairs) {
     if (state.view === "detail" && !data.detail) return;      // Detail's file is still on its way
     const q = v => { if (v === null || v === undefined) return "";
@@ -601,16 +573,8 @@
           ...(data.errors ? ["total_standard_error"] : []), ...(data.usage ? ["ausg"] : [])],
          ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.o, x.d, x.t, x.w, x.p, ...(data.errors ? [x.se] : []),
                                      ...(data.usage ? [x.u] : [])])]
-      : [["season", "player_id", "player", "team", "possessions",
-          ...["offense", "defense", "total"].flatMap(s => CSV_PIECES.map(k => s + "_" + k)),
-          ...["offense", "defense", "total"].flatMap(s => CSV_WOSA.map(k => s + "_" + k)),
-          ...(data.errors ? ["offense", "defense", "total"].map(s => s + "_standard_error") : []),
-          ...(data.usage ? ["ausg"] : [])],
-         ...pairs.map(([per, { id, n, tm, p, u, x }]) => [per, id, n, tm, p, ...csvPieces(x.o), ...csvPieces(x.d),
-                                                         ...csvPieces(x.t), ...x.wo.slice(1), ...x.wd.slice(1),
-                                                         ...x.wt.slice(1),
-                                                         ...(data.errors ? x.se || [null, null, null] : []),
-                                                         ...(data.usage ? [u === undefined ? null : u] : [])])];
+      : [["season", "player_id", "player", "team", "possessions", ...CSV_GROUPS, "total"],
+         ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.p, ...(x.g || CSV_GROUPS.map(() => null)), x.t])];
     const text = "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
     const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: filename });
@@ -680,9 +644,6 @@
     try { localStorage.setItem("rookies", state.rookies ? "1" : "0"); } catch (e) {}
     render();
   });
-  document.querySelectorAll("[data-side]").forEach(b => b.addEventListener("click", () => {
-    if (b.dataset.side !== state.side) { state.side = b.dataset.side; render(); }
-  }));
   // the cross goes Back when this player was opened from a list in this tab; otherwise its link opens the list
   chip.addEventListener("click", e => { if (history.state && history.state.back) { e.preventDefault(); history.back(); } });
   // a link notes how far down its page was, so Back can return there; the click comes before the navigation, so

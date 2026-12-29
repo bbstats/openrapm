@@ -72,6 +72,25 @@ def test_a_season_shows_each_stat_once_and_the_team_inputs_as_two_rows():
         assert abs(shown[-2] - his[end][ON_COURT].sum() * 100) < 1.0
 
 
+def test_detail_adds_up_to_the_rating_and_a_group_the_season_lacks_is_empty():
+    credits, ratings = _season()
+    document = player_seasons.season_document(credits, ratings, minimum=60)
+    totals = player_seasons.season_totals(document)
+    assert set(totals) == set(document["rows"])
+    for player, his in totals.items():
+        assert sum(value or 0 for value in his) == round(document["rows"][player][0][2] * 100)
+        at = dict(zip(player_seasons.TOTALS, his))
+        assert at["Hustle"] is None and at["Matchups"] is None and at["Rebounds"] is None
+        _, _, offense, defense = document["rows"][player]
+        assert at["Scoring"] == offense[0] + defense[0] and at["Luck-adjusted on/off"] == offense[-2] + defense[-2]
+
+
+def test_every_group_and_team_row_has_a_column_in_detail():
+    assert sorted(player_seasons.TOTALS) == sorted([*player_seasons.GROUPS, *player_seasons.TEAM_ROWS])
+    page = (DOCS / "index.html").read_text(encoding="utf-8")
+    assert len(re.findall(r'\["g\d+", ', page)) == len(player_seasons.TOTALS) + 1             # and the adjustment
+
+
 def test_an_input_without_a_row_is_refused():
     credits, ratings = _season()
     credits["stat"] = credits.stat.replace("steals_per100", "a_new_input")
@@ -233,7 +252,9 @@ def test_the_seasons_asked_for_replace_their_rows_and_the_others_stay(tmp_path, 
 # ------------------------------------------------------------------ the page
 def test_a_season_on_a_players_page_opens_its_own():
     page = (DOCS / "index.html").read_text(encoding="utf-8")
-    assert '<a href="player-season.html#player=${p.id}&amp;season=${p.s}">${p.s}</a>' in page
+    assert '`<a href="player-season.html#player=${p.id}&amp;season=${s}">${text}</a>`' in page
+    assert '<td class="season">${open(p.s, p.s)}</td>' in page
+    assert "open(one ? p.s : state.season, cell(p, key))" in page                       # and any Total
 
 
 def test_the_page_asks_for_one_seasons_file_and_shows_nothing_from_another_build():
@@ -251,11 +272,12 @@ def test_the_committed_files_split_the_ratings_the_list_shows():
     """docs/data/player_seasons/: every player-season of a finished season on the ratings list has its row, with the
     list's ratings, and every row a number per stat."""
     listed, folder = DOCS / "data" / "ratings_list.json", DOCS / "data" / player_seasons.FOLDER
-    files = sorted(folder.glob("*.json")) if folder.exists() else []
+    files = sorted(folder.glob("[12]*.json")) if folder.exists() else []
     if not files or not listed.exists():
         pytest.skip("the player-season page's files are not built")
     listed = json.loads(listed.read_text(encoding="utf-8"))
     at = [listed["meta"]["fields"].index(name) for name in ("id", "o", "d", "t")]
+    totals = json.loads((folder / player_seasons.TOTALS_FILE).read_text(encoding="utf-8"))["rows"]
     for path in files:
         document = json.loads(path.read_text(encoding="utf-8"))
         season, stats = document["meta"]["season"], len(document["meta"]["stats"])
@@ -265,3 +287,4 @@ def test_the_committed_files_split_the_ratings_the_list_shows():
             continue
         ratings = {str(row[at[0]]): [row[j] for j in at[1:]] for row in listed["rows"][str(season)]}
         assert {player: row[0] for player, row in document["rows"].items()} == ratings, season
+        assert totals[str(season)] == player_seasons.season_totals(document), season
