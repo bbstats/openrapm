@@ -45,7 +45,7 @@ def test_the_power_tab_is_drawn_from_the_first_paint_once_a_browser_has_been_tol
     assert remembered < applied < script.index('document.addEventListener("DOMContentLoaded"')
     assert 'localStorage.setItem("power", ready ? "1" : "0")' in script and "tab.hidden = !ready;" in script
     assert ':root[data-power="1"] nav.site a[href="power.html"][hidden] { display: inline !important; }' in style
-    for page in ("about.html", "index.html", "bias.html", "changelog.html"):
+    for page in ("about.html", "index.html", "bias.html", "changelog.html", "player-season.html"):
         assert '<a href="power.html" hidden>Power</a>' in _page(page), page      # still hidden until told
 
 
@@ -157,7 +157,7 @@ def test_a_players_page_shows_his_similar_seasons_under_his_own_and_the_old_page
 
 # each page of the site, and its address after https://openrapm.com/
 PAGES = {"index.html": "", "power.html": "power.html", "bias.html": "bias.html",
-         "about.html": "about.html", "changelog.html": "changelog.html"}
+         "about.html": "about.html", "changelog.html": "changelog.html", "player-season.html": "player-season.html"}
 SITE = "https://openrapm.com/"
 PNG_START = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
 

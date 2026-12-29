@@ -352,14 +352,15 @@ def test_every_page_carries_the_same_tabs_with_its_own_marked():
     from pathlib import Path
     docs = Path(__file__).resolve().parents[1] / "docs"
     tabs = ["./", "power.html", "bias.html", "about.html", "changelog.html"]
-    pages = ("about.html", "index.html", "power.html", "bias.html", "changelog.html")
+    pages = ("about.html", "index.html", "power.html", "bias.html", "changelog.html", "player-season.html")
     navs = {page: (docs / page).read_text(encoding="utf-8") for page in pages}
     for page, text in navs.items():
         nav = re.search(r'<nav class="site">(.*?)</nav>', text, re.S).group(1)
         links = re.findall(r'<a href="([^"]+)"( aria-current="page")?(?: hidden)?>', nav)
         assert [href for href, _ in links] == tabs, page
-        own = "./" if page == "index.html" else page
-        assert [href for href, current in links if current] == [own], page
+        # a player's season is opened from his page and is no tab's
+        own = {"index.html": ["./"], "player-season.html": []}.get(page, [page])
+        assert [href for href, current in links if current] == own, page
 
 
 def test_the_old_decomposition_address_sends_its_links_to_the_ratings_page():

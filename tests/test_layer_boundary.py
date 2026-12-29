@@ -57,6 +57,7 @@ MODEL_LAYER = [
     "design.py",        # the design matrix from the frames it is handed; the stint column and counter names
     "box_rates.py",     # the season panel's padded per-100 box rates, and the padding helpers
     "on_court.py",      # his team's record with him on the court and off it
+    "stat_credit.py",   # what each stat adds to a rating: the box-score prior and Box Adj split over their stats
     "simulate.py",      # the simulated league, and its season panel, that the tests and the tutorial fit
     "swap_adjust.py",   # step 5: the swap type model, the give-back, team totals held, the spread held
     "swap_test.py",     # the swap test: same-four lineup pairs, scored against a neighboring season's ranking

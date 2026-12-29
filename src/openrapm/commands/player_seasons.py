@@ -1,0 +1,212 @@
+"""The player-season page's files, docs/data/player_seasons/<season>.json (`openrapm site --player-seasons`): what each
+stat adds to a player's rating, and one number for everything his team's games add on top.
+
+The owner, 2026-12-28: "a player level breakdown of any season they played ... HYPER-CLEAR about what stats contributed
+to their total", every stat on a row of its own, "then at the end a single number for 'Total RAPM adjustment'"; the
+stats grouped under subtotals, his team's shooting with him on and off the court one row, his teammates and opponents
+another.
+
+Read from outputs/stat_credits_<name>.parquet (`openrapm stat-credits`), beside the ratings table.
+
+    Total RAPM adjustment = rating - the sum of his stats
+
+It is the games' part of the rating against the average player, as every stat is: the re-centering's constant, the same
+for every player of a season and end, is in it, and so is the little that comes from two players' box-score priors being
+answered by different boosters (stat_credit.APART).
+
+The page writes hundredths of a point and its columns must add up as printed, so the stats of each end are rounded
+together (`rounded_together`): their sum to the nearest hundredth, then each stat down or up to make it, the stats
+nearest the next hundredth going up.  No number moves by a whole hundredth.
+
+    {"meta": {"season": 2003, "groups": ["Scoring", ...], "stats": [[label, group, decimals, percent sign], ...]},
+     "rows": {"2203": [[offense, defense, total], [the stats vs the league], [their offense], [their defense]]}}
+
+The ratings are the ratings pages' two decimals; a stat's offense and defense are whole hundredths, 51 for +0.51.  The
+file carries no date: a season whose ratings did not change is the same file, byte for byte.  The page shows a
+player-season only when its ratings here are the ratings list's, so a file left from an earlier build shows nothing
+rather than a breakdown of another number.
+
+Example: Shane Battier's 2003, 0.78 on offense: his stats add up to 1.40, the adjustment is 0.78 - 1.40 = -0.62.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .. import second_prior
+from ..early_columns import GAP
+from ..stat_credit import APART
+
+FOLDER = "player_seasons"
+TOLERANCE = 1e-8          # points per 100: a season whose stats are not this ratings table's is not written
+
+# Each group's stats, in the ratings pages' words: (input, label, what its number is multiplied by, decimals, percent
+# sign).  The labels are the About page's without "per 100"; the inputs that page leaves out are named as the Bias page
+# and features.py name them.
+RATE, SHARE = (1.0, 1, False), (100.0, 1, True)
+PERCENT = (100.0, 1, False)       # the label has the sign
+RELATIVE = (100.0, 0, True)       # already his rate over the league's, less 1
+GROUPS = {
+    "Scoring": [
+        ("points_per100", "Points", *RATE),
+        ("shots_per100", "Field-goal attempts", *RATE),
+        ("free_throw_attempts_per100", "Free-throw attempts", *RATE),
+        ("used_possessions_per100", "Possessions used", *RATE),
+        ("self_creation_per100", "Self-created shots", *RATE),
+        ("true_shooting_pct", "True shooting %", *PERCENT),
+        ("effective_fg_pct", "Effective field-goal %", *PERCENT),
+        ("three_point_attempt_share", "Three-point attempt rate", *SHARE),
+        ("twos_made_per100", "Made twos", *RATE),
+        ("twos_missed_per100", "Missed twos", *RATE),
+        ("threes_made_per100", "Made threes", *RATE),
+        ("threes_missed_per100", "Missed threes", *RATE),
+        ("free_throws_made_per100", "Made free throws", *RATE),
+        ("free_throws_missed_per100", "Missed free throws", *RATE)],
+    "Assists and turnovers": [
+        ("assists_per100", "Assists", *RATE),
+        ("turnovers_per100", "Turnovers", *RATE),
+        ("assists_minus_turnovers_per100", "Assists minus turnovers", *RATE)],
+    "Rebounds": [
+        ("off_rebounds_per100", "Offensive rebounds", *RATE),
+        ("def_rebounds_per100", "Defensive rebounds", *RATE),
+        ("off_rebound_share", "Offensive rebound share", *SHARE)],
+    "Steals, blocks and fouls": [
+        ("steals_per100", "Steals", *RATE),
+        ("blocks_per100", "Blocks", *RATE),
+        ("steals_plus_blocks_per100", "Steals plus blocks", *RATE),
+        ("fouls_per100", "Personal fouls", *RATE)],
+    "Hustle": [
+        ("screen_assists_vs_league_avg", "Screen assists", *RELATIVE),
+        ("screen_assist_points_vs_league_avg", "Points from screen assists", *RELATIVE),
+        ("off_box_outs_vs_league_avg", "Offensive box-outs", *RELATIVE),
+        ("def_box_outs_vs_league_avg", "Defensive box-outs", *RELATIVE),
+        ("deflections_vs_league_avg", "Deflections", *RELATIVE),
+        ("contested_twos_vs_league_avg", "Contested twos", *RELATIVE),
+        ("contested_threes_vs_league_avg", "Contested threes", *RELATIVE),
+        ("charges_drawn_vs_league_avg", "Charges drawn", *RELATIVE),
+        ("loose_balls_recovered_vs_league_avg", "Loose balls recovered", *RELATIVE)],
+    "Matchups": [
+        (second_prior.GUARDED_OVER_FACED, "Self-created shots of players guarded", *RATE),
+        (second_prior.TURNOVERS_FORCED, "Turnovers forced", *RATE)],
+    "Playing time": [
+        ("team_possession_share", "Share of team possessions", *SHARE),
+        ("games_started_share", "Share of games started", *SHARE),
+        (second_prior.CLOSE_GAME_SHARE, "Share of close-game possessions", *SHARE),
+        ("garbage_time_share", "Share of possessions in garbage time", *SHARE),
+        ("row_possessions", "Possessions played", 1.0, 0, False),
+        ("row_seasons", "Share of league games played", *SHARE),
+        (GAP, "Missed games", *SHARE)],
+    "Size, from stats": [
+        ("height_in_from_stats", "Height", *RATE),
+        ("weight_lb_from_stats", "Weight", *RATE)],
+}
+# the inputs shown as one row each, without a number of their own
+TEAM_GROUP = "Team"
+TEAM_ROWS = {"His team with him on and off the court": second_prior.TEAM_ZONE_RATES,
+             "Teammates and opponents": second_prior.CONTEXT}
+
+
+def credits_file(ratings_path: Path) -> Path:
+    """The stats' table `openrapm stat-credits` writes beside a ratings table: season_ratings_product.parquet's is
+    stat_credits_product.parquet."""
+    return ratings_path.with_name(f"stat_credits_{ratings_path.stem.removeprefix('season_ratings_')}.parquet")
+
+
+def rounded_together(values: np.ndarray) -> np.ndarray:
+    """`values` (rows x stats, points) in whole hundredths, each row's adding up to its sum rounded to a hundredth:
+    every number down to the hundredth below, then the ones nearest the next hundredth up until the sum is made.
+
+    Example: 0.014, 0.024 and 0.034 add up to 0.072, 7 hundredths; down they are 1, 2 and 3, one short, and the three
+    are equally near the next, so the first goes up: 2, 2, 3."""
+    hundredths = np.round(np.asarray(values, dtype=float) * 100.0, 9)
+    down = np.floor(hundredths)
+    short = (np.round(hundredths.sum(axis=1)) - down.sum(axis=1)).astype(int)
+    order = np.argsort(-(hundredths - down), axis=1, kind="stable")
+    place = np.argsort(order, axis=1, kind="stable")
+    return (down + (place < short[:, None])).astype(int)
+
+
+def season_columns(stats) -> list:
+    """The page's rows for a season whose inputs are `stats`: [(label, group, scale, decimals, percent sign, [the
+    inputs in it])], a stat the season does not have left out.  An input with no row here is refused, so a new one
+    cannot disappear into the adjustment."""
+    have = set(stats) - {APART}
+    out = [(label, group, scale, decimals, percent, [stat]) for group, rows in GROUPS.items()
+           for stat, label, scale, decimals, percent in rows if stat in have]
+    out += [(label, TEAM_GROUP, None, 0, False, [stat for stat in inputs if stat in have])
+            for label, inputs in TEAM_ROWS.items() if have & set(inputs)]
+    unnamed = have - {stat for *_, inputs in out for stat in inputs}
+    if unnamed:
+        raise SystemExit(f"{', '.join(sorted(unnamed))}: no row on the player-season page "
+                         f"(commands/player_seasons.py, GROUPS)")
+    return out
+
+
+def _shown_value(value: float, scale: float | None, decimals: int):
+    if scale is None or not np.isfinite(value):
+        return None
+    shown = round(float(value) * scale, decimals)
+    return int(shown) if decimals == 0 else shown + 0.0
+
+
+def season_document(credits: pd.DataFrame, ratings: pd.DataFrame, minimum: int) -> dict:
+    """One season's file (the module docstring): `credits` its rows of the stats' table, `ratings` its rows of the
+    ratings table; the players with `minimum` offensive possessions or more."""
+    shown = ratings[ratings.poss_season >= minimum].sort_values("player_id")
+    ids = shown.player_id.to_numpy(np.int64)
+    columns = season_columns(credits.stat.unique())
+    wide = {name: credits.pivot(index="player_id", columns="stat", values=name).reindex(ids)
+            for name in ("value", "offense", "defense")}
+    ends = {name: rounded_together(np.column_stack([wide[name][inputs].sum(axis=1) for *_, inputs in columns]))
+            for name in ("offense", "defense")}
+    rows = {}
+    for at, player in enumerate(shown.itertuples(index=False)):
+        values = [_shown_value(np.nan if scale is None else wide["value"][inputs[0]].iloc[at], scale, decimals)
+                  for _, _, scale, decimals, _, inputs in columns]
+        rating = [round(float(number), 2) for number in (player.rating_off, player.rating_def, player.rating_total)]
+        rows[str(int(player.player_id))] = [
+            rating, values, ends["offense"][at].tolist(), ends["defense"][at].tolist()]
+    groups = list(dict.fromkeys(group for _, group, *_ in columns))
+    stats = [[label, groups.index(group), decimals, int(percent)] for label, group, _, decimals, percent, _ in columns]
+    return dict(meta=dict(season=int(ratings.season.iloc[0]), groups=groups, stats=stats), rows=rows)
+
+
+def largest_miss(credits: pd.DataFrame, ratings: pd.DataFrame) -> float:
+    """How far the season's stats are from being this ratings table's: the spread, over its players and on the worse
+    end, of the published prior part less the stats, which is one constant when they are.  Infinite when a player of
+    either table is missing from the other."""
+    sums = credits.groupby("player_id")[["offense", "defense"]].sum()
+    if set(sums.index) != set(ratings.player_id):
+        return np.inf
+    table = ratings.set_index("player_id").loc[sums.index]
+    return max(float(np.ptp((table[f"prior_{end}"] - sums[name]).to_numpy(float)))
+               for name, end in (("offense", "off"), ("defense", "def")))
+
+
+def write_player_seasons(ratings_path: Path, folder: Path, minimum: int) -> int:
+    """Every season's file in `folder`; the number of seasons left out because their stats are not the ratings table's,
+    each named, its file as it was."""
+    path = credits_file(ratings_path)
+    if not path.exists():
+        raise SystemExit(f"{path} does not exist; `openrapm stat-credits` writes it")
+    table, credits = pd.read_parquet(ratings_path), pd.read_parquet(path)
+    folder.mkdir(parents=True, exist_ok=True)
+    by_season, size, players, stale = dict(iter(credits.groupby("season"))), 0, 0, []
+    for season, ratings in table.groupby("season"):
+        mine = by_season.get(season)
+        miss = np.inf if mine is None else largest_miss(mine, ratings)
+        if not miss <= TOLERANCE:
+            stale.append(int(season))
+            what = "no stats yet" if mine is None else f"its stats are not the published ratings' (miss {miss:.2e})"
+            print(f"  {season}: {what}; not written", flush=True)
+            continue
+        document = season_document(mine, ratings, minimum)
+        file = folder / f"{int(season)}.json"
+        file.write_text(json.dumps(document, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        size, players = size + file.stat().st_size, players + len(document["rows"])
+    print(f"wrote {folder}: {players} player-seasons over {table.season.nunique() - len(stale)} seasons, "
+          f"{size / 1e6:.1f} MB", flush=True)
+    return len(stale)

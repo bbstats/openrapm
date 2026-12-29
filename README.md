@@ -43,7 +43,8 @@ flowchart TD
 Read from the finished ratings, not part of them: each rating's standard error (`rating_error.py`); WOSA, wins
 over starter average (`wins.py`); the Power page
 (`power_forecast.py`); the Bias page (`bias.py`); a player's similar seasons (`similarity.py`); the Detail view, which splits
-each rating into its parts (`decomposition.py`). `PIPELINE.md` gives each part's inputs, outputs, command, settings
+each rating into its parts (`decomposition.py`); the player-season page, what each stat adds to a rating
+(`stat_credit.py`). `PIPELINE.md` gives each part's inputs, outputs, command, settings
 and code; `GLOSSARY.md` defines every term.
 
 ## Quick start
@@ -182,7 +183,8 @@ python -m openrapm folds --models mine --base season_ratings_mine_step3 --season
 # 4. the published tables and the site's files
 python -m openrapm build --second-prior mine_line --folds mine_early,mine_within --extrapolate-folds mine_k10
 python -m openrapm errors                             # every rating's standard error, from the tenth-held-back sets
-python -m openrapm site --openrapm-decomposition --similarity --power --bias
+python -m openrapm stat-credits --models NAME          # what each stat adds, from the build's --save-models NAME
+python -m openrapm site --openrapm-decomposition --similarity --power --bias --player-seasons
 ```
 
 A rating pass takes about 3 minutes a season a process; the 120 held-back sets of ten seasons about 12 minutes; the
@@ -224,6 +226,7 @@ runs what GitHub runs, on a clone with no data: the lint check, every test and t
       power_forecast.py the Power page's one rating
       bias.py           the Bias page: OpenRAPM against a consensus of outside systems, stat by stat
       similarity.py     a player's similar seasons: each season's nearest seasons of other players
+      stat_credit.py    what each stat adds to a rating: the box-score prior and Box Adj split over their stats
       decomposition.py  the Detail view: which rows of a ridge fit a rating comes from
       consensus.py swap_test.py trade_set.py player_types.py simulate.py
                         the consensus check, lineup swaps, trade sets, player types, the simulated league

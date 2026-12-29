@@ -163,6 +163,26 @@ def test_the_similarity_files_can_never_hold_the_ratings_back():
                      'docs/data/power.json"')
 
 
+def test_the_player_season_files_can_never_hold_the_ratings_back():
+    """Neither call is a step and each is capped; the stats are read from the boosters the build has just saved; the
+    files are written only once main has the season's, and a failure puts the published ones back."""
+    lines = _job_lines()
+    calls = [line for line in lines if "$PY" in line and ("stat-credits" in line or "site --player-seasons" in line)]
+    split = "/usr/bin/timeout 600 $PY -u -m openrapm stat-credits --models daily --seasons $SEASON"
+    assert calls == [split + ' >> "$LOG" 2>&1 || return 1',
+                     '/usr/bin/timeout 300 $PY -u -m openrapm site --player-seasons --out-dir "$1" >> "$LOG" 2>&1']
+    assert not any(line.startswith("step ") and "player" in line.lower() for line in lines)
+    assert 'SAVE="--save-models daily"' in "\n".join(lines)
+    asked = lines.index('if git -C "$SITE" cat-file -e "HEAD:$PLAYER_SEASONS/$SEASON.json" 2>/dev/null; then')
+    assert lines[asked + 1:asked + 7] == [
+        'if player_season_files "$SITE/docs"; then', 'ADD="$ADD $PLAYER_SEASONS"', "else",
+        'NOTE="$NOTE; player seasons: not written, the published files stay"',
+        'git -C "$SITE" checkout -- "$PLAYER_SEASONS" >> "$LOG" 2>&1', "fi"]
+    built = lines.index("step $PY -u -m openrapm build --seasons $SEASON --replace-seasons $SAVE")
+    assert built < asked < lines.index('step git -C "$SITE" add -- $ADD')
+    assert "player" not in next(line for line in lines if line.startswith("FILES="))
+
+
 def test_the_games_are_checked_after_the_stints_are_built_and_before_anything_reads_them():
     """A failed check gets one more fetch and build; a second failure is a step that fails, which stops the morning."""
     lines = _job_lines()

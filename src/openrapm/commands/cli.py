@@ -9,8 +9,9 @@
     openrapm errors    every rating's standard error, from the folds that hold back a tenth of a season's games
     openrapm second-prior   the sums Box Adj's line is fitted on, from the folds' held-back games
     openrapm early-columns  the sums Box Adj's early columns are fitted on, from folds of each season so far
-    openrapm site      the site's data: docs/data/ratings.json, and the Detail view's, similarity, power and bias
-                       pages' files when asked
+    openrapm stat-credits   how many points per 100 each stat adds to every published rating
+    openrapm site      the site's data: docs/data/ratings.json, and the Detail view's, similarity, power, bias and
+                       player-season pages' files when asked
     openrapm compare   two parquet tables, value by value
     openrapm glossary  GLOSSARY.md's table of the prior's columns, written from features.py (--check only compares)
 
@@ -233,12 +234,17 @@ def _run_early_columns(args: argparse.Namespace, cfg: dict) -> int:
                              args.seasons, argv=args.argv)
 
 
+def _run_stat_credits(args: argparse.Namespace, cfg: dict) -> int:
+    from .stat_credits import run_stat_credits
+    return run_stat_credits(cfg, args.models, args.name, args.seasons)
+
+
 def _run_site(args: argparse.Namespace, cfg: dict) -> int:
     from .site import run_site
     return run_site(cfg, ratings=args.ratings, out_dir=args.out_dir, built=args.built, bias=args.bias,
                     similarity=args.similarity,
                     openrapm_decomposition=args.openrapm_decomposition, power=args.power,
-                    power_forecast=args.power_forecast)
+                    power_forecast=args.power_forecast, player_seasons=args.player_seasons)
 
 
 def _run_compare(args: argparse.Namespace, cfg: dict) -> int:
@@ -701,6 +707,25 @@ def _add_errors(commands) -> None:
     errors.set_defaults(run=_run_errors)
 
 
+def _add_stat_credits(commands) -> None:
+    credits = commands.add_parser(
+        "stat-credits", help="how many points per 100 each stat adds to every published rating",
+        description="Every published rating's box-score prior and Box Adj split over the stats they read, by "
+                    "Shapley's rule against the season's other players, each counted by his possessions "
+                    "(stat_credit.py): the stats, the games' part and one constant a season add up to the rating, and "
+                    "nothing is written unless they do for every player.  Writes outputs/stat_credits_<NAME>.parquet, "
+                    "the seasons asked for in place of their rows there.")
+    credits.add_argument("--models", required=True, metavar="NAME",
+                         help="outputs/prior_models_<NAME>.pkl, the boosters and Box Adj's line the published seasons "
+                              "were rated with, saved by `openrapm build --save-models` or `openrapm rate "
+                              "--save-models`")
+    credits.add_argument("--name", default="product",
+                         help="the build whose ratings are split (default %(default)s)")
+    credits.add_argument("--seasons", type=parse_seasons, default=None,
+                         help="the seasons: 2026, 2017-2026 or 2017,2018 (default every season of --models)")
+    credits.set_defaults(run=_run_stat_credits)
+
+
 def _add_second_prior(commands) -> None:
     second = commands.add_parser(
         "second-prior", help="the swaps the second prior's line is fitted on, from the folds' held-back games",
@@ -783,8 +808,8 @@ def parse_date(text: str) -> str:
 
 def _add_site(commands) -> None:
     site = commands.add_parser(
-        "site", help="the site's data: docs/data/ratings.json, and the Detail view's, similarity, power and bias "
-                     "pages' files when asked",
+        "site", help="the site's data: docs/data/ratings.json, and the Detail view's, similarity, power, bias and "
+                     "player-season pages' files when asked",
         description="Writes docs/data/ratings.json from the ratings table: one row per player-season with "
                     "possessions, ratings at two decimals.  --bias also writes docs/data/bias.json (for the season "
                     "the pages open on, how much higher or lower OpenRAPM rates players one standard deviation "
@@ -796,8 +821,8 @@ def _add_site(commands) -> None:
                     "into box score, Box Adj, on court, off court and team SOS, which solves step 3 again for every "
                     "season; run it after every `openrapm build`); --similarity also writes "
                     "docs/data/similarity/ (each player-season's nearest player-seasons of other players, by the "
-                    "distance between their standardized inputs); --power also writes docs/data/power.json.  The "
-                    "pages' wording is not changed.")
+                    "distance between their standardized inputs); --power also writes docs/data/power.json; "
+                    "--player-seasons also writes docs/data/player_seasons/.  The pages' wording is not changed.")
     site.add_argument("--ratings", metavar="FILE",
                       help="the ratings table (default outputs/season_ratings_product.parquet)")
     site.add_argument("--out-dir", metavar="DIR", help="the site folder written into (default the repository's docs/)")
@@ -817,6 +842,10 @@ def _add_site(commands) -> None:
     site.add_argument("--power-forecast", action="store_true",
                       help="with --power: the page's one rating, Power at its multipliers plus the last-10 stats "
                            "(power_forecast.py); the morning job passes it")
+    site.add_argument("--player-seasons", action="store_true",
+                      help="also the player-season page's files: what each stat adds to a player's rating, from "
+                           "`openrapm stat-credits`' table; a season whose stats are not the ratings table's is named "
+                           "and left as it was, and the command then exits 1")
     site.set_defaults(run=_run_site)
 
 
@@ -858,6 +887,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_wins(commands)
     _add_folds(commands)
     _add_errors(commands)
+    _add_stat_credits(commands)
     _add_second_prior(commands)
     _add_early_columns(commands)
     _add_site(commands)

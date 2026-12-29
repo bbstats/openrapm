@@ -512,6 +512,42 @@ them that a peak season comes back down the year after, so the misses come from 
 - **Code:** `src/openrapm/similarity.py`, `commands/site.py`, `docs/index.html`; `docs/similarity.html` sends old
   links to the player's page.
 
+## The player-season page (`stat_credit.py`)
+
+- **For:** one player's season with every stat on a row of its own, what it adds on offense, on defense and in total, the
+  stats grouped under subtotals, then one number, "Total RAPM adjustment", then the rating (the owner, 2026-12-28: "a
+  player level breakdown of any season they played", "HYPER-CLEAR about what stats contributed to their total"). A
+  click on a season on a player's page opens it. No rating moves.
+- **Reads:** the build's boosters and Box Adj's line, `outputs/prior_models_<NAME>.pkl`; the ratings table, its step-3
+  table and step 4's multipliers; the season's panel rows, stints and matchups.
+- **Writes:** `outputs/stat_credits_product.parquet`, a row per player, season and stat; then
+  `docs/data/player_seasons/<season>.json`, which the page asks for one season at a time.
+- **How:** each stat's points are Shapley's: what the prior moves by when an average player of the season is handed his
+  stat, averaged over every order the stats can be handed over in and over the season's players, each counted by his
+  possessions. LightGBM's own SHAP refuses trees whose leaves hold lines, so the sums are written out leaf by leaf; Box
+  Adj's products of two inputs have a closed form, half of each product to either input. The box-score prior's part
+  goes on through Box Adj, and every stat's column goes through the team totals, the prior scale and the shrink as the
+  rating does. Steals are an input alone and inside steals plus blocks, so they fill two rows.
+- **Total RAPM adjustment:** the rating less the sum of his stats. It is the games' part, against the average player as
+  every stat is, so it differs from On adj + Off adj + Team SOS by one constant a season and end, 0.00 to 0.09; and it
+  holds what is left when different boosters answered for two players, under 0.03 an end past 1,000 possessions in 2003.
+- **Guards:** `stat-credits` writes nothing unless the saved boosters and line give back their own priors on today's data
+  and every player's stats add up to the published prior part within 1e-8. `site --player-seasons` leaves out, and
+  names, a season whose stats are not the published ratings', and refuses an input with no row of its own. The page shows
+  a table only when the file's ratings are the list's.
+- **After a build of every season:** save its boosters with `openrapm build --save-models NAME`, then the two commands.
+  The morning job does both for the season in progress.
+- **Commands:**
+
+  ```bash
+  python -m openrapm stat-credits --models NAME                # about a minute a season on one thread
+  python -m openrapm stat-credits --models daily --seasons 2027
+  python -m openrapm site --player-seasons
+  ```
+
+- **Code:** `src/openrapm/stat_credit.py`, `commands/stat_credits.py`, `commands/player_seasons.py`,
+  `docs/player-season.html`.
+
 ## The Bias page (`bias.py`)
 
 - **For:** for the season the pages open on, where OpenRAPM rates players higher or lower than a consensus of three
@@ -590,6 +626,8 @@ python -m openrapm site --openrapm-decomposition --power --power-forecast --out-
 python -m openrapm data public-ratings               # not a step: the Bias page's three outside systems
 python -m openrapm site --bias --out-dir A:/code/spmm_site/docs      # not a step either
 python -m openrapm site --similarity --out-dir A:/code/spmm_site/docs    # only when a finished season's rating moved
+python -m openrapm stat-credits --models daily --seasons 2027        # not a step: the player-season page, once main has it
+python -m openrapm site --player-seasons --out-dir A:/code/spmm_site/docs    # not a step either
 ```
 
 Then it commits the data files in `A:/code/spmm_site`, a worktree of `origin/main` that only the job writes, and pushes
@@ -639,6 +677,7 @@ The model layer, `src/openrapm/`, is handed data and returns numbers:
 | `power_forecast.py` | the Power page's one rating |
 | `bias.py`, `consensus.py` | the Bias page; the consensus check |
 | `similarity.py`, `decomposition.py` | similar seasons; the Detail view |
+| `stat_credit.py` | what each stat adds to a rating, for the player-season page |
 | `trade_set.py`, `player_types.py` | the trade set; player types for the older checks |
 | `simulate.py` | the simulated league of the tutorial and the tests |
 | `usage.py`, `usage_creator.py` | rUSG, usage with four average teammates; check 170's passer-or-shooter model |
@@ -670,6 +709,7 @@ The commands, `src/openrapm/commands/`, join the two:
 | `commands/second_prior.py` | `openrapm second-prior` |
 | `commands/early_columns.py` | `openrapm early-columns` |
 | `commands/errors.py` | `openrapm errors` |
+| `commands/stat_credits.py`, `commands/player_seasons.py` | `openrapm stat-credits`; the player-season page's files |
 | `commands/within_season.py` | `openrapm folds` |
 | `commands/wins.py` | `openrapm wins` |
 | `commands/site.py` | `openrapm site` |

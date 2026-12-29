@@ -407,11 +407,13 @@ def test_site_writes_ratings_json_alone_by_default(monkeypatch):
     monkeypatch.setattr(site, "run_site", lambda cfg, **kwargs: seen.update(kwargs) or 0)
     assert cli.main(["site"]) == 0
     assert seen == dict(ratings=None, out_dir=None, built=None, bias=False,
-                        similarity=False, openrapm_decomposition=False, power=False, power_forecast=False)
+                        similarity=False, openrapm_decomposition=False, power=False, power_forecast=False,
+                        player_seasons=False)
     assert cli.main(["site", "--ratings", "r.parquet", "--out-dir", "out", "--built", "2026-10-09", "--bias",
-                     "--similarity", "--openrapm-decomposition", "--power"]) == 0
+                     "--similarity", "--openrapm-decomposition", "--power", "--player-seasons"]) == 0
     assert seen == dict(ratings="r.parquet", out_dir="out", built="2026-10-09", bias=True,
-                        similarity=True, openrapm_decomposition=True, power=True, power_forecast=False)
+                        similarity=True, openrapm_decomposition=True, power=True, power_forecast=False,
+                        player_seasons=True)
 
 
 def test_site_no_longer_takes_the_old_bias_pages_tables_folder():
@@ -488,6 +490,14 @@ def test_the_part_season_rows_and_the_season_so_far_are_shares_between_0_and_1()
 def test_folds_rate_a_season_in_progress_as_its_build_does_only_when_asked():
     assert _parse("folds", "--models", "m", "--base", "b").in_progress is False
     assert _parse("folds", "--models", "m", "--base", "b", "--in-progress").in_progress is True
+
+
+def test_stat_credits_needs_its_models_and_splits_the_published_build_unless_told():
+    with pytest.raises(SystemExit):
+        _parse("stat-credits")
+    args = _parse("stat-credits", "--models", "daily", "--seasons", "2027")
+    assert (args.models, args.name, args.seasons) == ("daily", "product", [2027])
+    assert _parse("stat-credits", "--models", "m").seasons is None                    # every season of the models
 
 
 def test_errors_default_to_the_published_build_its_fold_seasons_and_its_tenth_held_back_folds():

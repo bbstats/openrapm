@@ -14,6 +14,8 @@
                                      seasons' nearest player-seasons of other players
     openrapm site --power            also docs/data/power.json, the power ratings page: each team's current ratings
                                      times its players' shares of its possessions over its last 10 games
+    openrapm site --player-seasons   also docs/data/player_seasons/, the player-season page: what each stat adds to a
+                                     player's rating (commands/player_seasons.py), from `openrapm stat-credits`' table
 
 The pages' wording and look are not this command's to change: it writes data.
 
@@ -71,6 +73,8 @@ from ..similarity import (
     standardise,
 )
 from ..usage import PASSER_SHARE
+from .player_seasons import FOLDER as PLAYER_SEASONS_FOLDER
+from .player_seasons import write_player_seasons
 
 RATINGS_TABLE = "season_ratings_product.parquet"
 SITE_FOLDER = "docs"
@@ -88,9 +92,10 @@ def today() -> str:
 
 def run_site(cfg: dict, ratings=None, out_dir=None, built: str | None = None, bias: bool = False,
              similarity: bool = False, openrapm_decomposition: bool = False,
-             power: bool = False, power_forecast: bool = False) -> int:
+             power: bool = False, power_forecast: bool = False, player_seasons: bool = False) -> int:
     """`openrapm site`: ratings.json always; the similarity files, the OpenRAPM decomposition file, the power ratings
-    file and the Bias page's file when asked.
+    file, the player-season page's files and the Bias page's file when asked.  1 when a season's stats are not the
+    ratings table's, every other file written, else 0.
 
     `ratings` defaults to the ratings table under config paths.outputs and `out_dir` to the repository's docs/.  The
     Bias page's file is written last: it alone needs the outside systems' tables, and a missing one then stops the
@@ -107,9 +112,12 @@ def run_site(cfg: dict, ratings=None, out_dir=None, built: str | None = None, bi
         write_openrapm_decomposition(cfg, ratings_path, out_dir / "data", built or table_date(ratings_path))
     if power:
         write_power(cfg, ratings_path, out_dir / "data", built or table_date(ratings_path), forecast=power_forecast)
+    left_out = 0
+    if player_seasons:
+        left_out = write_player_seasons(ratings_path, out_dir / "data" / PLAYER_SEASONS_FOLDER, MIN_POSSESSIONS_SHOWN)
     if bias:
         write_bias(cfg, ratings_path, out_dir / "data", built or today())
-    return 0
+    return int(left_out > 0)
 
 
 # ===================================================================================== ratings.json

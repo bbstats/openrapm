@@ -26,7 +26,8 @@
 #      Similarity page's files, written again only on a morning when its player-seasons carry other ratings than the
 #      published ones (`openrapm site --similarity`).  Both are committed with the four files above on a morning they
 #      publish
-#   7. not a step either: the ratings' standard errors (`rating_errors` below), between the build and the site's files
+#   7. not steps either: the ratings' standard errors (`rating_errors` below), between the build and the site's files;
+#      and the player-season page's file of the season in progress (`player_season_files` below), after them
 #
 # A morning that ends FAILED sends one line to the owner's phone (scripts/daily_notify.sh), and a second task at 8 AM
 # sends one when the morning never ran (scripts/daily_missed.sh).  The job holds a lock while it runs
@@ -121,6 +122,19 @@ rating_errors() {
   /usr/bin/timeout 300 $PY -u -m openrapm errors --seasons $SEASON --folds daily_k10 >> "$LOG" 2>&1
 }
 
+# The player-season page's file of the season in progress, docs/data/player_seasons/<season>.json, is never a step
+# either.  What each stat adds to today's ratings (`openrapm stat-credits`) is read from the boosters the build has just
+# saved for the standard errors, and refused when they are not today's.  A morning it fails keeps the published file,
+# and the page then shows no table for a player whose rating moved, since it holds the file's ratings against the
+# list's.  A finished season's file comes out the same, byte for byte.  A minute on 2026-12-28; ten at most.
+PLAYER_SEASONS=docs/data/player_seasons
+player_season_files() {       # $1: the site folder written into
+  say "start: stat-credits"
+  /usr/bin/timeout 600 $PY -u -m openrapm stat-credits --models daily --seasons $SEASON >> "$LOG" 2>&1 || return 1
+  say "start: site --player-seasons"
+  /usr/bin/timeout 300 $PY -u -m openrapm site --player-seasons --out-dir "$1" >> "$LOG" 2>&1
+}
+
 # One run at a time.  A dry run that finds another at work stops at once and leaves every record alone; the morning
 # waits up to half an hour for a build typed by hand to give the lock back.
 if ! take_lock "the morning job, process $$"; then
@@ -188,6 +202,7 @@ if [ "$PUBLISH" != "1" ]; then
   bias_file "$DRY" || NOTE="$NOTE; bias: not written"
   similarity_files "$DRY" "$SITE/$SIMILAR/player_seasons.json"
   case $? in 0|3) ;; *) NOTE="$NOTE; similarity: not written" ;; esac
+  player_season_files "$DRY" || NOTE="$NOTE; player seasons: not written"
   finish "built, not published (PUBLISH=0); the site's files in $DRY$NOTE" 0
 fi
 step git -C "$SITE" fetch origin main
@@ -216,6 +231,15 @@ if git -C "$SITE" cat-file -e "HEAD:$SIMILAR/player_seasons.json" 2>/dev/null; t
        git -C "$SITE" checkout -- "$SIMILAR" >> "$LOG" 2>&1
        git -C "$SITE" clean -fdq -- "$SIMILAR" >> "$LOG" 2>&1 ;;
   esac
+fi
+# The player-season page's files ride along the same way once main has the season's.
+if git -C "$SITE" cat-file -e "HEAD:$PLAYER_SEASONS/$SEASON.json" 2>/dev/null; then
+  if player_season_files "$SITE/docs"; then
+    ADD="$ADD $PLAYER_SEASONS"
+  else
+    NOTE="$NOTE; player seasons: not written, the published files stay"
+    git -C "$SITE" checkout -- "$PLAYER_SEASONS" >> "$LOG" 2>&1
+  fi
 fi
 # the files carry the date they were built, so they differ every morning; only a change beyond it is published
 $PY scripts/daily_files.py changed "$SITE" $FILES >> "$LOG" 2>&1

@@ -72,8 +72,8 @@
   td.msg { text-align: left; color: var(--muted); }
   td a { color: inherit; text-decoration: none; }
   td a:hover, td a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-  /* a name, or a lone team, is a link the size of its cell; two teams share theirs */
-  td.name > a, td.team a:only-child { display: block; margin: -9px -8px; padding: 9px 8px; }
+  /* a name, a season or a lone team is a link the size of its cell; two teams share theirs */
+  td.name > a, td.season > a, td.team a:only-child { display: block; margin: -9px -8px; padding: 9px 8px; }
   /* each code of SAC/IND reaches the cell's edges and meets the slash, so its letters sit where a lone team's do */
   td.team a { display: inline-block; margin: -9px -2px; padding: 9px 2px; }
   td.team a:first-child { margin-left: -8px; padding-left: 8px; }
@@ -106,6 +106,7 @@
     td.name { width: 110px; max-width: 110px; }          /* a long name is cut with an ellipsis, as on a desktop */
     /* the name's tap area reaches the top and the sides of its cell and the teams' its bottom; nothing moves */
     td.name > a { margin: -7px -5px 0; padding: 7px 5px 2px; }
+    td.season > a { margin: -7px -5px; padding: 7px 5px; }
     th.team, td.team { display: none; }                 /* the team goes under the name instead */
     td.name .tm { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
     td.name .tm a { display: inline-block; margin: -2px 0 -7px; padding: 2px 0 7px; }
@@ -548,7 +549,8 @@
     const usageCell = v => v === null ? "\u2014" : v.toFixed(1);
     tbody.innerHTML = rows.map(p => {
       const links = teams(p.tm, one ? String(p.s) : state.season);
-      const first = one ? `<td class="season">${p.s}</td>`
+      // a player's season opens its own page: what each stat adds to that rating (player-season.html)
+      const first = one ? `<td class="season"><a href="player-season.html#player=${p.id}&amp;season=${p.s}">${p.s}</a></td>`
         : `<td class="name"><a href="${esc(addr(state.season, state.team, p.id))}" title="${esc(p.n)}">${esc(p.n)}</a>` +
           (phone.matches ? `<span class="tm">${links}</span>` : "") + `</td>`;
       return `<tr${one && String(p.s) === latest ? ' class="now"' : ""}><td class="rank">${p.rank}</td>${first}<td class="team">${links}</td>` + cols.map(([key]) =>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenRAPM: player season</title>
+<!-- the tab icon, and the name and picture a shared link shows; no description yet -->
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRAPM">
+<meta property="og:title" content="OpenRAPM: player season">
+<meta property="og:url" content="https://openrapm.com/player-season.html">
+<meta property="og:image" content="https://openrapm.com/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="tdm-reservation" content="1">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+<style>
+  :root { --line: #d9d8d3; --muted: #6b6a66; --ink: #1a1a19; --accent: #2a78d6; --band: rgb(128 128 128 / 0.1); }
+  :root[data-theme="dark"] { --line: #3a3a38; --muted: #a09f98; --ink: #f2f1ee; --accent: #3987e5;
+                             --band: rgb(160 160 160 / 0.14); }
+  body { color: var(--ink); font: 14px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  h1 { margin-bottom: 14px; min-height: 31px; }
+  h1 a { color: inherit; text-decoration: none; }
+  h1 a:hover, h1 a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .team { color: var(--muted); }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; max-width: 680px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; vertical-align: bottom; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; }
+  th:not(:first-child), td:not(:first-child) { width: 82px; }
+  td.vs { color: var(--muted); }
+  td.total { font-weight: 700; }
+  /* a group's row: its stats' sum, over them */
+  tr.group td { background: var(--band); font-weight: 700; padding-top: 9px; padding-bottom: 9px; }
+  tr.stat td:first-child { padding-left: 24px; }
+  tr.adjustment td { font-weight: 700; padding-top: 11px; padding-bottom: 11px; border-top: 2px solid var(--muted); }
+  tr.rating td { font-weight: 700; font-size: 16px; padding-top: 12px; padding-bottom: 12px; border-bottom: 0; }
+  td.msg { color: var(--muted); }
+  @media (max-width: 600px) {
+    body { font-size: 13.5px; }
+    table { font-size: 13px; }
+    th, td { padding: 7px 4px; }
+    th:not(:first-child), td:not(:first-child) { width: 54px; }
+    tr.stat td:first-child { padding-left: 12px; }
+    tr.rating td { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav class="site">
+    <a href="./">Ratings</a>
+    <a href="power.html" hidden>Power</a>
+    <a href="bias.html">Bias</a>
+    <a href="about.html">About</a>
+    <a href="changelog.html">Changelog</a>
+    <button class="theme" type="button" aria-label="Dark mode" title="Dark mode"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+  </nav>
+  <h1><a id="name" href="./"></a></h1>
+  <div class="controls">
+    <span class="step"><button type="button" id="older" aria-label="Previous season" title="Previous season" disabled>&lsaquo;</button><select id="season" aria-label="Season"></select><button type="button" id="newer" aria-label="Next season" title="Next season" disabled>&rsaquo;</button></span>
+    <span class="team" id="team"></span>
+  </div>
+  <table id="table">
+    <thead><tr><th>Stat</th>
+      <th title="His number minus the average player's that season">vs league</th>
+      <th title="Points per 100 possessions added on offense, vs. an average player">Offense</th>
+      <th title="Points per 100 possessions saved on defense, vs. an average player">Defense</th>
+      <th title="Offense plus defense, points per 100 possessions">Total</th></tr></thead>
+    <tbody><tr><td class="msg" colspan="5">Loading&hellip;</td></tr></tbody>
+  </table>
+  <footer><a href="https://github.com/bbstats/openrapm">github.com/bbstats/openrapm</a><br>Ratings by Nathan Walker. Use them with credit and a link to openrapm.com. No bulk copying or scraping.</footer>
+</main>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  // a true minus sign, as on every page
+  const sign = v => v > 0 ? "+" : v < 0 ? "−" : "";
+  const points = v => sign(v) + (Math.abs(v) / 100).toFixed(2);          // whole hundredths of a point, as the file has them
+  const hundredths = v => Math.round(v * 100);
+  const whole = new Intl.NumberFormat("en-US");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const option = (value, text) => Object.assign(document.createElement("option"), { value, textContent: text });
+  const tbody = $("table").querySelector("tbody"), season = $("season");
+  const say = text => { tbody.innerHTML = `<tr><td class="msg" colspan="5">${text}</td></tr>`; };
+
+  // the address is #player=2203&season=2003.  The list file the ratings page reads names the player, his teams, his
+  // seasons and his ratings; a season's file, written by openrapm site --player-seasons, says what each stat adds
+  let careers = null;                                 // id -> [[season, name, teams, offense, defense, total], ...], latest first
+  const state = { player: null, season: null };
+  const files = {};                                   // season -> its file's promise
+  const file = s => files[s] || (files[s] = fetch(`data/player_seasons/${s}.json`).then(r => r.json())
+    .catch(e => { delete files[s]; throw e; }));
+
+  function careersOf(doc) {
+    const f = doc.meta.fields, at = Object.fromEntries(f.map((name, j) => [name, j])), m = new Map();
+    for (const s of doc.meta.seasons) for (const r of doc.rows[String(s)]) {
+      if (!m.has(r[at.id])) m.set(r[at.id], []);
+      m.get(r[at.id]).push([s, r[at.n], r[at.tm], r[at.o], r[at.d], r[at.t]]);
+    }
+    return m;
+  }
+
+  // one season's table: each group over its stats, the biggest first in both, then the adjustment and the rating.
+  // Everything is added in whole hundredths, so each column adds up as printed
+  function drawTable(meta, row, rating) {
+    const [, values, off, def] = row;
+    const stats = meta.stats.map(([label, group, decimals, percent], j) =>
+      ({ label, group, decimals, percent, v: values[j], o: off[j], d: def[j], t: off[j] + def[j] }));
+    const sum = (list, k) => list.reduce((total, s) => total + s[k], 0);
+    const bySize = (a, b) => Math.abs(b.t) - Math.abs(a.t) || Math.abs(b.o) + Math.abs(b.d) - Math.abs(a.o) - Math.abs(a.d);
+    const added = list => ({ o: sum(list, "o"), d: sum(list, "d"), t: sum(list, "t") });
+    const groups = meta.groups.map((label, g) => {
+      const mine = stats.filter(s => s.group === g).sort(bySize);
+      return Object.assign({ label, stats: mine }, added(mine));
+    }).sort(bySize);
+    const vs = s => s.v === null ? "" : sign(s.v) + (s.decimals ? Math.abs(s.v).toFixed(s.decimals) : whole.format(Math.abs(s.v))) +
+      (s.percent ? "%" : "");
+    const line = (cls, label, shown, x) => `<tr class="${cls}"><td>${esc(label)}</td><td class="vs">${shown}</td>` +
+      `<td>${points(x.o)}</td><td>${points(x.d)}</td><td class="total">${points(x.t)}</td></tr>`;
+    const all = added(stats), [o, d, t] = rating.map(hundredths);
+    tbody.innerHTML = groups.map(g => line("group", g.label, "", g) + g.stats.map(s => line("stat", s.label, vs(s), s)).join(""))
+      .join("") + line("adjustment", "Total RAPM adjustment", "", { o: o - all.o, d: d - all.d, t: t - all.t }) +
+      line("rating", "Total", "", { o, d, t });
+  }
+
+  function render() {
+    const seasons = careers.get(state.player);
+    if (!seasons) return say("Could not load the data.");
+    const at = seasons.findIndex(([s]) => s === state.season), [, name, teams, ...rating] = seasons[at];
+    $("name").textContent = name;
+    $("name").href = `./#season=${state.season}&player=${state.player}`;
+    $("team").textContent = teams;
+    document.title = `${name} ${state.season} · OpenRAPM`;
+    if (season.dataset.player !== String(state.player)) {
+      season.replaceChildren(...seasons.map(([s]) => option(String(s), String(s))));
+      season.dataset.player = state.player;
+    }
+    season.value = String(state.season);
+    $("newer").disabled = at === 0;
+    $("older").disabled = at === seasons.length - 1;
+    history.replaceState(history.state, "", `#player=${state.player}&season=${state.season}`);
+    const player = state.player, asked = state.season;
+    file(asked).then(doc => {
+      if (state.player !== player || state.season !== asked) return;     // another season since
+      const row = doc.rows[player];
+      // a file left from another build splits another rating: show nothing rather than numbers that are not his
+      if (!row || row[0].some((v, j) => hundredths(v) !== hundredths(rating[j]))) return say("Could not load the data.");
+      drawTable(doc.meta, row, rating);
+    }).catch(() => { if (state.player === player && state.season === asked) say("Could not load the data."); });
+  }
+  // the season changes in place, so Back goes to the page this one was opened from
+  function setSeason(s) { state.season = s; render(); }
+  function step(by) {
+    if (!careers || !careers.has(state.player)) return;
+    const seasons = careers.get(state.player).map(([s]) => s), next = seasons[seasons.indexOf(state.season) + by];
+    if (next !== undefined) setSeason(next);
+  }
+  season.addEventListener("change", () => setSeason(+season.value));
+  $("older").addEventListener("click", () => step(1));
+  $("newer").addEventListener("click", () => step(-1));
+
+  function place() {
+    const h = new URLSearchParams(location.hash.slice(1)), id = +h.get("player"), seasons = careers.get(id) || [];
+    state.player = id;
+    // a season he did not play, or none: his latest
+    state.season = seasons.some(([s]) => s === +h.get("season")) ? +h.get("season") : seasons.length ? seasons[0][0] : null;
+    render();
+  }
+  fetch("data/ratings_list.json").then(r => r.json()).then(doc => {
+    careers = careersOf(doc);
+    addEventListener("hashchange", place);
+    place();
+  }).catch(() => say("Could not load the data."));
+})();
+</script>
+</body>
+</html>
