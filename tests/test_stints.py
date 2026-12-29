@@ -343,6 +343,25 @@ def test_a_substitution_between_free_throws_leaves_the_trip_with_the_five_at_the
     assert st["fta_s1_h"].iloc[0] == 2 and st["ftlast1_s1_h"].iloc[0] == 1   # the shooter, player 1, is slot 1
 
 
+def test_a_dead_ball_rebound_between_free_throws_keeps_the_ten_at_the_foul():
+    """The feed records a team rebound after the first miss. Both substitutions take effect next possession."""
+    gp, poss = _parse([
+        _ev(1, 660, AWAY, 12, "Foul", "Shooting", "Atwo S.FOUL (P1.T1)"),
+        _ev(1, 660, HOME, 1, "Free Throw", "Free Throw 1 of 2", "MISS Hone Free Throw 1 of 2"),
+        _ev(1, 660, 0, HOME, "Rebound", "Unknown", "HOME Rebound"),
+        _ev(1, 660, HOME, 5, "Substitution", "", "SUB: Hsix FOR Hfive"),
+        _ev(1, 660, AWAY, 12, "Substitution", "", "SUB: Asix FOR Atwo"),
+        _ev(1, 660, HOME, 1, "Free Throw", "Free Throw 2 of 2", "Hone Free Throw 2 of 2 (1 PTS)", 0, 1, 0),
+        _ev(1, 640, AWAY, 16, "Made Shot", "Jump Shot", "Asix 15' Jump Shot (2 PTS)", 2, 1, 2),
+    ])
+    assert list(poss["reason"]) == ["made_ft", "made_fg"]
+    trip, after = poss.iloc[0], poss.iloc[1]
+    assert trip.home_lineup == (1, 2, 3, 4, 5) and trip.away_lineup == (11, 12, 13, 14, 15)
+    assert (trip.points, trip.fta, trip.ftm, trip.reb_chance, trip.oreb_t) == (1, 2, 1, 0, 0)
+    assert after.home_lineup == (1, 2, 3, 4, 6) and after.away_lineup == (11, 13, 14, 15, 16)
+    assert poss["valid"].all() and gp.diag["unresolved_subs"] == 0
+
+
 def test_an_and_one_is_one_attempt_and_its_free_throw_ends_the_possession():
     _, poss = _parse([
         _ev(1, 650, HOME, 2, "Made Shot", "Layup Shot", "Htwo 1' Layup (2 PTS)", 2, 2, 0),
@@ -418,6 +437,21 @@ def test_live_play_after_a_trip_credits_the_possession_where_it_ends():
     ])
     assert list(poss["reason"]) == ["made_fg"]
     assert poss.iloc[0].points == 3 and poss.iloc[0].home_lineup == (1, 2, 3, 4, 6)
+
+
+def test_a_live_rebound_after_the_last_free_throw_releases_the_lineup_before_a_turnover():
+    """There is no subsequent shot to clear the lineups. The live rebound itself ends the trip."""
+    _, poss = _parse([
+        _ev(1, 600, AWAY, 12, "Foul", "Shooting", "Atwo S.FOUL (P1.T1)"),
+        _ev(1, 600, HOME, 1, "Free Throw", "Free Throw 1 of 2", "Hone Free Throw 1 of 2 (1 PTS)", 0, 1, 0),
+        _ev(1, 600, HOME, 5, "Substitution", "", "SUB: Hsix FOR Hfive"),
+        _ev(1, 600, HOME, 1, "Free Throw", "Free Throw 2 of 2", "MISS Hone Free Throw 2 of 2"),
+        _ev(1, 598, HOME, 6, "Rebound", "Unknown", "Hsix REBOUND (Off:1 Def:0)"),
+        _ev(1, 595, HOME, 6, "Turnover", "Traveling", "Hsix Traveling Turnover (P1.T1)"),
+    ])
+    assert list(poss["reason"]) == ["turnover"]
+    assert poss.iloc[0].home_lineup == (1, 2, 3, 4, 6)
+    assert (poss.iloc[0].reb_chance, poss.iloc[0].oreb_p) == (1, 1)
 
 
 def test_a_defensive_rebound_as_the_period_ends_gives_no_possession_until_the_rebounders_act():
