@@ -70,7 +70,7 @@
   td.total { font-weight: 700; }
   /* Detail's twelve columns inside the page's width: a header of two words takes two lines */
   table.detail th, table.detail td { padding-left: 5px; padding-right: 5px; }
-  table.detail th[data-k] { white-space: normal; }
+  table.detail th[data-k]:not(.season) { white-space: normal; min-width: 41px; }
   table.detail th.season { white-space: nowrap; }
   table.detail td.team { width: 64px; }
   /* in a player's seasons, the latest season: its season and team cells tinted orange, over Canvas since the season
