@@ -75,7 +75,7 @@
   table.detail td.team { width: 64px; }
   /* Summary: offense, defense and total, four columns each, a line before each four */
   table.summary tr.ends th { text-align: center; color: var(--ink); cursor: default; border-bottom: 0; padding-bottom: 0; }
-  table.summary th[data-k]:not(.season) { min-width: 42px; }
+  table.summary th[data-k]:not(.season) { min-width: 42px; white-space: normal; }
   table.summary tr.ends th[colspan], table.summary tr:not(.ends) > :nth-child(4n) { border-left: 1px solid var(--line); }
   /* in a player's seasons, the latest season: its season and team cells tinted orange, over Canvas since the season
      cell is sticky */
@@ -191,8 +191,8 @@
                   ["g6", "Matchup"], ["g7", "Hustle"], ["g8", "LA On/Off"], ["g9", "Tm/Opp Prior"], ["g10", "RAPM adj"]];
   // the Summary view: his own stats, his teammates and opponents, and the on/off part, luck-adjusted on/off plus the RAPM
   // adjustment, adding up to the rating on offense, on defense and in total (the owner, 2026-12-29)
-  const SUMS = [["so", "Stats"], ["mo", "Tm/Opp"], ["ao", "On/Off"], ["sd", "Stats"], ["md", "Tm/Opp"], ["ad", "On/Off"],
-                ["st", "Stats"], ["mt", "Tm/Opp"], ["at", "On/Off"]];
+  const SUMS = [["so", "Stats"], ["mo", "Tm/Opp Adj"], ["ao", "On/Off Adj"], ["sd", "Stats"], ["md", "Tm/Opp Adj"], ["ad", "On/Off Adj"],
+                ["st", "Stats"], ["mt", "Tm/Opp Adj"], ["at", "On/Off Adj"]];
   const BLOCKS = [["Offense", "o"], ["Defense", "d"], ["Total", "t"]];
   // the columns of each view, [key, header].  se is the total's standard error, left out without them in the file
   // (meta.fields has "se" once openrapm errors has run).  u is aUSG, usage with four average teammates, a percent
