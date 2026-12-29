@@ -881,9 +881,9 @@ class GameParser:
         """Resolves the pending chance as a continuation.  Team rebounds (teamId 0) count here too; the
         period-end ones are taken back out in _settle_last_continuation.  Live play goes on, so a trip's lineups
         no longer hold the possession."""
-        possession.trip_lineups = None
         if not possession.pending_chance:
-            return
+            return    # a team rebound between free throws leaves the ball dead and the trip intact
+        possession.trip_lineups = None
         counters = possession.counters
         counters["reb_chance"] += 1
         counters["reb_cont"] += 1
