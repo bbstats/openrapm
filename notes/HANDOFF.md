@@ -53,6 +53,9 @@ Record: `notes/DECISIONS.md`, "The player-season page"; how it works: `PIPELINE.
 - **Built:** `docs/player-season.html`, opened by a click on a season on a player's page; 31 season files, 6 MB,
   `docs/data/player_seasons/`; `openrapm stat-credits` and `openrapm site --player-seasons`; the morning job's two calls,
   which wait until main has the season's file.
+- **The morning job's dry run of 2026-12-29, 1:45 to 2:08 AM, ended clean:** both new calls ran in 84 seconds, all 14,388
+  player-seasons match that run's ratings, and the finished seasons checked came out byte for byte the same. The league's log
+  listed no game of December 28.
 - **To publish, on the owner's word:** the page, `docs/index.html` and the season files onto main. The season in progress moves
   every morning, so make its file again from that morning's build first: `openrapm stat-credits --models daily --seasons
   2027`, then `openrapm site --player-seasons --out-dir FOLDER`.
