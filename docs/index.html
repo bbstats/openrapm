@@ -73,6 +73,10 @@
   table.detail th[data-k]:not(.season) { white-space: normal; min-width: 41px; }
   table.detail th.season { white-space: nowrap; }
   table.detail td.team { width: 64px; }
+  /* Summary: offense, defense and total, four columns each, a line before each four */
+  table.summary tr.ends th { text-align: center; color: var(--ink); cursor: default; border-bottom: 0; padding-bottom: 0; }
+  table.summary th[data-k]:not(.season) { min-width: 42px; }
+  table.summary tr.ends th[colspan], table.summary tr:not(.ends) > :nth-child(4n) { border-left: 1px solid var(--line); }
   /* in a player's seasons, the latest season: its season and team cells tinted orange, over Canvas since the season
      cell is sticky */
   tr.now td.season, tr.now td.team { background: linear-gradient(rgb(245 140 30 / 0.16) 0 0), Canvas; }
@@ -104,7 +108,8 @@
     .controls .step { flex: 0 0 auto; }
     #find { width: 100%; flex-basis: 100%; }
     .cols { width: 100%; flex-wrap: wrap; margin-left: 0; }
-    #pieces { flex: 1; }
+    .cols .seg { flex: 1; }
+    .cols .seg button { flex: 1; }
     th, td { padding: 7px 5px; }
     th { padding-top: 11px; padding-bottom: 11px; }     /* a header is a 40 px target for a thumb */
     th[data-k]:not(.season) { min-width: 0; }
@@ -141,7 +146,7 @@
     <input id="find" type="search" placeholder="Find player" aria-label="Find player" autocomplete="off" spellcheck="false" data-list>
     <a class="chip" id="chip" href="#" hidden><span id="chip-name"></span><span class="x" aria-hidden="true">&#x2715;</span></a>
     <span class="cols">
-      <button type="button" id="pieces" aria-pressed="false">Detail</button>
+      <span class="seg" role="group"><button type="button" data-view="summary" aria-pressed="false">Summary</button><button type="button" data-view="detail" aria-pressed="false">Detail</button></span>
       <button type="button" id="rookies" aria-pressed="false" title="Rookies" aria-label="Rookies">&#x265C;</button>
       <button type="button" id="pct" aria-pressed="false" title="Percentile among players with 500 or more possessions, fewer while a season is in progress">%ile</button>
     </span>
@@ -184,11 +189,17 @@
   // data/player_seasons/totals.json (openrapm site --player-seasons); they add up to Total (the owner, 2026-12-29)
   const GROUPS = [["g0", "Scoring"], ["g1", "AST/TOV"], ["g2", "REB"], ["g3", "Est Size"], ["g4", "Def Box"], ["g5", "PT"],
                   ["g6", "Matchup"], ["g7", "Hustle"], ["g8", "LA On/Off"], ["g9", "Tm/Opp Prior"], ["g10", "RAPM adj"]];
+  // the Summary view: his own stats, his teammates and opponents, and the on/off part, luck-adjusted on/off plus the RAPM
+  // adjustment, adding up to the rating on offense, on defense and in total (the owner, 2026-12-29)
+  const SUMS = [["so", "Stats"], ["mo", "Tm/Opp"], ["ao", "On/Off"], ["sd", "Stats"], ["md", "Tm/Opp"], ["ad", "On/Off"],
+                ["st", "Stats"], ["mt", "Tm/Opp"], ["at", "On/Off"]];
+  const BLOCKS = [["Offense", "o"], ["Defense", "d"], ["Total", "t"]];
   // the columns of each view, [key, header].  se is the total's standard error, left out without them in the file
   // (meta.fields has "se" once openrapm errors has run).  u is aUSG, usage with four average teammates, a percent
   // (meta.fields has "u" when the stints carry the usage counters; the owner, 2026-12-18)
   const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["u", "aUSG"],
                               ["p", "Poss."]],
+                    summary: BLOCKS.flatMap(([, end], i) => [...SUMS.slice(3 * i, 3 * i + 3), [end, "Total"]]),
                     detail: [...GROUPS, ["t", "Total"]] };
   const columns = () => COLUMNS[state.view].filter(([key]) => (key !== "se" || data && data.errors) &&
                                                                (key !== "u" || data && data.usage));
@@ -209,7 +220,8 @@
                   sort: { list: { k: "t", dir: -1 }, player: { k: "s", dir: 1 } } };
   const sorting = () => state.sort[state.player === null ? "list" : "player"];
   const table = $("table"), thead = table.querySelector("thead"), tbody = table.querySelector("tbody");
-  const season = $("season"), team = $("team"), find = $("find"), chip = $("chip"), pieces = $("pieces");
+  const season = $("season"), team = $("team"), find = $("find"), chip = $("chip");
+  const views = document.querySelectorAll("[data-view]");
   let data = null, careers = new Map(), shown = [];
   // on a phone the team column is hidden and each team goes under the name instead; drawn only there, so a redraw on
   // a wider screen writes less
@@ -271,8 +283,8 @@
 
   // Two files.  The list file, ratings_list.json, holds what the page first draws: each player-season's team, three
   // ratings, WOSA and possessions, its rows by season under the fields its meta names.  The Detail file,
-  // player_seasons/totals.json, adds each group's total and is fetched the first time Detail is shown, or as the
-  // pointer reaches its button
+  // player_seasons/totals.json, adds each group's total and is fetched the first time Summary or Detail is shown, or as
+  // the pointer reaches their buttons
   const rowsOf = doc => {
     const f = doc.meta.fields, rows = {};
     for (const [k, list] of Object.entries(doc.rows))
@@ -283,14 +295,14 @@
     const doc = await (await fetch("data/ratings_list.json")).json();
     return { meta: doc.meta, rows: rowsOf(doc), errors: doc.meta.fields.includes("se"), usage: doc.meta.fields.includes("u") };
   }
-  // each row's group totals in points, under g.  Totals that do not add up to the rating are another build's, and the
+  // each row's group totals in points, then Summary's three on offense and three on defense, under g.  Totals that do not add up to the rating are another build's, and the
   // row then shows dashes
   let detailed = null;                                // the Detail file's promise, once it has been asked for
   function loadDetail() {
     if (!detailed) detailed = fetch("data/player_seasons/totals.json").then(r => r.json()).then(doc => {
       for (const [s, list] of Object.entries(data.rows)) for (const r of list) {
         const g = (doc.rows[s] || {})[r.id];
-        r.g = g && g.reduce((sum, v) => sum + v, 0) === Math.round(r.t * 100) ? g.map(v => v === null ? null : v / 100) : null;
+        r.g = g && g.slice(0, GROUPS.length).reduce((sum, v) => sum + v, 0) === Math.round(r.t * 100) ? g.map(v => v === null ? null : v / 100) : null;
       }
       data.detail = true;
       poolCache.clear(); pctCache.clear(); superCache.clear();
@@ -313,6 +325,10 @@
     const row = { n: r.n, id: r.id, p: r.p, tm: r.tm, w: r.w, o: r.o, d: r.d, t: r.t, rt: r.t,
                   se: r.se === undefined ? null : r.se, u: r.u === undefined ? null : r.u };
     if (data.detail) GROUPS.forEach(([key], j) => { row[key] = r.g ? r.g[j] : null; });
+    if (data.detail) SUMS.forEach(([key], j) => {
+      const at = GROUPS.length + j % 3;
+      row[key] = !r.g ? null : j < 6 ? r.g[GROUPS.length + j] : r.g[at] + r.g[at + 3];
+    });
     return row;
   }
 
@@ -321,7 +337,7 @@
   // (meta.percentile_min, written by openrapm site); a player under the pool's minimum gets none.  Remembered like
   // the theme
   const LIST_KEYS = ["o", "d", "t", "w"];               // the list file's numbers, then the Detail file's
-  const ALL_KEYS = [...LIST_KEYS, ...GROUPS.map(([key]) => key)];
+  const ALL_KEYS = [...LIST_KEYS, ...[...GROUPS, ...SUMS].map(([key]) => key)];
   const pctKeys = () => data.detail ? ALL_KEYS : LIST_KEYS;
   const poolMin = season => (data.meta.percentile_min || {})[season] || 500;
   try { state.pct = localStorage.getItem("percentile") === "1"; } catch (e) {}
@@ -442,29 +458,33 @@
   }
   // a link carries the buttons as they are, so only a typed or pasted address changes them
   function buttons(h) {
-    // "decomposition" is the view's old name, which old links carry
-    const view = h.get("view") === "detail" || h.get("view") === "decomposition" ? "detail" : "ratings",
-          side = view === "ratings" && SIDE_FIELD[h.get("side")] ? h.get("side") : "total";     // Detail has no sides
+    // "decomposition" is Detail's old name, which old links carry
+    const asked = h.get("view") === "decomposition" ? "detail" : h.get("view"), view = COLUMNS[asked] ? asked : "ratings",
+          side = view !== "detail" && SIDE_FIELD[h.get("side")] ? h.get("side") : "total";     // Detail has no sides
     if (view !== state.view || side !== state.side) setView(view, side);
   }
-  // both tables keep their sort where the view has its column, and go to Total, or the side asked for, where it has not
-  function setView(view, side = "total") {
+  // both tables keep their sort where the view has its column, and go to Total where it has not; an address that names a
+  // side sorts on it
+  function setView(view, side) {
     const has = new Set(["s", ...COLUMNS[view].map(([key]) => key)]);
-    for (const s of Object.values(state.sort)) if (!has.has(s.k)) s.k = SIDE_FIELD[side];
+    for (const s of Object.values(state.sort)) if (!has.has(s.k) || side && FIELD_SIDE[s.k])
+      s.k = SIDE_FIELD[side || "total"];
     state.view = view;
-    state.side = side;
+    state.side = side || FIELD_SIDE[sorting().k] || "total";
   }
 
   function head() {
     const { k, dir } = sorting(), one = state.player !== null;
     // with the rating columns the side is the rating sorted on, so the bold column is the sorted one (sorted by
     // possessions or season it stays where it was)
-    if (state.view === "ratings" && FIELD_SIDE[k]) state.side = FIELD_SIDE[k];
+    if (FIELD_SIDE[k]) state.side = FIELD_SIDE[k];
+    const summary = state.view === "summary";
     const th = (key, name, cls) => `<th${cls ? ` class="${cls}"` : ""}${TIPS[key] ? ` title="${TIPS[key]}"` : ""} data-k="${key}" aria-sort="${key === k
       ? (dir < 0 ? "descending" : "ascending") : "none"}">${name}</th>`;
-    thead.innerHTML = `<tr><th class="rank">#</th>` + (one ? th("s", "Season", "season") : `<th class="name">Player</th>`) +
+    thead.innerHTML = (summary ? `<tr class="ends"><th></th><th class="${one ? "season" : "name"}"></th><th class="team"></th>` +
+      BLOCKS.map(([name]) => `<th colspan="4">${name}</th>`).join("") + `</tr>` : "") + `<tr><th class="rank">#</th>` + (one ? th("s", "Season", "season") : `<th class="name">Player</th>`) +
       `<th class="team">Team</th>` + columns().map(([key, name]) => th(key, name)).join("") + `</tr>`;
-    table.className = (one ? "career" : "") + (state.view === "detail" ? " detail" : "");
+    table.className = (one ? "career" : "") + (state.view === "ratings" ? "" : " " + state.view);
   }
   thead.addEventListener("click", e => {
     const th = e.target.closest("th[data-k]");
@@ -479,8 +499,8 @@
   function render() {
     head();
     if (!data) return;
-    const one = state.player !== null, detail = state.view === "detail", { k, dir } = sorting();
-    if (detail && !data.detail) {                     // Detail's own file: asked for once, and the table waits for it
+    const one = state.player !== null, { k, dir } = sorting();
+    if (state.view !== "ratings" && !data.detail) {   // the Detail file: asked for once, and the table waits for it
       tbody.innerHTML = `<tr><td class="msg" colspan="99">Loading&hellip;</td></tr>`;
       loadDetail().then(render, () => {
         tbody.innerHTML = `<tr><td class="msg" colspan="99">Could not load the data.</td></tr>`;
@@ -519,7 +539,7 @@
     // a team code opens its season on that team; in the season list the chosen team's code clears it
     const teams = (tm, at) => tm.split("/").map(c =>
       `<a href="${esc(addr(at, one || c !== state.team ? c : "", null))}">${esc(c)}</a>`).join("/");
-    const cols = columns(), bold = SIDE_FIELD[state.side];
+    const cols = columns(), bold = state.view === "summary" ? ["o", "d", "t"] : [SIDE_FIELD[state.side]];
     const latest = String(data.meta.seasons[0]);      // a player's latest-season row is marked: meta.seasons runs latest first
     // a WOSA is null, and a dash here, for a player under the season's median possessions, every player of it counted
     // (the owner, 2026-12-03; openrapm site, wosa_minimum)
@@ -537,7 +557,7 @@
         : `<td class="name"><a href="${esc(addr(state.season, state.team, p.id))}" title="${esc(p.n)}">${esc(p.n)}</a>` +
           (phone.matches ? `<span class="tm">${links}</span>` : "") + `</td>`;
       return `<tr${one && String(p.s) === latest ? ' class="now"' : ""}><td class="rank">${p.rank}</td>${first}<td class="team">${links}</td>` + cols.map(([key]) =>
-        `<td class="${key === bold ? "total" : ""}${key === "t" ? " open" : ""}"${p.c ? shade(p.c[key]) : ""}>${key === "t"
+        `<td class="${bold.includes(key) ? "total" : ""}${key === "t" ? " open" : ""}"${p.c ? shade(p.c[key]) : ""}>${key === "t"
           ? open(one ? p.s : state.season, cell(p, key)) : cell(p, key)}</td>`).join("") + `</tr>`;
     }).join("");
 
@@ -553,7 +573,7 @@
     const seasons = data.meta.seasons.map(String);
     $("older").disabled = state.season === seasons[seasons.length - 1];
     $("newer").disabled = state.season === seasons[0];
-    pieces.setAttribute("aria-pressed", detail);
+    views.forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
     $("pct").setAttribute("aria-pressed", !!state.pct);
     $("super").setAttribute("aria-pressed", !!state.sup);
     $("rookies").setAttribute("aria-pressed", !!state.rookies);
@@ -569,7 +589,7 @@
   const CSV_GROUPS = ["scoring", "ast_tov", "reb", "est_size", "def_box", "pt", "matchup", "hustle", "la_on_off",
                       "tm_opp_prior", "rapm_adj"];
   function downloadCSV(filename, pairs) {
-    if (state.view === "detail" && !data.detail) return;      // Detail's file is still on its way
+    if (state.view !== "ratings" && !data.detail) return;      // Detail's file is still on its way
     const q = v => { if (v === null || v === undefined) return "";
                      const s = String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const rows = state.view === "ratings"
@@ -577,15 +597,20 @@
           ...(data.errors ? ["total_standard_error"] : []), ...(data.usage ? ["ausg"] : [])],
          ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.o, x.d, x.t, x.w, x.p, ...(data.errors ? [x.se] : []),
                                      ...(data.usage ? [x.u] : [])])]
+      : state.view === "summary"
+      ? [["season", "player_id", "player", "team", "possessions",
+          ...BLOCKS.flatMap(([name]) => ["stats", "tm_opp", "on_off", "total"].map(k => name.toLowerCase() + "_" + k))],
+         ...pairs.map(([per, r]) => { const x = shape(r); return [per, x.id, x.n, x.tm, x.p,
+           ...COLUMNS.summary.map(([key]) => x[key] === null ? null : Math.round(x[key] * 100) / 100)]; })]
       : [["season", "player_id", "player", "team", "possessions", ...CSV_GROUPS, "total"],
-         ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.p, ...(x.g || CSV_GROUPS.map(() => null)), x.t])];
+         ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.p, ...(x.g ? x.g.slice(0, GROUPS.length) : CSV_GROUPS.map(() => null)), x.t])];
     const text = "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
     const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: filename });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  const csvName = what => `openrapm_${state.view === "ratings" ? "ratings" : "detail"}_${what}.csv`;
+  const csvName = what => `openrapm_${state.view}_${what}.csv`;
   $("csv-view").addEventListener("click", e => {
     e.preventDefault();
     if (!data) return;
@@ -622,10 +647,14 @@
   $("newer").addEventListener("click", () => step(-1));
   team.addEventListener("change", () => { state.team = team.value; render(); });
   find.addEventListener("input", () => { state.q = find.value; render(); });
-  pieces.addEventListener("click", () => { setView(state.view === "ratings" ? "detail" : "ratings"); render(); });
-  // Detail's file is on its way as the pointer or a finger reaches the button, so the click finds it in hand
+  // one pair of buttons: a tap shows its view, a tap on the other switches, a tap on the lit one goes back to the ratings
+  views.forEach(b => b.addEventListener("click", () => {
+    setView(state.view === b.dataset.view ? "ratings" : b.dataset.view);
+    render();
+  }));
+  // the Detail file is on its way as the pointer or a finger reaches a button, so the click finds it in hand
   for (const reached of ["pointerenter", "focus"])
-    pieces.addEventListener(reached, () => { if (data) loadDetail().catch(() => {}); });
+    views.forEach(b => b.addEventListener(reached, () => { if (data) loadDetail().catch(() => {}); }));
   $("pct").addEventListener("click", () => {
     state.pct = !state.pct;
     if (state.pct) { state.sup = false; try { localStorage.setItem("super", "0"); } catch (e) {} }

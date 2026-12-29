@@ -78,11 +78,14 @@ def test_detail_adds_up_to_the_rating_and_a_group_the_season_lacks_is_empty():
     totals = player_seasons.season_totals(document)
     assert set(totals) == set(document["rows"])
     for player, his in totals.items():
-        assert sum(value or 0 for value in his) == round(document["rows"][player][0][2] * 100)
+        rating = [round(number * 100) for number in document["rows"][player][0]]
+        n = len(player_seasons.TOTALS) + 1
+        assert [sum(value or 0 for value in his[:n]), sum(his[n:n + 3]), sum(his[n + 3:])] == [rating[2], *rating[:2]]
         at = dict(zip(player_seasons.TOTALS, his))
         assert at["Hustle"] is None and at["Matchups"] is None and at["Rebounds"] is None
         _, _, offense, defense = document["rows"][player]
         assert at["Scoring"] == offense[0] + defense[0] and at["Luck-adjusted on/off"] == offense[-2] + defense[-2]
+        assert his[n] == sum(offense[:-2]) and his[n + 1] == offense[-1] and his[n + 4] == defense[-1]
 
 
 def test_every_group_and_team_row_has_a_column_in_detail():

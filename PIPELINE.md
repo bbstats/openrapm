@@ -589,7 +589,8 @@ them that a peak season comes back down the year after, so the misses come from 
 
 - **On the site:** since 2026-12-29 the Ratings page's Detail button shows each group of stats' total from the
   player-season page's `docs/data/player_seasons/totals.json` (`commands/player_seasons.py`), offense and defense
-  together, not this split (the owner: "take these headlines and make them the 'detail' page instead").
+  together, not this split (the owner: "take these headlines and make them the 'detail' page instead"). The Summary button beside it shows three
+  numbers for offense, defense and total: his own stats; teammates and opponents; on/off plus the RAPM adjustment.
 - **For:** every published rating split, offense and defense separately, into Box score + Box Adj + On adj + Off adj +
   Team SOS, which add up to the rating (the owner's design, 2026-10-13; the names of 2026-11-03).
 - **Reads:** the ratings table and its step-3 table, each season's two designs, and the box scores' teams.

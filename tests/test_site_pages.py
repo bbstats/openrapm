@@ -95,7 +95,7 @@ def test_the_ratings_page_opens_on_the_list_file_and_asks_for_the_detail_file_on
     assert 'fetch("data/ratings_list.json")' in load and "decompose_openrapm" not in load
     assert page.count('fetch("data/player_seasons/totals.json")') == 1 and "decompose_openrapm.json" not in page
     render = page[page.index("function render() {"):page.index("// the CSV:")]
-    waits = render.index("if (detail && !data.detail) {")
+    waits = render.index('if (state.view !== "ratings" && !data.detail) {')
     assert waits < render.index("loadDetail().then(render") < render.index("let rows;")
     assert render.index("if (one) askSimilar();") < render.index("let rows;")
     assert page.count('fetch("data/similarity/player_seasons.json")') == 1

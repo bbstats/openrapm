@@ -59,6 +59,8 @@ Record: `notes/DECISIONS.md`, "The player-season page"; how it works: `PIPELINE.
 - **Detail replaced, 2026-12-29:** the Ratings page's Detail button shows each group's total, no split by end, from
   `player_seasons/totals.json`; Box score, Box Adj, On adj, Off adj, SOS, Leverage, SE and the Offense/Defense buttons left it.
   `decompose_openrapm.json` is still written, since `ratings_list.json` is cut from it, but no page reads it.
+- **Summary, 2026-12-29:** a button joined to Detail: Stats, Tm/Opp and On/Off on offense, defense and total; the lit button
+  tapped again goes back to the ratings.
 - **To publish, on the owner's word:** the page, `docs/index.html` and the season files onto main. The season in progress moves
   every morning, so make its file again from that morning's build first: `openrapm stat-credits --models daily --seasons
   2027`, then `openrapm site --player-seasons --out-dir FOLDER`.

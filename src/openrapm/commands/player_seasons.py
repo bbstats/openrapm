@@ -29,7 +29,8 @@ player-season only when its ratings here are the ratings list's, so a file left 
 rather than a breakdown of another number.
 
 Beside them, docs/data/player_seasons/totals.json is the Ratings page's Detail view: every player-season's total for
-each group, the two team rows and the adjustment (`season_totals`).
+each group, the two team rows and the adjustment, and its Summary view's three
+numbers an end (`season_totals`).
 
 Example: Shane Battier's 2003, 0.78 on offense: his stats add up to 1.40, the adjustment is 0.78 - 1.40 = -0.62.
 """
@@ -117,6 +118,9 @@ TEAM_ROWS = {"Luck-adjusted on/off": second_prior.TEAM_ZONE_RATES,
 TOTALS_FILE = "totals.json"
 TOTALS = ["Scoring", "Assists and turnovers", "Rebounds", "Est Size from stats", "Steals, blocks and fouls",
           "Playing time", "Matchups", "Hustle", *TEAM_ROWS]
+# the Summary view's three numbers an end: every group of his own stats; his teammates and opponents; and the
+# luck-adjusted on/off with the adjustment
+SUMMARY = ["Stats", "Tm/Opp", "On/Off"]
 
 
 def credits_file(ratings_path: Path) -> Path:
@@ -186,9 +190,10 @@ def season_document(credits: pd.DataFrame, ratings: pd.DataFrame, minimum: int) 
 
 
 def season_totals(document: dict) -> dict:
-    """{player id: his total for each of `TOTALS`, then the Total RAPM adjustment}, whole hundredths of a point that add
-    up to his rating, from `season_document`'s file, so Detail and the player-season page hold the same numbers.  None
-    for a group the season does not have, hustle before 2017."""
+    """{player id: his total for each of `TOTALS`, then the Total RAPM adjustment, then `SUMMARY` on offense and on
+    defense}, whole hundredths of a point: the first part adds up to his rating, each three to that end's.  From
+    `season_document`'s file, so these views and the player-season page hold the same numbers.  None for a group the
+    season does not have, hustle before 2017."""
     groups = document["meta"]["groups"]
     names = [label if group < 0 else groups[group] for label, group, *_ in document["meta"]["stats"]]
     out = {}
@@ -196,8 +201,16 @@ def season_totals(document: dict) -> dict:
         sums = dict.fromkeys(names, 0)
         for name, off, end in zip(names, offense, defense):
             sums[name] += off + end
-        out[player] = [*(sums.get(name) for name in TOTALS), round(rating[2] * 100) - sum(sums.values())]
+        ends = [*_summary(names, offense, rating[0]), *_summary(names, defense, rating[1])]
+        out[player] = [*(sums.get(name) for name in TOTALS), round(rating[2] * 100) - sum(sums.values()), *ends]
     return out
+
+
+def _summary(names: list, column: list, rating: float) -> list:
+    """`SUMMARY` on one end, from its stats' hundredths; the last is what the other two leave of the rating."""
+    mates = sum(number for name, number in zip(names, column) if name == "Prior for teammates and opponents")
+    stats = sum(number for name, number in zip(names, column) if name not in TEAM_ROWS)
+    return [stats, mates, round(rating * 100) - stats - mates]
 
 
 def largest_miss(credits: pd.DataFrame, ratings: pd.DataFrame) -> float:
@@ -237,7 +250,7 @@ def write_player_seasons(ratings_path: Path, folder: Path, minimum: int) -> int:
         file.write_text(json.dumps(document, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         totals[str(season)] = season_totals(document)
         size, players = size + file.stat().st_size, players + len(document["rows"])
-    detail = dict(meta=dict(columns=[*TOTALS, "Total RAPM adjustment"]), rows=totals)
+    detail = dict(meta=dict(columns=[*TOTALS, "Total RAPM adjustment", *SUMMARY, *SUMMARY]), rows=totals)
     (folder / TOTALS_FILE).write_text(json.dumps(detail, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {folder}: {players} player-seasons over {table.season.nunique() - len(stale)} seasons, "
           f"{size / 1e6:.1f} MB", flush=True)
