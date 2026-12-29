@@ -45,7 +45,7 @@ The next experiment number is 157, the next sheet row 169. Open and not approved
 - A lead from experiment 156, not a finding: among big men, the ones with more blocks are rated further too low on defense,
   0.73 against 0.38, 7 of 9 seasons.
 
-## WAITING ON THE OWNER 2026-12-29: the player-season page, built and on a local preview, not published
+## PUBLISHED 2026-12-29, main at 69bd6d7: the player-season page, Summary and Detail (the owner: "publish"), code pushed; a Changelog row waits for his wording
 
 The owner, 2026-12-28: "I want a player level breakdown of any season they played ... HYPER-CLEAR about what stats contributed to
 their total", every stat a row, then "a single number for 'Total RAPM adjustment'"; "key test here is shane battier in 2003".
@@ -61,10 +61,8 @@ Record: `notes/DECISIONS.md`, "The player-season page"; how it works: `PIPELINE.
   `decompose_openrapm.json` is still written, since `ratings_list.json` is cut from it, but no page reads it.
 - **Summary, 2026-12-29:** a button joined to Detail: Stats, Tm/Opp and On/Off on offense, defense and total; the lit button
   tapped again goes back to the ratings.
-- **To publish, on the owner's word:** the page, `docs/index.html` and the season files onto main. The season in progress moves
-  every morning, so make its file again from that morning's build first: `openrapm stat-credits --models daily --seasons
-  2027`, then `openrapm site --player-seasons --out-dir FOLDER`.
-- **Asked:** publish, push the code, a Changelog row. The labels the About page does not have are mine, his to change.
+- The first morning that remakes 2027's page is 2026-12-30: check that outputs/daily/last.txt carries no note on player
+  seasons. The labels the About page does not have are mine, his to change.
 - **Files:** `outputs/prior_models_product152_{y2003,a,b,c}.pkl`, 2.2 GB, the published build's boosters: keep them until
   the next build, then save that build's.
 
