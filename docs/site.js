@@ -1,6 +1,6 @@
 // Shared by every page, loaded in <head> so the theme is set before anything paints: light or dark from the
 // saved choice, else the system's; the button in the tab bar flips it and remembers the choice.  Also shows the
-// Power tab once its ratings are ready: the answer is in power.json, which arrives after the page is drawn, so the
+// Teams tab once its ratings are ready: the answer is in power.json, which arrives after the page is drawn, so the
 // last answer is remembered and applied before anything paints (site.css shows the tab under data-power="1").  Without
 // that the tab came in late on every page view and pushed the tabs after it sideways.
 (function () {
@@ -17,7 +17,7 @@
   if (system && system.addEventListener)
     system.addEventListener("change", function (e) { if (!saved) apply(e.matches ? "dark" : "light"); });
   document.addEventListener("DOMContentLoaded", function () {
-    // the Power tab waits until every team has played the games its ratings use (power.json's meta.ready)
+    // the Teams tab waits until every team has played the games its ratings use (power.json's meta.ready)
     var tab = document.querySelector('nav.site a[href="power.html"][hidden]');
     if (tab && window.fetch)
       fetch("data/power.json").then(function (r) { return r.json(); })

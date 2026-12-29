@@ -46,7 +46,7 @@ def test_the_power_tab_is_drawn_from_the_first_paint_once_a_browser_has_been_tol
     assert 'localStorage.setItem("power", ready ? "1" : "0")' in script and "tab.hidden = !ready;" in script
     assert ':root[data-power="1"] nav.site a[href="power.html"][hidden] { display: inline !important; }' in style
     for page in ("about.html", "index.html", "bias.html", "changelog.html", "player-season.html"):
-        assert '<a href="power.html" hidden>Power</a>' in _page(page), page      # still hidden until told
+        assert '<a href="power.html" hidden>Teams</a>' in _page(page), page      # still hidden until told
 
 
 def test_the_season_arrows_do_nothing_until_the_ratings_are_loaded():
