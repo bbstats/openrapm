@@ -165,7 +165,6 @@
   // a true minus sign, and Math.round rather than toFixed, so -1.25 shows as -1.2 on every page
   const sign = v => v > 0 ? "+" : v < 0 ? "−" : "";
   const fmt1 = v => { const r = Math.round(v * 10) / 10 || 0; return sign(r) + Math.abs(r).toFixed(1); };
-  const fmt = v => sign(v) + Math.abs(v).toFixed(2);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const whole = new Intl.NumberFormat("en-US");      // one formatter: toLocaleString builds a new one every call
   // a name as Find compares it: no accents, no capitals, no apostrophes or periods, a hyphen read as a space, and no
@@ -524,7 +523,7 @@
     // aUSG as written: a percent at one decimal, no sign, a dash without one; it has no percentile
     const usageCell = v => v === null ? "\u2014" : v.toFixed(1);
     const cell = (p, key) => key === "p" ? whole.format(p.p) : key === "se" ? errorCell(p.se) : key === "u" ? usageCell(p.u)
-      : p[key] === null ? "\u2014" : state.pct || state.sup ? Math.round(p[key]) : detail ? fmt(p[key]) : fmt1(p[key]);
+      : p[key] === null ? "\u2014" : state.pct || state.sup ? Math.round(p[key]) : fmt1(p[key]);
     tbody.innerHTML = rows.map(p => {
       // a season, and any Total, opens the player-season page: what each stat adds to that rating (player-season.html)
       const open = (s, text) => `<a href="player-season.html#player=${p.id}&amp;season=${s}">${text}</a>`;
