@@ -16,6 +16,8 @@ A rating is then his stats, his games' part (u_off, u_def) and one constant per 
 puts the average rating at 0.  Nothing is written unless all of these hold for every player of the season:
     the saved boosters and line give back their own box-score priors and second priors on today's data
     the published prior part less the stats is the same constant for everyone
+A player listed without one possession on either end has no stats and no rows; JamesOn Curry's 2010 is the only one
+since 1997.
 
     openrapm stat-credits --models product152 --seasons 2003     one season, about a minute
     openrapm stat-credits --models daily --seasons 2027          the season in progress, each morning
@@ -153,19 +155,20 @@ def season_stat_credits(world: SeasonWorld, tables: PublishedTables) -> pd.DataF
     team = tables.team_of(world.season, step3.player_id.to_numpy(np.int64))
     factors = prior_shrink.season_factors(tables.multipliers, world.season)
     credits = world.credits()
+    played = (step3.poss_off + step3.poss_def).to_numpy(float) > 0.0
+    regular = ratings.poss_season.to_numpy(float)[played] >= 1000
     ends = {}
     for side, end, name in (("O", "off", "offense"), ("D", "def", "defense")):
-        ends[name] = stat_credit.rating_credits(credits[side], step3, team, side, factors)
-        left = ratings[f"prior_{end}"].to_numpy(float) - ends[name].sum(axis=1).to_numpy(float)
+        ends[name] = stat_credit.rating_credits(credits[side], step3, team, side, factors)[played]
+        left = ratings[f"prior_{end}"].to_numpy(float)[played] - ends[name].sum(axis=1).to_numpy(float)
         _hold(float(np.ptp(left)), world.season, f"the stats do not add up to the published {name}")
         whole = ratings[f"prior_{end}"] + ratings[f"u_{end}"] - ratings[f"rating_{end}"]
         _hold(float(whole.abs().max()), world.season, f"the published {name} is not its two parts")
         print(f"    {name}: {ends[name].shape[1]} inputs add up to every prior part, the constant {left.mean():+.4f}, "
               f"largest miss {np.abs(left - left.mean()).max():.1e}; different boosters leave "
-              f"{ends[name][stat_credit.APART][ratings.poss_season.to_numpy() >= 1000].abs().max():.3f} at most past "
-              "1,000 possessions", flush=True)
+              f"{ends[name][stat_credit.APART][regular].abs().max():.3f} at most past 1,000 possessions", flush=True)
     stats = sorted({*ends["offense"], *ends["defense"]})
-    ids = pd.Index(step3.player_id.to_numpy(np.int64), name="player_id")
+    ids = pd.Index(step3.player_id.to_numpy(np.int64)[played], name="player_id")
     wide = {name: frame.reindex(index=ids, columns=stats, fill_value=0.0) for name, frame in ends.items()}
     kept = [stat for stat in stats if max(np.abs(wide[name][stat]).max() for name in wide) > 1e-12]
     values = world.values(kept).reindex(index=ids, columns=kept)

@@ -114,6 +114,9 @@ def test_a_player_missing_from_either_table_is_a_miss():
     assert player_seasons.largest_miss(credits, ratings) < 1e-12
     assert player_seasons.largest_miss(credits, ratings.iloc[1:]) == np.inf
     assert player_seasons.largest_miss(credits[credits.player_id != 101], ratings) == np.inf
+    # but one listed without a possession has no stats to miss
+    ratings.loc[ratings.player_id == 101, "poss_season"] = 0.0
+    assert player_seasons.largest_miss(credits[credits.player_id != 101], ratings) < 1e-12
 
 
 # ------------------------------------------------------------------ the command
@@ -162,6 +165,17 @@ def test_a_seasons_rows_hold_both_ends_of_every_stat_that_adds_something(one_sea
     his = rows[rows.player_id == 7].set_index("stat")
     assert his.offense["points_per100"] == pytest.approx(1.0) and his.defense["points_per100"] == 0.0
     assert his.defense["steals_per100"] == pytest.approx(0.5)         # points allowed fall: good, so positive
+
+
+def test_a_player_listed_without_a_possession_has_no_rows_and_stops_nothing(one_season):
+    """JamesOn Curry's 2010: no possession on either end, so no team and no stats, and his rating is the re-centering's
+    constant times another multiplier than everyone's."""
+    world, tables = one_season
+    ratings, step3 = tables.season(2003)
+    step3.loc[2, ["poss_off", "poss_def"]] = 0.0
+    ratings.loc[9, "prior_off"] += 0.0014
+    ratings.loc[9, "rating_off"] += 0.0014
+    assert set(stat_credits.season_stat_credits(world, tables).player_id) == {7, 8}
 
 
 @pytest.mark.parametrize("column, what", [("prior_off", "the stats do not add up to the published offense"),

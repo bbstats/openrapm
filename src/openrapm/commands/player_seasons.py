@@ -176,10 +176,10 @@ def season_document(credits: pd.DataFrame, ratings: pd.DataFrame, minimum: int) 
 
 def largest_miss(credits: pd.DataFrame, ratings: pd.DataFrame) -> float:
     """How far the season's stats are from being this ratings table's: the spread, over its players and on the worse
-    end, of the published prior part less the stats, which is one constant when they are.  Infinite when a player of
-    either table is missing from the other."""
+    end, of the published prior part less the stats, which is one constant when they are.  Infinite when a player who
+    had a possession is missing from the stats, or one of theirs from the ratings."""
     sums = credits.groupby("player_id")[["offense", "defense"]].sum()
-    if set(sums.index) != set(ratings.player_id):
+    if not set(ratings.player_id[ratings.poss_season > 0]) <= set(sums.index) <= set(ratings.player_id):
         return np.inf
     table = ratings.set_index("player_id").loc[sums.index]
     return max(float(np.ptp((table[f"prior_{end}"] - sums[name]).to_numpy(float)))
