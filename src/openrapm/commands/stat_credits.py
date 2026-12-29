@@ -134,12 +134,14 @@ class SeasonWorld:
     def values(self, stats) -> pd.DataFrame:
         """player_id x stat: his number less the average of the players who have it, each counted by his offensive
         possessions; from the panel rows, the offense's first, or from Box Adj's defense inputs where only it reads the
-        stat."""
+        stat.  The panel has the two matchup inputs' columns too, empty (features.MATCHUP_DEFENCE_GAME_INPUTS), so a
+        column without a number is passed over."""
         rows = {side: self.rows[side].set_index("player_id") for side in SIDES}
         possessions = rows["O"].possessions
         out = {}
         for stat in stats:
-            frame = next((frame for frame in (rows["O"], rows["D"], self.inputs["D"]) if stat in frame), None)
+            frame = next((frame for frame in (rows["O"], rows["D"], self.inputs["D"])
+                          if stat in frame and frame[stat].notna().any()), None)
             if frame is None:
                 continue
             column = frame[stat].astype(float).dropna()

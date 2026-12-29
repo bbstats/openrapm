@@ -94,7 +94,7 @@ GROUPS = {
     "Playing time": [
         ("team_possession_share", "Share of team possessions", *SHARE),
         ("games_started_share", "Share of games started", *SHARE),
-        (second_prior.CLOSE_GAME_SHARE, "Share of close-game possessions", *SHARE),
+        (second_prior.CLOSE_GAME_SHARE, "Extra playing time in close games", *SHARE),
         ("garbage_time_share", "Share of possessions in garbage time", *SHARE),
         ("row_possessions", "Possessions played", 1.0, 0, False),
         ("row_seasons", "Share of league games played", *SHARE),

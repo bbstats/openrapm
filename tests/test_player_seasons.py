@@ -167,6 +167,19 @@ def test_a_seasons_rows_hold_both_ends_of_every_stat_that_adds_something(one_sea
     assert his.defense["steals_per100"] == pytest.approx(0.5)         # points allowed fall: good, so positive
 
 
+def test_a_stats_own_number_is_against_the_average_possession_and_an_empty_column_is_passed_over():
+    """The panel has the two matchup inputs' columns without a number in them; Box Adj's defense inputs have theirs."""
+    world = object.__new__(stat_credits.SeasonWorld)
+    panel = pd.DataFrame({"player_id": [7, 8], "possessions": [3000.0, 1000.0], "steals_per100": [2.0, 1.0],
+                          second_prior.TURNOVERS_FORCED: np.nan})
+    world.rows = {"O": panel, "D": panel}
+    world.inputs = {"D": pd.DataFrame({second_prior.TURNOVERS_FORCED: [0.4, 0.8]}, index=[7, 8])}
+    values = world.values(["steals_per100", second_prior.TURNOVERS_FORCED, APART])
+    assert values["steals_per100"].tolist() == pytest.approx([0.25, -0.75])              # the average is 1.75
+    assert values[second_prior.TURNOVERS_FORCED].tolist() == pytest.approx([-0.1, 0.3])
+    assert APART not in values
+
+
 def test_a_player_listed_without_a_possession_has_no_rows_and_stops_nothing(one_season):
     """JamesOn Curry's 2010: no possession on either end, so no team and no stats, and his rating is the re-centering's
     constant times another multiplier than everyone's."""
