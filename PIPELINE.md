@@ -684,7 +684,7 @@ The model layer, `src/openrapm/`, is handed data and returns numbers:
 | `stat_credit.py` | what each stat adds to a rating, for the player-season page |
 | `trade_set.py`, `player_types.py` | the trade set; player types for the older checks |
 | `simulate.py` | the simulated league of the tutorial and the tests |
-| `usage.py`, `usage_creator.py` | rUSG, usage with four average teammates; check 170's passer-or-shooter model |
+| `usage.py`, `usage_creator.py` | aUSG, usage with four average teammates; check 170's passer-or-shooter model |
 
 The data layer, `src/openrapm/data/`, reads and writes the disk and the network:
 
@@ -701,6 +701,7 @@ The data layer, `src/openrapm/data/`, reads and writes the disk and the network:
 | `data/within_folds.py`, `data/second_prior_files.py` | the held-back games and Box Adj's sums on disk |
 | `data/power_files.py`, `data/public_ratings.py`, `data/tables.py` | what the Power and Bias pages read; player names and the consensus file |
 | `data/usage_files.py` | the stints and each player's team that usage's checks read |
+| `data/turnovers.py` | TOvX, a player's turnovers less those his other offensive stats expect; no rating reads it |
 | `data/legacy_names.py` | the names files carried before 2026-10-11 |
 
 The commands, `src/openrapm/commands/`, join the two:

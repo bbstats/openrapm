@@ -733,6 +733,9 @@ def test_the_rows_end_with_rusg_after_the_standard_errors():
     got = site.openrapm_rows(rows, pieces, names, errors={1: (0.6, 0.7, 0.9)}, usage={1: 0.3917})
     assert [row[-1] for row in got] == [39.2, None]
     assert [row[-2] for row in got] == [[0.6, 0.7, 0.9], None]
+    # TOvX, turnovers per 100 over expected, after aUSG at two decimals; a rounded zero carries no minus sign
+    got = site.openrapm_rows(rows, pieces, names, usage={1: 0.3917}, turnovers={1: -1.2249, 2: -0.001})
+    assert [row[-2:] for row in got] == [[39.2, -1.22], [None, 0.0]] and str(got[1][-1]) == "0.0"
     row = ["Victor Wembanyama", 1641705, 620, [3.9, 0.3, 0.2, 0.0, 0.66, 5.06], [3.9, -0.3, 0.6, 0.0, 0.07, 4.27],
            [7.8, 0.0, 0.8, 0.0, 0.73, 9.33], "SAS", 1.9, 500, [4.0, 1.0, 1.0], [4.0, 1.0, 0.9], [8.0, 1.0, 1.9]]
     detail = {"meta": {"built": "2026-12-18", "seasons": [2027], "default_season": 2027, "percentile_min": {},
@@ -743,3 +746,8 @@ def test_the_rows_end_with_rusg_after_the_standard_errors():
     listed = site.ratings_list_document(detail)
     assert listed["meta"]["fields"] == site.RATINGS_LIST_FIELDS + ["se", "u"]
     assert [r[-2:] for r in listed["rows"]["2027"]] == [[0.93, 37.1], [None, None]]
+    detail["meta"]["fields"].append(site.TURNOVERS_FIELD)
+    detail["rows"]["2027"] = [r + [value] for r, value in zip(detail["rows"]["2027"], (0.35, None))]
+    listed = site.ratings_list_document(detail)
+    assert listed["meta"]["fields"] == site.RATINGS_LIST_FIELDS + ["se", "u", "tx"]
+    assert [r[-3:] for r in listed["rows"]["2027"]] == [[0.93, 37.1, 0.35], [None, None, None]]

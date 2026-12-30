@@ -20228,3 +20228,41 @@ court +0.55; true shooting +0.51; steals plus blocks +0.51.
 **Where it stands.** Built and on a local preview; publishing, the push and a Changelog row wait for the owner's word. After any
 build of every season its boosters must be saved, `openrapm build --save-models NAME`, and the two commands run, or the page shows
 nothing for the seasons whose ratings moved.
+
+## Check: TOvX, turnovers over expected (the owner, 2026-12-29: "In addition to aUSG I want TOvX (turnovers vs expected). Use gbdt exact same methodology as the height / weight thing to show turnovers minus those expected from all other (independent) stats. Eventually to be used as potential openrapm feature.but for now just on the site - how many turnovers do you get relative to what we would expect given your (other) offensive stats")
+
+**What it is** (`src/openrapm/data/turnovers.py`). A player's padded turnovers per 100 possessions less those his 31 other
+offensive counts expect, above 0 for more than expected, regular season and playoffs. The arrangement is the height and weight
+estimate's (experiment 151): everything against the season's average, weighted by possessions, a player's number from the model
+fitted without his fifth of the players and without the rated season and its neighbors, on finished seasons. No rating reads it.
+
+**The model.** The height and weight estimate is a straight line, not boosted trees, so the request named two methods. Every one
+was scored on held-out players, 14,576 player-seasons of 1997 to 2026, the share of the spread in turnovers accounted for:
+
+| model | share accounted for | z against the line | seasons better than the line |
+|---|---|---|---|
+| the straight line on attempts and assists, experiment 119's | 0.527 | | |
+| the straight line on the 8 box counts | 0.641 | | |
+| the straight line on all 31 | 0.6872 | | |
+| LightGBM alone, the best of 6 settings | 0.681 | | |
+| the straight line, then 50 trees on what it leaves | 0.6877 | -0.6 | 16 of 30 |
+
+The last is what the site shows: boosted trees that start from the height and weight method, level with the line alone.
+
+**What is left out, and why.**
+- *Offensive fouls and stolen turnovers* are turnovers.
+- *The tracking dashboards* give turnovers away: a touch ends in a pass, a shot, a foul drawn or a turnover, so touches less passes
+  less shots are nearly his turnovers. Touches and passes together lift 2014-2024 from 0.734 to 0.774 and take 2025-2026 from 0.717
+  to -0.230, the league's counting having changed; the other six add 0.015 and 0.001 (`tracking_pair.py`). They start in 2014.
+
+**What it looks like.** A regular's standard deviation is 0.43 to 0.55 by season. It correlates 0.55 from one season to the next,
+1,000 possessions or more in both, where turnovers themselves correlate 0.81. Among regulars it correlates 0.01 or less with
+assists, missed shots and offensive rebounds, 0.08 with height, -0.11 with possessions. 2026, 3,000 possessions or more, fewest
+over expected: Tre Jones -1.22, Bey -1.20, Kornet -1.11, Quickley -1.02; most: Green +1.73, Durant +1.27, Westbrook +1.20.
+
+**For a rating later.** Not tested in one. Box Adj and the box-score prior already read turnovers and most of these counts, so what
+it could add is the trees' part and the 23 play-by-play counts' part. A fold must refit nothing: apply the finished seasons'
+models to the fold's own counts, as `body_estimate_values` does.
+
+**On the site.** One field, `tx`, last in both ratings files; every other number of the three files is the published one's, and
+two runs give the same values. 16 seconds for 31 seasons. Scripts: `scratch/2026-12-29_tovx/`.

@@ -196,19 +196,22 @@
   const BLOCKS = [["Offense", "o"], ["Defense", "d"], ["Total", "t"]];
   // the columns of each view, [key, header].  se is the total's standard error, left out without them in the file
   // (meta.fields has "se" once openrapm errors has run).  u is aUSG, usage with four average teammates, a percent
-  // (meta.fields has "u" when the stints carry the usage counters; the owner, 2026-12-18)
-  const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["u", "aUSG"],
+  // (meta.fields has "u" when the stints carry the usage counters; the owner, 2026-12-18).  tx is TOvX, turnovers per
+  // 100 over those his other offensive stats expect (meta.fields has "tx" with a season panel; the owner, 2026-12-29)
+  const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["u", "aUSG"], ["tx", "TOvX"],
                               ["p", "Poss."]],
                     summary: BLOCKS.flatMap(([, end], i) => [...SUMS.slice(3 * i, 3 * i + 3), [end, "Total"]]),
                     detail: [...GROUPS, ["t", "Total"]] };
   const columns = () => COLUMNS[state.view].filter(([key]) => (key !== "se" || data && data.errors) &&
-                                                               (key !== "u" || data && data.usage));
+                                                               (key !== "u" || data && data.usage) &&
+                                                               (key !== "tx" || data && data.turnovers));
   // each column header's hover text
   const TIPS = { o: "Points per 100 possessions added on offense, vs. an average player",
                  d: "Points per 100 possessions saved on defense, vs. an average player",
                  t: "Offense plus defense, points per 100 possessions",
                  se: "Standard error: sampling noise from this season's games. Does not cover model bias.",
                  u: "Adjusted Usage, accounting for teammates. Includes assists.",
+                 tx: "Turnovers per 100 possessions relative to what would be expected given his other offensive stats",
                  w: "Wins over starter average: wins added over the average of the 150 most-started players, regular season only",
                  p: "Offensive possessions played, regular season and playoffs",
                  g1: "Assists and turnovers", g2: "Rebounds", g3: "Est Size from stats", g4: "Steals, blocks and fouls",
@@ -293,7 +296,8 @@
   };
   async function load() {
     const doc = await (await fetch("data/ratings_list.json")).json();
-    return { meta: doc.meta, rows: rowsOf(doc), errors: doc.meta.fields.includes("se"), usage: doc.meta.fields.includes("u") };
+    return { meta: doc.meta, rows: rowsOf(doc), errors: doc.meta.fields.includes("se"), usage: doc.meta.fields.includes("u"),
+             turnovers: doc.meta.fields.includes("tx") };
   }
   // each row's group totals in points, then Summary's three on offense and three on defense, under g.  Totals that do not add up to the rating are another build's, and the
   // row then shows dashes
@@ -323,7 +327,8 @@
   // one player's row as the table reads it: his ratings, and his group totals once the Detail file is in
   function shape(r) {
     const row = { n: r.n, id: r.id, p: r.p, tm: r.tm, w: r.w, o: r.o, d: r.d, t: r.t, rt: r.t,
-                  se: r.se === undefined ? null : r.se, u: r.u === undefined ? null : r.u };
+                  se: r.se === undefined ? null : r.se, u: r.u === undefined ? null : r.u,
+                  tx: r.tx === undefined ? null : r.tx };
     if (data.detail) GROUPS.forEach(([key], j) => { row[key] = r.g ? r.g[j] : null; });
     if (data.detail) SUMS.forEach(([key], j) => {
       const at = GROUPS.length + j % 3;
@@ -547,7 +552,10 @@
     const errorCell = v => v === null ? "\u2014" : v.toFixed(1);
     // aUSG as written: a percent at one decimal, no sign, a dash without one; it has no percentile
     const usageCell = v => v === null ? "\u2014" : v.toFixed(1);
+    // TOvX as written: signed, above 0 for more turnovers than expected, a dash without one; no percentile either
+    const turnoversCell = v => v === null ? "\u2014" : fmt1(v);
     const cell = (p, key) => key === "p" ? whole.format(p.p) : key === "se" ? errorCell(p.se) : key === "u" ? usageCell(p.u)
+      : key === "tx" ? turnoversCell(p.tx)
       : p[key] === null ? "\u2014" : state.pct || state.sup ? Math.round(p[key]) : fmt1(p[key]);
     tbody.innerHTML = rows.map(p => {
       // a season, and any Total, opens the player-season page: what each stat adds to that rating (player-season.html)
@@ -594,9 +602,10 @@
                      const s = String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const rows = state.view === "ratings"
       ? [["season", "player_id", "player", "team", "offense", "defense", "total", "wosa", "possessions",
-          ...(data.errors ? ["total_standard_error"] : []), ...(data.usage ? ["ausg"] : [])],
+          ...(data.errors ? ["total_standard_error"] : []), ...(data.usage ? ["ausg"] : []),
+          ...(data.turnovers ? ["tovx"] : [])],
          ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.o, x.d, x.t, x.w, x.p, ...(data.errors ? [x.se] : []),
-                                     ...(data.usage ? [x.u] : [])])]
+                                     ...(data.usage ? [x.u] : []), ...(data.turnovers ? [x.tx] : [])])]
       : state.view === "summary"
       ? [["season", "player_id", "player", "team", "possessions",
           ...BLOCKS.flatMap(([name]) => ["stats", "tm_opp", "on_off", "total"].map(k => name.toLowerCase() + "_" + k))],

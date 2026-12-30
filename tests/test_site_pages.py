@@ -124,9 +124,10 @@ def test_the_committed_list_file_carries_the_detail_files_ratings():
     # with the ratings' standard errors written (openrapm errors), both files' rows end with them: the Detail file's
     # with [offense, defense, total], the list's with the total's
     errors = "se" in detail["meta"]["fields"]
-    usage = "u" in detail["meta"]["fields"]                   # rUSG, when the stints carry the usage counters
+    usage = "u" in detail["meta"]["fields"]                   # aUSG, when the stints carry the usage counters
+    turnovers = "tx" in detail["meta"]["fields"]              # TOvX, when there is a season panel
     assert listed["meta"]["fields"] == (["n", "id", "p", "tm", "o", "d", "t", "w"] + (["se"] if errors else [])
-                                        + (["u"] if usage else []))
+                                        + (["u"] if usage else []) + (["tx"] if turnovers else []))
     for key in ("seasons", "default_season", "percentile_min", "rookies"):
         assert listed["meta"][key] == detail["meta"][key], key
     at = {name: detail["meta"]["fields"].index(name) for name in listed["meta"]["fields"]}
@@ -135,7 +136,7 @@ def test_the_committed_list_file_carries_the_detail_files_ratings():
         cut = [[row[at["n"]], row[at["id"]], row[at["p"]], row[at["tm"]], row[at["o"]][-1], row[at["d"]][-1],
                 row[at["t"]][-1], row[at["w"]],
                 *([None if row[at["se"]] is None else row[at["se"]][-1]] if errors else []),
-                *([row[at["u"]]] if usage else [])] for row in rows]
+                *([row[at["u"]]] if usage else []), *([row[at["tx"]]] if turnovers else [])] for row in rows]
         assert listed["rows"][season] == cut, season
     in_progress = listed["meta"]["through"]
     assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) for day in in_progress.values())
