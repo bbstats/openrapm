@@ -45,16 +45,15 @@ The next experiment number is 157, the next sheet row 169. Open and not approved
 - A lead from experiment 156, not a finding: among big men, the ones with more blocks are rated further too low on defense,
   0.73 against 0.38, 7 of 9 seasons.
 
-## BUILT 2026-12-29, not published: TOvX, turnovers over expected, a column after aUSG on the Players page
+## PUBLISHED 2026-12-29, main at dd8cb35: TOvX, turnovers over expected, a column after aUSG on the Players page (the owner: "Publish")
 
 The owner, 2026-12-29: "I want TOvX (turnovers vs expected) ... Eventually to be used as potential openrapm feature.but for now
 just on the site". Record: `notes/DECISIONS.md`, "Check: TOvX". No rating moves.
-- **Where:** branch `tovx` in the side checkout `A:/code/spmm_tovx`, no junctions, so the 6 AM job neither runs nor publishes it.
-  Run it on the real data with `PYTHONPATH=A:/code/spmm_tovx/src OPENRAPM_CONFIG=A:/code/spmm/outputs/tovx/config_side.yaml`.
-- **Waiting on the owner:** his word to publish; the hover text, "Turnovers per 100 possessions relative to what would be expected
-  given his other offensive stats", which is his sentence shortened; a Changelog row.
-- **To publish:** fast-forward the main folder's branch to `tovx`, then "Publishing" below. The page and the first data files with
-  `tx` go in one push, since main's tests before it refuse a file with the field.
+- **What it is:** `src/openrapm/data/turnovers.py`, field `tx`, last in both ratings files; `openrapm site
+  --openrapm-decomposition` writes it, 16 seconds for 31 seasons, from the season panel. The hover text was put to him with
+  the question and published on his word.
+- **Live 9:20 PM**, the page and both files byte for byte the commit's; GitHub's tests and the Pages build passed.
+- **Waiting on the owner:** a Changelog row, his wording. **Not tested:** TOvX as an input of a rating.
 
 ## PUBLISHED 2026-12-29, main at 69bd6d7: the player-season page, Summary and Detail (the owner: "publish"), code pushed; a Changelog row waits for his wording
 
