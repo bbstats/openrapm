@@ -111,6 +111,15 @@ def test_the_list_of_the_season_in_progress_says_the_day_it_runs_through():
     assert '$("through").textContent = through ? " \u00b7 through " + day(through) : "";' in page
 
 
+def test_the_colors_shade_the_fewest_turnovers_over_expected_green():
+    """TOvX is shaded with the ratings, the other way round (the owner, 2026-12-30: "lower is better. make lower green /
+    higher red when coloring")."""
+    page = _page("index.html")
+    assert 'const LOW_IS_GOOD = ["tx"];' in page
+    assert "for (const k of [...pctKeys(), ...LOW_IS_GOOD]) out[k] = pool.map" in page
+    assert "x.c[k] = q === null ? null : 100 - q;" in page
+
+
 def test_the_committed_list_file_carries_the_detail_files_ratings():
     """docs/data/ratings_list.json is cut from decompose_openrapm.json when both are written, and the morning job
     commits both: every player-season of one is in the other with the same name, teams, ratings and WOSA."""

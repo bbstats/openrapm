@@ -383,13 +383,15 @@
   }
   // the colors button: each rating cell shaded by where its number falls among the same pool the percentiles use,
   // green at the top, none at the middle, red at the bottom.  A player under the pool's minimum is shaded by where
-  // his number would fall in it.  Remembered like the theme
+  // his number would fall in it.  TOvX is shaded too, the other way round, green for the fewest turnovers over expected
+  // (the owner, 2026-12-30: "lower is better. make lower green / higher red when coloring").  Remembered like the theme
+  const LOW_IS_GOOD = ["tx"];
   try { state.colors = localStorage.getItem("colors") === "1"; } catch (e) {}
   const poolCache = new Map();                        // season -> key -> the pool's numbers, low to high
   function poolOf(season) {
     if (!poolCache.has(season)) {
       const pool = data.rows[season].filter(r => r.p >= poolMin(season)).map(shape), out = {};
-      for (const k of pctKeys()) out[k] = pool.map(r => r[k]).filter(v => v !== null).sort((a, b) => a - b);
+      for (const k of [...pctKeys(), ...LOW_IS_GOOD]) out[k] = pool.map(r => r[k]).filter(v => v !== null).sort((a, b) => a - b);
       poolCache.set(season, out);
     }
     return poolCache.get(season);
@@ -421,7 +423,11 @@
   // number's percentile for its shade in c
   function shownRow(r, season) {
     const x = shape(r);
-    if (state.colors) { const vals = poolOf(season); x.c = {}; for (const k of pctKeys()) x.c[k] = pctIn(vals[k], x[k]); }
+    if (state.colors) {
+      const vals = poolOf(season); x.c = {};
+      for (const k of pctKeys()) x.c[k] = pctIn(vals[k], x[k]);
+      for (const k of LOW_IS_GOOD) { const q = pctIn(vals[k], x[k]); x.c[k] = q === null ? null : 100 - q; }
+    }
     if (state.sup) {
       const q = superScores(season).get(x.id);
       for (const k of pctKeys()) x[k] = q[k] === undefined ? null : q[k];
