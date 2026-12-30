@@ -52,7 +52,10 @@ just on the site". Record: `notes/DECISIONS.md`, "Check: TOvX". No rating moves.
 - **What it is:** `src/openrapm/data/turnovers.py`, field `tx`, last in both ratings files; `openrapm site
   --openrapm-decomposition` writes it, 16 seconds for 31 seasons, from the season panel. The hover text was put to him with
   the question and published on his word.
-- **Live 9:20 PM**, the page and both files byte for byte the commit's; GitHub's tests and the Pages build passed.
+- **Live by 9:19 PM**, the page and both files byte for byte the commit's; GitHub's tests and the Pages build passed.
+- **The morning job's dry run, 9:15 to 9:40 PM, ended clean:** no blank TOvX, every finished season the live file's, 2027's TOvX
+  the same. 2027's totals moved 0.11 at most on the same games; the league's season-to-date hustle dashboards, asked for
+  again, are the likely cause, not checked.
 - **Waiting on the owner:** a Changelog row, his wording. **Not tested:** TOvX as an input of a rating.
 
 ## PUBLISHED 2026-12-29, main at 69bd6d7: the player-season page, Summary and Detail (the owner: "publish"), code pushed; a Changelog row waits for his wording
