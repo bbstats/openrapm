@@ -1106,7 +1106,7 @@ def team_shares(games: pd.DataFrame, n_games: int, recent_games: int = RECENT_GA
     return players[["tm", "name", "player_id", "share", "g"]]
 
 
-STATS_ROW = "Last 10 Performance Over Expected"  # the owner's name for a team's stats part, 2026-11-09
+STATS_ROW = "Last 10 Stats vs. Average"  # a team's stats part, renamed by the owner's word of 2026-12-30
 SHARES_TOTAL = 5.0     # five players on the floor: a team's shares of its possessions add up to 500%
 
 
