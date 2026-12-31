@@ -811,6 +811,7 @@ is in `notes/DECISIONS.md` under its number, kept so it can be read again, and w
 | `169_usage_movers.py` | one-off | does a season's usage predict a player's share on his new team the next season |
 | `170_usage_creator.py` | one-off | did the passer or the shooter create an assisted make; not identified from lineups |
 | `171_assist_credit.py` | one-off | the passer's share of an assisted make, 0.33, from box rates against offense RAPM |
+| `172_power_smooth_weights.py` | one-off | one smooth curve per side for the Power table's multipliers against the line through six days |
 
 `scripts/experiment_chain.sh` runs the build and the readings for one experiment; `README.md` and `CONTRIBUTING.md`
 say how.

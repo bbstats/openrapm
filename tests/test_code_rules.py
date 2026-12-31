@@ -21,7 +21,7 @@ NOQA_E402 = {f"{CHECKS}{name}" for name in (
     "152_decider_tune.py", "155_input_screen.py", "156_shrink_refit.py", "159_power_next10.py",
     "160_power_next10_select.py", "161_power_next10_audit.py", "162_power_next10_recent.py",
     "163_power_next10_recency.py", "164_power_next10_schedule.py", "165_power_forecast_weights.py",
-    "166_power_forecast_refit.py")}
+    "166_power_forecast_refit.py", "172_power_smooth_weights.py")}
 NOQA_OTHER = {(f"{CHECKS}152_decider_tune.py", "BLE001")}
 GLOBAL = {f"{CHECKS}{name}" for name in (
     "141_stepwise_inputs.py", "142_era_screen.py", "143_warm_start_screen.py", "146_dashboard_screen.py",
@@ -30,14 +30,14 @@ GLOBAL = {f"{CHECKS}{name}" for name in (
 SYS_PATH = {f"{CHECKS}{number}_{name}.py" for number, name in (
     (159, "power_next10"), (160, "power_next10_select"), (161, "power_next10_audit"), (162, "power_next10_recent"),
     (163, "power_next10_recency"), (164, "power_next10_schedule"), (165, "power_forecast_weights"),
-    (166, "power_forecast_refit"))}
+    (166, "power_forecast_refit"), (172, "power_smooth_weights"))}
 BY_PATH = {f"{CHECKS}{name}" for name in (
     "143_warm_start_screen.py", "146_dashboard_screen.py", "147_era_flag_screen.py", "148_noise_column_screen.py",
     "149_matchup_screen.py", "150_column_subsampling_screen.py", "151_wowy.py", "152_decider_tune.py",
     "153_swap_audit.py", "154_self_creation.py", "155_input_screen.py", "156_shrink_refit.py",
     "159_power_next10.py", "160_power_next10_select.py", "161_power_next10_audit.py", "162_power_next10_recent.py",
     "163_power_next10_recency.py", "164_power_next10_schedule.py", "165_power_forecast_weights.py",
-    "166_power_forecast_refit.py")}
+    "166_power_forecast_refit.py", "172_power_smooth_weights.py")}
 
 
 def _code_files(*folders) -> dict:

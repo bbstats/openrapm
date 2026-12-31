@@ -20287,3 +20287,36 @@ and 2017-2026. A tie passes: the curve has 5 numbers for 12 and no bounce.
 **Beside it, not ruled on:** each day alone; the line without the 62.5% day; the six fitted days, held out by season; the
 standard error of the offense bounce, 62.5% less the mean of 50% and 75%, leaving out one season at a time; the 30 teams
 today under both. Nothing is written to `params/` or published.
+
+### Check 172: result (2026-12-31; `outputs/check172.log`, `outputs/csv/check172.csv`, `scripts/checks/172_power_smooth_weights.py`)
+
+**The rule fails, by a hair, in 2017-2026.** Curve less line, squared error per game over the four test days, below 0 better; a
+game's squared error is about 174.
+
+| seasons | change | standard error | z | seasons better |
+|---|---|---|---|---|
+| all 30 | -0.017 | 0.046 | -0.38 | 16 |
+| 1997-2006 | -0.148 | 0.102 | -1.45 | 7 of 10 |
+| 2007-2016 | +0.021 | 0.046 | +0.46 | 5 of 10 |
+| 2017-2026 | +0.075 | 0.071 | +1.06, limit +1 | 4 of 10 |
+
+**The bounce is larger than its noise.** Offense at 62.5% less the mean of 50% and 75% is +0.184, standard error 0.069, z +2.68,
+though it was picked out for being the largest. Calling it probably noise, as was said to the owner before this check, was too
+strong. It does not forecast better: at the 62.5% day itself, held out by season, the curve is +0.075, z +0.38, and at the days on
+either side +0.001 and -0.042. Without the 62.5% day the line is worse in 2017-2026, the curve -0.321 against it, z -1.97.
+
+**The curve on all seasons:** pace 0.15, picked in 23 of 30 held-out fits, 0.20 in 7. Offense 1.013 + 1.133 x exp(-s / 0.15), defense
+1.172 + 2.127 x exp(-s / 0.15).
+
+| share | offense curve | offense line | defense curve | defense line |
+|---|---|---|---|---|
+| 7.5% | 1.700 | 1.645 | 2.462 | 2.312 |
+| 10% | 1.579 | 1.617 | 2.235 | 2.364 |
+| 25% | 1.222 | 1.269 | 1.564 | 1.555 |
+| 40% | 1.090 | 1.082 | 1.316 | 1.412 |
+| 50% | 1.053 | 0.957 | 1.246 | 1.316 |
+| 62.5% | 1.030 | 1.150 | 1.204 | 1.196 |
+| 75% | 1.020 | 0.974 | 1.186 | 1.150 |
+
+**The 30 teams, games through 2026-12-30:** the largest move is Minnesota +5.76 to +5.36, the mean move 0.12, and two teams trade
+one place. Nothing written to `params/`, nothing published; whether to take the curve on a tie is the owner's call.
