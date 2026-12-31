@@ -14,6 +14,7 @@ from openrapm.commands.site import (
     ERRORS_FIELD,
     OPENRAPM_FIELDS,
     OPENRAPM_PIECES,
+    SCORING_FIELD,
     TURNOVERS_FIELD,
     USAGE_FIELD,
     WOSA_PARTS,
@@ -34,9 +35,11 @@ def decomposition():
 def test_the_file_holds_every_season_latest_first_with_the_published_field_names(decomposition):
     meta = decomposition["meta"]
     # with the ratings' standard errors written (openrapm errors), one more field at the end of every row, and with
-    # the stints' usage counters aUSG after it, and with a season panel TOvX last
-    assert meta["fields"] in [OPENRAPM_FIELDS + errors + usage + turnovers for errors in ([], [ERRORS_FIELD])
-                              for usage in ([], [USAGE_FIELD]) for turnovers in ([], [TURNOVERS_FIELD])]
+    # the stints' usage counters aUSG after it, with a season panel TOvX and with game logs
+    # ScoRtg last
+    assert meta["fields"] in [OPENRAPM_FIELDS + errors + usage + turnovers + scoring for errors in ([], [ERRORS_FIELD])
+                              for usage in ([], [USAGE_FIELD]) for turnovers in ([], [TURNOVERS_FIELD])
+                              for scoring in ([], [SCORING_FIELD])]
     assert meta["pieces"] == OPENRAPM_PIECES
     assert meta["wosa_parts"] == WOSA_PARTS
     assert meta["seasons"] == sorted(meta["seasons"], reverse=True)

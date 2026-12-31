@@ -133,6 +133,7 @@
     <a href="./" aria-current="page">Players</a>
     <a href="power.html" hidden>Teams</a>
     <a href="bias.html">Bias</a>
+    <a href="misc.html">Misc</a>
     <a href="about.html">About</a>
     <a href="changelog.html">Changelog</a>
     <button class="colors" id="colors" type="button" aria-pressed="false" aria-label="Colors" title="Colors"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 8V1.5A4.5 4.5 0 0 1 12.5 6z" fill="#e5484d"/><path d="M8 8V1.5A4.5 4.5 0 0 1 12.5 6z" fill="#f5b700" transform="rotate(90 8 8)"/><path d="M8 8V1.5A4.5 4.5 0 0 1 12.5 6z" fill="#2fa36b" transform="rotate(180 8 8)"/><path d="M8 8V1.5A4.5 4.5 0 0 1 12.5 6z" fill="#3987e5" transform="rotate(270 8 8)"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/></svg></button>
@@ -195,23 +196,17 @@
                 ["st", "Stats"], ["mt", "Tm/Opp Adj"], ["at", "On/Off Adj"]];
   const BLOCKS = [["Offense", "o"], ["Defense", "d"], ["Total", "t"]];
   // the columns of each view, [key, header].  se is the total's standard error, left out without them in the file
-  // (meta.fields has "se" once openrapm errors has run).  u is aUSG, usage with four average teammates, a percent
-  // (meta.fields has "u" when the stints carry the usage counters; the owner, 2026-12-18).  tx is TOvX, turnovers per
-  // 100 over those his other offensive stats expect (meta.fields has "tx" with a season panel; the owner, 2026-12-29)
-  const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["u", "aUSG"], ["tx", "TOvX"],
-                              ["p", "Poss."]],
+  // (meta.fields has "se" once openrapm errors has run).  The file's aUSG, TOvX and ScoRtg are the Misc page's (the
+  // owner, 2026-12-31)
+  const COLUMNS = { ratings: [["o", "Offense"], ["d", "Defense"], ["t", "Total"], ["se", "SE"], ["w", "WOSA"], ["p", "Poss."]],
                     summary: BLOCKS.flatMap(([, end], i) => [...SUMS.slice(3 * i, 3 * i + 3), [end, "Total"]]),
                     detail: [...GROUPS, ["t", "Total"]] };
-  const columns = () => COLUMNS[state.view].filter(([key]) => (key !== "se" || data && data.errors) &&
-                                                               (key !== "u" || data && data.usage) &&
-                                                               (key !== "tx" || data && data.turnovers));
+  const columns = () => COLUMNS[state.view].filter(([key]) => key !== "se" || data && data.errors);
   // each column header's hover text
   const TIPS = { o: "Points per 100 possessions added on offense, vs. an average player",
                  d: "Points per 100 possessions saved on defense, vs. an average player",
                  t: "Offense plus defense, points per 100 possessions",
                  se: "Standard error: sampling noise from this season's games. Does not cover model bias.",
-                 u: "Adjusted Usage, accounting for teammates. Includes assists.",
-                 tx: "Turnovers per 100 possessions relative to what would be expected given his other offensive stats",
                  w: "Wins over starter average: wins added over the average of the 150 most-started players, regular season only",
                  p: "Offensive possessions played, regular season and playoffs",
                  g1: "Assists and turnovers", g2: "Rebounds", g3: "Est Size from stats", g4: "Steals, blocks and fouls",
@@ -296,8 +291,7 @@
   };
   async function load() {
     const doc = await (await fetch("data/ratings_list.json")).json();
-    return { meta: doc.meta, rows: rowsOf(doc), errors: doc.meta.fields.includes("se"), usage: doc.meta.fields.includes("u"),
-             turnovers: doc.meta.fields.includes("tx") };
+    return { meta: doc.meta, rows: rowsOf(doc), errors: doc.meta.fields.includes("se") };
   }
   // each row's group totals in points, then Summary's three on offense and three on defense, under g.  Totals that do not add up to the rating are another build's, and the
   // row then shows dashes
@@ -327,8 +321,7 @@
   // one player's row as the table reads it: his ratings, and his group totals once the Detail file is in
   function shape(r) {
     const row = { n: r.n, id: r.id, p: r.p, tm: r.tm, w: r.w, o: r.o, d: r.d, t: r.t, rt: r.t,
-                  se: r.se === undefined ? null : r.se, u: r.u === undefined ? null : r.u,
-                  tx: r.tx === undefined ? null : r.tx };
+                  se: r.se === undefined ? null : r.se };
     if (data.detail) GROUPS.forEach(([key], j) => { row[key] = r.g ? r.g[j] : null; });
     if (data.detail) SUMS.forEach(([key], j) => {
       const at = GROUPS.length + j % 3;
@@ -383,15 +376,13 @@
   }
   // the colors button: each rating cell shaded by where its number falls among the same pool the percentiles use,
   // green at the top, none at the middle, red at the bottom.  A player under the pool's minimum is shaded by where
-  // his number would fall in it.  TOvX is shaded too, the other way round, green for the fewest turnovers over expected
-  // (the owner, 2026-12-30: "lower is better. make lower green / higher red when coloring").  Remembered like the theme
-  const LOW_IS_GOOD = ["tx"];
+  // his number would fall in it.  Remembered like the theme
   try { state.colors = localStorage.getItem("colors") === "1"; } catch (e) {}
   const poolCache = new Map();                        // season -> key -> the pool's numbers, low to high
   function poolOf(season) {
     if (!poolCache.has(season)) {
       const pool = data.rows[season].filter(r => r.p >= poolMin(season)).map(shape), out = {};
-      for (const k of [...pctKeys(), ...LOW_IS_GOOD]) out[k] = pool.map(r => r[k]).filter(v => v !== null).sort((a, b) => a - b);
+      for (const k of pctKeys()) out[k] = pool.map(r => r[k]).filter(v => v !== null).sort((a, b) => a - b);
       poolCache.set(season, out);
     }
     return poolCache.get(season);
@@ -426,7 +417,6 @@
     if (state.colors) {
       const vals = poolOf(season); x.c = {};
       for (const k of pctKeys()) x.c[k] = pctIn(vals[k], x[k]);
-      for (const k of LOW_IS_GOOD) { const q = pctIn(vals[k], x[k]); x.c[k] = q === null ? null : 100 - q; }
     }
     if (state.sup) {
       const q = superScores(season).get(x.id);
@@ -556,12 +546,7 @@
     // (the owner, 2026-12-03; openrapm site, wosa_minimum)
     // a standard error as written: no sign, a dash without one; the same with the percentiles on, which it has none of
     const errorCell = v => v === null ? "\u2014" : v.toFixed(1);
-    // aUSG as written: a percent at one decimal, no sign, a dash without one; it has no percentile
-    const usageCell = v => v === null ? "\u2014" : v.toFixed(1);
-    // TOvX as written: signed, above 0 for more turnovers than expected, a dash without one; no percentile either
-    const turnoversCell = v => v === null ? "\u2014" : fmt1(v);
-    const cell = (p, key) => key === "p" ? whole.format(p.p) : key === "se" ? errorCell(p.se) : key === "u" ? usageCell(p.u)
-      : key === "tx" ? turnoversCell(p.tx)
+    const cell = (p, key) => key === "p" ? whole.format(p.p) : key === "se" ? errorCell(p.se)
       : p[key] === null ? "\u2014" : state.pct || state.sup ? Math.round(p[key]) : fmt1(p[key]);
     tbody.innerHTML = rows.map(p => {
       // a season, and any Total, opens the player-season page: what each stat adds to that rating (player-season.html)
@@ -608,10 +593,8 @@
                      const s = String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const rows = state.view === "ratings"
       ? [["season", "player_id", "player", "team", "offense", "defense", "total", "wosa", "possessions",
-          ...(data.errors ? ["total_standard_error"] : []), ...(data.usage ? ["ausg"] : []),
-          ...(data.turnovers ? ["tovx"] : [])],
-         ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.o, x.d, x.t, x.w, x.p, ...(data.errors ? [x.se] : []),
-                                     ...(data.usage ? [x.u] : []), ...(data.turnovers ? [x.tx] : [])])]
+          ...(data.errors ? ["total_standard_error"] : [])],
+         ...pairs.map(([per, x]) => [per, x.id, x.n, x.tm, x.o, x.d, x.t, x.w, x.p, ...(data.errors ? [x.se] : [])])]
       : state.view === "summary"
       ? [["season", "player_id", "player", "team", "possessions",
           ...BLOCKS.flatMap(([name]) => ["stats", "tm_opp", "on_off", "total"].map(k => name.toLowerCase() + "_" + k))],

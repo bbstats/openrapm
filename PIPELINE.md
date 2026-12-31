@@ -597,7 +597,8 @@ them that a peak season comes back down the year after, so the misses come from 
 - **Reads:** the ratings table and its step-3 table, each season's two designs, and the box scores' teams.
 - **Writes:** `docs/data/decompose_openrapm.json`, one row per player-season of `ratings.json`, with the player's teams
   in the order he joined them, "SAC/IND"; and `docs/data/ratings_list.json`, the ratings alone with each player's
-  teams, which the Ratings page opens on before it asks for anything larger.
+  teams, which the Ratings page opens on before it asks for anything larger. Its aUSG, TOvX and ScoRtg are the Misc
+  page's, `docs/misc.html`.
 - **How:** Box Adj is the table's `box_adj_off` and `box_adj_def`; Box score is the prior less Box Adj. The games'
   part `u` is a weighted sum of the season's row outcomes, so grouping the rows splits it: the rows he is on the court
   for, On adj; his team's rows without him, in games he played and games he missed, Off adj; every other row, Team
@@ -703,6 +704,7 @@ The data layer, `src/openrapm/data/`, reads and writes the disk and the network:
 | `data/power_files.py`, `data/public_ratings.py`, `data/tables.py` | what the Power and Bias pages read; player names and the consensus file |
 | `data/usage_files.py` | the stints and each player's team that usage's checks read |
 | `data/turnovers.py` | TOvX, a player's turnovers less those his other offensive stats expect; no rating reads it |
+| `data/scortg.py` | ScoRtg, relative TS% plus TS attempts per 100, minus 20, over 5; no rating reads it |
 | `data/legacy_names.py` | the names files carried before 2026-10-11 |
 
 The commands, `src/openrapm/commands/`, join the two:

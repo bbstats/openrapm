@@ -20324,3 +20324,25 @@ one place. Nothing written to `params/`, nothing published; whether to take the 
 **The curve ADOPTED on the tie, 2026-12-31** (the owner, told it missed the rule in 2017-2026 and asked whether to switch the page to it
 and publish: "yes"). `params/power_forecast.json` holds the curve; `power_forecast.weights_at` reads the multipliers from it and the
 stats weights from the knots as before. Check 172 `--write` refits it after a new build; check 166 writes nothing now.
+
+## Check: ScoRtg, offense from two shooting numbers (the owner, 2026-12-31: "Come up with the simplest, most robust metric that best predicts offensive OpenRAPM, using linear weights with no more than 1 decimal (or even simpler)! 2 inputs: relative TS% and TS att per 100. Call it ScoRtg.")
+
+**What it is** (`src/openrapm/data/scortg.py`): relative TS% plus TS attempts per 100, minus 20, all over 5. Regular season and
+playoffs from the game logs, TS attempts as attempts plus 0.44 x free-throw attempts, nothing padded. No rating reads it.
+
+**The fit:** 10,160 player-seasons of 1997 to 2026 with 1,000 possessions or more, weighted by possessions. Best weights 0.173 on
+relative TS% and 0.234 on attempts; both round to 0.2, and the constant to 4, so 20 attempts at league TS% is 0.
+
+| player-seasons | ScoRtg's correlation | the best weights' |
+|---|---|---|
+| all | 0.730 | 0.736 |
+| 1997-2006 | 0.735 | 0.734 |
+| 2007-2016 | 0.713 | 0.717 |
+| 2017-2026 | 0.747 | 0.764 |
+| 2027 through 2026-12-30, 500 or more, not in the fit | 0.777 | 0.804 |
+
+It explains 53.0% of the spread against 54.2%, and misses by 1.10 points per 100 on average against 1.09. The box-score prior reads
+shooting, so part of the match is built in. It cannot see passing: Jokić 2026 comes out 3.7 too low.
+
+**The Misc page** (the owner, the same day: "Let's just make a "Misc" page. ScoRtg, adj usage and the tov vs exp all belong there
+instead of main page"): `docs/misc.html`, read from `ratings_list.json`, where ScoRtg is the field `sr`, last.

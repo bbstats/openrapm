@@ -351,8 +351,9 @@ def test_every_page_carries_the_same_tabs_with_its_own_marked():
     import re
     from pathlib import Path
     docs = Path(__file__).resolve().parents[1] / "docs"
-    tabs = ["./", "power.html", "bias.html", "about.html", "changelog.html"]
-    pages = ("about.html", "index.html", "power.html", "bias.html", "changelog.html", "player-season.html")
+    tabs = ["./", "power.html", "bias.html", "misc.html", "about.html", "changelog.html"]
+    pages = ("about.html", "index.html", "power.html", "bias.html", "misc.html", "changelog.html",
+             "player-season.html")
     navs = {page: (docs / page).read_text(encoding="utf-8") for page in pages}
     for page, text in navs.items():
         nav = re.search(r'<nav class="site">(.*?)</nav>', text, re.S).group(1)
@@ -751,3 +752,11 @@ def test_the_rows_end_with_rusg_after_the_standard_errors():
     listed = site.ratings_list_document(detail)
     assert listed["meta"]["fields"] == site.RATINGS_LIST_FIELDS + ["se", "u", "tx"]
     assert [r[-3:] for r in listed["rows"]["2027"]] == [[0.93, 37.1, 0.35], [None, None, None]]
+    # ScoRtg, last in both files at two decimals
+    got = site.openrapm_rows(rows, pieces, names, turnovers={1: -1.2249}, scoring={1: 4.1249})
+    assert [row[-2:] for row in got] == [[-1.22, 4.12], [None, None]]
+    detail["meta"]["fields"].append(site.SCORING_FIELD)
+    detail["rows"]["2027"] = [r + [value] for r, value in zip(detail["rows"]["2027"], (4.12, None))]
+    listed = site.ratings_list_document(detail)
+    assert listed["meta"]["fields"] == site.RATINGS_LIST_FIELDS + ["se", "u", "tx", "sr"]
+    assert [r[-2:] for r in listed["rows"]["2027"]] == [[0.35, 4.12], [None, None]]

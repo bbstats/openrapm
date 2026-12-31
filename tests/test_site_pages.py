@@ -45,7 +45,7 @@ def test_the_power_tab_is_drawn_from_the_first_paint_once_a_browser_has_been_tol
     assert remembered < applied < script.index('document.addEventListener("DOMContentLoaded"')
     assert 'localStorage.setItem("power", ready ? "1" : "0")' in script and "tab.hidden = !ready;" in script
     assert ':root[data-power="1"] nav.site a[href="power.html"][hidden] { display: inline !important; }' in style
-    for page in ("about.html", "index.html", "bias.html", "changelog.html", "player-season.html"):
+    for page in ("about.html", "index.html", "bias.html", "misc.html", "changelog.html", "player-season.html"):
         assert '<a href="power.html" hidden>Teams</a>' in _page(page), page      # still hidden until told
 
 
@@ -114,10 +114,17 @@ def test_the_list_of_the_season_in_progress_says_the_day_it_runs_through():
 def test_the_colors_shade_the_fewest_turnovers_over_expected_green():
     """TOvX is shaded with the ratings, the other way round (the owner, 2026-12-30: "lower is better. make lower green /
     higher red when coloring")."""
-    page = _page("index.html")
-    assert 'const LOW_IS_GOOD = ["tx"];' in page
-    assert "for (const k of [...pctKeys(), ...LOW_IS_GOOD]) out[k] = pool.map" in page
-    assert "x.c[k] = q === null ? null : 100 - q;" in page
+    page = _page("misc.html")
+    assert "const GOOD = { sr: 1, tx: -1 };" in page
+    assert "const q = (2 * below / values.length - 1) * GOOD[k];" in page
+
+
+def test_scortg_ausg_and_tovx_are_on_the_misc_page_and_not_the_ratings_page():
+    """The owner, 2026-12-31: "ScoRtg, adj usage and the tov vs exp all belong there instead of main page"."""
+    misc, ratings = _page("misc.html"), _page("index.html")
+    for name in ("ScoRtg", "aUSG", "TOvX"):
+        assert f'"{name}", "{name.lower()}"' in misc and f'"{name}"' not in ratings, name
+    assert 'fetch("data/ratings_list.json")' in misc and FOLD in misc
 
 
 def test_the_committed_list_file_carries_the_detail_files_ratings():
@@ -135,8 +142,10 @@ def test_the_committed_list_file_carries_the_detail_files_ratings():
     errors = "se" in detail["meta"]["fields"]
     usage = "u" in detail["meta"]["fields"]                   # aUSG, when the stints carry the usage counters
     turnovers = "tx" in detail["meta"]["fields"]              # TOvX, when there is a season panel
+    scoring = "sr" in detail["meta"]["fields"]                # ScoRtg, when there are game logs
     assert listed["meta"]["fields"] == (["n", "id", "p", "tm", "o", "d", "t", "w"] + (["se"] if errors else [])
-                                        + (["u"] if usage else []) + (["tx"] if turnovers else []))
+                                        + (["u"] if usage else []) + (["tx"] if turnovers else [])
+                                        + (["sr"] if scoring else []))
     for key in ("seasons", "default_season", "percentile_min", "rookies"):
         assert listed["meta"][key] == detail["meta"][key], key
     at = {name: detail["meta"]["fields"].index(name) for name in listed["meta"]["fields"]}
@@ -145,7 +154,8 @@ def test_the_committed_list_file_carries_the_detail_files_ratings():
         cut = [[row[at["n"]], row[at["id"]], row[at["p"]], row[at["tm"]], row[at["o"]][-1], row[at["d"]][-1],
                 row[at["t"]][-1], row[at["w"]],
                 *([None if row[at["se"]] is None else row[at["se"]][-1]] if errors else []),
-                *([row[at["u"]]] if usage else []), *([row[at["tx"]]] if turnovers else [])] for row in rows]
+                *([row[at["u"]]] if usage else []), *([row[at["tx"]]] if turnovers else []),
+                *([row[at["sr"]]] if scoring else [])] for row in rows]
         assert listed["rows"][season] == cut, season
     in_progress = listed["meta"]["through"]
     assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) for day in in_progress.values())
@@ -168,6 +178,7 @@ def test_a_players_page_shows_his_similar_seasons_under_his_own_and_the_old_page
 
 # each page of the site, and its address after https://openrapm.com/
 PAGES = {"index.html": "", "power.html": "power.html", "bias.html": "bias.html",
+         "misc.html": "misc.html",
          "about.html": "about.html", "changelog.html": "changelog.html", "player-season.html": "player-season.html"}
 SITE = "https://openrapm.com/"
 PNG_START = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])

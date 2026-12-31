@@ -340,6 +340,11 @@ USAGE_FIELD = "u"
 # possessions at two decimals, above 0 for more than expected, None for a player without an offense row in the season
 # panel.  A configuration with no data folder leaves the field out.
 TURNOVERS_FIELD = "tx"
+# ScoRtg, relative TS% plus TS attempts per 100, minus 20, all over 5 (data/scortg.py; the owner, 2026-12-31): one more
+# field at the end of each row, after TOvX when the file has it, points per 100 possessions at two decimals, None for a
+# player without a true shooting attempt.  A configuration with no data folder leaves the field out.  The Misc page
+# shows it with aUSG and TOvX (the owner, the same day: "all belong there instead of main page").
+SCORING_FIELD = "sr"
 WOSA_PARTS = ["above_starter_average", "leverage", "wosa"]
 OPENRAPM_PIECES = ["box_score", "on_court", "off_court", "team_sos", "box_adj", "rating"]
 OPENRAPM_SIDES = ("off", "def", "total")
@@ -593,8 +598,30 @@ def season_turnovers(cfg: dict) -> dict | None:
             for season, rows in values.groupby("season")}
 
 
+def scoring_cell(values: dict, player_id: int) -> float | None:
+    """A row's `SCORING_FIELD`: ScoRtg at two decimals from {player_id: ScoRtg}, None for a player it lacks."""
+    value = values.get(int(player_id))
+    return None if value is None or pd.isna(value) else round(float(value), 2) or 0.0
+
+
+def season_scoring(cfg: dict, season: int, rows: pd.DataFrame) -> dict | None:
+    """{player_id: ScoRtg} from the season's game logs, regular season and playoffs, and the possessions of `rows`, the
+    season's rows of the ratings table; None when the configuration names no data folder or has no game log for it."""
+    if "_root" not in cfg:
+        return None
+    from ..data.box_scores import box_from_gamelog
+    from ..data.scortg import scortg
+    paths = [resolve(cfg, "raw") / "gamelog" / f"{season}_{phase}.parquet" for phase in ("RS", "PO")]
+    logs = [pd.read_parquet(path) for path in paths if path.exists()]
+    logs = [box_from_gamelog(log) for log in logs if len(log)]
+    if not logs:
+        return None
+    return scortg(pd.concat(logs, ignore_index=True), dict(zip(rows.player_id.astype(int), rows.poss_season)))
+
+
 def openrapm_rows(rows: pd.DataFrame, pieces: pd.DataFrame, names: np.ndarray, teams: dict | None = None,
-                  errors: dict | None = None, usage: dict | None = None, turnovers: dict | None = None) -> list:
+                  errors: dict | None = None, usage: dict | None = None, turnovers: dict | None = None,
+                  scoring: dict | None = None) -> list:
     """One season's rows in OPENRAPM_FIELDS order, best total first, players under 60 possessions left out (as
     ratings.json leaves them): name, NBA id, possessions (whole, as ratings.json writes them), each side's pieces at
     two decimals, then his teams ({player_id: "SAC/IND"}; "" for a player it lacks), then his wins over starter average
@@ -603,7 +630,8 @@ def openrapm_rows(rows: pd.DataFrame, pieces: pd.DataFrame, names: np.ndarray, t
     that minimum is the median of them all.  With `errors`,
     {player_id: (se_off, se_def, se_total)}, each row ends with its `ERRORS_FIELD` (`error_cell`); with `usage`,
     {player_id: share}, then with its `USAGE_FIELD` (`usage_cell`); with `turnovers`, {player_id: turnovers over
-    expected}, then with its `TURNOVERS_FIELD` (`turnovers_cell`)."""
+    expected}, then with its `TURNOVERS_FIELD` (`turnovers_cell`); with `scoring`, {player_id: ScoRtg}, then with its
+    `SCORING_FIELD` (`scoring_cell`)."""
     teams = teams or {}
     wosa = {"wo": ("above_off", "leverage_off", "wosa_off"), "wd": ("above_def", "leverage_def", "wosa_def")}
     frame = pieces.assign(n=names, p=rows.poss_season.to_numpy(), w=rows.wosa.to_numpy(),
@@ -625,7 +653,8 @@ def openrapm_rows(rows: pd.DataFrame, pieces: pd.DataFrame, names: np.ndarray, t
              *(parts(r, field) for field in ("wo", "wd", "wt")),
              *([] if errors is None else [error_cell(errors, r["player_id"])]),
              *([] if usage is None else [usage_cell(usage, r["player_id"])]),
-             *([] if turnovers is None else [turnovers_cell(turnovers, r["player_id"])])]
+             *([] if turnovers is None else [turnovers_cell(turnovers, r["player_id"])]),
+             *([] if scoring is None else [scoring_cell(scoring, r["player_id"])])]
             for r in frame.to_dict("records")]
 
 
@@ -686,7 +715,8 @@ def percentile_minimums(cfg: dict) -> dict:
 
 def write_openrapm_file(path: Path, rows: dict, built: str, penalty: float, opens_on: int | None = None,
                         percentile_min: dict | None = None, rookie_ids: dict | None = None,
-                        with_errors: bool = False, with_usage: bool = False, with_turnovers: bool = False) -> dict:
+                        with_errors: bool = False, with_usage: bool = False, with_turnovers: bool = False,
+                        with_scoring: bool = False) -> dict:
     """decompose_openrapm.json: meta and the rows of every season, latest first; compact, UTF-8 letters as they are.
     Returns the document written.
     `opens_on` is the season the ratings page opens on (`default_season`), the latest when not given;
@@ -694,7 +724,7 @@ def write_openrapm_file(path: Path, rows: dict, built: str, penalty: float, open
     `rookie_ids`, each season's rookies (data/panel.py `rookies`), kept to the players the season's rows show, none
     when not given.  `with_errors`: the rows end with their standard errors, and the fields with `ERRORS_FIELD`;
     `with_usage`: then with aUSG, and the fields with `USAGE_FIELD`; `with_turnovers`: then with TOvX, and the fields
-    with `TURNOVERS_FIELD`."""
+    with `TURNOVERS_FIELD`; `with_scoring`: then with ScoRtg, and the fields with `SCORING_FIELD`."""
     seasons = sorted(rows, reverse=True)
     minimums = {str(season): int(value) for season, value in (percentile_min or {}).items()}
     shown = {season: {row[OPENRAPM_FIELDS.index("id")] for row in rows[season]} for season in seasons}
@@ -705,7 +735,8 @@ def write_openrapm_file(path: Path, rows: dict, built: str, penalty: float, open
                               percentile_min=minimums, rookies=rookie_lists,
                               fields=OPENRAPM_FIELDS + ([ERRORS_FIELD] if with_errors else [])
                               + ([USAGE_FIELD] if with_usage else [])
-                              + ([TURNOVERS_FIELD] if with_turnovers else []),
+                              + ([TURNOVERS_FIELD] if with_turnovers else [])
+                              + ([SCORING_FIELD] if with_scoring else []),
                               pieces=OPENRAPM_PIECES, wosa_parts=WOSA_PARTS),
                     rows={str(season): rows[season] for season in seasons})
     path.write_text(json.dumps(document, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -735,13 +766,13 @@ def ratings_list_document(detail: dict, through: dict | None = None) -> dict:
 
     Example: the Detail row ["Victor Wembanyama", 1641705, 620, [3.9, 0.3, 0.2, 0.0, 0.66, 5.06], [...], [...], "SAS",
     1.9, ...] gives ["Victor Wembanyama", 1641705, 620, "SAS", 5.06, 4.27, 9.33, 1.9]; ending [0.67, 0.7, 0.93], his
-    standard errors, it gives the same with 0.93 after it; aUSG and then TOvX, when the Detail file has them, come last
-    as they are."""
+    standard errors, it gives the same with 0.93 after it; aUSG, TOvX and then ScoRtg, when the Detail file has them,
+    come last as they are."""
     fields = detail["meta"]["fields"]
     at = {name: fields.index(name) for name in RATINGS_LIST_FIELDS}
     rating = detail["meta"]["pieces"].index("rating")
     errors = fields.index(ERRORS_FIELD) if ERRORS_FIELD in fields else None
-    as_they_are = [name for name in (USAGE_FIELD, TURNOVERS_FIELD) if name in fields]
+    as_they_are = [name for name in (USAGE_FIELD, TURNOVERS_FIELD, SCORING_FIELD) if name in fields]
 
     def total_error(row) -> list:
         return [] if errors is None else [None if row[errors] is None else row[errors][-1]]
@@ -788,13 +819,15 @@ def rating_errors(ratings_path: Path) -> dict | None:
 def write_openrapm_decomposition(cfg: dict, ratings_path: Path, data_dir: Path, built: str) -> None:
     """decompose_openrapm.json in `data_dir`, after its checks pass.  Solves step 3 again for every season and both
     sides, so it must run after `openrapm build`, whenever the ratings table changes.  The rows carry the ratings'
-    standard errors when `errors_path` is there, aUSG when the stints have the usage counters, and TOvX when there is a
-    season panel."""
+    standard errors when `errors_path` is there, aUSG when the stints have the usage counters, TOvX when there is a
+    season panel, and ScoRtg when there are game logs."""
     table, step3, factors = published_parts(ratings_path, cfg)
     errors = rating_errors(ratings_path)
     usage = {season: season_usage(cfg, season) for season in sorted(int(s) for s in table.season.unique())}
     with_usage = any(values is not None for values in usage.values())
     turnovers = season_turnovers(cfg)
+    scoring = {season: season_scoring(cfg, season, table[table.season == season]) for season in usage}
+    with_scoring = any(values is not None for values in scoring.values())
     names, box_files, designs = name_table(ratings_path, cfg), BoxScoreFiles(cfg), DesignCache(cfg)
     penalty = float(PRODUCT.ridge.penalty)
     started, rows, worst, held = time.time(), {}, new_openrapm_worst(), held_scale_seasons(cfg)
@@ -809,7 +842,8 @@ def write_openrapm_decomposition(cfg: dict, ratings_path: Path, data_dir: Path, 
         rows[season] = openrapm_rows(season_rows, pieces, named, box_files.season_teams(season),
                                      None if errors is None else errors.get(season, {}),
                                      (usage[season] or {}) if with_usage else None,
-                                     None if turnovers is None else turnovers.get(season, {}))
+                                     None if turnovers is None else turnovers.get(season, {}),
+                                     (scoring[season] or {}) if with_scoring else None)
         top = rows[season][0]
         print(f"  {season}: {len(rows[season])} players, top {top[0]} {top[5][-1]:+.2f} "
               f"({time.time() - started:.0f}s)", flush=True)
@@ -818,7 +852,7 @@ def write_openrapm_decomposition(cfg: dict, ratings_path: Path, data_dir: Path, 
     path = data_dir / OPENRAPM_FILE
     document = write_openrapm_file(path, rows, built, penalty, default_season(table), percentile_minimums(cfg),
                                    rookies(cfg), with_errors=errors is not None, with_usage=with_usage,
-                                   with_turnovers=turnovers is not None)
+                                   with_turnovers=turnovers is not None, with_scoring=with_scoring)
     if errors is not None:
         at = len(OPENRAPM_FIELDS)                 # the standard errors' place, before aUSG
         without = {season: sum(1 for row in season_rows if row[at] is None) for season, season_rows in rows.items()}
@@ -831,7 +865,10 @@ def write_openrapm_decomposition(cfg: dict, ratings_path: Path, data_dir: Path, 
         print(f"  aUSG at x = {PASSER_SHARE}: {sum(1 for v in rows.values() for row in v if row[at] is None)} rows "
               f"without one" + (f"; seasons without usage counters {missing}" if missing else ""), flush=True)
     if turnovers is not None:
-        print(f"  TOvX: {sum(1 for v in rows.values() for row in v if row[-1] is None)} rows without one", flush=True)
+        at = document["meta"]["fields"].index(TURNOVERS_FIELD)
+        print(f"  TOvX: {sum(1 for v in rows.values() for row in v if row[at] is None)} rows without one", flush=True)
+    if with_scoring:
+        print(f"  ScoRtg: {sum(1 for v in rows.values() for row in v if row[-1] is None)} rows without one", flush=True)
     print(f"wrote {path}: {sum(len(v) for v in rows.values()):,} rows over {len(rows)} seasons, "
           f"{path.stat().st_size / 1e6:.2f} MB ({time.time() - started:.0f}s)", flush=True)
     list_path = data_dir / RATINGS_LIST_FILE

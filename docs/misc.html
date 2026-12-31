@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenRAPM: misc</title>
+<!-- the tab icon, and the name and picture a shared link shows; no description yet -->
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRAPM">
+<meta property="og:title" content="OpenRAPM: misc">
+<meta property="og:url" content="https://openrapm.com/misc.html">
+<meta property="og:image" content="https://openrapm.com/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="tdm-reservation" content="1">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+<style>
+  :root { --line: #d9d8d3; --muted: #6b6a66; --ink: #1a1a19; --accent: #2a78d6;
+          --good: 34 165 90; --bad: 222 64 64; }
+  :root[data-theme="dark"] { --line: #3a3a38; --muted: #a09f98; --ink: #f2f1ee; --accent: #3987e5;
+                             --good: 52 190 110; --bad: 235 85 85; }
+  nav.site .colors svg { filter: grayscale(1); opacity: 0.75; }
+  nav.site .colors[aria-pressed="true"] svg { filter: none; opacity: 1; }
+  nav.site .colors[aria-pressed="true"] { border-color: var(--muted); }
+  body { color: var(--ink); font: 14px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  #find { width: 210px; }
+  .chip { display: inline-flex; align-items: center; gap: 12px; box-sizing: border-box; height: 40px;
+          padding: 0 15px 0 17px; border: 1px solid var(--accent); border-radius: 999px; color: inherit;
+          text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .chip .x { color: var(--muted); font-weight: 400; }
+  .chip:hover, .chip:focus-visible { background: rgb(128 128 128 / 0.1); }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: separate; border-spacing: 0; width: auto; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  th[data-k] { cursor: pointer; user-select: none; }
+  th[data-k]:hover { color: var(--ink); }
+  th.rank, td.rank { color: var(--muted); }
+  th.first, td.first, th.team, td.team { text-align: left; }
+  th.num { position: relative; min-width: 56px; text-align: center; }
+  td.first { width: 170px; max-width: 170px; }
+  td.team { width: 72px; color: var(--muted); }
+  /* every header keeps room for the sort arrow, so sorting never shifts the columns */
+  th[data-k]::after { content: "\2193"; margin-left: 3px; visibility: hidden; }
+  th.num::after { position: absolute; right: 0; bottom: 10px; margin: 0; font-size: 10px; }
+  th[aria-sort="descending"]::after { visibility: visible; }
+  th[aria-sort="ascending"]::after { content: "\2191"; visibility: visible; }
+  th[aria-sort="descending"], th[aria-sort="ascending"] { color: var(--accent); }
+  td.sorted { font-weight: 700; }
+  td.msg { text-align: left; color: var(--muted); }
+  /* a name is a link the size of its cell, cut with an ellipsis when long */
+  td.first a { display: block; margin: -9px -8px; padding: 9px 8px; overflow: hidden; text-overflow: ellipsis;
+               color: inherit; text-decoration: none; }
+  td.first a:hover, td.first a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .dl { color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
+  .dl a { color: inherit; }
+  @media (max-width: 600px) {
+    body { font-size: 13.5px; }
+    .controls { gap: 8px; }
+    #find { flex: 1 1 100px; width: auto; min-width: 0; }
+    table { font-size: 13px; }
+    th, td { padding: 7px 5px; }
+    th { padding-top: 11px; padding-bottom: 11px; }     /* a header is a 40 px target for a thumb */
+    th.num { min-width: 44px; }
+    td.first { width: 120px; max-width: 120px; }
+    td.first a { margin: -11px -5px; padding: 11px 5px; }
+    th.team, td.team { display: none; }                 /* so every number fits the screen */
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav class="site">
+    <a href="./">Players</a>
+    <a href="power.html" hidden>Teams</a>
+    <a href="bias.html">Bias</a>
+    <a href="misc.html" aria-current="page">Misc</a>
+    <a href="about.html">About</a>
+    <a href="changelog.html">Changelog</a>
+    <button class="colors" id="colors" type="button" aria-pressed="false" aria-label="Colors" title="Colors"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 8V1.5A4.5 4.5 0 0 1 12.5 6z" fill="#e5484d"/><path d="M8 8V1.5A4.5 4.5 0 0 1 12.5 6z" fill="#f5b700" transform="rotate(90 8 8)"/><path d="M8 8V1.5A4.5 4.5 0 0 1 12.5 6z" fill="#2fa36b" transform="rotate(180 8 8)"/><path d="M8 8V1.5A4.5 4.5 0 0 1 12.5 6z" fill="#3987e5" transform="rotate(270 8 8)"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/></svg></button>
+    <button class="theme" type="button" aria-label="Dark mode" title="Dark mode"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+  </nav>
+  <h1>Misc</h1>
+  <div class="controls">
+    <span class="step" data-list><button type="button" id="older" aria-label="Previous season" title="Previous season" disabled>&lsaquo;</button><select id="season" aria-label="Season"></select><button type="button" id="newer" aria-label="Next season" title="Next season" disabled>&rsaquo;</button></span>
+    <input id="find" type="search" placeholder="Find player" aria-label="Find player" autocomplete="off" spellcheck="false" data-list>
+    <a class="chip" id="chip" href="#" hidden><span id="chip-name"></span><span class="x" aria-hidden="true">&#x2715;</span></a>
+  </div>
+  <div class="scroll">
+    <table id="table"><thead></thead><tbody><tr><td class="msg" colspan="99">Loading&hellip;</td></tr></tbody></table>
+  </div>
+  <p class="dl">Download CSV: <a href="#" id="csv-view">this view</a> &middot; <a href="#" id="csv-all">all seasons</a></p>
+  <footer><a href="https://github.com/bbstats/openrapm">github.com/bbstats/openrapm</a><br>Ratings by Nathan Walker. Use them with credit and a link to openrapm.com. No bulk copying or scraping.</footer>
+</main>
+<script>
+// Three numbers that are no part of a rating, from the ratings page's list file: ScoRtg, aUSG and TOvX (the owner,
+// 2026-12-31: "all belong there instead of main page").  A name opens that player's seasons
+(function () {
+  const $ = id => document.getElementById(id);
+  // a true minus sign, and Math.round rather than toFixed, as on the ratings page
+  const sign = v => v > 0 ? "+" : v < 0 ? "\u2212" : "";
+  const fmt1 = v => { const r = Math.round(v * 10) / 10 || 0; return sign(r) + Math.abs(r).toFixed(1); };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const whole = new Intl.NumberFormat("en-US");
+  const fold = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/['\u2018\u2019.]/g, "").replace(/[-\s]+/g, " ").trim();
+  const option = value => Object.assign(document.createElement("option"), { value, textContent: value });
+
+  // [field, header, CSV name, how a number is written, hover text]
+  const ALL = [
+    ["sr", "ScoRtg", "scortg", fmt1, "Relative TS% plus TS attempts per 100, minus 20, all over 5"],
+    ["u", "aUSG", "ausg", v => v.toFixed(1), "Adjusted Usage, accounting for teammates. Includes assists."],
+    ["tx", "TOvX", "tovx", fmt1, "Turnovers per 100 possessions relative to what would be expected given his other offensive stats"],
+    ["p", "Poss.", "possessions", whole.format, "Offensive possessions played, regular season and playoffs"]];
+  let columns = ALL, data = null, seasons = [], shown = [];
+  const state = { season: null, player: null, q: "", sort: { list: { k: "sr", dir: -1 }, player: { k: "s", dir: -1 } } };
+  const table = $("table"), thead = table.querySelector("thead"), tbody = table.querySelector("tbody");
+  const season = $("season"), find = $("find"), chip = $("chip");
+  const sorting = () => state.sort[state.player === null ? "list" : "player"];
+  // a missing number last either way round
+  const byKey = (k, dir) => (a, b) => (a[k] == null) - (b[k] == null) || (a[k] - b[k]) * dir || b.p - a.p;
+
+  // the colors button, shared with the ratings page: ScoRtg green at the top; TOvX the other way round, green for the
+  // fewest turnovers over expected (the owner, 2026-12-30: "lower is better. make lower green / higher red when
+  // coloring").  Shaded by where a number falls among the season's players with 500 or more possessions, fewer while a
+  // season is in progress
+  const GOOD = { sr: 1, tx: -1 };
+  let colors = false;
+  try { colors = localStorage.getItem("colors") === "1"; } catch (e) {}
+  const pools = new Map();
+  function pool(s, k) {
+    if (!pools.has(s + k)) {
+      const least = (data.meta.percentile_min || {})[s] || 500;
+      pools.set(s + k, data.rows[s].filter(r => r.p >= least && r[k] != null).map(r => r[k]));
+    }
+    return pools.get(s + k);
+  }
+  function shade(r, k) {
+    if (!colors || !GOOD[k] || r[k] == null) return "";
+    const values = pool(r.s, k);
+    if (!values.length) return "";
+    const below = values.reduce((n, v) => n + (v < r[k] ? 1 : v === r[k] ? 0.5 : 0), 0);
+    const q = (2 * below / values.length - 1) * GOOD[k];         // -1 worst, 0 the middle, 1 best
+    return q ? ` style="background: rgb(var(${q > 0 ? "--good" : "--bad"}) / ${(0.6 * Math.abs(q)).toFixed(3)})"` : "";
+  }
+
+  function render() {
+    if (!data) return;
+    const one = state.player !== null, { k, dir } = sorting();
+    const th = (key, name, cls, tip) => `<th class="${cls}" data-k="${key}"${tip ? ` title="${esc(tip)}"` : ""} aria-sort="${
+      key === k ? (dir < 0 ? "descending" : "ascending") : "none"}">${name}</th>`;
+    thead.innerHTML = `<tr><th class="rank">#</th>` + (one ? th("s", "Season", "first") : `<th class="first">Player</th>`) +
+      `<th class="team">Team</th>` + columns.map(([key, name, , , tip]) => th(key, name, "num", tip)).join("") + `</tr>`;
+    if (one) {
+      shown = seasons.flatMap(s => data.rows[s].filter(r => r.id === state.player)).sort(byKey(k, dir));
+      shown.forEach((r, i) => { r.rank = i + 1; });
+    } else {
+      // ranked before Find narrows the list, so a player found keeps his rank
+      const all = [...data.rows[state.season]].sort(byKey(k, dir)), q = fold(state.q);
+      all.forEach((r, i) => { r.rank = i + 1; });
+      shown = all.filter(r => !q || fold(r.n).includes(q));
+    }
+    tbody.innerHTML = shown.map(r => `<tr><td class="rank">${r.rank}</td><td class="first">` +
+      (one ? r.s : `<a href="#player=${r.id}" title="${esc(r.n)}">${esc(r.n)}</a>`) + `</td><td class="team">${esc(r.tm)}</td>` +
+      columns.map(([key, , , write]) => `<td${key === k ? ' class="sorted"' : ""}${shade(r, key)}>${
+        r[key] == null ? "\u2014" : write(r[key])}</td>`).join("") + `</tr>`).join("");
+    document.querySelectorAll("[data-list]").forEach(e => { e.hidden = one; });
+    chip.hidden = !one;
+    chip.href = "#season=" + state.season;
+    if (one) $("chip-name").textContent = shown[0].n;
+    season.value = state.season;
+    $("older").disabled = state.season === seasons[seasons.length - 1];
+    $("newer").disabled = state.season === seasons[0];
+    $("colors").setAttribute("aria-pressed", colors);
+  }
+
+  // the address: #season=2026, or #player=1628983 for his seasons; bare, the season the file names
+  function place() {
+    const h = new URLSearchParams(location.hash.slice(1)), id = +h.get("player");
+    state.player = id && seasons.some(s => data.rows[s].some(r => r.id === id)) ? id : null;
+    if (seasons.includes(h.get("season"))) state.season = h.get("season");
+    else if (state.season === null) state.season = String(data.meta.default_season);
+    render();
+  }
+  // a season changes in place, so Back skips the ones stepped through
+  function setSeason(s) { state.season = s; history.replaceState(null, "", "#season=" + s); render(); }
+  const step = by => { const s = data && seasons[seasons.indexOf(state.season) + by]; if (s) setSeason(s); };
+  thead.addEventListener("click", e => {
+    const th = e.target.closest("th[data-k]");
+    if (!th) return;
+    const s = sorting();
+    s.dir = s.k === th.dataset.k ? -s.dir : -1;
+    s.k = th.dataset.k;
+    render();
+  });
+  season.addEventListener("change", () => setSeason(season.value));
+  $("older").addEventListener("click", () => step(1));
+  $("newer").addEventListener("click", () => step(-1));
+  find.addEventListener("input", () => { state.q = find.value; render(); });
+  $("colors").addEventListener("click", () => {
+    colors = !colors;
+    try { localStorage.setItem("colors", colors ? "1" : "0"); } catch (e) {}
+    render();
+  });
+  addEventListener("hashchange", () => { if (data) { place(); scrollTo(0, 0); } });
+
+  // UTF-8 with a byte-order mark, so a spreadsheet opens names like Jokić as written
+  function download(name, rows) {
+    const q = v => v == null ? "" : /[",\r\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+    const lines = [["season", "player_id", "player", "team", ...columns.map(c => c[2])],
+                   ...rows.map(r => [r.s, r.id, r.n, r.tm, ...columns.map(([key]) => r[key])])];
+    const text = "\ufeff" + lines.map(line => line.map(q).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  $("csv-view").addEventListener("click", e => {
+    e.preventDefault();
+    if (data) download(`openrapm_misc_${state.player === null ? state.season : "player_" + state.player}.csv`, shown);
+  });
+  $("csv-all").addEventListener("click", e => {
+    e.preventDefault();
+    if (data) download("openrapm_misc_all_seasons.csv", [...seasons].reverse().flatMap(s => data.rows[s]));
+  });
+
+  fetch("data/ratings_list.json").then(r => r.json()).then(doc => {
+    const f = doc.meta.fields, rows = {};
+    for (const [s, list] of Object.entries(doc.rows))
+      rows[s] = list.map(r => Object.assign(Object.fromEntries(f.map((name, j) => [name, r[j]])), { s: +s }));
+    data = { meta: doc.meta, rows };
+    seasons = doc.meta.seasons.map(String);              // latest first
+    columns = ALL.filter(([key]) => f.includes(key));    // a file written before a column leaves it out
+    if (!f.includes("sr")) state.sort.list.k = columns[0][0];
+    season.replaceChildren(...seasons.map(option));
+    place();
+  }).catch(() => { tbody.innerHTML = `<tr><td class="msg" colspan="99">Could not load the data.</td></tr>`; });
+})();
+</script>
+</body>
+</html>

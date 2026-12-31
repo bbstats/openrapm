@@ -45,6 +45,15 @@ The next experiment number is 157, the next sheet row 169. Open and not approved
 - A lead from experiment 156, not a finding: among big men, the ones with more blocks are rated further too low on defense,
   0.73 against 0.38, 7 of 9 seasons.
 
+## BUILT 2026-12-31, not published: the Misc page, ScoRtg beside aUSG and TOvX, which leave the Players page (branch `misc-page`, checkout A:/code/spmm_misc)
+
+The owner: "Let's just make a "Misc" page. ScoRtg, adj usage and the tov vs exp all belong there instead of main page". Record:
+`notes/DECISIONS.md`, "Check: ScoRtg". No rating moves.
+- **What it is:** `docs/misc.html`, a tab after Bias; `src/openrapm/data/scortg.py`, field `sr`, last in both ratings files.
+- **To publish, on his word:** the code must reach the working tree the 6 AM job runs from as well as main, since main's page needs
+  `sr` in every morning's file. Rewrite the two data files that day with `openrapm site --openrapm-decomposition`.
+- **Lint:** main already carries lines over 120 characters from check 172, which `scripts/publish_check.sh` stops on.
+
 ## PUBLISHED 2026-12-29, main at dd8cb35: TOvX, turnovers over expected, a column after aUSG on the Players page (the owner: "Publish")
 
 The owner, 2026-12-29: "I want TOvX (turnovers vs expected) ... Eventually to be used as potential openrapm feature.but for now
