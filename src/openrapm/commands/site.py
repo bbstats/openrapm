@@ -63,7 +63,7 @@ from ..data.panel import (
     rookies,
     trainable_panel,
 )
-from ..data.power_files import load_knots, team_game_counts
+from ..data.power_files import load_curve, load_knots, team_game_counts
 from ..data.roles import main_teams
 from ..decomposition import lineups, refit, row_keys, split_games_part
 from ..features import FEATURE_SETS, meaning
@@ -1178,7 +1178,8 @@ def write_power(cfg: dict, ratings_path: Path, data_dir: Path, built: str, forec
     if forecast:
         from ..data.seasons import share_played
         share = share_played(season, cfg)
-        weights = weights_at(share, load_knots(resolve_path(cfg, WEIGHTS_FILE)))
+        weights_file = resolve_path(cfg, WEIGHTS_FILE)
+        weights = weights_at(share, load_knots(weights_file), load_curve(weights_file))
         flat = flat_shares(share)
         shares = team_shares(games, POWER_GAMES, recent_weight=1.0 if flat else RECENT_WEIGHT)
         parts = stats_parts(last_ten_stats(team_game_counts(season, cfg)), weights)

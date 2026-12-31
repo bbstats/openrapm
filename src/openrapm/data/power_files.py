@@ -48,3 +48,8 @@ def load_knots(path: Path) -> list:
     earliest first."""
     document = json.loads(Path(path).read_text(encoding="utf-8"))
     return sorted(document["knots"], key=lambda knot: knot["share"])
+
+
+def load_curve(path: Path) -> dict | None:
+    """The multipliers' curve of `params/power_forecast.json`, {"pace", "offense", "defense"}; None in a file without."""
+    return json.loads(Path(path).read_text(encoding="utf-8")).get("curve")

@@ -20320,3 +20320,7 @@ either side +0.001 and -0.042. Without the 62.5% day the line is worse in 2017-2
 
 **The 30 teams, games through 2026-12-30:** the largest move is Minnesota +5.76 to +5.36, the mean move 0.12, and two teams trade
 one place. Nothing written to `params/`, nothing published; whether to take the curve on a tie is the owner's call.
+
+**The curve ADOPTED on the tie, 2026-12-31** (the owner, told it missed the rule in 2017-2026 and asked whether to switch the page to it
+and publish: "yes"). `params/power_forecast.json` holds the curve; `power_forecast.weights_at` reads the multipliers from it and the
+stats weights from the knots as before. Check 172 `--write` refits it after a new build; check 166 writes nothing now.

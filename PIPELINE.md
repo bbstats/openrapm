@@ -483,12 +483,13 @@ them that a peak season comes back down the year after, so the misses come from 
   player's rating is shifted so the average team reads 0. That is Power. The page's one rating is Power times a
   multiplier, plus the team's last-10 stats times their weights: attempts per 100 and makes over expected from five
   zones, offensive rebounds over expected, turnovers, free-throw attempts and makes over expected, each centered over
-  the 30 teams; on defense its opponents'. The multipliers and weights are fitted at six points of the regular season,
-  `params/power_forecast.json`'s knots, at 7.5%, 10%, 25%, 50%, 62.5% and 75% of it, and read on the straight line between;
-  the stats help a forecast of the next 10 games early and fade later.
+  the 30 teams; on defense its opponents'. Each side's multiplier is one smooth curve over the regular season, high early
+  and level later: 1.58 on offense and 2.24 on defense at 10% of it, 1.05 and 1.25 at half. The stats weights are fitted at
+  six points of it and read on the straight line between; the stats help a forecast of the next 10 games early and are
+  out from half the season on. Both are in `params/power_forecast.json`.
 - **Writes:** `docs/data/power.json`. The tab is hidden until every team has played 8 games.
 - **Command:** `python -m openrapm site --power --power-forecast`. After a new build of the ratings, refit the
-  weights: `scripts/checks/166_power_forecast_refit.py --write`.
+  weights: `scripts/checks/172_power_smooth_weights.py`, then with `--write`.
 - **Code:** `src/openrapm/power_forecast.py`, `data/power_files.py`, `commands/site.py`, `docs/power.html`; checks 159
   to 166 hold every number.
 
@@ -806,12 +807,12 @@ is in `notes/DECISIONS.md` under its number, kept so it can be read again, and w
 | `163_power_next10_recency.py` | one-off | the best recency weighting over a team's last 10 games |
 | `164_power_next10_schedule.py` | one-off | are the last-10 stats a stand-in for an easier schedule ahead |
 | `165_power_forecast_weights.py` | one-off | the Power table's multipliers and weights by point in the season |
-| `166_power_forecast_refit.py` | by hand | the Power table's weights refitted on the ratings the page multiplies; run after every new build |
+| `166_power_forecast_refit.py` | one-off | the Power table's weights refitted on the ratings the page multiplies, a line through six points; replaced by 172 |
 | `168_usage_rapm.py` | by hand | one season's rUSG table, usage with four average teammates, next to raw share |
 | `169_usage_movers.py` | one-off | does a season's usage predict a player's share on his new team the next season |
 | `170_usage_creator.py` | one-off | did the passer or the shooter create an assisted make; not identified from lineups |
 | `171_assist_credit.py` | one-off | the passer's share of an assisted make, 0.33, from box rates against offense RAPM |
-| `172_power_smooth_weights.py` | one-off | one smooth curve per side for the Power table's multipliers against the line through six days |
+| `172_power_smooth_weights.py` | by hand | the Power table's multipliers as one smooth curve per side; `--write` after every new build |
 
 `scripts/experiment_chain.sh` runs the build and the readings for one experiment; `README.md` and `CONTRIBUTING.md`
 say how.

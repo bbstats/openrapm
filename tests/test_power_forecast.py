@@ -2,17 +2,43 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import numpy as np
 import pandas as pd
 import pytest
 
 from openrapm import power_forecast as forecast
 from openrapm.commands import site
+from openrapm.data.power_files import load_curve, load_knots
 
 KNOTS = [
     {"share": 0.10, "offense_multiplier": 1.2, "defense_multiplier": 1.3, "stats": {"tov_o": -0.04, "tov_d": 0.02}},
     {"share": 0.25, "offense_multiplier": 1.1, "defense_multiplier": 1.0, "stats": {"tov_o": -0.01, "tov_d": 0.08}},
     {"share": 0.50, "offense_multiplier": 1.0, "defense_multiplier": 0.9, "stats": {"tov_o": 0.0, "tov_d": 0.0}},
 ]
+
+
+def test_the_curve_sets_the_multipliers_and_leaves_the_stats_on_the_line():
+    curve = {"pace": 0.15, "offense": {"level": 1.0, "extra": 1.2}, "defense": {"level": 1.2, "extra": 2.0}}
+    on_curve, on_line = forecast.weights_at(0.175, KNOTS, curve), forecast.weights_at(0.175, KNOTS)
+    fade = np.exp(-0.175 / 0.15)
+    assert on_curve["offense_multiplier"] == pytest.approx(1 + 1.2 * fade)
+    assert on_curve["defense_multiplier"] == pytest.approx(1.2 + 2 * fade)
+    assert on_curve["stats"] == on_line["stats"]
+    first = KNOTS[0]["share"]                                        # before the first knot the curve holds its value there
+    assert forecast.weights_at(first / 2, KNOTS, curve) == forecast.weights_at(first, KNOTS, curve)
+
+
+def test_the_published_multipliers_only_fall_through_the_season():
+    path = Path(__file__).resolve().parents[1] / forecast.WEIGHTS_FILE
+    knots, curve = load_knots(path), load_curve(path)
+    read = [forecast.weights_at(share, knots, curve) for share in np.linspace(0.05, 1, 96)]
+    for side in ("offense_multiplier", "defense_multiplier"):
+        assert np.all(np.diff([weights[side] for weights in read]) <= 0), side
+    for knot in knots:
+        assert forecast.weights_at(knot["share"], knots, curve)["offense_multiplier"] == \
+            pytest.approx(knot["offense_multiplier"])
 
 
 def test_the_weights_are_the_straight_line_between_the_knots_and_hold_outside_them():

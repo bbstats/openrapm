@@ -17,12 +17,13 @@ Words used below
     blended    the same from a quarter on, the prior's weight on the line to its fitted value at three quarters
                (outputs/within/<build>_cut*_line, `openrapm folds --blend-through 0.75 --blend-from 0.25`)
 
-    python scripts/checks/166_power_forecast_refit.py [--write]
+It writes no weights since 2026-12-31: check 172's curve replaced this line on the Power page.
+
+    python scripts/checks/166_power_forecast_refit.py
 """
 
 from __future__ import annotations
 
-import argparse
 import importlib.util
 import json
 import os
@@ -211,10 +212,6 @@ def accepted(name: str, table: pd.DataFrame) -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--write", action="store_true",
-                        help="write to params/power_forecast.json each knot whose test days pass the rule")
-    args = parser.parse_args()
     started = time.time()
     cfg = load_config()
     within = ROOT / "outputs" / "within"
@@ -260,28 +257,10 @@ def main() -> None:
     written = knots_written(passed, cuts)
     print(f"\nthe 62.5% knot {'goes in' if six else 'stays out'}; the rule at each day: "
           f"{ {name: 'holds' if ok else 'FAILS' for name, ok in passed.items()} }", flush=True)
-    print(f"each knot's refit written: {written}", flush=True)
+    print(f"each knot's refit passes: {written}", flush=True)
 
     old_frames, old_shares = published
     fitted = knots_of(list(C159.SEASONS))
-    knots = {cut: fitted[cut] if written[cut] else C165.line(old_frames, old_shares, mean_shares[cut])
-             for cut in cuts}
-    document = {
-        "built_from": f"{FAMILY}, the published shrink and prior scales (check 166)"
-                      + ("" if all(written.values()) else "; as before at "
-                         + ", ".join(cut for cut, ok in written.items() if not ok)),
-        "knots": [
-            {
-                "share": round(mean_shares[cut], 4),
-                "day": cut,
-                "offense_multiplier": float(knots[cut].power_o),
-                "defense_multiplier": float(knots[cut].power_d),
-                "home_edge": float(knots[cut].home),
-                "stats": {name: float(knots[cut][name]) for name in C160.COLUMNS},
-            }
-            for cut in cuts
-        ],
-    }
     compare = []
     for cut, new in fitted.items():
         old = C165.line(old_frames, old_shares, mean_shares[cut])
@@ -294,12 +273,6 @@ def main() -> None:
     compare.to_csv(out / "check166_knots.csv", index=False)
     print("\nthe refitted knots beside the published weights read at the same share", flush=True)
     print(compare.round(3).to_string(index=False), flush=True)
-    if args.write and any(written.values()):
-        path = ROOT / WEIGHTS_FILE
-        path.write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
-        print(f"wrote {path}: the knots {[cut for cut, ok in written.items() if ok]}", flush=True)
-    elif args.write:
-        print("NOT written: no knot's test days all pass", flush=True)
     print(f"done in {time.time() - started:.0f}s", flush=True)
 
 

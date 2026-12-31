@@ -1135,7 +1135,7 @@ DECISIONS.md holds every number, from "The data deleted and rebuilt" to "The mor
 | step 4 | the shrink | `prior_shrink.py` | both parts multiplied, 8 nearest fold seasons, folds `est151a_early,est151a_within`, read to a full season with `est151a_k10`; two layers, the within layer times 0.7663 on offense and 0.9968 on defense; defense factor 0.8682 before 2017, 0.8704 from 2017 |
 | step 5 | swap adjustment | `swap_adjust.py` | off: applied share 0 |
 | | WOSA | `wins.py` | wins over the 150 most-started players' average, from the regular-season rating alone, 30 rating points a win |
-| | Power | `power_forecast.py`, `data/power_files.py` | Power at its multipliers plus the last-10 stats; weights at five points of the season in `params/power_forecast.json`, refitted 2026-11-09 by check 166 |
+| | Power | `power_forecast.py`, `data/power_files.py` | Power at its multipliers plus the last-10 stats; a smooth curve per side and stats weights in `params/power_forecast.json`, refitted 2026-11-09 by check 166 |
 
 `settings.py` is the source for every number above and names the experiment that set each.
 
@@ -1188,7 +1188,7 @@ The site is `docs/`, served from `main`.  Nothing is pushed without the owner's 
 - A page that reads a new data file goes to main in the same push as the first copy of that file, and the code that
   writes it: the morning job writes from the working tree into a checkout of main.
 - A new build of the ratings: `openrapm site --openrapm-decomposition --similarity --power --power-forecast`, then
-  refit `params/power_forecast.json` (`scripts/checks/166_power_forecast_refit.py --write`, after its season-so-far
+  refit `params/power_forecast.json` (`scripts/checks/172_power_smooth_weights.py --write`, after its season-so-far
   ratings are rebuilt on the new build).
 - A page is checked in a browser before it goes: `playwright-core` with the installed Chrome, at 1,280 and at 390
   pixels, and its tables against the live site's, row for row.

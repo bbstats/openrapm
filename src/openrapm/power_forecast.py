@@ -19,12 +19,14 @@ The stats, from a team's last 10 games, each game counting once
 Every stat is centered over the 30 teams, so the average team reads 0.
 
 The multipliers and weights change through the season, because the stats help a forecast of the next 10 games early on
-and not later (checks 163 and 164).  `params/power_forecast.json` holds them at six points of the regular season, its
-knots, refitted by `scripts/checks/166_power_forecast_refit.py`.  Between two knots each number is the straight line
-between them; before the first it holds the first's, after the last the last's, whose stats weights are 0.
+and not later (checks 163 and 164).  `params/power_forecast.json` holds them, refitted by
+`scripts/checks/172_power_smooth_weights.py`.  Each side's multiplier is one smooth curve, level + extra x
+exp(-share / pace), high early and level later (the owner, 2026-12-31, on a line through six points that zigzagged).
+The stats weights are held at six points of the regular season, the knots: between two of them the straight line,
+before the first the first's, after the last the last's, which are 0.
 
 This module is handed its data.  data/power_files.py reads it: `team_game_counts`, a season's stints and game log as
-the one row per team per game that `last_ten_stats` takes, and `load_knots`, the weights file.
+the one row per team per game that `last_ten_stats` takes, and `load_knots` and `load_curve`, the weights file.
 """
 
 from __future__ import annotations
@@ -91,10 +93,18 @@ def last_ten_stats(team_games: pd.DataFrame) -> pd.DataFrame:
     return out - out.mean()
 
 
-def weights_at(share: float, knots: list) -> dict:
+def curve_multipliers(share: float, curve: dict) -> tuple[float, float]:
+    """The offense and defense multipliers at `share` on `curve`, {"pace", "offense": {"level", "extra"}, "defense": the
+    same}.  Example, level 1.00, extra 1.20, pace 0.15: 1.62 at 10% of the season and 1.04 at 50%."""
+    fade = float(np.exp(-share / curve["pace"]))
+    offense, defense = (curve[side]["level"] + curve[side]["extra"] * fade for side in ("offense", "defense"))
+    return offense, defense
+
+
+def weights_at(share: float, knots: list, curve: dict | None = None) -> dict:
     """The multipliers and stats weights at `share` of the regular season, by the straight line between the knots: held
-    at the first knot before it and at the last after it.  Returns {"offense_multiplier", "defense_multiplier",
-    "stats"}.
+    at the first knot before it and at the last after it.  With `curve`, the multipliers are the curve's, held before
+    the first knot too.  Returns {"offense_multiplier", "defense_multiplier", "stats"}.
 
     Example: halfway between knots of 0.10 and 0.25, a multiplier of 1.20 and 1.10 reads 1.15."""
     shares = [knot["share"] for knot in knots]
@@ -103,9 +113,13 @@ def weights_at(share: float, knots: list) -> dict:
         return float(np.interp(share, shares, values))
 
     names = sorted(set().union(*(knot["stats"] for knot in knots)))
+    if curve is None:
+        offense, defense = (line([knot[f"{side}_multiplier"] for knot in knots]) for side in ("offense", "defense"))
+    else:
+        offense, defense = curve_multipliers(max(share, shares[0]), curve)
     return {
-        "offense_multiplier": line([knot["offense_multiplier"] for knot in knots]),
-        "defense_multiplier": line([knot["defense_multiplier"] for knot in knots]),
+        "offense_multiplier": offense,
+        "defense_multiplier": defense,
         "stats": {name: line([knot["stats"].get(name, 0.0) for knot in knots]) for name in names},
     }
 

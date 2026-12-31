@@ -2,13 +2,15 @@
 
 Multiplier at share s of the regular season = level + extra x exp(-s / pace): a level and an extra for each side, one
 pace for both.  Example, level 1.00, extra 1.20, pace 0.15: 1.62 at 10% of the season, 1.04 at 50%, 1.01 at 75%.
-notes/DECISIONS.md, "Check 172", holds the method and the rule, written before any result.  Read-only.
+notes/DECISIONS.md, "Check 172", holds the method and the rule, written before any result.  After a new build of the ratings: rebuild the ten folders of
+season-so-far ratings, delete outputs/check172_days.pkl, run this, read the table, then run it with --write.
 
-    python scripts/checks/172_power_smooth_weights.py
+    python scripts/checks/172_power_smooth_weights.py [--write]
 """
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import pickle
@@ -36,6 +38,7 @@ def load_166():
 C166 = load_166()
 C165, C163, C160, C159 = C166.C165, C166.C163, C166.C160, C166.C159
 from openrapm.data.config import load_config  # noqa: E402
+from openrapm.power_forecast import WEIGHTS_FILE, curve_multipliers  # noqa: E402
 
 PACES = (0.05, 0.075, 0.10, 0.15, 0.20, 0.30, 0.50, 1.00)
 CUTS = list(C166.KNOTS)
@@ -152,7 +155,23 @@ def readings(changes: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def weights_document(pace: float, beta: np.ndarray, days: dict, mean: dict) -> dict:
+    """params/power_forecast.json: the curve, and each knot's home edge, stats weights and the curve's multipliers."""
+    level_o, extra_o, level_d, extra_d = (float(value) for value in beta[CURVE:FIRST_STAT])
+    curve = dict(pace=pace, offense=dict(level=level_o, extra=extra_o), defense=dict(level=level_d, extra=extra_d))
+    knots = []
+    for cut in CUTS:
+        weights, share = curve_weights(pace, beta, days, mean, mean[cut]), round(mean[cut], 4)
+        offense, defense = curve_multipliers(share, curve)
+        knots.append(dict(share=share, day=cut, offense_multiplier=offense, defense_multiplier=defense,
+                          home_edge=float(weights.home), stats={name: float(weights[name]) for name in C160.COLUMNS}))
+    return dict(built_from=f"{C166.FAMILY}, the published shrink and prior scales (check 172)", curve=curve, knots=knots)
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--write", action="store_true", help="write the curve to params/power_forecast.json")
+    args = parser.parse_args()
     started = time.time()
     days, shares, mean = read_days()
     print(f"read ({time.time() - started:.0f}s)", flush=True)
@@ -213,6 +232,10 @@ def main() -> None:
     knots = [dict(share=float(s), weights=curve_weights(pace, beta, days, mean, float(s)).to_dict())
              for s in np.arange(0.05, 1.0001, 0.025)]
     (ROOT / "outputs" / "check172_curve.json").write_text(json.dumps(knots, indent=1), encoding="utf-8")
+    if args.write:
+        document = weights_document(pace, beta, days, mean)
+        (ROOT / WEIGHTS_FILE).write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {ROOT / WEIGHTS_FILE}", flush=True)
     print(f"done in {time.time() - started:.0f}s", flush=True)
 
 
