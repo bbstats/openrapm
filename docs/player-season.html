@@ -35,9 +35,19 @@
   th:not(:first-child), td:not(:first-child) { width: 82px; }
   td.vs { color: var(--muted); }
   td.total { font-weight: 700; }
+  /* the page opens on each group's total.  A click on a group opens its stats, on Stat every group's, and on Total
+     the three columns before it; the table is narrower without them, so Total stays near the names */
+  [aria-expanded] { cursor: pointer; }
+  [aria-expanded]:hover { color: var(--accent); }
+  tr.group[aria-expanded] td:first-child::before, th[aria-expanded]::before {
+    content: "\25B8"; display: inline-block; width: 16px; color: var(--muted); text-align: left; font-weight: 400; }
+  tr.group[aria-expanded="true"] td:first-child::before, th[aria-expanded="true"]::before { content: "\25BE"; color: var(--accent); }
+  table:not(.wide) { max-width: 434px; }
+  table:not(.wide) :is(th, td):nth-child(n+2):nth-child(-n+4) { display: none; }
+  tr:not([aria-expanded]) td:not(.msg):first-child { padding-left: 24px; }
   /* a group's row: its stats' sum, over them */
   tr.group td { background: var(--band); font-weight: 700; padding-top: 9px; padding-bottom: 9px; }
-  tr.stat td:first-child { padding-left: 24px; }
+  tr.stat:not([aria-expanded]) td:not(.msg):first-child { padding-left: 40px; }
   tr.adjustment td { font-weight: 700; padding-top: 11px; padding-bottom: 11px; border-top: 2px solid var(--muted); }
   tr.rating td { font-weight: 700; font-size: 16px; padding-top: 12px; padding-bottom: 12px; border-bottom: 0; }
   td.msg { color: var(--muted); }
@@ -46,7 +56,9 @@
     table { font-size: 13px; }
     th, td { padding: 7px 4px; }
     th:not(:first-child), td:not(:first-child) { width: 54px; }
-    tr.stat td:first-child { padding-left: 12px; }
+    th[aria-expanded]:last-child::before { width: 12px; }
+    tr:not([aria-expanded]) td:not(.msg):first-child { padding-left: 20px; }
+    tr.stat:not([aria-expanded]) td:not(.msg):first-child { padding-left: 30px; }
     tr.rating td { font-size: 15px; }
   }
 </style>
@@ -67,11 +79,11 @@
     <span class="team" id="team"></span>
   </div>
   <table id="table">
-    <thead><tr><th>Stat</th>
+    <thead><tr><th id="rows" tabindex="0" aria-expanded="false">Stat</th>
       <th title="His number minus the average player's that season">vs league</th>
       <th title="Points per 100 possessions added on offense, vs. an average player">Offense</th>
       <th title="Points per 100 possessions saved on defense, vs. an average player">Defense</th>
-      <th title="Offense plus defense, points per 100 possessions">Total</th></tr></thead>
+      <th id="columns" tabindex="0" aria-expanded="false" title="Offense plus defense, points per 100 possessions">Total</th></tr></thead>
     <tbody><tr><td class="msg" colspan="5">Loading&hellip;</td></tr></tbody>
   </table>
   <footer><a href="https://github.com/bbstats/openrapm">github.com/bbstats/openrapm</a><br>Ratings by Nathan Walker. Use them with credit and a link to openrapm.com. No bulk copying or scraping.</footer>
@@ -122,13 +134,46 @@
     const vs = s => s.v === null ? "" : sign(s.v) + (s.decimals ? Math.abs(s.v).toFixed(s.decimals) : whole.format(Math.abs(s.v))) +
       (s.percent ? "%" : "");
     const alone = stats.filter(s => s.group < 0);                     // the team's two rows, always last
-    const line = (cls, label, shown, x) => `<tr class="${cls}"><td>${esc(label)}</td><td class="vs">${shown}</td>` +
+    const line = (cls, label, shown, x, attrs = "") => `<tr class="${cls}"${attrs}><td>${esc(label)}</td><td class="vs">${shown}</td>` +
       `<td>${points(x.o)}</td><td>${points(x.d)}</td><td class="total">${points(x.t)}</td></tr>`;
     const all = added(stats), [o, d, t] = rating.map(hundredths);
-    tbody.innerHTML = groups.map(g => line("group", g.label, "", g) + g.stats.map(s => line("stat", s.label, vs(s), s)).join(""))
+    tbody.innerHTML = groups.map(g => line("group", g.label, "", g, ` data-group="${esc(g.label)}" tabindex="0" aria-expanded="false"`) +
+      g.stats.map(s => line("stat", s.label, vs(s), s, ` data-of="${esc(g.label)}" hidden`)).join(""))
       .join("") + alone.map(s => line("group", s.label, "", s)).join("") + line("adjustment", "Total RAPM adjustment", "", { o: o - all.o, d: d - all.d, t: t - all.t }) +
       line("rating", "Total", "", { o, d, t });
+    showOpen();
   }
+
+  // what is open stays open from one season to the next: the groups by name, and the three columns before Total
+  const open = new Set();
+  let wide = false;
+  const groupRows = () => [...tbody.querySelectorAll("tr.group[data-group]")];
+  const allOpen = () => groupRows().length > 0 && groupRows().every(tr => open.has(tr.dataset.group));
+  function showOpen() {
+    groupRows().forEach(tr => tr.setAttribute("aria-expanded", open.has(tr.dataset.group)));
+    tbody.querySelectorAll("tr.stat").forEach(tr => { tr.hidden = !open.has(tr.dataset.of); });
+    $("rows").setAttribute("aria-expanded", allOpen());
+    $("columns").setAttribute("aria-expanded", wide);
+    $("table").classList.toggle("wide", wide);
+  }
+  function toggle(at) {
+    if (at.id === "columns") wide = !wide;
+    else if (at.id === "rows") {
+      const close = allOpen();
+      groupRows().forEach(tr => close ? open.delete(tr.dataset.group) : open.add(tr.dataset.group));
+    } else if (!open.delete(at.dataset.group)) open.add(at.dataset.group);
+    showOpen();
+  }
+  $("table").addEventListener("click", e => {
+    const at = e.target.closest("[aria-expanded]");
+    if (at) toggle(at);
+  });
+  $("table").addEventListener("keydown", e => {
+    const at = e.target.closest("[aria-expanded]");
+    if (!at || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    toggle(at);
+  });
 
   function render() {
     const seasons = careers.get(state.player);

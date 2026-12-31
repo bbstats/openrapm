@@ -271,6 +271,14 @@ def test_the_page_asks_for_one_seasons_file_and_shows_nothing_from_another_build
         assert re.search(rf'<button type="button" id="{arrow}" [^>]*\bdisabled>', page), arrow
 
 
+def test_the_page_opens_on_the_groups_totals_alone():
+    page = (DOCS / "player-season.html").read_text(encoding="utf-8")
+    assert '<table id="table">' in page and "let wide = false;" in page and "const open = new Set();" in page
+    for header in ("rows", "columns"):
+        assert f'<th id="{header}" tabindex="0" aria-expanded="false"' in page, header
+    assert 'data-of="${esc(g.label)}" hidden' in page
+
+
 def test_the_committed_files_split_the_ratings_the_list_shows():
     """docs/data/player_seasons/: every player-season of a finished season on the ratings list has its row, with the
     list's ratings, and every row a number per stat."""
