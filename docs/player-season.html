@@ -118,8 +118,12 @@
     return m;
   }
 
-  // one season's table: each group over its stats, the biggest first in both, then the adjustment and the rating.
+  // one season's table: the groups in one order for every player and season, the Ratings
+  // page's Detail view's, each over its stats, the biggest first, then the adjustment and the rating.
   // Everything is added in whole hundredths, so each column adds up as printed
+  const ORDER = ["Scoring", "Assists and turnovers", "Rebounds", "Est Size from stats", "Steals, blocks and fouls", "Playing time",
+                 "Matchups", "Hustle"];
+  const placeOf = g => (ORDER.indexOf(g.label) + 1) || ORDER.length + 1;      // a group not named here comes last
   function drawTable(meta, row, rating) {
     const [, values, off, def] = row;
     const stats = meta.stats.map(([label, group, decimals, percent], j) =>
@@ -130,7 +134,7 @@
     const groups = meta.groups.map((label, g) => {
       const mine = stats.filter(s => s.group === g).sort(bySize);
       return Object.assign({ label, stats: mine }, added(mine));
-    }).sort(bySize);
+    }).sort((a, b) => placeOf(a) - placeOf(b));
     const vs = s => s.v === null ? "" : sign(s.v) + (s.decimals ? Math.abs(s.v).toFixed(s.decimals) : whole.format(Math.abs(s.v))) +
       (s.percent ? "%" : "");
     const alone = stats.filter(s => s.group < 0);                     // the team's two rows, always last

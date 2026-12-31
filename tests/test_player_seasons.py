@@ -279,6 +279,14 @@ def test_the_page_opens_on_the_groups_totals_alone():
     assert 'data-of="${esc(g.label)}" hidden' in page
 
 
+def test_the_groups_stand_in_one_order_and_every_group_has_its_place():
+    page = (DOCS / "player-season.html").read_text(encoding="utf-8")
+    order = json.loads(re.search(r"const ORDER = (\[.*?\]);", page, re.S).group(1))
+    assert ".sort((a, b) => placeOf(a) - placeOf(b))" in page
+    for path in (DOCS / "data" / player_seasons.FOLDER).glob("[12]*.json"):
+        assert set(json.loads(path.read_text(encoding="utf-8"))["meta"]["groups"]) <= set(order), path.stem
+
+
 def test_the_committed_files_split_the_ratings_the_list_shows():
     """docs/data/player_seasons/: every player-season of a finished season on the ratings list has its row, with the
     list's ratings, and every row a number per stat."""
