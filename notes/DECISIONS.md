@@ -20266,3 +20266,24 @@ models to the fold's own counts, as `body_estimate_values` does.
 
 **On the site.** One field, `tx`, last in both ratings files; every other number of the three files is the published one's, and
 two runs give the same values. 16 seconds for 31 seasons. Scripts: `scratch/2026-12-29_tovx/`.
+
+### Check 172: one smooth curve per side for the Power page's multipliers (registered 2026-12-31, before any result; the owner: "we learned a non-smooth trajectory and are gonna keep it? the offense zigzag so much is wacky lol", then "fit and test the smooth curves")
+
+**Why.** Check 166 fits the multipliers at six days on their own and joins them by straight lines. Offense reads 0.957 at 50%,
+1.150 at 62.5% and 0.974 at 75%; the 62.5% day came in on the mean of all seasons and was worse in 1997-2006 and 2007-2016.
+
+**The curve.** Multiplier at share s = level + extra x exp(-s / pace), its own level and extra on offense and on defense, one pace for
+both sides. All six knot days' games are fitted together. The pace is picked from 0.05, 0.075, 0.10, 0.15, 0.20, 0.30, 0.50 and
+1.00 by leaving out one season at a time inside the seasons fitted on. The last-10 stats keep their weights by day at 7.15%, 10%
+and 25%, none from 50%, fitted beside the curve at the penalties check 166 picks; the home edge stays by day. Both are read on
+the straight line between days, as now. Ratings: `poly152_power_cut*`, as on 2026-12-26.
+
+**The test.** Each season predicted from the other 29, squared error per game at the four days that feed no fit, 17.5%, 37.5%,
+56.25% and 68.75%, against the six-day line refitted on the same 29 seasons. A season's reading is its mean over the four days.
+
+**The rule.** The curve passes if curve less line is no worse than z +1 over all 30 seasons and in each of 1997-2006, 2007-2016
+and 2017-2026. A tie passes: the curve has 5 numbers for 12 and no bounce.
+
+**Beside it, not ruled on:** each day alone; the line without the 62.5% day; the six fitted days, held out by season; the
+standard error of the offense bounce, 62.5% less the mean of 50% and 75%, leaving out one season at a time; the 30 teams
+today under both. Nothing is written to `params/` or published.
