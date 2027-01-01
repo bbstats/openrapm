@@ -3,7 +3,8 @@
 Multiplier at share s of the regular season = level + extra x exp(-s / pace): a level and an extra for each side, one
 pace for both.  Example, level 1.00, extra 1.20, pace 0.15: 1.62 at 10% of the season, 1.04 at 50%, 1.01 at 75%.
 notes/DECISIONS.md, "Check 172", holds the method and the rule, written before any result.  After a new build
-of the ratings: rebuild the ten folders of season-so-far ratings, delete outputs/check172_days.pkl, run this, read the table, then run it with --write.
+of the ratings: rebuild the ten folders of season-so-far ratings, delete outputs/check172_days.pkl,
+run this, read the table, then run it with --write.
 
     python scripts/checks/172_power_smooth_weights.py [--write]
 """
