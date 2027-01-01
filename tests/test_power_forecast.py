@@ -26,7 +26,7 @@ def test_the_curve_sets_the_multipliers_and_leaves_the_stats_on_the_line():
     assert on_curve["offense_multiplier"] == pytest.approx(1 + 1.2 * fade)
     assert on_curve["defense_multiplier"] == pytest.approx(1.2 + 2 * fade)
     assert on_curve["stats"] == on_line["stats"]
-    first = KNOTS[0]["share"]                                        # before the first knot the curve holds its value there
+    first = KNOTS[0]["share"]                        # before the first knot the curve holds its value there
     assert forecast.weights_at(first / 2, KNOTS, curve) == forecast.weights_at(first, KNOTS, curve)
 
 

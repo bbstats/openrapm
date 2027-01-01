@@ -2,8 +2,8 @@
 
 Multiplier at share s of the regular season = level + extra x exp(-s / pace): a level and an extra for each side, one
 pace for both.  Example, level 1.00, extra 1.20, pace 0.15: 1.62 at 10% of the season, 1.04 at 50%, 1.01 at 75%.
-notes/DECISIONS.md, "Check 172", holds the method and the rule, written before any result.  After a new build of the ratings: rebuild the ten folders of
-season-so-far ratings, delete outputs/check172_days.pkl, run this, read the table, then run it with --write.
+notes/DECISIONS.md, "Check 172", holds the method and the rule, written before any result.  After a new build
+of the ratings: rebuild the ten folders of season-so-far ratings, delete outputs/check172_days.pkl, run this, read the table, then run it with --write.
 
     python scripts/checks/172_power_smooth_weights.py [--write]
 """
@@ -165,7 +165,8 @@ def weights_document(pace: float, beta: np.ndarray, days: dict, mean: dict) -> d
         offense, defense = curve_multipliers(share, curve)
         knots.append(dict(share=share, day=cut, offense_multiplier=offense, defense_multiplier=defense,
                           home_edge=float(weights.home), stats={name: float(weights[name]) for name in C160.COLUMNS}))
-    return dict(built_from=f"{C166.FAMILY}, the published shrink and prior scales (check 172)", curve=curve, knots=knots)
+    return dict(built_from=f"{C166.FAMILY}, the published shrink and prior scales (check 172)", curve=curve,
+                knots=knots)
 
 
 def main() -> None:

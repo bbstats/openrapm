@@ -128,7 +128,8 @@
   // the colors button, shared with the ratings page: ScoRtg green at the top; TOvX the other way round, green for the
   // fewest turnovers over expected (the owner, 2026-12-30: "lower is better. make lower green / higher red when
   // coloring").  Shaded by where a number falls among the season's players with 500 or more possessions, fewer while a
-  // season is in progress
+  // season is in progress.  aUSG runs from white, the lowest, to red, the highest (the owner, 2026-12-31: "Do a white to
+  // red for usage")
   const GOOD = { sr: 1, tx: -1 };
   let colors = false;
   try { colors = localStorage.getItem("colors") === "1"; } catch (e) {}
@@ -141,10 +142,11 @@
     return pools.get(s + k);
   }
   function shade(r, k) {
-    if (!colors || !GOOD[k] || r[k] == null) return "";
+    if (!colors || !(GOOD[k] || k === "u") || r[k] == null) return "";
     const values = pool(r.s, k);
     if (!values.length) return "";
     const below = values.reduce((n, v) => n + (v < r[k] ? 1 : v === r[k] ? 0.5 : 0), 0);
+    if (k === "u") return ` style="background: rgb(var(--bad) / ${(0.6 * below / values.length).toFixed(3)})"`;
     const q = (2 * below / values.length - 1) * GOOD[k];         // -1 worst, 0 the middle, 1 best
     return q ? ` style="background: rgb(var(${q > 0 ? "--good" : "--bad"}) / ${(0.6 * Math.abs(q)).toFixed(3)})"` : "";
   }

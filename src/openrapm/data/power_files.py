@@ -51,5 +51,5 @@ def load_knots(path: Path) -> list:
 
 
 def load_curve(path: Path) -> dict | None:
-    """The multipliers' curve of `params/power_forecast.json`, {"pace", "offense", "defense"}; None in a file without."""
+    """The multipliers' curve of `params/power_forecast.json`, {"pace", "offense", "defense"}; None without one."""
     return json.loads(Path(path).read_text(encoding="utf-8")).get("curve")

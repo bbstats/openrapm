@@ -117,6 +117,8 @@ def test_the_colors_shade_the_fewest_turnovers_over_expected_green():
     page = _page("misc.html")
     assert "const GOOD = { sr: 1, tx: -1 };" in page
     assert "const q = (2 * below / values.length - 1) * GOOD[k];" in page
+    # usage from white to red (the owner, 2026-12-31)
+    assert 'if (k === "u") return ` style="background: rgb(var(--bad) / ${(0.6 * below / values.length)' in page
 
 
 def test_scortg_ausg_and_tovx_are_on_the_misc_page_and_not_the_ratings_page():
