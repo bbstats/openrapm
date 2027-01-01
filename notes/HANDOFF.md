@@ -45,13 +45,13 @@ The next experiment number is 157, the next sheet row 169. Open and not approved
 - A lead from experiment 156, not a finding: among big men, the ones with more blocks are rated further too low on defense,
   0.73 against 0.38, 7 of 9 seasons.
 
-## PUBLISHED 2026-12-31: the Misc page, ScoRtg beside aUSG and TOvX, which left the Players page (the owner: "Do a white to red for usage. Then publish")
+## PUBLISHED 2026-12-31: the Misc page, ScoRtg beside aUSG and TOvX, which left the Players page (the owner: "Do a white to red for usage. Then publish", then "Actually do white to burnt yellow")
 
 The owner: "Let's just make a "Misc" page. ScoRtg, adj usage and the tov vs exp all belong there instead of main page". Record:
 `notes/DECISIONS.md`, "Check: ScoRtg". No rating moves.
 - **What it is:** `docs/misc.html`, a tab after Bias; `src/openrapm/data/scortg.py`, field `sr`, last in both ratings files. The
   6 AM job writes it with the other two.
-- **Colors:** ScoRtg green when high, TOvX green when low, aUSG white to red.
+- **Colors:** ScoRtg green when high, TOvX green when low, aUSG white to burnt yellow.
 - **Waiting on the owner:** a Changelog row, his wording.
 
 ## PUBLISHED 2026-12-29, main at dd8cb35: TOvX, turnovers over expected, a column after aUSG on the Players page (the owner: "Publish")

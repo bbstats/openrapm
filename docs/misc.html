@@ -21,9 +21,9 @@
 <script src="site.js"></script>
 <style>
   :root { --line: #d9d8d3; --muted: #6b6a66; --ink: #1a1a19; --accent: #2a78d6;
-          --good: 34 165 90; --bad: 222 64 64; }
+          --good: 34 165 90; --bad: 222 64 64; --usage: 210 150 0; }
   :root[data-theme="dark"] { --line: #3a3a38; --muted: #a09f98; --ink: #f2f1ee; --accent: #3987e5;
-                             --good: 52 190 110; --bad: 235 85 85; }
+                             --good: 52 190 110; --bad: 235 85 85; --usage: 224 168 20; }
   nav.site .colors svg { filter: grayscale(1); opacity: 0.75; }
   nav.site .colors[aria-pressed="true"] svg { filter: none; opacity: 1; }
   nav.site .colors[aria-pressed="true"] { border-color: var(--muted); }
@@ -128,8 +128,8 @@
   // the colors button, shared with the ratings page: ScoRtg green at the top; TOvX the other way round, green for the
   // fewest turnovers over expected (the owner, 2026-12-30: "lower is better. make lower green / higher red when
   // coloring").  Shaded by where a number falls among the season's players with 500 or more possessions, fewer while a
-  // season is in progress.  aUSG runs from white, the lowest, to red, the highest (the owner, 2026-12-31: "Do a white to
-  // red for usage")
+  // season is in progress.  aUSG runs from white, the lowest, to burnt yellow, the highest (the owner, 2026-12-31:
+  // "Actually do white to burnt yellow")
   const GOOD = { sr: 1, tx: -1 };
   let colors = false;
   try { colors = localStorage.getItem("colors") === "1"; } catch (e) {}
@@ -146,7 +146,7 @@
     const values = pool(r.s, k);
     if (!values.length) return "";
     const below = values.reduce((n, v) => n + (v < r[k] ? 1 : v === r[k] ? 0.5 : 0), 0);
-    if (k === "u") return ` style="background: rgb(var(--bad) / ${(0.6 * below / values.length).toFixed(3)})"`;
+    if (k === "u") return ` style="background: rgb(var(--usage) / ${(0.6 * below / values.length).toFixed(3)})"`;
     const q = (2 * below / values.length - 1) * GOOD[k];         // -1 worst, 0 the middle, 1 best
     return q ? ` style="background: rgb(var(${q > 0 ? "--good" : "--bad"}) / ${(0.6 * Math.abs(q)).toFixed(3)})"` : "";
   }
